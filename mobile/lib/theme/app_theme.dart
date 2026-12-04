@@ -4,9 +4,8 @@ import 'app_colors.dart';
 import 'app_motion.dart';
 
 /// App-wide theme for field use (M3 FE-1), in the final design chosen for
-/// Phase 1 (P0-7: Clinical Teal, docs/design/phase1-screens.md): large pill
-/// buttons, white cards with a soft shadow on a light teal background, a teal
-/// header with rounded bottom corners, in both languages (M3 FE-3).
+/// Phase 1 (P0-7): large pill buttons, white cards, and rounded headers,
+/// now with plum, rose and ivory surfaces in both languages (M3 FE-3).
 /// - Urdu (default): Urdu letters in Jameel Noori Nastaleeq with taller lines
 ///   for Nastaliq script. Latin letters and digits inside Urdu screens (names
 ///   typed in English, IDs, numbers) use the phone's standard Latin font, so
@@ -40,7 +39,7 @@ abstract final class AppTheme {
   /// Corner radius of input fields.
   static const double fieldRadius = 18;
 
-  /// Corner radius of the bottom of a teal header and the top of a bottom sheet.
+  /// Corner radius of the bottom of a header and the top of a bottom sheet.
   static const double headerRadius = 32;
 
   static ThemeData light({bool urdu = true}) {
@@ -71,7 +70,10 @@ abstract final class AppTheme {
     // languages, so switching between them animates smoothly). Nastaliq
     // letters look smaller than Latin ones at the same size, so Urdu text is
     // set a little larger to read as easily as English.
-    final sized = base.typography.englishLike.merge(base.textTheme);
+    final sized = base.typography.englishLike.merge(base.textTheme).apply(
+      bodyColor: AppColors.text,
+      displayColor: AppColors.text,
+    );
     final textTheme = urdu ? _withLineHeight(sized.apply(fontSizeFactor: urduSizeFactor), urduLineHeight) : sized;
 
     // Built from the theme's own label style so buttons keep the language's

@@ -295,7 +295,7 @@ class _VitalFieldState extends State<VitalField> {
                 children: [
                   Text(
                     isRequired ? requiredLabel(widget.label) : widget.label,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: muted, fontWeight: FontWeight.w600),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
                   ),
                   ?widget.headerTrailing,
                 ],
