@@ -80,7 +80,20 @@ jobs:
           sha256sum "$RUNNER_TEMP/mediqore-test-cert.der" | cut -d' ' -f1 > "$RUNNER_TEMP/mediqore-test-cert.sha256"
 
       - name: Install dependencies
-        run: flutter pub get
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/mediqore-pub-get.log"
+          if flutter pub get 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          python3 - "$log" <<'PYERR'
+          import pathlib, sys
+          lines = pathlib.Path(sys.argv[1]).read_text(errors="replace").splitlines()
+          for line in lines[-25:]:
+              if line.strip():
+                  print("::error::" + line.replace("%", "%25").replace("\r", "%0D"))
+          PYERR
+          exit 1
 
       - name: Analyze and test the app
         run: |
