@@ -485,6 +485,7 @@ class _VisitScreenState extends State<VisitScreen> {
             ),
             footer: [
               if (sugarGiven) ...[
+                Text(requiredLabel(l10n.sugarSourceLabel), style: theme.textTheme.titleMedium),
                 ChoiceButtons<String>(
                   options: [('glucometer', l10n.sugarSourceGlucometer), ('lab_report', l10n.sugarSourceLab)],
                   selected: _sugarSource,
@@ -649,7 +650,7 @@ class _DangerCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(label, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  child: Text(requiredLabel(label), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                 ),
               ],
             ),

@@ -106,6 +106,10 @@ void main() {
     await tapAndWait(tester, find.text(l10n.patientsNewButton));
     expect(find.byType(RegisterScreen), findsOneWidget);
     expect(find.text(l10n.stepOf(1, 4, l10n.regWomanSection)), findsOneWidget);
+    expect(find.text('${l10n.regName} *'), findsOneWidget);
+    expect(find.text('${l10n.regAge} *'), findsOneWidget);
+    expect(find.text(l10n.regHusbandName), findsOneWidget);
+    expect(find.text(l10n.regContactNumber), findsOneWidget);
     await enter(tester, l10n.regName, 'Synthetic Woman');
     await enter(tester, l10n.regAge, '36');
     await enter(tester, l10n.regHusbandName, 'Synthetic Husband');
@@ -311,7 +315,7 @@ void main() {
     expect(find.text(l10n.stepOf(2, 4, l10n.regPregnancySection)), findsOneWidget);
 
     // The picker opens on the latest possible LMP; choose the 1st of the month shown.
-    await tapAndWait(tester, find.text(l10n.regPickDate));
+    await tapAndWait(tester, find.text('${l10n.regPickDate} *'));
     final initial = tester.widget<CalendarDatePicker>(find.byType(CalendarDatePicker)).initialDate!;
     await tester.tap(find.text('1').first);
     await tester.pumpAndSettle();
@@ -348,7 +352,7 @@ void main() {
     await enter(tester, en.regHusbandName, 'Synthetic Spouse');
     await tapAndWait(tester, find.text(en.stepNext));
     await tapAndWait(tester, find.text(en.regBasisEdd));
-    await tapAndWait(tester, find.text(en.regPickDate));
+    await tapAndWait(tester, find.text('${en.regPickDate} *'));
     final picker = find.byType(CalendarDatePicker);
     final date = tester.widget<CalendarDatePicker>(picker).initialDate!;
     await tester.tap(find.text(MaterialLocalizations.of(tester.element(picker)).okButtonLabel));

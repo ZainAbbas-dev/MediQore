@@ -232,6 +232,7 @@
   "rangeCheckCorrect": "درست کریں",
   "rangeCheckConfirm": "جی ہاں، محفوظ کریں",
   "unitMgDl": "mg/dL",
+  "sugarSourceLabel": "شوگر کی پیمائش کا ذریعہ",
   "sugarSourceGlucometer": "گلوکومیٹر",
   "sugarSourceLab": "لیب رپورٹ",
   "sugarMeasuredOn": "پیمائش کی تاریخ",

@@ -146,6 +146,20 @@ void main() {
           connectivity: network.stream,
         );
 
+    test('reports network loss immediately and waits for sync before showing online again', () async {
+      await activateApp(services, server);
+      startWith();
+      await auto.run();
+      expect(auto.online, isTrue);
+
+      network.add(false);
+      await until(() => auto.online == false);
+      network.add(true);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(auto.online, isFalse);
+      await until(() => auto.online == true);
+    });
+
     test('syncs as soon as the network comes back, without waiting for the next check', () async {
       await activateApp(services, server);
       startWith();

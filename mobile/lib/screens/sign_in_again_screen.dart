@@ -82,6 +82,7 @@ class _SignInAgainScreenState extends State<SignInAgainScreen> {
                       const SizedBox(height: 12),
                       AppTextField(
                         label: l10n.fieldPassword,
+                        isRequired: true,
                         controller: _password,
                         obscureText: true,
                         ltr: true,

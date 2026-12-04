@@ -102,7 +102,7 @@ class _PinResetScreenState extends State<PinResetScreen> {
                   const SizedBox(height: 12),
                   _StepCard(
                     number: 2,
-                    title: l10n.resetStep2,
+                    title: requiredLabel(l10n.resetStep2),
                     children: [
                       // The card's heading is the field's label.
                       Semantics(

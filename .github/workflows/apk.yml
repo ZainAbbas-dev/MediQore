@@ -82,6 +82,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Analyze and test the app
+        run: |
+          flutter analyze
+          flutter test --reporter expanded
+
       - name: Build the test APK
         env:
           MEDIQORE_ALLOW_HTTP: 'true'

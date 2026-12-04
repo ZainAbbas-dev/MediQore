@@ -1,40 +1,40 @@
 import 'package:flutter/material.dart';
 
-/// Colours shared across the app, from the final design (Clinical Teal, P0-7).
+/// Colours shared across the app, for MediQore.
 /// Risk colours follow the scope's Green / Yellow / Red classification (M4).
 abstract final class AppColors {
-  /// Clinical Teal: headers, primary buttons and highlights.
-  static const Color primary = Color(0xFF00695C);
+  /// Deep Plum: headers, primary buttons and highlights.
+  static const Color primary = Color(0xFF723D67);
 
-  /// Dark teal: text and icons on the light teal, pressed states.
-  static const Color primaryDark = Color(0xFF004D40);
+  /// Dark plum: text and icons on rose, pressed states.
+  static const Color primaryDark = Color(0xFF53294A);
 
-  /// Light teal: avatars, icon buttons on white, selected chips.
-  static const Color primaryLight = Color(0xFFC8EDE6);
+  /// Soft Rose: selected controls, chips and village headings.
+  static const Color primaryLight = Color(0xFFF4E4EE);
 
-  /// Very light teal: information panels inside a form.
-  static const Color primarySoft = Color(0xFFE3F2EF);
+  /// Pale rose: information panels inside a form.
+  static const Color primarySoft = Color(0xFFFAEFF5);
 
   /// Screen background behind the white cards.
-  static const Color background = Color(0xFFF1F7F6);
+  static const Color background = Color(0xFFFFFBF8);
 
   /// Card and field surfaces.
   static const Color surface = Colors.white;
 
   /// Main text.
-  static const Color text = Color(0xFF17312D);
+  static const Color text = Color(0xFF30282F);
 
   /// Dividers inside cards.
-  static const Color border = Color(0xFFE4ECEA);
+  static const Color border = Color(0xFFEAE0E6);
 
   /// Outline of an input field that does not have focus.
-  static const Color fieldBorder = Color(0xFFB9C9C5);
+  static const Color fieldBorder = Color(0xFF9C8596);
 
   /// Secondary text: labels, hints, IDs under a name.
-  static const Color mutedText = Color(0xFF4F5E5B);
+  static const Color mutedText = Color(0xFF645360);
 
   /// The soft shadow under cards and floating buttons.
-  static const Color shadow = Color(0x1F004D40);
+  static const Color shadow = Color(0x1F53294A);
 
   static const Color riskGreen = Color(0xFF2E7D32);
   static const Color riskYellow = Color(0xFFF9A825);

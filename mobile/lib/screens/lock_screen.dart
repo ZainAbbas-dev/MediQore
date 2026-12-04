@@ -14,6 +14,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_cards.dart';
 import '../widgets/emergency_call_button.dart';
+import '../widgets/form_fields.dart';
 import '../widgets/large_button.dart';
 import '../widgets/pin_pad.dart';
 import 'pin_reset_screen.dart';
@@ -198,7 +199,7 @@ class _Header extends StatelessWidget {
                 style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
               ),
               Text(
-                l10n.lockPrompt,
+                requiredLabel(l10n.lockPrompt),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
               ),

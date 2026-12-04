@@ -1074,6 +1074,7 @@
   "@unitMgDl": {
     "description": "Blood sugar unit."
   },
+  "sugarSourceLabel": "Blood sugar source",
   "sugarSourceGlucometer": "Glucometer",
   "@sugarSourceGlucometer": {
     "description": "Blood sugar measured with a glucometer."
