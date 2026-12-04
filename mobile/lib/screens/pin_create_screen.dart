@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../app_services.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_motion.dart';
+import '../widgets/form_fields.dart';
 import '../widgets/app_cards.dart';
 import '../widgets/curved_header.dart';
 import '../widgets/pin_pad.dart';
@@ -136,7 +137,7 @@ class _PinCreateScreenState extends State<PinCreateScreen> {
                   EnterTransition(
                     key: ValueKey(('instruction', _step)),
                     duration: _stepChanged ? AppMotion.medium : Duration.zero,
-                    child: Text(stepText, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
+                    child: Text(requiredLabel(stepText), textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
                   ),
                   const SizedBox(height: 12),
                   if (_error != null) ...[NoticeCard(text: _error!, tone: NoticeTone.problem), const SizedBox(height: 12)],

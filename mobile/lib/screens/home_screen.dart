@@ -174,16 +174,26 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () => _open(AppRoutes.screen(SettingsScreen(services: _services))),
               ),
             ],
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text(l10n.homeGreeting, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9))),
-                Text(
-                  user.fullName,
-                  style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.homeGreeting, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9))),
+                      Text(
+                        user.fullName,
+                        style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                      ),
+                      if (place.isNotEmpty)
+                        Text(place, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9))),
+                    ],
+                  ),
                 ),
-                if (place.isNotEmpty)
-                  Text(place, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9))),
+                const SizedBox(width: 8),
+                const ExcludeSemantics(
+                  child: Icon(Icons.health_and_safety, size: 56, color: Color(0x14FFFFFF)),
+                ),
               ],
             ),
           ),

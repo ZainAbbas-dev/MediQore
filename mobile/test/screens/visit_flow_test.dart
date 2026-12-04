@@ -108,7 +108,7 @@ void main() {
   Future<void> answerDangerSigns(WidgetTester tester, {Set<String> yes = const {}}) async {
     for (final sign in dangerSigns) {
       final (label, _) = dangerSignLabel(ur, sign);
-      final card = find.ancestor(of: find.text(label), matching: find.byType(Card)).first;
+      final card = find.ancestor(of: find.text('$label *'), matching: find.byType(Card)).first;
       final button = find.descendant(of: card, matching: find.text(yes.contains(sign) ? ur.answerYes : ur.answerNo));
       await tester.ensureVisible(button);
       await tester.tap(button);
@@ -249,6 +249,12 @@ void main() {
   testWidgets('step 1 refuses missing and impossible values with the reason, and does not move on', (tester) async {
     await openVisitForm(tester);
 
+    for (final label in [ur.fieldSystolicBp, ur.fieldDiastolicBp, ur.fieldWeight, ur.fieldTemperature, ur.fieldPulse]) {
+      expect(find.text('$label *'), findsOneWidget);
+    }
+    expect(find.text(ur.fieldBloodSugar), findsOneWidget);
+    expect(find.text('${ur.fieldBloodSugar} *'), findsNothing);
+
     await next(tester, ur.visitNextSigns);
     expect(find.text(ur.regErrorRequired), findsNWidgets(5), reason: 'every vital, pulse included, but blood sugar');
 
@@ -276,7 +282,7 @@ void main() {
     expect(find.text(ur.dangerUnanswered), findsNWidgets(6));
     expect(await savedVisits(tester), isEmpty);
 
-    final card = find.ancestor(of: find.text(ur.dangerConvulsions), matching: find.byType(Card)).first;
+    final card = find.ancestor(of: find.text('${ur.dangerConvulsions} *'), matching: find.byType(Card)).first;
     await tester.tap(find.descendant(of: card, matching: find.text(ur.answerYes)));
     await tester.pumpAndSettle();
     expect(tester.widget<Card>(card).color, AppColors.statusProblemBackground);
@@ -327,6 +333,27 @@ void main() {
     expect((await savedVisits(tester)).single.systolicBpMmhg, 255);
   });
 
+  testWidgets('a saved visit changes to Sent on the open patient file after sync', (tester) async {
+    await openVisitForm(tester);
+    await recordNormalVisit(tester);
+    final file = find.byType(PatientFileScreen);
+    Finder status(String label) => find.descendant(of: file, matching: find.text(label));
+    expect(find.text('118/76 ${ur.unitMmHg}'), findsOneWidget);
+    expect(status(ur.syncWaiting), findsWidgets);
+
+    await tester.runAsync(services.autoSync.run);
+    await settle(tester);
+    expect(status(ur.syncWaiting), findsWidgets, reason: 'the server is offline');
+
+    server.offline = false;
+    final outcome = (await tester.runAsync(services.autoSync.run))!;
+    expect(outcome.report?.pushed, greaterThan(0));
+    await settle(tester);
+    expect(file, findsOneWidget);
+    expect(status(ur.syncSent), findsNWidgets(2), reason: 'the patient and the visit were both sent');
+    expect(status(ur.syncWaiting), findsNothing);
+  });
+
   testWidgets('a visit the server holds for the supervisor says so in the file (M3 FE-2)', (tester) async {
     await openVisitForm(tester);
     await recordNormalVisit(tester);
@@ -335,11 +362,9 @@ void main() {
       ..offline = false
       ..holdIds.add(visit.id);
 
-    final report = (await tester.runAsync(services.session.sync))!;
-    expect(report.held, 1);
-    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    final outcome = (await tester.runAsync(services.autoSync.run))!;
+    expect(outcome.report?.held, 1);
     await settle(tester);
-    await tapAndWait(tester, find.text('Synthetic Woman'));
 
     expect(find.text(ur.syncHeld), findsOneWidget);
   });

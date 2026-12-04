@@ -53,23 +53,45 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
   List<VisitSummary> _visits = const [];
   String? _selectedPregnancyId;
   ClinicalRules? _rules;
+  int _loadRevision = 0;
 
   @override
   void initState() {
     super.initState();
+    widget.services.autoSync.addListener(_onSync);
     _load();
   }
 
+  @override
+  void dispose() {
+    widget.services.autoSync.removeListener(_onSync);
+    super.dispose();
+  }
+
+  // Like Home, reread the database after a foreground sync finishes.
+  void _onSync() => _load();
+
   Future<void> _load() async {
-    _rules ??= widget.services.clinicalRules ?? await ClinicalRules.load();
-    final file = await widget.services.patients.file(widget.womanId);
-    final pregnancy = _viewedPregnancy(file);
-    final visits = pregnancy == null ? const <VisitSummary>[] : await widget.services.visits.forPregnancy(pregnancy.id);
-    if (mounted) {
+    final data = widget.services.session.data;
+    if (data == null) return;
+    final revision = ++_loadRevision;
+    bool isCurrent() => mounted && revision == _loadRevision && identical(widget.services.session.data, data);
+
+    try {
+      _rules ??= widget.services.clinicalRules ?? await ClinicalRules.load();
+      if (!isCurrent()) return;
+      final file = await data.patients.file(widget.womanId);
+      if (!isCurrent()) return;
+      final pregnancy = _viewedPregnancy(file);
+      final visits = pregnancy == null ? const <VisitSummary>[] : await data.visits.forPregnancy(pregnancy.id);
+      if (!isCurrent()) return;
       setState(() {
         _file = file;
         _visits = visits;
       });
+    } catch (_) {
+      // Lock or sign-out can close the database during an asynchronous read.
+      if (isCurrent()) rethrow;
     }
   }
 
@@ -100,7 +122,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     );
     if (saved == null || !mounted) return;
     await _load();
-    messenger.showSnackBar(SnackBar(content: Text(l10n.visitSaved)));
+    if (mounted) messenger.showSnackBar(SnackBar(content: Text(l10n.visitSaved)));
   }
 
   Future<void> _newPregnancy(PatientFile file) async {

@@ -9,16 +9,20 @@ import '../theme/app_theme.dart';
 /// rather than floating inside it, so tall Nastaliq text is never clipped.
 /// The app has no audio guidance (LI-6): it relies on written labels.
 
+/// Marks a field whose value the form requires for submission.
+String requiredLabel(String label) => '$label *';
+
 class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.text);
+  const _FieldLabel(this.text, {this.isRequired = false});
 
   final String text;
+  final bool isRequired;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+      child: Text(isRequired ? requiredLabel(text) : text, style: Theme.of(context).textTheme.titleMedium),
     );
   }
 }
@@ -38,10 +42,12 @@ class AppTextField extends StatefulWidget {
     this.maxLength,
     this.icon,
     this.code = false,
+    this.isRequired = false,
   });
 
   /// Shown above the field; null when the card's heading already says it.
   final String? label;
+  final bool isRequired;
   final TextEditingController? controller;
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onChanged;
@@ -76,7 +82,7 @@ class _AppTextFieldState extends State<AppTextField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.label != null) _FieldLabel(widget.label!),
+        if (widget.label != null) _FieldLabel(widget.label!, isRequired: widget.isRequired),
         TextFormField(
           controller: widget.controller,
           validator: widget.validator,
@@ -218,6 +224,7 @@ class _VitalFieldState extends State<VitalField> {
       child: Text(widget.unit, style: theme.textTheme.titleMedium?.copyWith(color: muted)),
     );
     const none = InputBorder.none;
+    final isRequired = widget.validator != null && !widget.optional;
     final field = Directionality(
       textDirection: TextDirection.ltr,
       child: TextFormField(
@@ -248,7 +255,7 @@ class _VitalFieldState extends State<VitalField> {
       ),
     );
     if (!widget.card) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_FieldLabel(widget.label), field]);
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_FieldLabel(widget.label, isRequired: isRequired), field]);
     }
     final focused = _focus.hasFocus;
     final flagged = _hasError ? null : widget.flag?.call(widget.controller?.text.trim() ?? '');
@@ -287,7 +294,7 @@ class _VitalFieldState extends State<VitalField> {
                 runSpacing: 6,
                 children: [
                   Text(
-                    widget.label,
+                    isRequired ? requiredLabel(widget.label) : widget.label,
                     style: theme.textTheme.bodyMedium?.copyWith(color: muted, fontWeight: FontWeight.w600),
                   ),
                   ?widget.headerTrailing,
@@ -333,12 +340,13 @@ class _KeepIfMatches extends TextInputFormatter {
 /// A whole number without a unit, for example an age or a count of previous
 /// pregnancies. Digits only, always left to right.
 class NumberField extends StatelessWidget {
-  const NumberField({super.key, required this.label, this.controller, this.validator, this.maxDigits = 2, this.icon});
+  const NumberField({super.key, required this.label, this.controller, this.validator, this.maxDigits = 2, this.icon, this.isRequired = false});
 
   final String label;
   final TextEditingController? controller;
   final FormFieldValidator<String>? validator;
   final int maxDigits;
+  final bool isRequired;
 
   /// At the start of the field in the screen's direction, like [AppTextField].
   final IconData? icon;
@@ -352,7 +360,7 @@ class NumberField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _FieldLabel(label),
+        _FieldLabel(label, isRequired: isRequired),
         Directionality(
           textDirection: TextDirection.ltr,
           child: TextFormField(
@@ -410,9 +418,11 @@ class DropdownField<T> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.validator,
+    this.isRequired = false,
   });
 
   final String label;
+  final bool isRequired;
   final List<DropdownOption<T>> options;
   final T? value;
   final ValueChanged<T?> onChanged;
@@ -423,7 +433,7 @@ class DropdownField<T> extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _FieldLabel(label),
+        _FieldLabel(label, isRequired: isRequired),
         DropdownButtonFormField<T>(
           initialValue: value,
           isExpanded: true,

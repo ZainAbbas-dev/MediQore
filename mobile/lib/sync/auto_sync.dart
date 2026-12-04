@@ -94,7 +94,7 @@ class AutoSync extends ChangeNotifier {
   AppLifecycleListener? _lifecycle;
   bool? _hadNetwork;
 
-  /// Whether the last attempt reached the server; null before the first one.
+  /// Whether the server was reached and the transport is available.
   bool? get online => _online;
   bool? _online;
 
@@ -111,11 +111,11 @@ class AutoSync extends ChangeNotifier {
     try {
       await _gate?.waitForBackground();
       outcome = SyncOutcome.done(await _session.sync());
-      _online = true;
+      _online = _hadNetwork != false;
     } on NeedsOnlineSignIn {
       outcome = const SyncOutcome.problem(SyncProblem.needsSignIn);
     } on ApiException catch (error) {
-      _online = true;
+      _online = _hadNetwork != false;
       outcome = SyncOutcome.problem(SyncProblem.failed, error.code);
     } on Object catch (error) {
       if (!isNetworkError(error)) rethrow;
@@ -156,6 +156,10 @@ class AutoSync extends ChangeNotifier {
   void _onNetworkChanged(bool hasNetwork) {
     final cameBack = hasNetwork && _hadNetwork == false;
     _hadNetwork = hasNetwork;
+    if (!hasNetwork && _online != false) {
+      _online = false;
+      notifyListeners();
+    }
     if (!cameBack) return;
     if (_started) {
       _soon?.cancel();
