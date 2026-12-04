@@ -226,7 +226,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getRect(fullPhoto).width, closeTo(initialWidth, 2));
       await tester.pump(const Duration(seconds: 9));
-      await tester.pageBack();
+      final backTooltip = MaterialLocalizations.of(tester.element(viewer)).backButtonTooltip;
+      await tester.tap(find.byTooltip(backTooltip));
       await tester.pumpAndSettle();
       expect(photo(3).hitTestable(), findsOneWidget);
       expect(find.byTooltip(l10n.fieldPhotosPlay), findsOneWidget);
