@@ -216,6 +216,8 @@ it('writes numeric workbook cells and all health sections', async () => {
     'Maternal health', 'High-risk cases', 'LHW activity', 'Polio progress', 'Immunisation', 'Nutrition',
   ]);
   expect(workbook.getWorksheet('Maternal health').getColumn(2).values).toContain(4);
+  expect(workbook.getWorksheet('Maternal health').getCell('A1').font.color.argb).toBe('FF723D67');
+  expect(workbook.getWorksheet('Maternal health').getCell('A5').fill.fgColor.argb).toBe('FF723D67');
 });
 
 const chromeTest = process.env.CHROME_PATH ? it : it.skip;

@@ -95,14 +95,14 @@ async function excel(report) {
   workbook.creator = 'MediQore';
   for (const section of sections(report)) {
     const sheet = workbook.addWorksheet(section.name, { views: [{ state: 'frozen', ySplit: 5 }] });
-    sheet.addRow([`MediQore | ${reportTitle(report)}`]).font = { bold: true, size: 15, color: { argb: 'FF124D47' } };
+    sheet.addRow([`MediQore | ${reportTitle(report)}`]).font = { bold: true, size: 15, color: { argb: 'FF723D67' } };
     sheet.addRow([scopeText(report.area)]);
     sheet.addRow([`${report.periodStart} to ${report.periodEnd} (Pakistan time)`]);
     sheet.addRow([section.description]);
     for (const { headers, rows } of section.tables) {
       const header = sheet.addRow(headers);
       header.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-      header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF12675E' } };
+      header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF723D67' } };
       for (const row of rows) sheet.addRow(row.map((value) => value ?? null));
       if (rows.length === 0) sheet.addRow(['No records']);
       sheet.addRow([]);
@@ -142,21 +142,21 @@ function reportHtml(report, fontUrl) {
     @font-face { font-family: 'Jameel Noori Nastaleeq'; src: url('${fontUrl}') format('truetype'); }
     @page { size: A4; margin: 15mm; }
     * { box-sizing: border-box; }
-    body { margin: 0; color: #142f2c; font: 10pt Arial, 'Jameel Noori Nastaleeq', sans-serif; }
-    header { padding: 16px 18px; background: #e8f3ef; border-top: 4px solid #11645b; }
-    .brand { color: #12675e; font-weight: bold; }
+    body { margin: 0; color: #30282f; font: 10pt Arial, 'Jameel Noori Nastaleeq', sans-serif; }
+    header { padding: 16px 18px; background: #f4e4ee; border-top: 4px solid #723d67; }
+    .brand { color: #723d67; font-weight: bold; }
     h1 { font-size: 23pt; margin: 5px 0 10px; }
     h2 { font-size: 14pt; margin: 19px 0 5px; break-after: avoid; }
     p { margin: 4px 0; }
-    .context { color: #4a605d; }
+    .context { color: #645360; }
     .urdu { font-family: 'Jameel Noori Nastaleeq', serif; line-height: 1.95; }
     bdi { unicode-bidi: isolate; }
     .urdu bdi { display: inline; font-family: Arial, 'Jameel Noori Nastaleeq', sans-serif; }
     .urdu h2 { font-size: 20pt; margin: 10px 0 2px; font-weight: normal; }
     table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; }
     thead { display: table-header-group; }
-    th, td { padding: 5px 7px; text-align: start; border-bottom: 1px solid #dce7e4; overflow-wrap: anywhere; }
-    th { color: #124d47; background: #e8f3ef; }
+    th, td { padding: 5px 7px; text-align: start; border-bottom: 1px solid #eae0e6; overflow-wrap: anywhere; }
+    th { color: #53294a; background: #f4e4ee; }
     tr { break-inside: avoid; }
     .urdu table { font-size: 13pt; }
     .urdu th, .urdu td { padding-block: 0; }

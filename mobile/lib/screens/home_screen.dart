@@ -19,6 +19,7 @@ import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_cards.dart';
 import '../widgets/curved_header.dart';
+import '../widgets/field_photo_gallery.dart';
 import '../widgets/large_button.dart';
 import 'patient_file_screen.dart';
 import 'patient_list_screen.dart';
@@ -265,6 +266,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 20),
+                  SectionHeading(l10n.homeFieldPhotos),
+                  const FieldPhotoGallery(),
                   const SizedBox(height: 20),
                   SectionHeading(l10n.homeRecentVisits),
                   if (_recent.isEmpty)
