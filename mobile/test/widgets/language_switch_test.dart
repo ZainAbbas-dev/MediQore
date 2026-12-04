@@ -39,17 +39,17 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('shows an anchored menu, applies the selection immediately and saves it', (tester) async {
+  testWidgets('anchors to the selected language in either direction and saves the choice', (tester) async {
     smallPhone(tester);
     await pumpRow(tester);
 
     final dropdown = find.byType(LanguageDropdown);
     final trigger = find.descendant(of: dropdown, matching: find.byType(TextButton));
-    Finder option(String label) => find.widgetWithText(MenuItemButton, label);
+    Finder option(String label) => find.widgetWithText(PopupMenuItem<Locale>, label);
 
     void checkCurrent(Locale locale, String label) {
       expect(find.descendant(of: trigger, matching: find.text(label)), findsOneWidget);
-      expect(find.byType(MenuItemButton), findsNothing);
+      expect(find.byType(PopupMenuItem<Locale>), findsNothing);
       expect(
         Directionality.of(tester.element(dropdown)),
         locale == AppSettings.urdu ? TextDirection.rtl : TextDirection.ltr,
@@ -60,13 +60,22 @@ void main() {
     }
 
     Future<void> openMenu(String current) async {
-      final triggerBottom = tester.getBottomLeft(trigger).dy;
+      final row = tester.getRect(trigger);
+      final selector = tester.getRect(find.byType(PopupMenuButton<Locale>));
       await tester.tap(trigger);
       await tester.pumpAndSettle();
       expect(option('English'), findsOneWidget);
       expect(option('اردو'), findsOneWidget);
       expect(find.descendant(of: option(current), matching: find.byIcon(Icons.check)), findsOneWidget);
-      expect(tester.getTopLeft(option('English')).dy, greaterThanOrEqualTo(triggerBottom));
+      final menu = tester.getRect(option('English'));
+      expect(menu.top, greaterThanOrEqualTo(selector.bottom));
+      if (current == 'English') {
+        expect(menu.center.dx, greaterThan(row.center.dx));
+        expect(menu.right, closeTo(selector.right, 1));
+      } else {
+        expect(menu.center.dx, lessThan(row.center.dx));
+        expect(menu.left, closeTo(selector.left, 1));
+      }
     }
 
     checkCurrent(AppSettings.urdu, 'اردو');

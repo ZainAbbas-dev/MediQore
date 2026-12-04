@@ -47,7 +47,6 @@ flutter:
   assets:
     - assets/clinical/
     - assets/branding/activation-newborn.webp
-    - assets/fonts/PlusJakartaSans-OFL.txt
 
   # Jameel Noori Nastaleeq (scope Tools table: bundled Urdu font), used by
   # AppTheme for all text. See assets/fonts/README.md.
@@ -55,10 +54,6 @@ flutter:
     - family: JameelNooriNastaleeq
       fonts:
         - asset: assets/fonts/JameelNooriNastaleeq.ttf
-    - family: Plus Jakarta Sans
-      fonts:
-        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
-          weight: 700
 
 # M3 FE-2, decision 0006: package:sqlite3 bundles SQLite3 Multiple Ciphers instead
 # of plain SQLite, so the local database is encrypted (AES-256, SQLCipher format).

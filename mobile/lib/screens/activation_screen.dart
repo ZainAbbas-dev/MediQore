@@ -243,8 +243,8 @@ class _Header extends StatelessWidget {
                 l10n.appTitle,
                 style: theme.textTheme.headlineMedium?.copyWith(
                   color: AppColors.primary,
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontWeight: FontWeight.w700,
+                  fontSize: (theme.textTheme.headlineMedium?.fontSize ?? 28) + 4,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               Text(
@@ -271,7 +271,7 @@ class _ActivationPhoto extends StatelessWidget {
       blendMode: BlendMode.dstIn,
       shaderCallback: (bounds) => const LinearGradient(
         colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
-        stops: [0, 0.02, 0.98, 1],
+        stops: [0, 0.04, 0.96, 1],
       ).createShader(bounds),
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
@@ -279,7 +279,7 @@ class _ActivationPhoto extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
-          stops: [0, 0.03, 0.95, 1],
+          stops: [0, 0.06, 0.91, 1],
         ).createShader(bounds),
         child: Image.asset(
           'assets/branding/activation-newborn.webp',
