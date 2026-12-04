@@ -158,6 +158,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (user == null) return const SizedBox.shrink(); // locked; the app shows the lock screen
     const gap = SizedBox(height: 12);
     final place = [?user.areaName, ?user.lhwCode].join(' · ');
+    final isUrdu = _services.settings.isUrdu;
+    final greetingStyle = theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9));
 
     return Scaffold(
       body: ListView(
@@ -165,6 +167,14 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           CurvedHeader(
             title: l10n.appTitle,
+            titleFontSize: isUrdu ? 25 : 24,
+            titleRowDirection: TextDirection.ltr,
+            titleLeading: const CircleAvatar(
+              radius: 16,
+              backgroundColor: Colors.white,
+              foregroundColor: AppColors.primary,
+              child: Icon(Icons.health_and_safety, size: 20),
+            ),
             showBack: false,
             overlap: 44,
             actions: [
@@ -174,26 +184,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () => _open(AppRoutes.screen(SettingsScreen(services: _services))),
               ),
             ],
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.homeGreeting, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9))),
-                      Text(
-                        user.fullName,
-                        style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
-                      ),
-                      if (place.isNotEmpty)
-                        Text(place, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9))),
-                    ],
+                Text(l10n.homeGreeting, style: greetingStyle),
+                Text(
+                  user.fullName,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: Colors.white,
+                    fontSize: isUrdu ? 22.4 : 20.0,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(width: 8),
-                const ExcludeSemantics(
-                  child: Icon(Icons.health_and_safety, size: 56, color: Color(0x14FFFFFF)),
-                ),
+                if (place.isNotEmpty) Text(place, style: greetingStyle),
               ],
             ),
           ),

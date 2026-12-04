@@ -14,6 +14,9 @@ class CurvedHeader extends StatelessWidget {
   const CurvedHeader({
     super.key,
     required this.title,
+    this.titleLeading,
+    this.titleFontSize,
+    this.titleRowDirection,
     this.subtitle,
     this.actions = const [],
     this.child,
@@ -23,6 +26,12 @@ class CurvedHeader extends StatelessWidget {
   });
 
   final String title;
+  final Widget? titleLeading;
+  final double? titleFontSize;
+
+  /// An optional direction for the top row. Content below follows the locale.
+  final TextDirection? titleRowDirection;
+
   final String? subtitle;
   final List<Widget> actions;
 
@@ -60,6 +69,7 @@ class CurvedHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
+                  textDirection: titleRowDirection,
                   children: [
                     if (canPop) ...[
                       HeaderIconButton(
@@ -72,13 +82,19 @@ class CurvedHeader extends StatelessWidget {
                       const SizedBox(width: 8),
                     ] else
                       const SizedBox(width: 8),
+                    if (titleLeading != null) ...[titleLeading!, const SizedBox(width: 8)],
                     Expanded(
                       child: Column(
+                        textDirection: titleRowDirection,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             title,
-                            style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontSize: titleFontSize,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           if (subtitleText != null)
                             Text(

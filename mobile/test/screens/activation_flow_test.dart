@@ -150,6 +150,29 @@ void main() {
       await activateApp(services, server);
     });
 
+    testWidgets('Home keeps its logo beside the wordmark and uses the requested sizes in both languages', (tester) async {
+      await pumpApp(tester);
+      final home = find.byType(HomeScreen);
+      final logo = find.descendant(of: home, matching: find.byIcon(Icons.health_and_safety));
+      final wordmark = find.descendant(of: home, matching: find.text('MediQore'));
+      final workerName = find.descendant(of: home, matching: find.text('Demo LHW'));
+      final settings = find.descendant(of: home, matching: find.byIcon(Icons.settings));
+
+      void checkHeader({required double titleSize, required double nameSize, required TextDirection direction}) {
+        expect(tester.widget<Text>(wordmark).style?.fontSize, titleSize);
+        expect(tester.widget<Text>(workerName).style?.fontSize, nameSize);
+        expect(Directionality.of(tester.element(workerName)), direction);
+        expect(tester.getCenter(logo).dx, lessThan(tester.getCenter(wordmark).dx));
+        expect(tester.getCenter(logo).dy, closeTo(tester.getCenter(wordmark).dy, 1));
+        expect(tester.getCenter(wordmark).dx, lessThan(tester.getCenter(settings).dx));
+      }
+
+      checkHeader(titleSize: 25, nameSize: 22.4, direction: TextDirection.rtl);
+      await services.settings.setLocale(AppSettings.english);
+      await tester.pumpAndSettle();
+      checkHeader(titleSize: 24, nameSize: 20, direction: TextDirection.ltr);
+    });
+
     testWidgets('the lock screen opens the app with the PIN, offline', (tester) async {
       await pumpApp(tester);
       await lockApp(tester);
