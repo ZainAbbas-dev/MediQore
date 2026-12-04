@@ -69,10 +69,10 @@ React portal for Module 10: dashboard, map, alerts, reports and admin panel. Fol
   - `Dialog.jsx`: the modal dialog of the admin pages.
   - `AreaChecklist.jsx`: picks several areas, with a search box.
 - `src/format.js`: times as "Today 10:31", "Yesterday 17:40", "4 days ago" or "6 Oct" (`formatWhen`), and `isStale` for the dashboard.
-- `src/styles.css`: the final design (Clinical Teal, `docs/design/phase1-screens.md`): tokens on `:root`, the teal sidebar with the active link in light teal, page headers with a subtitle and controls (`.page-header`, `.page-subtitle`, `.header-controls`, `.field`), white rounded panels (`.panel`; `.table-scroll` is one too), cards (`.card.attention` in amber), pill buttons and badges. Below 820 px the sidebar becomes a top bar with a scrolling row of links; the page never scrolls sideways (tables scroll inside their panel).
+- `src/styles.css`: brand tokens on `:root` match the mobile app. Deep Plum is used in the sidebar and primary controls, Soft Rose marks the active link, Warm Ivory sits behind the white rounded panels, and Dark Charcoal is used for text. Risk and activity states use their own colours. Below 820 px the sidebar becomes a top bar with a scrolling row of links, and tables scroll inside their panels.
 - `src/runtime-config.js`: the API base URL from `import.meta.env`. Jest swaps it for `tests/runtime-config-stub.js`.
 - Installable web app (P0-5, M10 FE-1):
-  - `public/manifest.webmanifest` and `public/icons/` (192 px, 512 px, maskable 512 px, Apple touch icon, SVG favicon; Clinical Teal `#00695C`). `index.html` links them.
+  - `public/manifest.webmanifest` and `public/icons/` (192 px, 512 px, maskable 512 px, Apple touch icon and SVG favicon) use Deep Plum `#723D67` and Warm Ivory `#FFFBF8`. `index.html` links them.
   - `public/sw.js`: the service worker. It shows a push message (JSON `{ title, body, url, tag }`) as a notification that stays until tapped, and a tap opens or focuses the portal on `url`. Web push subscription through Firebase Cloud Messaging for web is added in Phase 2 (M10 update, M5 FE-2).
   - The service worker has **no fetch handler and caches nothing**: the portal shows patient data, which must never sit in browser storage.
   - `src/pwa/register-service-worker.js` registers it from `main.jsx`, in production builds only.
