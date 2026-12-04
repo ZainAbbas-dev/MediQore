@@ -94,7 +94,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Card(clipBehavior: Clip.antiAlias, child: LanguageSettingTile(settings: services.settings)),
+                  Card(clipBehavior: Clip.antiAlias, child: LanguageDropdown(settings: services.settings)),
                   gap,
                   SectionHeading(l10n.settingsAccountSection),
                   Card(

@@ -5,9 +5,9 @@ import '../settings/app_settings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// Both languages are visible and take effect as soon as they are selected.
-class LanguageToggle extends StatelessWidget {
-  const LanguageToggle({super.key, required this.settings});
+/// Shows the current language in one row and opens an anchored language menu.
+class LanguageDropdown extends StatelessWidget {
+  const LanguageDropdown({super.key, required this.settings});
 
   final AppSettings settings;
 
@@ -16,44 +16,57 @@ class LanguageToggle extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return ListenableBuilder(
       listenable: settings,
-      builder: (context, _) => Semantics(
-        label: l10n.languageLabel,
-        container: true,
-        child: Directionality(
-          // Keep each option in the same physical position after switching.
-          textDirection: TextDirection.ltr,
-          child: SegmentedButton<Locale>(
-            expandedInsets: EdgeInsets.zero,
-            style: SegmentedButton.styleFrom(
-              minimumSize: const Size(0, 48),
-              visualDensity: VisualDensity.standard,
-              backgroundColor: AppColors.surface,
-              foregroundColor: AppColors.text,
-              selectedBackgroundColor: AppColors.primaryLight,
-              selectedForegroundColor: AppColors.primaryDark,
-              side: const BorderSide(color: AppColors.fieldBorder),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      builder: (context, _) => MenuAnchor(
+        consumeOutsideTap: true,
+        alignmentOffset: const Offset(0, 4),
+        style: const MenuStyle(
+          alignment: AlignmentDirectional.bottomEnd,
+          backgroundColor: WidgetStatePropertyAll(AppColors.surface),
+          surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
+          minimumSize: WidgetStatePropertyAll(Size(152, 0)),
+          padding: WidgetStatePropertyAll(EdgeInsets.all(4)),
+        ),
+        menuChildren: [
+          for (final locale in const [AppSettings.english, AppSettings.urdu])
+            MenuItemButton(
+              onPressed: () => settings.setLocale(locale),
+              style: MenuItemButton.styleFrom(
+                minimumSize: const Size(0, 48),
+                backgroundColor: settings.locale == locale ? AppColors.primaryLight : null,
+                foregroundColor: settings.locale == locale ? AppColors.primaryDark : AppColors.text,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              trailingIcon: settings.locale == locale ? const Icon(Icons.check, size: 20) : null,
+              child: Semantics(
+                selected: settings.locale == locale,
+                child: _LanguageName(locale: locale),
+              ),
             ),
-            segments: [
-              ButtonSegment(
-                value: AppSettings.english,
-                label: Text(l10n.languageNameEnglish, style: const TextStyle(fontFamily: AppTheme.latinFontFamily)),
+        ],
+        builder: (context, controller, _) => TextButton(
+          onPressed: () {
+            if (controller.isOpen) {
+              controller.close();
+            } else {
+              controller.open();
+            }
+          },
+          style: TextButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            foregroundColor: AppColors.text,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          child: Row(
+            children: [
+              Expanded(child: Text(l10n.languageLabel)),
+              const SizedBox(width: 12),
+              Flexible(
+                child: _LanguageName(locale: settings.locale),
               ),
-              ButtonSegment(
-                value: AppSettings.urdu,
-                label: Text(
-                  l10n.languageNameUrdu,
-                  textDirection: TextDirection.rtl,
-                  style: const TextStyle(
-                    fontFamily: AppTheme.urduFontFamily,
-                    fontSize: 20,
-                    height: AppTheme.urduLineHeight,
-                  ),
-                ),
-              ),
+              const SizedBox(width: 8),
+              Icon(controller.isOpen ? Icons.expand_less : Icons.expand_more, color: AppColors.primary, size: 20),
             ],
-            selected: {settings.locale},
-            onSelectionChanged: (selection) => settings.setLocale(selection.single),
           ),
         ),
       ),
@@ -61,23 +74,30 @@ class LanguageToggle extends StatelessWidget {
   }
 }
 
-class LanguageSettingTile extends StatelessWidget {
-  const LanguageSettingTile({super.key, required this.settings});
+/// Each language is shown in its own script in both the row and the menu.
+class _LanguageName extends StatelessWidget {
+  const _LanguageName({required this.locale});
 
-  final AppSettings settings;
+  final Locale locale;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(AppLocalizations.of(context).languageLabel, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          LanguageToggle(settings: settings),
-        ],
-      ),
+    final l10n = AppLocalizations.of(context);
+    if (locale == AppSettings.urdu) {
+      return Text(
+        l10n.languageNameUrdu,
+        textDirection: TextDirection.rtl,
+        style: const TextStyle(
+          fontFamily: AppTheme.urduFontFamily,
+          fontSize: 20,
+          height: AppTheme.urduLineHeight,
+        ),
+      );
+    }
+    return Text(
+      l10n.languageNameEnglish,
+      textDirection: TextDirection.ltr,
+      style: const TextStyle(fontFamily: AppTheme.latinFontFamily),
     );
   }
 }

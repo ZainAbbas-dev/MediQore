@@ -228,7 +228,7 @@ class _Header extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 28 + overlap),
           child: Column(
             children: [
-              LanguageToggle(settings: services.settings),
+              LanguageDropdown(settings: services.settings),
               const SizedBox(height: 8),
               GestureDetector(
                 onLongPress: onLongPressLogo,
