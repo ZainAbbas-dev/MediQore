@@ -68,7 +68,7 @@ void main() {
 
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
-    expect(find.text('LHW ID'), findsOneWidget);
+    expect(find.text('LHW ID *'), findsOneWidget);
     expect(Directionality.of(tester.element(find.byType(ActivationScreen))), TextDirection.ltr);
     expect(
       Theme.of(tester.element(find.byType(ActivationScreen))).textTheme.bodyLarge?.fontFamily,
@@ -80,7 +80,7 @@ void main() {
 
     await tester.tap(find.text('اردو'));
     await tester.pumpAndSettle();
-    expect(find.text('ایل ایچ ڈبلیو آئی ڈی'), findsOneWidget);
+    expect(find.text('ایل ایچ ڈبلیو آئی ڈی *'), findsOneWidget);
     expect(Directionality.of(tester.element(find.byType(ActivationScreen))), TextDirection.rtl);
     expect(AppSettings(store: store).locale, AppSettings.urdu);
   });
