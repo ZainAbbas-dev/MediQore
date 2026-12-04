@@ -1391,6 +1391,42 @@
   "@homeTodayTasks": {
     "description": "Heading of the task cards."
   },
+  "homeFieldPhotos": "Photos from the field",
+  "@homeFieldPhotos": {
+    "description": "Title of the image carousel below Today’s work."
+  },
+  "fieldPhotosPlay": "Play photo rotation",
+  "@fieldPhotosPlay": {
+    "description": "Tooltip to start rotating the field photos."
+  },
+  "fieldPhotosPause": "Pause photo rotation",
+  "@fieldPhotosPause": {
+    "description": "Tooltip to pause automatic photo rotation."
+  },
+  "fieldPhotoIllustration": "AI-generated illustration",
+  "@fieldPhotoIllustration": {
+    "description": "Provenance caption in the fullscreen field photo viewer."
+  },
+  "fieldPhotoRegistration": "Household registration",
+  "@fieldPhotoRegistration": {
+    "description": "Caption for the first field photo."
+  },
+  "fieldPhotoBloodPressure": "Blood pressure check",
+  "@fieldPhotoBloodPressure": {
+    "description": "Caption for the second field photo."
+  },
+  "fieldPhotoNewborn": "Newborn follow-up",
+  "@fieldPhotoNewborn": {
+    "description": "Caption for the third field photo."
+  },
+  "fieldPhotoPolio": "Polio campaign",
+  "@fieldPhotoPolio": {
+    "description": "Caption for the fourth field photo."
+  },
+  "fieldPhotoSupervisor": "Calling the supervisor",
+  "@fieldPhotoSupervisor": {
+    "description": "Caption for the fifth field photo."
+  },
   "homeRecentVisits": "Recent visits",
   "@homeRecentVisits": {
     "description": "Heading of the recent visits."
