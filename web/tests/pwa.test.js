@@ -48,7 +48,8 @@ describe('web app manifest', () => {
 
   test('has what browsers need to offer installation', () => {
     expect(manifest).toMatchObject({ name: 'MediQore Portal', short_name: 'MediQore', start_url: '/', scope: '/', display: 'standalone' });
-    expect(manifest.theme_color).toBe('#00695C');
+    expect(manifest.theme_color).toBe('#723D67');
+    expect(manifest.background_color).toBe('#FFFBF8');
   });
 
   test('lists 192 px, 512 px and maskable icons that exist with those sizes', () => {
@@ -66,9 +67,11 @@ describe('web app manifest', () => {
   test('index.html links the manifest, theme colour and icons', () => {
     const html = read('index.html').toString();
     expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" />');
-    expect(html).toContain('<meta name="theme-color" content="#00695C" />');
+    expect(html).toContain(`<meta name="theme-color" content="${manifest.theme_color}" />`);
     expect(html).toContain('href="/icons/apple-touch-icon.png"');
-    expect(fs.existsSync(path.join(root, 'public/icons/icon.svg'))).toBe(true);
+    const svg = read('public/icons/icon.svg').toString();
+    expect(svg).toContain(`fill="${manifest.theme_color}"`);
+    expect(svg).toContain(`fill="${manifest.background_color}"`);
   });
 });
 
