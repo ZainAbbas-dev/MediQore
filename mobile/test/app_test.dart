@@ -27,6 +27,7 @@ import 'package:mediqore/screens/widget_kit_screen.dart';
 import 'package:mediqore/settings/app_settings.dart';
 import 'package:mediqore/theme/app_theme.dart';
 import 'package:mediqore/widgets/app_cards.dart';
+import 'package:mediqore/widgets/language_switch.dart';
 
 import 'helpers.dart';
 import 'support/fake_sync_server.dart';
@@ -66,7 +67,10 @@ void main() {
     await tester.pumpWidget(MediQoreApp(services: services));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('English'));
+    final languageDropdown = find.byType(LanguageDropdown);
+    await tester.tap(languageDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MenuItemButton, 'English'));
     await tester.pumpAndSettle();
     expect(find.text('LHW ID *'), findsOneWidget);
     expect(Directionality.of(tester.element(find.byType(ActivationScreen))), TextDirection.ltr);
@@ -78,7 +82,9 @@ void main() {
     // The next app start reads the saved choice.
     expect(AppSettings(store: store).locale, AppSettings.english);
 
-    await tester.tap(find.text('اردو'));
+    await tester.tap(languageDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MenuItemButton, 'اردو'));
     await tester.pumpAndSettle();
     expect(find.text('ایل ایچ ڈبلیو آئی ڈی *'), findsOneWidget);
     expect(Directionality.of(tester.element(find.byType(ActivationScreen))), TextDirection.rtl);
