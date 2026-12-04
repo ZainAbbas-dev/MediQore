@@ -70,7 +70,7 @@ void main() {
     final languageDropdown = find.byType(LanguageDropdown);
     await tester.tap(languageDropdown);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(MenuItemButton, 'English'));
+    await tester.tap(find.widgetWithText(PopupMenuItem<Locale>, 'English'));
     await tester.pumpAndSettle();
     expect(find.text('LHW ID *'), findsOneWidget);
     expect(Directionality.of(tester.element(find.byType(ActivationScreen))), TextDirection.ltr);
@@ -84,7 +84,7 @@ void main() {
 
     await tester.tap(languageDropdown);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(MenuItemButton, 'اردو'));
+    await tester.tap(find.widgetWithText(PopupMenuItem<Locale>, 'اردو'));
     await tester.pumpAndSettle();
     expect(find.text('ایل ایچ ڈبلیو آئی ڈی *'), findsOneWidget);
     expect(Directionality.of(tester.element(find.byType(ActivationScreen))), TextDirection.rtl);
