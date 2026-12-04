@@ -92,6 +92,9 @@ void main() {
     server.addFromAnotherDevice('3f2b6c1a-5d4e-4f7a-9b8c-0d1e2f3a4b5c', 'Dhok Syedan');
     await pumpApp(tester);
     expect(find.text(l10n.activateNote), findsOneWidget);
+    final wordmark = tester.widget<Text>(find.text(l10n.appTitle));
+    expect(wordmark.style?.fontFamily, 'Plus Jakarta Sans');
+    expect(wordmark.style?.fontWeight, FontWeight.w700);
     for (final label in [l10n.loginUsername, l10n.fieldPassword, l10n.activateCodeLabel]) {
       expect(find.text('$label *'), findsOneWidget);
     }

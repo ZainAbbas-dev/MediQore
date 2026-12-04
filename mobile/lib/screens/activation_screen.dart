@@ -241,7 +241,11 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 l10n.appTitle,
-                style: theme.textTheme.headlineMedium?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: AppColors.primary,
+                  fontFamily: 'Plus Jakarta Sans',
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               Text(
                 l10n.appTagline,
