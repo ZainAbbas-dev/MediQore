@@ -1075,6 +1075,9 @@
     "description": "Blood sugar unit."
   },
   "sugarSourceLabel": "Blood sugar source",
+  "@sugarSourceLabel": {
+    "description": "Required source field shown when a blood sugar reading is entered."
+  },
   "sugarSourceGlucometer": "Glucometer",
   "@sugarSourceGlucometer": {
     "description": "Blood sugar measured with a glucometer."
