@@ -119,6 +119,7 @@ jobs:
 
       - name: Test
         if: steps.manifest.outputs.found == 'true'
+        shell: bash
         env:
           CHROME_NO_SANDBOX: "true"
         run: |
