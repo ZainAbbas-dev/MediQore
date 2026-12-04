@@ -92,6 +92,16 @@ void main() {
     server.addFromAnotherDevice('3f2b6c1a-5d4e-4f7a-9b8c-0d1e2f3a4b5c', 'Dhok Syedan');
     await pumpApp(tester);
     expect(find.text(l10n.activateNote), findsOneWidget);
+    for (final label in [l10n.loginUsername, l10n.fieldPassword, l10n.activateCodeLabel]) {
+      expect(find.text('$label *'), findsOneWidget);
+    }
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Image && widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName == 'assets/branding/activation-newborn.webp',
+      ),
+      findsOneWidget,
+    );
 
     await activateOnScreen(tester);
     expect(find.text(l10n.activateCodeInvalid), findsOneWidget, reason: 'no code issued yet');
@@ -99,13 +109,13 @@ void main() {
     server.issueActivationCode();
     await activateOnScreen(tester, code: 'k7qm4r2x');
     expect(find.byType(PinCreateScreen), findsOneWidget);
-    expect(find.text(l10n.pinStepEnter), findsOneWidget);
+    expect(find.text('${l10n.pinStepEnter} *'), findsOneWidget);
 
     await typePin(tester, '246810');
-    expect(find.text(l10n.pinStepRepeat), findsOneWidget);
+    expect(find.text('${l10n.pinStepRepeat} *'), findsOneWidget);
     await typePin(tester, '246811');
     expect(find.text(l10n.pinMismatch), findsOneWidget);
-    expect(find.text(l10n.pinStepEnter), findsOneWidget);
+    expect(find.text('${l10n.pinStepEnter} *'), findsOneWidget);
 
     await typePin(tester, '246810');
     await typePin(tester, '246810');

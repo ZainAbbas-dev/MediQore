@@ -328,9 +328,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
         l10n.regWomanSection,
         <Widget>[
           Text(l10n.regWomanQuestion, style: question),
-          AppTextField(label: l10n.regName, controller: _name, validator: (text) => validateText(text, 200, isRequired: true), icon: Icons.person_outline),
+          AppTextField(label: l10n.regName, isRequired: true, controller: _name, validator: (text) => validateText(text, 200, isRequired: true), icon: Icons.person_outline),
           NumberField(
             label: l10n.regAge,
+            isRequired: true,
             controller: _age,
             icon: Icons.cake_outlined,
             validator: (text) {
@@ -371,7 +372,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             }),
           ),
           if (_basis == EddBasis.month) ...[
-            Text(l10n.regMonthQuestion, style: theme.textTheme.titleMedium),
+            Text(requiredLabel(l10n.regMonthQuestion), style: theme.textTheme.titleMedium),
             _MonthGrid(
               selected: _month,
               onSelected: (month) => setState(() {
@@ -388,7 +389,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               onPressed: _rules == null ? null : _pickDate,
               icon: const Icon(Icons.event),
               label: Text(
-                _knownDate == null ? l10n.regPickDate : '\u2066${_formatDate(context, _knownDate!)}\u2069',
+                requiredLabel(_knownDate == null ? l10n.regPickDate : '\u2066${_formatDate(context, _knownDate!)}\u2069'),
               ),
             ),
           ],
@@ -420,6 +421,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           if (_sameHome)
             DropdownField<String>(
               label: l10n.regChooseHousehold,
+              isRequired: true,
               value: _homeOf,
               options: [
                 for (final home in _households)
@@ -431,6 +433,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           else ...[
             AppTextField(
               label: l10n.regVillage,
+              isRequired: true,
               controller: _village,
               validator: (text) => validateText(text, 200, isRequired: true),
               icon: Icons.holiday_village_outlined,
@@ -440,7 +443,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               validator: (text) => validateText(text, 500), icon: Icons.home_outlined,
             ),
             AppTextField(
-              label: l10n.regHouseholdNumber, controller: _householdNumber, ltr: true,
+              label: l10n.regHouseholdNumber, isRequired: true, controller: _householdNumber, ltr: true,
               validator: (text) => validateText(text, 50, isRequired: true),
             ),
             SectionCard(

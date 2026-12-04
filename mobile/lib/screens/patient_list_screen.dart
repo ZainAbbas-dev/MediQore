@@ -106,18 +106,24 @@ class _PatientListScreenState extends State<PatientListScreen> {
         village = pVillage;
         rows.add(
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-            child: Row(
-              children: [
-                Icon(Icons.location_on_outlined, size: 20, color: theme.colorScheme.primary),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    village ?? l10n.patientsNoVillage,
-                    style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w600),
-                  ),
+            padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(8)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Row(
+                  children: [
+                    Icon(Icons.location_on_outlined, size: 20, color: theme.colorScheme.primary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        village ?? l10n.patientsNoVillage,
+                        style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         );
