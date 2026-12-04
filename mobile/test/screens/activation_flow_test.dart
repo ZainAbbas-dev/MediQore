@@ -11,6 +11,8 @@ import 'package:mediqore/screens/pin_create_screen.dart';
 import 'package:mediqore/screens/pin_reset_screen.dart';
 import 'package:mediqore/screens/sign_in_again_screen.dart';
 import 'package:mediqore/settings/app_settings.dart';
+import 'package:mediqore/widgets/field_photo_gallery.dart';
+import 'package:mediqore/widgets/language_switch.dart';
 
 import '../helpers.dart';
 import '../support/fake_dialer.dart';
@@ -171,6 +173,100 @@ void main() {
       await services.settings.setLocale(AppSettings.english);
       await tester.pumpAndSettle();
       checkHeader(titleSize: 24, nameSize: 20, direction: TextDirection.ltr);
+    });
+
+    testWidgets('the field gallery works offline between Today’s Work and Recent Visits', (tester) async {
+      server.offline = true;
+      await pumpApp(tester);
+      final gallery = find.byType(FieldPhotoGallery);
+      expect(tester.getTopLeft(find.text(l10n.homeTodayTasks)).dy, lessThan(tester.getTopLeft(gallery).dy));
+      expect(tester.getBottomLeft(gallery).dy, lessThan(tester.getTopLeft(find.text(l10n.homeRecentVisits)).dy));
+
+      String? assetName(Image widget) {
+        final provider = widget.image;
+        final asset = provider is ResizeImage ? provider.imageProvider : provider;
+        return asset is AssetImage ? asset.assetName : null;
+      }
+
+      Finder photo(int index) => find.byWidgetPredicate(
+        (widget) => widget is Image && assetName(widget) == 'assets/field-photos/visit-$index.webp',
+      );
+      final carousel = find.descendant(of: gallery, matching: find.byType(PageView));
+      expect(photo(1).hitTestable(), findsOneWidget);
+      await tester.pump(const Duration(seconds: 9));
+      expect(photo(1).hitTestable(), findsOneWidget, reason: 'the gallery starts paused');
+
+      // The right-to-left carousel advances with a rightward swipe.
+      await tester.drag(carousel, const Offset(460, 0));
+      await tester.pumpAndSettle();
+      expect(photo(2).hitTestable(), findsOneWidget);
+
+      await tester.tap(find.byTooltip(l10n.fieldPhotosPlay));
+      await tester.pump(const Duration(seconds: 8));
+      await tester.pumpAndSettle();
+      expect(photo(3).hitTestable(), findsOneWidget);
+
+      await tester.tap(photo(3).hitTestable());
+      await tester.pumpAndSettle();
+      final viewer = find.byType(InteractiveViewer);
+      expect(viewer, findsOneWidget);
+      final fullPhoto = find.descendant(of: viewer, matching: photo(3));
+      final initialWidth = tester.getRect(fullPhoto).width;
+      final center = tester.getCenter(viewer);
+      final left = await tester.startGesture(center - const Offset(48, 0), pointer: 1);
+      final right = await tester.startGesture(center + const Offset(48, 0), pointer: 2);
+      await left.moveTo(center - const Offset(88, 0));
+      await right.moveTo(center + const Offset(88, 0));
+      await tester.pump();
+      expect(tester.getRect(fullPhoto).width, greaterThan(initialWidth));
+      await left.moveTo(center - const Offset(48, 0));
+      await right.moveTo(center + const Offset(48, 0));
+      await left.up();
+      await right.up();
+      await tester.pumpAndSettle();
+      expect(tester.getRect(fullPhoto).width, closeTo(initialWidth, 2));
+      await tester.pump(const Duration(seconds: 9));
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(photo(3).hitTestable(), findsOneWidget);
+      expect(find.byTooltip(l10n.fieldPhotosPlay), findsOneWidget);
+    });
+
+    testWidgets('Settings opens its language menu below the opposite corner in Urdu and English', (tester) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      tester.view.physicalSize = const Size(640, 1280);
+      await tester.pumpAndSettle();
+
+      final row = find.byType(LanguageDropdown);
+      final selector = find.descendant(of: row, matching: find.byType(PopupMenuButton<Locale>));
+      final english = find.widgetWithText(PopupMenuItem<Locale>, 'English');
+      final urdu = find.widgetWithText(PopupMenuItem<Locale>, 'اردو');
+
+      Future<void> openMenu(Locale locale) async {
+        final label = find.descendant(of: row, matching: find.text(lookupAppLocalizations(locale).languageLabel));
+        final trigger = tester.getRect(selector);
+        expect(tester.getCenter(label).dy, closeTo(trigger.center.dy, 1));
+        await tester.tap(selector);
+        await tester.pumpAndSettle();
+        final menu = tester.getRect(english);
+        expect(menu.top - trigger.bottom, inInclusiveRange(0, 4));
+        if (locale == AppSettings.english) {
+          expect(tester.getCenter(label).dx, lessThan(trigger.center.dx));
+          expect(menu.right, closeTo(trigger.right, 1));
+        } else {
+          expect(tester.getCenter(label).dx, greaterThan(trigger.center.dx));
+          expect(menu.left, closeTo(trigger.left, 1));
+        }
+      }
+
+      await openMenu(AppSettings.urdu);
+      await tester.tap(english);
+      await tester.pumpAndSettle();
+      await openMenu(AppSettings.english);
+      await tester.tap(urdu);
+      await tester.pumpAndSettle();
+      expect(services.settings.locale, AppSettings.urdu);
     });
 
     testWidgets('the lock screen opens the app with the PIN, offline', (tester) async {
