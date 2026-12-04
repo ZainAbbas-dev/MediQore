@@ -36,50 +36,54 @@ class _LanguageDropdownState extends State<LanguageDropdown> {
           children: [
             Expanded(child: Text(l10n.languageLabel)),
             const SizedBox(width: 12),
-            Flexible(
-              child: PopupMenuButton<Locale>(
-                key: _selector,
-                position: PopupMenuPosition.under,
-                offset: const Offset(0, 8),
-                color: AppColors.surface,
-                surfaceTintColor: Colors.transparent,
-                onSelected: settings.setLocale,
-                itemBuilder: (context) => [
-                  for (final locale in const [AppSettings.english, AppSettings.urdu])
-                    PopupMenuItem(
-                      value: locale,
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Semantics(
-                        selected: settings.locale == locale,
-                        child: Ink(
-                          decoration: BoxDecoration(
-                            color: settings.locale == locale ? AppColors.primaryLight : null,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 48),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              child: Row(
-                                children: [
-                                  Expanded(child: _LanguageName(locale: locale)),
-                                  if (settings.locale == locale)
-                                    const Icon(Icons.check, color: AppColors.primaryDark, size: 20),
-                                ],
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: PopupMenuButton<Locale>(
+                  key: _selector,
+                  position: PopupMenuPosition.under,
+                  constraints: const BoxConstraints.tightFor(width: 144),
+                  menuPadding: const EdgeInsets.symmetric(vertical: 4),
+                  color: AppColors.surface,
+                  surfaceTintColor: Colors.transparent,
+                  onSelected: settings.setLocale,
+                  itemBuilder: (context) => [
+                    for (final locale in const [AppSettings.english, AppSettings.urdu])
+                      PopupMenuItem(
+                        value: locale,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Semantics(
+                          selected: settings.locale == locale,
+                          child: Ink(
+                            decoration: BoxDecoration(
+                              color: settings.locale == locale ? AppColors.primaryLight : null,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 48),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                                child: Row(
+                                  children: [
+                                    Expanded(child: _LanguageName(locale: locale)),
+                                    if (settings.locale == locale)
+                                      const Icon(Icons.check, color: AppColors.primaryDark, size: 20),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(child: _LanguageName(locale: settings.locale)),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.expand_more, color: AppColors.primary, size: 20),
                   ],
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(child: _LanguageName(locale: settings.locale)),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.expand_more, color: AppColors.primary, size: 20),
+                    ],
+                  ),
                 ),
               ),
             ),
