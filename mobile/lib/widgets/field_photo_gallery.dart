@@ -149,7 +149,7 @@ class _FieldPhotoViewer extends StatelessWidget {
             Expanded(
               child: InteractiveViewer(
                 maxScale: 4,
-                child: Center(
+                child: SizedBox.expand(
                   child: Image.asset(asset, fit: BoxFit.contain, semanticLabel: caption),
                 ),
               ),
