@@ -68,9 +68,29 @@ void main() {
     await tester.pumpAndSettle();
 
     final languageDropdown = find.byType(LanguageDropdown);
-    await tester.tap(languageDropdown);
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(PopupMenuItem<Locale>, 'English'));
+    final languageSelector = find.byType(PopupMenuButton<Locale>);
+    final englishOption = find.widgetWithText(PopupMenuItem<Locale>, 'English');
+
+    Future<void> openCornerMenu(TextDirection direction) async {
+      final row = tester.getRect(languageDropdown);
+      final selector = tester.getRect(languageSelector);
+      await tester.tap(languageSelector);
+      await tester.pumpAndSettle();
+
+      final menuItem = tester.getRect(englishOption);
+      expect(menuItem.width, 144);
+      expect(menuItem.top - selector.bottom, inInclusiveRange(0, 4));
+      if (direction == TextDirection.ltr) {
+        expect(selector.right, closeTo(row.right - 16, 1));
+        expect(menuItem.right, closeTo(selector.right, 1));
+      } else {
+        expect(selector.left, closeTo(row.left + 16, 1));
+        expect(menuItem.left, closeTo(selector.left, 1));
+      }
+    }
+
+    await openCornerMenu(TextDirection.rtl);
+    await tester.tap(englishOption);
     await tester.pumpAndSettle();
     expect(find.text('LHW ID *'), findsOneWidget);
     expect(Directionality.of(tester.element(find.byType(ActivationScreen))), TextDirection.ltr);
@@ -82,8 +102,7 @@ void main() {
     // The next app start reads the saved choice.
     expect(AppSettings(store: store).locale, AppSettings.english);
 
-    await tester.tap(languageDropdown);
-    await tester.pumpAndSettle();
+    await openCornerMenu(TextDirection.ltr);
     await tester.tap(find.widgetWithText(PopupMenuItem<Locale>, 'اردو'));
     await tester.pumpAndSettle();
     expect(find.text('ایل ایچ ڈبلیو آئی ڈی *'), findsOneWidget);
