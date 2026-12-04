@@ -124,7 +124,16 @@ jobs:
         run: |
           export CHROME_PATH="$(command -v google-chrome)"
           test -x "$CHROME_PATH"
-          npm run test --if-present
+          log="$RUNNER_TEMP/mediqore-api-tests.log"
+          if npm run test --if-present 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          details="$(grep -E '^FAIL|^  ●|Test Suites:|^Tests:|Error:' "$log" | tail -c 3500 || true)"
+          details="${details//%/%25}"
+          details="${details//$'\r'/%0D}"
+          details="${details//$'\n'/%0A}"
+          printf '::error title=API tests failed::%s\n' "$details"
+          exit 1
 
   db:
     name: db (PostgreSQL 15 migrations)
