@@ -140,6 +140,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
                             const SizedBox(height: 12),
                             AppTextField(
                               label: l10n.loginUsername,
+                              isRequired: true,
                               controller: _username,
                               ltr: true,
                               icon: Icons.badge_outlined,
@@ -147,6 +148,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
                             const SizedBox(height: 12),
                             AppTextField(
                               label: l10n.fieldPassword,
+                              isRequired: true,
                               controller: _password,
                               obscureText: true,
                               ltr: true,
@@ -155,6 +157,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
                             const SizedBox(height: 12),
                             AppTextField(
                               label: l10n.activateCodeLabel,
+                              isRequired: true,
                               controller: _code,
                               ltr: true,
                               maxLength: 9,
@@ -198,7 +201,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
   }
 }
 
-/// The teal header: the app's name, what it is for, and the language button.
+/// The activation header with the wordmark, language selector and photo.
 class _Header extends StatelessWidget {
   const _Header({required this.services, this.onLongPressLogo});
 
@@ -215,7 +218,7 @@ class _Header extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Material(
-      color: theme.colorScheme.primary,
+      color: AppColors.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppTheme.headerRadius)),
       ),
@@ -225,10 +228,7 @@ class _Header extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 28 + overlap),
           child: Column(
             children: [
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: LanguageToggle(settings: services.settings),
-              ),
+              LanguageToggle(settings: services.settings),
               const SizedBox(height: 8),
               GestureDetector(
                 onLongPress: onLongPressLogo,
@@ -241,15 +241,50 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 l10n.appTitle,
-                style: theme.textTheme.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                style: theme.textTheme.headlineMedium?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
               ),
               Text(
                 l10n.appTagline,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+                style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.text),
               ),
+              const _ActivationPhoto(),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The centre stays fully visible while the sides and lower edge blend into
+/// the ivory behind the form.
+class _ActivationPhoto extends StatelessWidget {
+  const _ActivationPhoto();
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => const LinearGradient(
+        colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
+        stops: [0, 0.13, 0.87, 1],
+      ).createShader(bounds),
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
+          stops: [0, 0.16, 0.72, 1],
+        ).createShader(bounds),
+        child: Image.asset(
+          'assets/branding/activation-newborn.webp',
+          height: 120,
+          width: double.infinity,
+          alignment: const Alignment(0, 0.38),
+          fit: BoxFit.cover,
+          excludeFromSemantics: true,
         ),
       ),
     );
@@ -304,6 +339,7 @@ class _ServerDialogState extends State<_ServerDialog> {
               autocorrect: false,
               enableSuggestions: false,
               decoration: InputDecoration(
+                labelText: requiredLabel(l10n.loginServerTitle),
                 border: const OutlineInputBorder(),
                 errorText: _invalid ? l10n.loginServerInvalid : null,
                 errorMaxLines: 3,
