@@ -257,8 +257,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// The centre stays fully visible while the sides and lower edge blend into
-/// the ivory behind the form.
+/// A narrow fade blends the photo edges into the ivory behind the form.
 class _ActivationPhoto extends StatelessWidget {
   const _ActivationPhoto();
 
@@ -268,7 +267,7 @@ class _ActivationPhoto extends StatelessWidget {
       blendMode: BlendMode.dstIn,
       shaderCallback: (bounds) => const LinearGradient(
         colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
-        stops: [0, 0.13, 0.87, 1],
+        stops: [0, 0.02, 0.98, 1],
       ).createShader(bounds),
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
@@ -276,7 +275,7 @@ class _ActivationPhoto extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
-          stops: [0, 0.16, 0.72, 1],
+          stops: [0, 0.03, 0.95, 1],
         ).createShader(bounds),
         child: Image.asset(
           'assets/branding/activation-newborn.webp',
