@@ -25,7 +25,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: Scaffold(
-            body: ListView(children: [Card(child: LanguageSettingTile(settings: settings))]),
+            body: ListView(children: [Card(child: LanguageDropdown(settings: settings))]),
           ),
         ),
       ),
@@ -39,18 +39,19 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('switches immediately, keeps English on the left and saves the choice', (tester) async {
+  testWidgets('shows an anchored menu, applies the selection immediately and saves it', (tester) async {
     smallPhone(tester);
     await pumpRow(tester);
-    final english = find.text('English');
-    final urdu = find.text('اردو');
 
-    void checkSelection(Locale locale) {
-      expect(tester.getCenter(english).dx, lessThan(tester.getCenter(urdu).dx));
-      expect(tester.widget<SegmentedButton<Locale>>(find.byType(SegmentedButton<Locale>)).selected, {locale});
-      expect(find.byIcon(Icons.check), findsOneWidget);
+    final dropdown = find.byType(LanguageDropdown);
+    final trigger = find.descendant(of: dropdown, matching: find.byType(TextButton));
+    Finder option(String label) => find.widgetWithText(MenuItemButton, label);
+
+    void checkCurrent(Locale locale, String label) {
+      expect(find.descendant(of: trigger, matching: find.text(label)), findsOneWidget);
+      expect(find.byType(MenuItemButton), findsNothing);
       expect(
-        Directionality.of(tester.element(find.byType(LanguageSettingTile))),
+        Directionality.of(tester.element(dropdown)),
         locale == AppSettings.urdu ? TextDirection.rtl : TextDirection.ltr,
       );
       final reopened = AppSettings(store: store);
@@ -58,13 +59,31 @@ void main() {
       reopened.dispose();
     }
 
-    checkSelection(AppSettings.urdu);
-    await tester.tap(english);
+    Future<void> openMenu(String current) async {
+      final triggerBottom = tester.getBottomLeft(trigger).dy;
+      await tester.tap(trigger);
+      await tester.pumpAndSettle();
+      expect(option('English'), findsOneWidget);
+      expect(option('اردو'), findsOneWidget);
+      expect(find.descendant(of: option(current), matching: find.byIcon(Icons.check)), findsOneWidget);
+      expect(tester.getTopLeft(option('English')).dy, greaterThanOrEqualTo(triggerBottom));
+    }
+
+    checkCurrent(AppSettings.urdu, 'اردو');
+    await openMenu('اردو');
+    await tester.tapAt(const Offset(10, 380));
     await tester.pumpAndSettle();
-    checkSelection(AppSettings.english);
-    await tester.tap(urdu);
+    checkCurrent(AppSettings.urdu, 'اردو');
+
+    await openMenu('اردو');
+    await tester.tap(option('English'));
     await tester.pumpAndSettle();
-    checkSelection(AppSettings.urdu);
+    checkCurrent(AppSettings.english, 'English');
+
+    await openMenu('English');
+    await tester.tap(option('اردو'));
+    await tester.pumpAndSettle();
+    checkCurrent(AppSettings.urdu, 'اردو');
     expect(tester.takeException(), isNull);
   });
 }
