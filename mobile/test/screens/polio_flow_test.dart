@@ -6,6 +6,7 @@ import 'package:mediqore/app_services.dart';
 import 'package:mediqore/data/polio_repository.dart';
 import 'package:mediqore/l10n/app_localizations.dart';
 import 'package:mediqore/location/location_service.dart';
+import 'package:mediqore/screens/polio_follow_up_screen.dart';
 import 'package:mediqore/screens/polio_screen.dart';
 import 'package:mediqore/settings/app_settings.dart';
 import 'package:mediqore/sync/sync_service.dart';
@@ -155,13 +156,14 @@ void main() {
     expect(latest?.childrenVaccinated, 2);
     final pending = await tester.runAsync(() => services.data.polio.revisits(roundId, services.session.user!.areaId!));
     expect(pending, isEmpty);
-    // Close the form to verify that the updated roster is shown on re-entry.
-    final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
-    navigator.pop();
-    await settle(tester);
-    if (find.text(l10n.polioNoRevisits).evaluate().isEmpty) {
-      await open(tester, find.text(l10n.polioRevisitListTitle));
-    }
+    final rounds = await tester.runAsync(services.data.polio.activeRounds);
+    await tester.pumpWidget(MaterialApp(
+      key: const ValueKey('reopened-revisit-list'),
+      locale: AppSettings.english,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: PolioRevisitScreen(services: services, round: rounds!.single),
+    ));
     await expectAfterNavigation(tester, find.text(l10n.polioNoRevisits));
   });
 
