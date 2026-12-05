@@ -70,6 +70,7 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
   }
 
   Future<void> _visit(LocalHousehold household) async {
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
     final saved = await Navigator.of(context).push(
       AppRoutes.form<bool>(PolioVisitScreen(services: widget.services, round: widget.round, household: household)),
     );
