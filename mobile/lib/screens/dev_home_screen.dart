@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_services.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/curved_header.dart';
 import '../widgets/language_switch.dart';
 import '../widgets/large_button.dart';
 import 'sync_test_screen.dart';
@@ -21,7 +22,7 @@ class DevHomeScreen extends StatelessWidget {
     void open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.devHomeTitle)),
+      appBar: PlumAppBar(title: Text(l10n.devHomeTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

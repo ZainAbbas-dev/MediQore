@@ -9,6 +9,11 @@ abstract final class AppColors {
   /// Dark plum: text and icons on rose, pressed states.
   static const Color primaryDark = Color(0xFF53294A);
 
+  /// Shared fill for plum screen headers in both languages.
+  static const LinearGradient headerGradient = LinearGradient(
+    colors: [Color(0xFF572B4F), primary, Color(0xFF87517C)],
+  );
+
   /// Soft Rose: selected controls, chips and village headings.
   static const Color primaryLight = Color(0xFFF4E4EE);
 

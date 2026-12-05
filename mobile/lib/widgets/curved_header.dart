@@ -3,7 +3,38 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// The teal header with rounded bottom corners from the final design (P0-7):
+const _headerShape = RoundedRectangleBorder(
+  borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppTheme.headerRadius)),
+);
+
+/// Rounded plum surface used by custom screen headers.
+class PlumHeaderSurface extends StatelessWidget {
+  const PlumHeaderSurface({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.primary,
+    shape: _headerShape,
+    child: Ink(
+      decoration: const ShapeDecoration(shape: _headerShape, gradient: AppColors.headerGradient),
+      child: child,
+    ),
+  );
+}
+
+/// Plum app bar for screens that use the platform back button and title layout.
+class PlumAppBar extends AppBar {
+  PlumAppBar({super.key, required super.title})
+    : super(
+        shape: _headerShape,
+        clipBehavior: Clip.antiAlias,
+        flexibleSpace: const DecoratedBox(decoration: BoxDecoration(gradient: AppColors.headerGradient)),
+      );
+}
+
+/// The plum header with rounded bottom corners from the final design (P0-7):
 /// a back button when the screen can go back, a title, an optional subtitle,
 /// actions such as the settings gear, and optional content under the title.
 ///
@@ -15,7 +46,6 @@ class CurvedHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.titleLeading,
-    this.backgroundGradient,
     this.titleFontSize,
     this.titleRowDirection,
     this.subtitle,
@@ -28,7 +58,6 @@ class CurvedHeader extends StatelessWidget {
 
   final String title;
   final Widget? titleLeading;
-  final Gradient? backgroundGradient;
   final double? titleFontSize;
 
   /// An optional direction for the top row. Content below follows the locale.
@@ -55,66 +84,58 @@ class CurvedHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final canPop = showBack ?? ModalRoute.of(context)?.canPop ?? false;
     final subtitleText = subtitle;
-    const shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppTheme.headerRadius)),
-    );
     return Semantics(
       container: true,
       header: true,
-      child: Material(
-        color: AppColors.primary,
-        shape: shape,
-        child: Ink(
-          decoration: ShapeDecoration(shape: shape, gradient: backgroundGradient),
-          child: SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(12, 8, 12, 16 + overlap),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    textDirection: titleRowDirection,
-                    children: [
-                      if (canPop) ...[
-                        HeaderIconButton(
-                          icon: close ? const Icon(Icons.close) : const BackButtonIcon(),
-                          tooltip: close
-                              ? MaterialLocalizations.of(context).closeButtonTooltip
-                              : MaterialLocalizations.of(context).backButtonTooltip,
-                          onPressed: () => Navigator.of(context).maybePop(),
-                        ),
-                        const SizedBox(width: 8),
-                      ] else
-                        const SizedBox(width: 8),
-                      if (titleLeading != null) ...[titleLeading!, const SizedBox(width: 8)],
-                      Expanded(
-                        child: Column(
-                          textDirection: titleRowDirection,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                color: Colors.white,
-                                fontSize: titleFontSize,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            if (subtitleText != null)
-                              Text(
-                                subtitleText,
-                                style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
-                              ),
-                          ],
-                        ),
+      child: PlumHeaderSurface(
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(12, 8, 12, 16 + overlap),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  textDirection: titleRowDirection,
+                  children: [
+                    if (canPop) ...[
+                      HeaderIconButton(
+                        icon: close ? const Icon(Icons.close) : const BackButtonIcon(),
+                        tooltip: close
+                            ? MaterialLocalizations.of(context).closeButtonTooltip
+                            : MaterialLocalizations.of(context).backButtonTooltip,
+                        onPressed: () => Navigator.of(context).maybePop(),
                       ),
-                      for (final action in actions) ...[const SizedBox(width: 8), action],
-                    ],
-                  ),
-                  if (child != null) ...[const SizedBox(height: 12), child!],
-                ],
-              ),
+                      const SizedBox(width: 8),
+                    ] else
+                      const SizedBox(width: 8),
+                    if (titleLeading != null) ...[titleLeading!, const SizedBox(width: 8)],
+                    Expanded(
+                      child: Column(
+                        textDirection: titleRowDirection,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontSize: titleFontSize,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (subtitleText != null)
+                            Text(
+                              subtitleText,
+                              style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+                            ),
+                        ],
+                      ),
+                    ),
+                    for (final action in actions) ...[const SizedBox(width: 8), action],
+                  ],
+                ),
+                if (child != null) ...[const SizedBox(height: 12), child!],
+              ],
             ),
           ),
         ),
@@ -123,7 +144,7 @@ class CurvedHeader extends StatelessWidget {
   }
 }
 
-/// A round icon button for the teal header: white icon on a translucent white circle.
+/// A round icon button for the plum header: white icon on a translucent white circle.
 class HeaderIconButton extends StatelessWidget {
   const HeaderIconButton({super.key, required this.icon, required this.tooltip, required this.onPressed});
 
