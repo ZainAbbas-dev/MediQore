@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -25,6 +28,7 @@ class PolioRevisitScreen extends StatefulWidget {
 
 class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
   late Future<List<PolioRevisit>> _revisits;
+  StreamSubscription<void>? _outboxChanges;
   LocationFix? _fix;
   bool _locating = false;
   bool _locationUnavailable = false;
@@ -33,6 +37,20 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
   void initState() {
     super.initState();
     _revisits = _load();
+    final db = widget.services.db;
+    _outboxChanges = db.tableUpdates(TableUpdateQuery.onTable(db.outbox)).listen((_) => _refresh());
+    widget.services.autoSync.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    _outboxChanges?.cancel();
+    widget.services.autoSync.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() => _revisits = _load());
   }
 
   Future<List<PolioRevisit>> _load() async {
@@ -76,11 +94,10 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
         services: widget.services,
         round: widget.round,
         household: household,
-        onSaved: () {
-          if (mounted) setState(() => _revisits = _load());
-        },
+        onSaved: _refresh,
       )),
     );
+    _refresh();
   }
 
   @override
