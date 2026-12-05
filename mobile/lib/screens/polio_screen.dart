@@ -129,6 +129,7 @@ class _PolioRoundScreen extends StatefulWidget {
 }
 
 class _PolioRoundScreenState extends State<_PolioRoundScreen> {
+  final _search = TextEditingController();
   late Future<List<PolioHousehold>> _households;
   String _query = '';
 
@@ -136,6 +137,12 @@ class _PolioRoundScreenState extends State<_PolioRoundScreen> {
   void initState() {
     super.initState();
     _households = _loadHouseholds();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
   }
 
   Future<List<PolioHousehold>> _loadHouseholds() async =>
@@ -151,6 +158,7 @@ class _PolioRoundScreenState extends State<_PolioRoundScreen> {
   }
 
   Future<void> _visit(LocalHousehold household, {String? representative}) async {
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
     await Navigator.of(context).push(
       AppRoutes.form<bool>(PolioVisitScreen(
         services: widget.services, round: widget.round, household: household, representative: representative,
@@ -163,8 +171,11 @@ class _PolioRoundScreenState extends State<_PolioRoundScreen> {
       AppRoutes.form<LocalHousehold>(PolioNewHouseholdScreen(services: widget.services)),
     );
     if (!mounted || household == null) return;
-    setState(() => _households = _loadHouseholds());
-    await _visit(household);
+    setState(() {
+      _search.clear();
+      _query = '';
+      _households = _loadHouseholds();
+    });
   }
 
   @override
@@ -201,6 +212,7 @@ class _PolioRoundScreenState extends State<_PolioRoundScreen> {
                 Text(l10n.polioHouseholds, style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 4),
                 TextField(
+                  controller: _search,
                   onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
                   decoration: InputDecoration(
                     hintText: l10n.polioSearchHouseholds,
