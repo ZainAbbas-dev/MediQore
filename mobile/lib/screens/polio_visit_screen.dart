@@ -20,12 +20,14 @@ class PolioVisitScreen extends StatefulWidget {
     required this.round,
     required this.household,
     this.representative,
+    this.onSaved,
   });
 
   final AppServices services;
   final PolioRound round;
   final LocalHousehold household;
   final String? representative;
+  final VoidCallback? onSaved;
 
   @override
   State<PolioVisitScreen> createState() => _PolioVisitScreenState();
@@ -107,6 +109,7 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
         outcomes: _outcomes.values.toList(),
       );
       if (!mounted) return;
+      widget.onSaved?.call();
       final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.polioSavedOffline)));
       Navigator.of(context).pop(true);
