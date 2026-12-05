@@ -43,7 +43,7 @@ export default function AppLayout() {
     <div className="layout">
       <aside className="sidebar">
         <div className="brand">
-          <img className="brand-mark" src="/icons/icon.svg" alt="" width="36" height="36" />
+          <img className="brand-mark" src="/icons/mediqore-mark.png" alt="" width="36" height="36" />
           MediQore
         </div>
         <nav aria-label="Main">
