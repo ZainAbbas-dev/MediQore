@@ -55,10 +55,10 @@ void main() {
       expect(household.village, 'Old village');
       expect(household.areaId, isNull);
       expect(await db.pendingCount(), 1);
-      expect(await db.readState('last_server_seq'), '12');
+      expect(await db.readState('last_server_seq'), isNull, reason: 'older clients skipped child field records');
       expect(await PatientRepository(db).list(), isEmpty, reason: 'the Module 2 tables exist');
       expect(await VisitRepository(db).forPregnancy('any'), isEmpty, reason: 'the Module 3 table exists');
-      expect(db.schemaVersion, 5);
+      expect(db.schemaVersion, 6);
     },
   );
 

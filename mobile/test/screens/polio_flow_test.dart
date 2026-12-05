@@ -1,0 +1,223 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mediqore/app_services.dart';
+import 'package:mediqore/data/polio_repository.dart';
+import 'package:mediqore/l10n/app_localizations.dart';
+import 'package:mediqore/location/location_service.dart';
+import 'package:mediqore/screens/polio_screen.dart';
+import 'package:mediqore/settings/app_settings.dart';
+import 'package:mediqore/sync/sync_service.dart';
+import 'package:mediqore/theme/app_theme.dart';
+import 'package:mediqore/widgets/app_cards.dart';
+import 'package:mediqore/widgets/form_fields.dart';
+
+import '../helpers.dart';
+import '../support/fake_location_service.dart';
+import '../support/fake_sync_server.dart';
+
+void main() {
+  const roundId = 'c4297b00-f76b-4caf-9f2e-2c6199862821';
+  final now = DateTime.now().toUtc().add(const Duration(hours: 5));
+  final today = DateTime.utc(now.year, now.month, now.day);
+  late FakeSyncServer server;
+  late AppServices services;
+  late FakeLocationService gps;
+  late String householdId;
+
+  String day(DateTime date) => date.toIso8601String().substring(0, 10);
+
+  Map<String, String> round(String id, String name, int startOffset, int endOffset) => {
+    'id': id,
+    'name': name,
+    'startsOn': day(today.add(Duration(days: startOffset))),
+    'endsOn': day(today.add(Duration(days: endOffset))),
+    'vaccineType': 'OPV',
+  };
+
+  setUp(() {
+    server = FakeSyncServer();
+    gps = FakeLocationService();
+    services = testServices(server, null, null, gps);
+  });
+  tearDown(() => services.dispose());
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> open(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.runAsync(() async {
+      await tester.tap(finder);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await settle(tester);
+  }
+
+  Finder outcome(String child, String label) => find.descendant(
+    of: find.ancestor(of: find.text(child), matching: find.byType(SectionCard)),
+    matching: find.widgetWithText(ChoiceChip, label),
+  );
+
+  Finder field(String label) => find.descendant(
+    of: find.byWidgetPredicate((widget) => widget is AppTextField && widget.label == label),
+    matching: find.byType(TextFormField),
+  );
+
+  Future<void> pumpCampaign(WidgetTester tester, Locale locale, {bool withChildren = true}) async {
+    tester.view.physicalSize = const Size(780, 3040);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await activateApp(services, server);
+      final user = services.session.user!;
+      await services.db.writeState(SyncService.configKey, jsonEncode({
+        'campaigns': [
+          round(roundId, 'December round', -1, 2),
+          round('3b6c5922-e5f7-4cfc-8e77-f9af7fc6c8b7', 'Future round', 3, 5),
+          round('b44a2501-4a67-4281-834f-89ad7707bf9f', 'Ended round', -6, -2),
+        ],
+      }));
+      final household = await services.households.create(
+        householdNumber: 'HH-7', village: 'Synthetic village', areaId: user.areaId, createdBy: user.id,
+      );
+      householdId = household.id;
+      if (withChildren) {
+        final dob = today.subtract(const Duration(days: 500));
+        await services.data.polio.addChild(
+          user: user, householdId: householdId, name: 'Ali', dateOfBirth: dob, sex: ChildSex.male,
+        );
+        await services.data.polio.addChild(
+          user: user, householdId: householdId, name: 'Fatima', dateOfBirth: dob, sex: ChildSex.female,
+        );
+      }
+    });
+    server.offline = true;
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light(urdu: locale == AppSettings.urdu),
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: PolioScreen(services: services),
+    ));
+    await settle(tester);
+  }
+
+  testWidgets('records a refusal with reason offline and completes the same-round revisit', (tester) async {
+    final l10n = lookupAppLocalizations(AppSettings.english);
+    await pumpCampaign(tester, AppSettings.english);
+    expect(find.text('Future round'), findsNothing);
+    expect(find.text('Ended round'), findsNothing);
+    await open(tester, find.text('December round'));
+    await open(tester, find.text(l10n.polioHouseholdNumber('HH-7')));
+
+    await open(tester, outcome('Ali', l10n.polioVaccinated));
+    await open(tester, outcome('Fatima', l10n.polioRefused));
+    await open(tester, find.text(l10n.polioSaveHouseholdVisit));
+    expect(find.text(l10n.polioChooseReason), findsOneWidget);
+    expect(
+      await tester.runAsync(() => services.data.polio.latestVisit(roundId, householdId, services.session.user!.areaId!)),
+      isNull,
+    );
+
+    await open(tester, find.byType(DropdownButtonFormField<PolioRefusalReason>));
+    await open(tester, find.text(l10n.polioMisinformation).last);
+    expect(find.text(l10n.polioPartiallyCovered), findsOneWidget);
+    await open(tester, find.text(l10n.polioSaveHouseholdVisit));
+    expect(find.text(l10n.polioSavedOffline), findsOneWidget);
+    await open(tester, find.text(l10n.polioRevisitListTitle));
+    expect(find.text('Fatima'), findsOneWidget);
+    expect(find.text('Ali'), findsNothing);
+    await open(tester, find.text('Fatima'));
+    expect(tester.widget<ChoiceChip>(outcome('Ali', l10n.polioVaccinated)).onSelected, isNull);
+    await open(tester, outcome('Fatima', l10n.polioVaccinated));
+    expect(find.text(l10n.polioAllVaccinated), findsOneWidget);
+    await open(tester, find.text(l10n.polioSaveHouseholdVisit));
+    expect(find.text(l10n.polioNoRevisits), findsOneWidget);
+
+    final latest = await tester.runAsync(
+      () => services.data.polio.latestVisit(roundId, householdId, services.session.user!.areaId!),
+    );
+    expect(latest?.childrenVaccinated, 2);
+  });
+
+  testWidgets('shows the Urdu priority list and saves a visit with no eligible children', (tester) async {
+    final l10n = lookupAppLocalizations(AppSettings.urdu);
+    await pumpCampaign(tester, AppSettings.urdu, withChildren: false);
+    final header = tester.element(find.text(l10n.polioCampaignsTitle));
+    expect(Directionality.of(header), TextDirection.rtl);
+    await open(tester, find.text(l10n.polioNoOpvTitle));
+    expect(find.text(l10n.polioNoPriorityChildren), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await settle(tester);
+    await open(tester, find.text('December round'));
+    await open(tester, find.text(l10n.polioHouseholdNumber('HH-7')));
+    expect(find.text(l10n.polioNoEligibleChild), findsWidgets);
+    await open(tester, find.text(l10n.polioSaveHouseholdVisit));
+    final latest = await tester.runAsync(
+      () => services.data.polio.latestVisit(roundId, householdId, services.session.user!.areaId!),
+    );
+    expect(latest?.status, PolioHouseholdStatus.noEligibleChild);
+  });
+
+  testWidgets('registers a household and a child offline and shows the new child on the visit', (tester) async {
+    final l10n = lookupAppLocalizations(AppSettings.english);
+    await pumpCampaign(tester, AppSettings.english, withChildren: false);
+    await open(tester, find.text('December round'));
+    await open(tester, find.text(l10n.polioNewHousehold));
+    await tester.enterText(field(l10n.regHouseholdNumber), 'HH-99');
+    await tester.enterText(field(l10n.regVillage), 'New village');
+    await open(tester, find.text(l10n.kitSaveButton));
+    expect(find.text(l10n.polioHouseholdNumber('HH-99')), findsOneWidget);
+    await open(tester, find.text(l10n.polioNewChild));
+    await tester.enterText(field(l10n.polioChildName), 'Amina');
+    await open(tester, find.text(l10n.polioChooseDate));
+    await open(tester, find.text('OK'));
+    await open(tester, find.byType(DropdownButtonFormField<ChildSex>));
+    await open(tester, find.text(l10n.polioFemale).last);
+    await open(tester, find.text(l10n.kitSaveButton));
+    expect(find.text('Amina'), findsOneWidget);
+    await open(tester, outcome('Amina', l10n.polioNotAvailable));
+    await open(tester, find.text(l10n.polioSaveHouseholdVisit));
+    expect(find.text(l10n.polioSavedOffline), findsOneWidget);
+
+    final user = services.session.user!;
+    final priority = await tester.runAsync(() => services.data.polio.noOpvChildren(user.areaId!));
+    expect(priority?.map((child) => child.name), ['Amina']);
+  });
+
+  testWidgets('orders revisits by GPS distance and keeps the list available if a fix fails', (tester) async {
+    final l10n = lookupAppLocalizations(AppSettings.english);
+    await pumpCampaign(tester, AppSettings.english, withChildren: false);
+    await tester.runAsync(() async {
+      final user = services.session.user!;
+      final repo = services.data.polio;
+      final round = (await repo.activeRounds()).single;
+      for (final (name, latitude) in [('Zara', 33.69), ('Aman', 34.9)]) {
+        final house = await services.households.create(
+          householdNumber: 'House $name', areaId: user.areaId, createdBy: user.id, latitude: latitude, longitude: 73,
+        );
+        final child = await repo.addChild(
+          user: user, householdId: house.id, name: name, dateOfBirth: today, sex: ChildSex.female,
+        );
+        await repo.saveVisit(
+          user: user,
+          round: round,
+          householdId: house.id,
+          outcomes: [PolioOutcome(childId: child.id, status: PolioChildStatus.notAvailable)],
+        );
+      }
+    });
+    await open(tester, find.text('December round'));
+    await open(tester, find.text(l10n.polioRevisitListTitle));
+    expect(tester.getTopLeft(find.text('Zara')).dy, lessThan(tester.getTopLeft(find.text('Aman')).dy));
+
+    gps.result = const LocationResult.failed(LocationProblem.denied);
+    await open(tester, find.byTooltip(l10n.patientsSortNearest));
+    expect(find.text(l10n.polioLocationFallback), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Aman')).dy, lessThan(tester.getTopLeft(find.text('Zara')).dy));
+  });
+}

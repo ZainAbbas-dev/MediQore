@@ -9,6 +9,53 @@ const STATUS = {
 };
 const REFUSAL_REASON = { religious_concern: 'Religious concern', misinformation: 'Misinformation', past_reaction: 'Past reaction' };
 
+function ChildRevisits({ data, error, onPage }) {
+  return (
+    <section className="panel" aria-labelledby="polio-revisits">
+      <h2 className="panel-title" id="polio-revisits">Children to revisit</h2>
+      <ChildLoadStatus data={data} error={error} />
+      {data && (
+        <>
+          <p className="muted">Open revisits for rounds active on <time dateTime={data.asOf}>{data.asOf}</time>.</p>
+          {data.children.length ? (
+            <div className="table-scroll" tabIndex={0} role="region" aria-label="Revisit table">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Child</th><th scope="col">Household</th><th scope="col">Area</th><th scope="col">Round</th>
+                    <th scope="col">Last visit</th><th scope="col">Status</th><th scope="col">Revisit due</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.children.map((child) => (
+                    <tr key={child.id}>
+                      <th scope="row">{child.childName}{child.noOpv && <div className="muted">No OPV dose recorded</div>}</th>
+                      <td>
+                        {child.householdNumber || child.village || '—'}
+                        {child.householdNumber && child.village && <div className="muted">{child.village}</div>}
+                      </td>
+                      <td>{child.areaName}</td><td>{child.roundName}</td>
+                      <td className="nowrap"><time dateTime={child.visitedOn}>{child.visitedOn}</time></td>
+                      <td>
+                        {child.status === 'refused' ? 'Refused' : 'Not available'}
+                        {child.reason && <div className="muted">{REFUSAL_REASON[child.reason] ?? child.reason}</div>}
+                      </td>
+                      <td className="nowrap"><time dateTime={child.revisitOn}>{child.revisitOn}</time></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="muted">{data.total ? 'No children on this page.' : 'No children match these revisit filters.'}</p>
+          )}
+          <ChildPagination data={data} onPage={onPage} label="Revisit pages" />
+        </>
+      )}
+    </section>
+  );
+}
+
 function ProgressByArea({ areas }) {
   if (!areas.length) return null;
   return (
@@ -82,8 +129,10 @@ function CampaignVisits({ data, onPage }) {
 export default function PolioPage() {
   const [selection, setSelection] = useState({ districtId: '', areaId: '', startDate: '', endDate: '', roundId: '' });
   const [page, setPage] = useState(1);
+  const [revisitPage, setRevisitPage] = useState(1);
   const optionState = useChildAnalytics('filters');
   const progress = useChildAnalytics('polio', { ...selection, page: page > 1 ? page : '' });
+  const revisits = useChildAnalytics('polio/follow-up', { ...selection, page: revisitPage > 1 ? revisitPage : '' });
   const summary = progress.data?.summary;
   const childQuery = childAnalyticsQuery({
     districtId: selection.districtId, areaId: selection.areaId, endDate: selection.endDate, followUp: 'no-opv',
@@ -91,6 +140,7 @@ export default function PolioPage() {
   const setFilters = (update) => {
     setSelection((current) => ({ ...current, ...update }));
     setPage(1);
+    setRevisitPage(1);
   };
 
   return (
@@ -123,6 +173,7 @@ export default function PolioPage() {
           <div className="card-value">{summary?.noOpv ?? '—'}</div>
         </div>
       </section>
+      <ChildRevisits {...revisits} onPage={setRevisitPage} />
       {progress.data && (
         <>
           <ProgressByArea areas={progress.data.areas} />

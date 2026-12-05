@@ -49,8 +49,19 @@ const calendarDate = () =>
     .pattern(/^\d{4}-\d{2}-\d{2}$/)
     .custom((value, helpers) => {
       const date = new Date(`${value}T00:00:00Z`);
-      return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) ? value : helpers.error('any.invalid');
+      return !value.startsWith('0000') && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
+        ? value : helpers.error('any.invalid');
     });
+
+const childOutcome = Joi.object({
+  childId: reference().lowercase(),
+  status: Joi.string().valid('vaccinated', 'refused', 'not_available').required(),
+  reason: Joi.when('status', {
+    is: 'refused',
+    then: Joi.string().valid('religious_concern', 'misinformation', 'past_reaction').required(),
+    otherwise: Joi.valid(null).default(null),
+  }),
+});
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const dayNumber = (date) => Date.parse(`${date}T00:00:00Z`) / DAY_MS;
@@ -215,11 +226,77 @@ const TABLES = {
       return mmol < min || mmol > max ? 'blood sugar is outside the allowed range' : null;
     },
   },
+
+  children: {
+    parent: { field: 'householdId', table: 'households' },
+    fields: {
+      householdId: { column: 'household_id', schema: reference() },
+      pregnancyId: { column: 'pregnancy_id', schema: Joi.string().guid().allow(null).default(null) },
+      pregnancyOutcomeId: { column: 'pregnancy_outcome_id', schema: Joi.string().guid().allow(null).default(null) },
+      name: { column: 'name', schema: Joi.string().trim().max(200).required() },
+      dateOfBirth: { column: 'date_of_birth', schema: calendarDate().required() },
+      sex: { column: 'sex', schema: Joi.string().valid('female', 'male').required() },
+      caregiverName: { column: 'caregiver_name', schema: text(200) },
+      birthWeightKg: { column: 'birth_weight_kg', type: 'number', schema: Joi.number().precision(2).positive().max(99.99).allow(null).default(null) },
+      source: { column: 'source', schema: Joi.string().valid('manual', 'outcome').default('manual') },
+      status: { column: 'status', schema: Joi.string().valid('active', 'deceased').default('active') },
+      deceasedOn: { column: 'deceased_on', schema: calendarDate().allow(null).default(null) },
+    },
+    check(data) {
+      if ((data.source === 'outcome') !== (data.pregnancyOutcomeId !== null)) return 'pregnancyOutcomeId is required for an outcome child';
+      if ((data.status === 'deceased') !== (data.deceasedOn !== null)) return 'deceasedOn is required for a deceased child';
+      if (data.deceasedOn && data.deceasedOn < data.dateOfBirth) return 'deceasedOn cannot precede dateOfBirth';
+      return null;
+    },
+  },
+
+  campaign_household_status: {
+    fields: {
+      campaignId: { column: 'campaign_id', schema: reference() },
+      householdId: { column: 'household_id', schema: reference() },
+      visitedOn: { column: 'visited_on', schema: calendarDate().required() },
+      outcomes: { column: 'outcomes', schema: Joi.array().items(childOutcome).unique('childId').max(32767).required() },
+      vaccineType: { column: 'vaccine_type' },
+      status: { column: 'status' },
+      childrenUnder5: { column: 'children_under_5', type: 'number' },
+      childrenVaccinated: { column: 'children_vaccinated', type: 'number' },
+    },
+    check(data) {
+      // Stable child order and field order make an equivalent retry idempotent.
+      data.outcomes = data.outcomes.map(({ childId, status, reason }) => ({ childId, status, reason }))
+        .sort((a, b) => a.childId.localeCompare(b.childId));
+      return null;
+    },
+  },
+
+  campaign_child_doses: {
+    pullOnly: true,
+    fields: {
+      campaignId: { column: 'campaign_id' },
+      campaignHouseholdStatusId: { column: 'campaign_household_status_id' },
+      childId: { column: 'child_id' },
+      vaccineType: { column: 'vaccine_type' },
+      givenOn: { column: 'given_on' },
+    },
+  },
+
+  // Module 7 reads recorded routine OPV without accepting routine dose writes.
+  immunisations: {
+    pullOnly: true,
+    fields: {
+      childId: { column: 'child_id' },
+      antigen: { column: 'antigen' },
+      doseNumber: { column: 'dose_number', type: 'number' },
+      givenOn: { column: 'given_on' },
+      scheduleVersion: { column: 'schedule_version' },
+    },
+  },
 };
 
 // Joi schema for the `data` object of one table.
 function dataSchema(def) {
-  const keys = Object.fromEntries(Object.entries(def.fields).map(([name, field]) => [name, field.schema]));
+  const keys = Object.fromEntries(Object.entries(def.fields).filter(([, field]) => field.schema)
+    .map(([name, field]) => [name, field.schema]));
   return Joi.object(keys).custom((value, helpers) => {
     const problem = def.check ? def.check(value) : null;
     return problem ? helpers.message(problem) : value;

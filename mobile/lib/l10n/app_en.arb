@@ -1678,5 +1678,240 @@
   "vitalBelowNormal": "Below normal",
   "@vitalBelowNormal": {
     "description": "Highlight on a vital below its normal range (SRS FR3.3)."
+  },
+  "polioCampaignsTitle": "Polio campaigns",
+  "@polioCampaignsTitle": {
+    "description": "Title of the polio campaigns module and Home shortcut."
+  },
+  "polioHouseVisitTitle": "Polio house visit",
+  "@polioHouseVisitTitle": {
+    "description": "Title of the form for one household in a polio campaign."
+  },
+  "polioActiveRounds": "Active rounds",
+  "@polioActiveRounds": {
+    "description": "Heading above the campaign rounds active today."
+  },
+  "polioNoActiveRounds": "No active campaign rounds for your area today.",
+  "@polioNoActiveRounds": {
+    "description": "Empty state on the polio campaigns screen."
+  },
+  "polioOpv": "OPV",
+  "@polioOpv": {
+    "description": "Vaccine used during the polio campaign."
+  },
+  "polioHouseholds": "Households",
+  "@polioHouseholds": {
+    "description": "Heading for the household roster."
+  },
+  "polioSearchHouseholds": "Search by number, village or name",
+  "@polioSearchHouseholds": {
+    "description": "Search field on the campaign household roster."
+  },
+  "polioNoHouseholds": "No households match.",
+  "@polioNoHouseholds": {
+    "description": "Empty state on the campaign household roster."
+  },
+  "polioNoAssignedArea": "Your account has no assigned area.",
+  "@polioNoAssignedArea": {
+    "description": "Shown when a field worker has no campaign area."
+  },
+  "polioReadFailed": "Could not load the records on this phone.",
+  "@polioReadFailed": {
+    "description": "Local database read error on the campaign screens."
+  },
+  "polioRefresh": "Refresh",
+  "@polioRefresh": {
+    "description": "Reloads the campaign rounds already available on the phone."
+  },
+  "polioNewHousehold": "New household",
+  "@polioNewHousehold": {
+    "description": "Adds a household to the shared register."
+  },
+  "polioNewChild": "New child found",
+  "@polioNewChild": {
+    "description": "Opens the form to add a visiting or unregistered child."
+  },
+  "polioChildrenUnderFive": "Children under five",
+  "@polioChildrenUnderFive": {
+    "description": "Heading above children eligible for the polio visit."
+  },
+  "polioChildName": "Child’s name",
+  "@polioChildName": {
+    "description": "Name field in the new child form."
+  },
+  "polioDateOfBirth": "Date of birth",
+  "@polioDateOfBirth": {
+    "description": "Date field in the new child form."
+  },
+  "polioChooseDate": "Choose date",
+  "@polioChooseDate": {
+    "description": "Opens the date picker."
+  },
+  "polioChildSex": "Sex",
+  "@polioChildSex": {
+    "description": "Sex field in the new child form."
+  },
+  "polioFemale": "Girl",
+  "@polioFemale": {
+    "description": "Female option in the child registration form."
+  },
+  "polioMale": "Boy",
+  "@polioMale": {
+    "description": "Male option in the child registration form."
+  },
+  "polioCaregiver": "Caregiver name (optional)",
+  "@polioCaregiver": {
+    "description": "Optional caregiver field on the new child form."
+  },
+  "polioHouseholdRequired": "Enter a household number, village or address.",
+  "@polioHouseholdRequired": {
+    "description": "Validation when the household has no identifying details."
+  },
+  "polioChildRequired": "Enter the child’s name, date of birth and sex.",
+  "@polioChildRequired": {
+    "description": "Validation when a child form is missing a required field."
+  },
+  "polioVaccinated": "Vaccinated",
+  "@polioVaccinated": {
+    "description": "Outcome recorded when campaign OPV was given."
+  },
+  "polioRefused": "Refused",
+  "@polioRefused": {
+    "description": "Outcome recorded when the household refused campaign OPV for a child."
+  },
+  "polioNotAvailable": "Not available",
+  "@polioNotAvailable": {
+    "description": "Outcome recorded when the child was not present."
+  },
+  "polioRefusalReason": "Refusal reason",
+  "@polioRefusalReason": {
+    "description": "Label for the required reason for a child’s refusal."
+  },
+  "polioReligiousConcern": "Religious concern",
+  "@polioReligiousConcern": {
+    "description": "A reason a family refused campaign OPV."
+  },
+  "polioMisinformation": "Misinformation",
+  "@polioMisinformation": {
+    "description": "A reason a family refused campaign OPV."
+  },
+  "polioPastReaction": "Past reaction",
+  "@polioPastReaction": {
+    "description": "A reason a family refused campaign OPV."
+  },
+  "polioMarkEachChild": "Mark an outcome for each child.",
+  "@polioMarkEachChild": {
+    "description": "Validation before saving the household visit."
+  },
+  "polioChooseReason": "Choose a reason for each refusal.",
+  "@polioChooseReason": {
+    "description": "Validation when a child is marked Refused without a reason."
+  },
+  "polioPartiallyCovered": "Partially covered",
+  "@polioPartiallyCovered": {
+    "description": "Derived household state when some children were vaccinated."
+  },
+  "polioAllVaccinated": "All vaccinated",
+  "@polioAllVaccinated": {
+    "description": "Derived household state when all eligible children were vaccinated."
+  },
+  "polioHouseholdRefusal": "Refusal",
+  "@polioHouseholdRefusal": {
+    "description": "Derived household state when no child was vaccinated and at least one refused."
+  },
+  "polioNoEligibleChild": "No eligible child",
+  "@polioNoEligibleChild": {
+    "description": "Derived household state when there are no eligible children."
+  },
+  "polioOutcomesPending": "Outcomes pending",
+  "@polioOutcomesPending": {
+    "description": "Household state before the worker has entered all outcomes."
+  },
+  "polioSaveHouseholdVisit": "Save household visit",
+  "@polioSaveHouseholdVisit": {
+    "description": "Saves the household’s campaign visit to the phone."
+  },
+  "polioSavedOffline": "Visit saved on this phone.",
+  "@polioSavedOffline": {
+    "description": "Confirmation after the local campaign visit transaction."
+  },
+  "polioSaveFailed": "Could not save. Check the details and try again.",
+  "@polioSaveFailed": {
+    "description": "Local campaign save failed."
+  },
+  "polioRevisitListTitle": "Revisit list",
+  "@polioRevisitListTitle": {
+    "description": "Title and navigation label for the current round’s revisits."
+  },
+  "polioNoRevisits": "No revisits for this round.",
+  "@polioNoRevisits": {
+    "description": "Empty state on the revisit list."
+  },
+  "polioNoOpvTitle": "No OPV dose recorded",
+  "@polioNoOpvTitle": {
+    "description": "Title and navigation label for children without a recorded OPV dose."
+  },
+  "polioNoPriorityChildren": "No children need priority OPV follow-up.",
+  "@polioNoPriorityChildren": {
+    "description": "Empty state in the no recorded OPV dose list."
+  },
+  "polioLocationFallback": "Location unavailable. Showing revisits by due date.",
+  "@polioLocationFallback": {
+    "description": "Revisit ordering when the app could not obtain a GPS position."
+  },
+  "polioLocationMissing": "Households without a saved location are shown last.",
+  "@polioLocationMissing": {
+    "description": "Explanation of the position of revisits lacking household GPS."
+  },
+  "polioRevisitScheduled": "Revisit this round",
+  "@polioRevisitScheduled": {
+    "description": "Heading for children who need a revisit in the same round."
+  },
+  "polioCampaignDate": "Campaign date",
+  "@polioCampaignDate": {
+    "description": "The date that will be stored with the polio visit."
+  },
+  "polioHouseholdNumber": "Household {number}",
+  "@polioHouseholdNumber": {
+    "description": "Identifies a household by its recorded number.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "polioChildAge": "{months, plural, =1{1 month old} other{{months} months old}}",
+  "@polioChildAge": {
+    "description": "Age of an eligible child in completed months.",
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "polioVaccinatedTotal": "{vaccinated} of {total} vaccinated",
+  "@polioVaccinatedTotal": {
+    "description": "Vaccinated and eligible child totals for a household.",
+    "placeholders": {
+      "vaccinated": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "polioRevisitDue": "Revisit on {date}",
+  "@polioRevisitDue": {
+    "description": "Scheduled date of a same-round revisit.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "polioVaccinationAlreadyRecorded": "Vaccination already recorded this round",
+  "@polioVaccinationAlreadyRecorded": {
+    "description": "Explains why a previously saved campaign vaccination cannot be edited on a revisit."
   }
 }
