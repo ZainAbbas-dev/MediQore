@@ -12,10 +12,8 @@ export 'polio_models.dart';
 
 /// Module 7 campaign rounds, the shared child register and per-child outcomes.
 class PolioRepository {
-  PolioRepository(this._db, {DateTime Function()? clock, bool Function()? areaAvailable, Uuid uuid = const Uuid()})
-    : _clock = clock ?? DateTime.now,
-      _areaAvailable = areaAvailable,
-      _uuid = uuid;
+  PolioRepository(this._db, {DateTime Function()? clock, this._areaAvailable, this._uuid = const Uuid()})
+    : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final DateTime Function() _clock;
