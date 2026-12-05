@@ -71,10 +71,16 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
 
   Future<void> _visit(LocalHousehold household) async {
     ScaffoldMessenger.of(context).removeCurrentSnackBar();
-    final saved = await Navigator.of(context).push(
-      AppRoutes.form<bool>(PolioVisitScreen(services: widget.services, round: widget.round, household: household)),
+    await Navigator.of(context).push(
+      AppRoutes.form<bool>(PolioVisitScreen(
+        services: widget.services,
+        round: widget.round,
+        household: household,
+        onSaved: () {
+          if (mounted) setState(() => _revisits = _load());
+        },
+      )),
     );
-    if (mounted && saved == true) setState(() => _revisits = _load());
   }
 
   @override
@@ -103,7 +109,9 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
                   return _FollowUpError(onRetry: () => setState(() => _revisits = _load()));
                 }
                 final revisits = snapshot.data;
-                if (revisits == null) return const Center(child: CircularProgressIndicator());
+                if (snapshot.connectionState == ConnectionState.waiting || revisits == null) {
+                  return const Center(child: CircularProgressIndicator());
+                }
                 if (revisits.isEmpty) {
                   return Center(child: EmptyNote(text: l10n.polioNoRevisits, icon: Icons.event_available_outlined));
                 }
