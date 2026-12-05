@@ -108,16 +108,24 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
         householdId: widget.household.id,
         outcomes: _outcomes.values.toList(),
       );
-      if (!mounted) return;
-      widget.onSaved?.call();
-      final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.polioSavedOffline)));
-      Navigator.of(context).pop(true);
     } catch (_) {
-      if (mounted) setState(() => _error = _VisitError.saveFailed);
-    } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() {
+          _error = _VisitError.saveFailed;
+          _saving = false;
+        });
+      }
+      return;
     }
+    if (!mounted) return;
+    setState(() => _saving = false);
+    final confirmation = AppLocalizations.of(context).polioSavedOffline;
+    final messenger = ScaffoldMessenger.of(context);
+    widget.onSaved?.call();
+    Navigator.of(context).pop(true);
+    messenger
+      ..removeCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(confirmation)));
   }
 
   @override
