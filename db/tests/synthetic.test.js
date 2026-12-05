@@ -199,6 +199,39 @@ describe('synthetic data (in PostgreSQL)', () => {
     await client?.end();
   });
 
+  test('the polio demo migration only adds one active round and three children to the seeded LHW area', async () => {
+    const migration = fs.readFileSync(path.join(__dirname, '../migrations/1792300000001_seed_sadia_polio_demo.sql'), 'utf8')
+      .split('-- Down Migration')[0];
+    const demoRounds = () => client.query(
+      `SELECT a.name AS area, c.starts_on = (now() AT TIME ZONE 'Asia/Karachi')::date AS starts_today,
+              c.ends_on - c.starts_on AS date_span
+       FROM campaigns c JOIN areas a ON a.id = c.area_id
+       WHERE c.name = 'Synthetic OPV Demo - Area 0101-1' AND c.deleted_at IS NULL`,
+    );
+
+    await client.query('BEGIN');
+    try {
+      await client.query(migration);
+      assert.equal((await demoRounds()).rowCount, 0);
+
+      await generateSynthetic(client, { ...SMALL, prefix: 'syn' });
+      await client.query(migration);
+      await client.query(migration);
+      assert.deepEqual((await demoRounds()).rows, [{ area: 'Area 0101-1', starts_today: true, date_span: 13 }]);
+
+      const { rows } = await client.query(
+        `SELECT c.name, c.date_of_birth < current_date AS already_born, a.name AS area
+         FROM children c JOIN households h ON h.id = c.household_id AND h.area_id = c.area_id
+         JOIN areas a ON a.id = h.area_id
+         WHERE h.household_number = 'SYN-POLIO-DEMO' ORDER BY c.name`,
+      );
+      assert.deepEqual(rows, ['Demo Ali', 'Demo Amina', 'Demo Maryam']
+        .map((name) => ({ name, already_born: true, area: 'Area 0101-1' })));
+    } finally {
+      await client.query('ROLLBACK');
+    }
+  });
+
   test('loads into the schema, and the server numbers every synced row', async () => {
     await client.query('BEGIN');
     try {
