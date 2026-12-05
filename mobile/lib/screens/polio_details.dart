@@ -37,6 +37,7 @@ String polioRefusalReason(AppLocalizations l10n, PolioRefusalReason reason) => s
   PolioRefusalReason.religiousConcern => l10n.polioReligiousConcern,
   PolioRefusalReason.misinformation => l10n.polioMisinformation,
   PolioRefusalReason.pastReaction => l10n.polioPastReaction,
+  PolioRefusalReason.other => l10n.polioOtherRefusal,
 };
 
 String polioHouseholdStatusText(AppLocalizations l10n, PolioHouseholdStatus status) => switch (status) {

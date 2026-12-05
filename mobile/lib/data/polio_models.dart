@@ -120,7 +120,8 @@ enum PolioChildStatus {
 enum PolioRefusalReason {
   religiousConcern('religious_concern'),
   misinformation('misinformation'),
-  pastReaction('past_reaction');
+  pastReaction('past_reaction'),
+  other('other');
 
   const PolioRefusalReason(this.code);
   final String code;
@@ -138,21 +139,30 @@ enum PolioHouseholdStatus {
 }
 
 class PolioOutcome {
-  const PolioOutcome({required this.childId, required this.status, this.reason, this.revisitOn});
+  const PolioOutcome({required this.childId, required this.status, this.reason, this.reasonText, this.revisitOn});
+
+  static const int maxReasonLength = 250;
 
   factory PolioOutcome.fromJson(Map<String, dynamic> data) => PolioOutcome(
         childId: data['childId'] as String,
         status: PolioChildStatus.values.firstWhere((item) => item.code == data['status']),
         reason: data['reason'] == null
-            ? null
+            ? (data['reasonText'] == null ? null : PolioRefusalReason.other)
             : PolioRefusalReason.values.firstWhere((item) => item.code == data['reason']),
+        reasonText: data['reasonText'] as String?,
         revisitOn: data['revisitOn'] == null ? null : parsePolioDay(data['revisitOn'] as String),
       );
 
   final String childId;
   final PolioChildStatus status;
   final PolioRefusalReason? reason;
+  final String? reasonText;
   final DateTime? revisitOn;
+
+  bool get hasOtherReasonText {
+    final text = reasonText?.trim() ?? '';
+    return text.isNotEmpty && text.length <= maxReasonLength;
+  }
 
   Map<String, Object?> toJson({bool includeRevisit = false}) {
     final scheduled = revisitOn;
@@ -160,6 +170,7 @@ class PolioOutcome {
       'childId': childId,
       'status': status.code,
       'reason': ?reason?.code,
+      if (reason == PolioRefusalReason.other) 'reasonText': reasonText?.trim(),
       if (includeRevisit && scheduled != null) 'revisitOn': polioDayText(scheduled),
     };
   }
@@ -231,6 +242,7 @@ class PolioRevisit {
     required this.dueOn,
     required this.status,
     this.reason,
+    this.reasonText,
   });
 
   final PolioChild child;
@@ -238,4 +250,5 @@ class PolioRevisit {
   final DateTime dueOn;
   final PolioChildStatus status;
   final PolioRefusalReason? reason;
+  final String? reasonText;
 }

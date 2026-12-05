@@ -1799,6 +1799,18 @@
   "@polioPastReaction": {
     "description": "A reason a family refused campaign OPV."
   },
+  "polioOtherRefusal": "Other",
+  "@polioOtherRefusal": {
+    "description": "Refusal category for a reason entered by the worker."
+  },
+  "polioOtherReasonLabel": "Enter refusal reason",
+  "@polioOtherReasonLabel": {
+    "description": "Required field label for a refusal with the Other category."
+  },
+  "polioEnterOtherReason": "Enter a refusal reason of up to 250 characters.",
+  "@polioEnterOtherReason": {
+    "description": "Validation for a missing or too long manual refusal reason."
+  },
   "polioMarkEachChild": "Mark an outcome for each child.",
   "@polioMarkEachChild": {
     "description": "Validation before saving the household visit."

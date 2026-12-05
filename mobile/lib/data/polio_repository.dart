@@ -223,6 +223,9 @@ class PolioRepository {
     if (outcomes.any((outcome) => (outcome.status == PolioChildStatus.refused) != (outcome.reason != null))) {
       throw ArgumentError('A refusal requires a reason');
     }
+    if (outcomes.any((outcome) => outcome.reason == PolioRefusalReason.other && !outcome.hasOtherReasonText)) {
+      throw ArgumentError('Enter a short explanation for Other');
+    }
     final visits = await _visits(areaId, campaignId: round.id, householdId: householdId);
     final vaccinated = {...await _campaignVaccinations(areaId, campaignId: round.id), ..._vaccinatedIn(visits)};
     if (outcomes.any((outcome) => outcome.status != PolioChildStatus.vaccinated && vaccinated.contains(outcome.childId))) {
@@ -286,7 +289,10 @@ class PolioRepository {
         final due = outcome.revisitOn ?? round.revisitAfter(visit.visitedOn);
         final followUpDay = due.isAfter(today) ? due : today;
         if (child.eligibleOn(followUpDay)) {
-          result.add(PolioRevisit(child: child, household: home, dueOn: due, status: outcome.status, reason: outcome.reason));
+          result.add(PolioRevisit(
+            child: child, household: home, dueOn: due, status: outcome.status,
+            reason: outcome.reason, reasonText: outcome.reasonText,
+          ));
         }
       }
     }

@@ -33,7 +33,7 @@ class PolioVisitScreen extends StatefulWidget {
   State<PolioVisitScreen> createState() => _PolioVisitScreenState();
 }
 
-enum _VisitError { missingOutcome, missingReason, saveFailed }
+enum _VisitError { missingOutcome, missingReason, missingOtherReason, saveFailed }
 
 class _PolioVisitScreenState extends State<PolioVisitScreen> {
   final _outcomes = <String, PolioOutcome>{};
@@ -79,9 +79,12 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
     if (mounted && child != null) setState(() => _children = [...?_children, child]);
   }
 
-  void _select(String childId, PolioChildStatus status, {PolioRefusalReason? reason}) {
+  void _select(String childId, PolioChildStatus status, {PolioRefusalReason? reason, String? reasonText}) {
     setState(() {
-      _outcomes[childId] = PolioOutcome(childId: childId, status: status, reason: reason);
+      _outcomes[childId] = PolioOutcome(
+        childId: childId, status: status, reason: reason,
+        reasonText: reason == PolioRefusalReason.other ? reasonText ?? _outcomes[childId]?.reasonText : null,
+      );
       _error = null;
     });
   }
@@ -94,6 +97,10 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
     }
     if (_outcomes.values.any((outcome) => outcome.status == PolioChildStatus.refused && outcome.reason == null)) {
       setState(() => _error = _VisitError.missingReason);
+      return;
+    }
+    if (_outcomes.values.any((outcome) => outcome.reason == PolioRefusalReason.other && !outcome.hasOtherReasonText)) {
+      setState(() => _error = _VisitError.missingOtherReason);
       return;
     }
 
@@ -152,6 +159,7 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
     final error = switch (_error) {
       _VisitError.missingOutcome => l10n.polioMarkEachChild,
       _VisitError.missingReason => l10n.polioChooseReason,
+      _VisitError.missingOtherReason => l10n.polioEnterOtherReason,
       _VisitError.saveFailed => l10n.polioSaveFailed,
       null => null,
     };
@@ -214,6 +222,9 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
                               reason: status == PolioChildStatus.refused ? _outcomes[child.id]?.reason : null,
                             ),
                             setReason: (reason) => _select(child.id, PolioChildStatus.refused, reason: reason),
+                            setReasonText: (text) => _select(
+                              child.id, PolioChildStatus.refused, reason: PolioRefusalReason.other, reasonText: text,
+                            ),
                           ),
                           const SizedBox(height: 8),
                         ],
@@ -262,6 +273,7 @@ class _ChildCard extends StatelessWidget {
     required this.recordedEarlier,
     required this.setStatus,
     required this.setReason,
+    required this.setReasonText,
   });
 
   final PolioChild child;
@@ -271,6 +283,7 @@ class _ChildCard extends StatelessWidget {
   final bool recordedEarlier;
   final ValueChanged<PolioChildStatus> setStatus;
   final ValueChanged<PolioRefusalReason?> setReason;
+  final ValueChanged<String> setReasonText;
 
   @override
   Widget build(BuildContext context) {
@@ -317,7 +330,16 @@ class _ChildCard extends StatelessWidget {
                 DropdownOption(reason, polioRefusalReason(l10n, reason)),
             ],
             value: outcome?.reason,
-            onChanged: setReason,
+            onChanged: enabled ? setReason : null,
+          ),
+        if (outcome?.reason == PolioRefusalReason.other)
+          AppTextField(
+            label: l10n.polioOtherReasonLabel,
+            isRequired: true,
+            enabled: enabled,
+            maxLength: PolioOutcome.maxReasonLength,
+            initialValue: outcome?.reasonText,
+            onChanged: setReasonText,
           ),
       ],
     );

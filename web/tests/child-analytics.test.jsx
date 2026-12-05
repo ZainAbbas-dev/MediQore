@@ -36,7 +36,8 @@ const polio = {
 
 const revisit = {
   id: 'revisit-r1-c1', childId: 'c1', childName: 'Fixture Refused Child', householdNumber: 'H-12', village: 'Test village',
-  areaName: 'Test area', roundName: 'Spring round', status: 'refused', reason: 'past_reaction',
+  areaName: 'Test area', roundName: 'Spring round', status: 'refused', reason: 'other',
+  reasonText: 'Family asks for another visit.',
   visitedOn: '2026-05-10', revisitOn: '2026-05-20', noOpv: true,
 };
 
@@ -88,7 +89,7 @@ test('shows campaign statuses and changes rounds without leaking the previous re
 
 test('lists each child due a revisit, pages independently of household records and applies area and round filters', async () => {
   const secondChild = {
-    ...revisit, id: 'revisit-r1-c2', childId: 'c2', childName: 'Fixture Absent Child', status: 'not_available', reason: null,
+    ...revisit, id: 'revisit-r1-c2', childId: 'c2', childName: 'Fixture Absent Child', status: 'not_available', reason: null, reasonText: null,
     householdNumber: null, village: 'Test hamlet', revisitOn: '2026-05-21', noOpv: false,
   };
   const fetch = mockApi({
@@ -106,7 +107,8 @@ test('lists each child due a revisit, pages independently of household records a
   const panel = within(await screen.findByRole('region', { name: 'Children to revisit' }));
   const firstRow = (await panel.findByText('Fixture Refused Child')).closest('tr');
   expect(firstRow).toHaveTextContent('Refused');
-  expect(firstRow).toHaveTextContent('Past reaction');
+  expect(firstRow).toHaveTextContent('Other');
+  expect(firstRow).toHaveTextContent('Family asks for another visit.');
   expect(firstRow).toHaveTextContent('Spring round');
   expect(firstRow).toHaveTextContent('H-12');
   expect(firstRow).toHaveTextContent('2026-05-20');
@@ -115,7 +117,7 @@ test('lists each child due a revisit, pages independently of household records a
   const secondRow = (await panel.findByText('Fixture Absent Child')).closest('tr');
   expect(secondRow).toHaveTextContent('Not available');
   expect(secondRow).toHaveTextContent('Test hamlet');
-  expect(secondRow).not.toHaveTextContent('Past reaction');
+  expect(secondRow).not.toHaveTextContent('Family asks for another visit.');
   expect(secondRow).not.toHaveTextContent('No OPV dose recorded');
   expect(fetch.mock.calls.some(([url]) => url.endsWith('/polio?page=2'))).toBe(false);
   expect(within(screen.getByRole('region', { name: 'Campaign household records' })).getByText('H-12')).toBeInTheDocument();

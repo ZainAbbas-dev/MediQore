@@ -3,7 +3,7 @@ const { writeAudit } = require('./audit.service');
 function sameVisit(existing, data) {
   return existing.outcomes !== null && existing.campaign_id === data.campaignId
     && existing.household_id === data.householdId && existing.visited_on === data.visitedOn
-    && JSON.stringify(existing.outcomes.map(({ childId, status, reason }) => ({ childId, status, reason })))
+    && JSON.stringify(existing.outcomes.map(({ childId, status, reason, reasonText }) => ({ childId, status, reason, reasonText })))
       === JSON.stringify(data.outcomes);
 }
 
@@ -74,9 +74,9 @@ async function recordDoses(client, ctx, { areaId, campaignId, id, visitedOn, vac
 
 async function recordRefusals(client, ctx, { areaId, id, outcomes }) {
   const { rows } = await client.query(
-    `INSERT INTO refusals (area_id, created_by, campaign_household_status_id, child_id, reason, created_on_device)
-     SELECT $1, $2, $3, "childId", reason, $4
-     FROM jsonb_to_recordset($5) AS o("childId" uuid, reason text) WHERE reason IS NOT NULL
+    `INSERT INTO refusals (area_id, created_by, campaign_household_status_id, child_id, reason, reason_text, created_on_device)
+     SELECT $1, $2, $3, "childId", reason, "reasonText", $4
+     FROM jsonb_to_recordset($5) AS o("childId" uuid, reason text, "reasonText" text) WHERE reason IS NOT NULL
      RETURNING id, server_seq`,
     [areaId, ctx.userId, id, ctx.createdOnDevice, outcomes],
   );
