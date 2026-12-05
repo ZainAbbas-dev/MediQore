@@ -64,7 +64,7 @@ void main() {
     for (var frame = 0; frame < 12 && finder.evaluate().isEmpty; frame++) {
       await settle(tester);
     }
-    expect(finder, findsOneWidget, reason: 'Visible text: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).nonNulls.join(' | ')}');
+    expect(finder, findsOneWidget, reason: 'Actual: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).nonNulls.join(' | ')}');
   }
 
   Finder outcome(String child, String label) => find.descendant(
@@ -184,6 +184,7 @@ void main() {
     final homes = await tester.runAsync(services.households.all);
     expect(homes?.any((home) => home.householdNumber == 'HH-99'), isTrue);
     await expectAfterNavigation(tester, find.text(l10n.polioHouseholdNumber('HH-99')));
+    await open(tester, find.text(l10n.polioHouseholdNumber('HH-99')));
     await open(tester, find.text(l10n.polioNewChild));
     await tester.enterText(field(l10n.polioChildName), 'Amina');
     await open(tester, find.text(l10n.polioChooseDate));
