@@ -153,6 +153,8 @@ void main() {
       () => services.data.polio.latestVisit(roundId, householdId, services.session.user!.areaId!),
     );
     expect(latest?.childrenVaccinated, 2);
+    expect(find.text(l10n.polioSavedOffline), findsOneWidget);
+    await open(tester, find.byTooltip(MaterialLocalizations.of(tester.element(find.byType(CurvedHeader))).backButtonTooltip));
     await expectAfterNavigation(tester, find.text(l10n.polioNoRevisits));
   });
 
