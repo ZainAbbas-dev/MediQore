@@ -66,6 +66,16 @@ const FIELDS = {
     ['latitude', 'Latitude', text],
     ['longitude', 'Longitude', text],
   ],
+  children: [
+    ['name', 'Child name', text],
+    ['householdId', 'Household ID', text],
+    ['dateOfBirth', 'Date of birth', text],
+    ['sex', 'Sex', text],
+    ['caregiverName', 'Caregiver name', text],
+    ['birthWeightKg', 'Birth weight', withUnit('kg')],
+    ['status', 'Status', text],
+    ['deceasedOn', 'Date of death', text],
+  ],
   pregnancies: [
     ['registeredOn', 'Registered on', text],
     ['pregnancyMonthAtRegistration', 'Month at registration', text],
@@ -88,6 +98,7 @@ const RECORD_NAMES = {
   visits: 'visit',
   women: 'woman',
   households: 'household',
+  children: 'child',
   pregnancies: 'pregnancy',
   obstetric_history: 'pregnancy history',
 };

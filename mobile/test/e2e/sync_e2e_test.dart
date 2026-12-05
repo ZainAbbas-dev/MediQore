@@ -4,9 +4,8 @@
 //   flutter test test/e2e/sync_e2e_test.dart --dart-define=E2E_API_BASE_URL=http://localhost:3000/api/v1
 //
 // Needs the demo accounts (`npm run seed:demo` in db/). Set E2E_PASSWORD if the
-// demo password was changed. Each run adds synthetic records (households,
-// three registrations, three visits, one decided edit conflict) and seven
-// activated test phones for lhw.demo.
+// demo password was changed. Each run adds synthetic field records,
+// a campaign round and activated test phones for lhw.demo.
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -19,6 +18,7 @@ import 'package:mediqore/auth/session.dart';
 import 'package:mediqore/data/app_database.dart';
 import 'package:mediqore/data/household_repository.dart';
 import 'package:mediqore/data/patient_repository.dart';
+import 'package:mediqore/data/polio_repository.dart';
 import 'package:mediqore/data/visit_repository.dart';
 import 'package:mediqore/sync/background_sync.dart';
 import 'package:mediqore/sync/sync_api.dart';
@@ -92,6 +92,91 @@ Future<AppServices> signedInNewPhone() async {
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  test(
+    'a polio visit saved offline reaches the supervisor and a revisit clears follow-up',
+    () async {
+      final phone = await signedInNewPhone();
+      addTearDown(phone.dispose);
+      final worker = phone.session.user!;
+      final areaId = worker.areaId!;
+      final local = phone.session.data!;
+      final pakistanNow = DateTime.now().toUtc().add(const Duration(hours: 5));
+      final today = DateTime.utc(pakistanNow.year, pakistanNow.month, pakistanNow.day);
+      String date(DateTime day) => day.toIso8601String().substring(0, 10);
+      final name = 'E2E Polio ${const Uuid().v4()}';
+      final config = await send('POST', '/area-config/campaign-rounds', token: await adminToken(), body: {
+        'name': name,
+        'startsOn': date(today.subtract(const Duration(days: 1))),
+        'endsOn': date(today.add(const Duration(days: 1))),
+        'areaIds': [areaId],
+      });
+      final roundId = (config['round'] as Map)['id'] as String;
+      await phone.session.sync();
+      final round = (await local.polio.activeRounds()).singleWhere((round) => round.name == name);
+
+      final household = await local.households.create(
+        village: 'End-to-end village', areaId: areaId, createdBy: worker.id,
+      );
+      final childIds = <String>[];
+      for (final name in ['E2E Vaccinated', 'E2E Refused', 'E2E Not available']) {
+        final child = await local.polio.addChild(
+          user: worker,
+          householdId: household.id,
+          name: name,
+          dateOfBirth: today.subtract(const Duration(days: 365)),
+          sex: ChildSex.female,
+        );
+        childIds.add(child.id);
+      }
+      final firstVisit = await local.polio.saveVisit(
+        user: worker, round: round, householdId: household.id, outcomes: [
+          PolioOutcome(childId: childIds[0], status: PolioChildStatus.vaccinated),
+          PolioOutcome(childId: childIds[1], status: PolioChildStatus.refused, reason: PolioRefusalReason.misinformation),
+          PolioOutcome(childId: childIds[2], status: PolioChildStatus.notAvailable),
+        ],
+      );
+      expect(firstVisit.status, PolioHouseholdStatus.partiallyCovered);
+      expect(await local.db.pendingCount(), 5);
+      expect((await local.polio.revisits(round.id, areaId)).map((row) => row.child.id), unorderedEquals(childIds.skip(1)));
+      final noOpv = (await local.polio.noOpvChildren(areaId)).map((child) => child.id).where(childIds.contains);
+      expect(noOpv, unorderedEquals(childIds.skip(1)));
+
+      final supervisor = (await send('POST', '/auth/login', body: {
+        'username': 'supervisor.demo', 'password': password,
+      }))['accessToken'] as String;
+      Future<Map> portalSummary() async => (await send(
+        'GET', '/child-analytics/polio?roundId=$roundId', token: supervisor,
+      ))['summary'] as Map;
+      Future<Iterable<Object?>> portalRevisitChildIds() async => ((await send(
+        'GET', '/child-analytics/polio/follow-up?roundId=$roundId', token: supervisor,
+      ))['children'] as List).cast<Map>().map((row) => row['childId']);
+
+      final initial = await portalSummary();
+      expect(initial['householdsVisited'], 0);
+      expect((await phone.session.sync()).pushed, 5);
+      final partial = await portalSummary();
+      expect(partial['partialHouseholds'], 1);
+      expect(partial['childrenEligible'], 3);
+      expect(partial['childrenVaccinated'], 1);
+      expect(await portalRevisitChildIds(), unorderedEquals(childIds.skip(1)));
+
+      await local.polio.saveVisit(
+        user: worker, round: round, householdId: household.id,
+        outcomes: [for (final id in childIds) PolioOutcome(childId: id, status: PolioChildStatus.vaccinated)],
+      );
+      expect(await local.polio.revisits(round.id, areaId), isEmpty);
+      expect((await phone.session.sync()).pushed, 1);
+      expect((await phone.session.sync()).pushed, 0);
+      expect(await local.db.pendingCount(), 0);
+      final completed = await portalSummary();
+      expect(completed['householdsVisited'], 1);
+      expect(completed['allVaccinatedHouseholds'], 1);
+      expect(completed['childrenVaccinated'], 3);
+      expect(await portalRevisitChildIds(), isEmpty);
+    },
+    skip: apiBaseUrl.isEmpty ? 'Set --dart-define=E2E_API_BASE_URL to run against a real API' : false,
+  );
 
   test(
     'a household created offline on one phone reaches the server and another phone',

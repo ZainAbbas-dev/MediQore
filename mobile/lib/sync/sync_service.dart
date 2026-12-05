@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../data/app_database.dart';
+import '../data/field_record_store.dart';
 import 'sync_api.dart';
 
 /// What one sync run did, for the status shown to the LHW.
@@ -215,8 +216,8 @@ class SyncService {
     });
   }
 
-  static const String configVersionKey = 'config_version';
-  static const String configKey = 'config';
+  static const String configVersionKey = AppDatabase.areaConfigVersionKey;
+  static const String configKey = AppDatabase.areaConfigKey;
   static const String clinicalRulesKey = 'clinical_rules';
 
   /// Pulls everything after the last server number seen; returns how many records came.
@@ -248,6 +249,20 @@ class SyncService {
     if (record.pendingConflictIds.isNotEmpty) {
       final held = await _db.conflictIdOf(record.table, record.id);
       if (record.pendingConflictIds.contains(held)) return;
+    }
+
+    if (FieldRecordStore.tables.contains(record.table)) {
+      await _db.fieldRecords.save(
+        table: record.table,
+        id: record.id,
+        areaId: record.areaId,
+        createdOnDevice: record.createdOnDevice ?? _clock().toUtc(),
+        serverSeq: record.serverSeq,
+        version: record.version,
+        deleted: record.deleted,
+        data: record.data,
+      );
+      return;
     }
 
     final d = record.data;

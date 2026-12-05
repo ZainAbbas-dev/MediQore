@@ -17,6 +17,7 @@ const pagination = (maxLimit) => ({
   page: Joi.number().integer().min(1).max(1_000_000),
   limit: Joi.number().integer().min(1).max(maxLimit),
 });
+const campaign = { ...pagination(100), roundId: id };
 
 function activityQuery(fields = {}) {
   return Joi.object({ ...places, ...period, ...fields })
@@ -28,7 +29,8 @@ router.use(authenticate, requirePermission('records.view'));
 router.get('/filters', validate({ query: Joi.object(places) }), controller.filters);
 router.get('/children', validate({ query: activityQuery({ ...pagination(100), followUp: Joi.valid('zero-dose', 'no-opv') }) }), controller.children);
 router.get('/coverage', validate({ query: activityQuery() }), controller.coverage);
-router.get('/polio', validate({ query: activityQuery({ ...pagination(100), roundId: id }) }), controller.polio);
+router.get('/polio', validate({ query: activityQuery(campaign) }), controller.polio);
+router.get('/polio/follow-up', validate({ query: activityQuery(campaign) }), controller.polioFollowUp);
 router.get('/hotspots', validate({ query: activityQuery(pagination(2000)) }), controller.hotspots);
 
 module.exports = router;

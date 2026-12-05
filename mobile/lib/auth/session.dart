@@ -528,7 +528,13 @@ class Session extends ChangeNotifier {
 
   Future<LocalData> _openData(Uint8List key) async {
     final AppDatabase db = await _opener.open(key);
-    final data = LocalData(db, api: _api, deviceId: _settings.deviceId, clock: _now);
+    final data = LocalData(
+      db,
+      api: _api,
+      deviceId: _settings.deviceId,
+      clock: _now,
+      areaAvailable: () => _account?.user.areaId == _account?.dataAreaId,
+    );
     await _readDownloadedRules(db);
     await _savePending(data);
     _outboxWatch = db.tableUpdates(TableUpdateQuery.onTable(db.outbox)).listen((_) => _savePending(data));

@@ -4,6 +4,7 @@ const AppError = require('../utils/app-error');
 const { writeAudit } = require('./audit.service');
 const { lhwAreaId, lhwAreas } = require('./scope.service');
 const { TABLES, normalise } = require('../sync/tables');
+const polioSync = require('./polio-sync.service');
 
 // M3 FE-2: offline sync skeleton (P0-6), following the roadmap's Offline sync
 // track. The server never trusts device clocks: order comes only from server_seq,
@@ -50,7 +51,8 @@ async function parentProblem(client, def, record, areaId) {
     [record.data[def.parent.field]],
   );
   if (!parent) return 'MISSING_PARENT';
-  return parent.area_id === areaId ? null : 'OUT_OF_AREA';
+  if (parent.area_id !== areaId) return 'OUT_OF_AREA';
+  return record.table === 'children' ? polioSync.registryProblem(client, record.data, areaId) : null;
 }
 
 // Database constraints that a pushed record can break, and the reason the
@@ -144,6 +146,7 @@ async function possibleDuplicate(client, ctx, def, record, areaId) {
 
 // Applies one pushed record and returns its result for the device.
 async function applyRecord(client, ctx, record) {
+  if (record.table === 'campaign_household_status') return polioSync.applyVisit(client, ctx, record);
   const def = TABLES[record.table];
   const names = Object.keys(def.fields);
   const columns = names.map((name) => def.fields[name].column);
@@ -407,7 +410,7 @@ async function config(user, have) {
         secondaryPhone: contacts[0].secondary_phone, escalateAfterMinutes: contacts[0].escalate_after_minutes,
       }
       : null,
-    campaigns: campaigns.map((c) => ({ id: c.id, name: c.name, startsOn: c.starts_on, endsOn: c.ends_on })),
+    campaigns: campaigns.map((c) => ({ id: c.id, name: c.name, startsOn: c.starts_on, endsOn: c.ends_on, vaccineType: 'OPV' })),
     clinicalRules,
   };
   const configVersion = crypto.createHash('sha256').update(JSON.stringify(answer)).digest('hex');

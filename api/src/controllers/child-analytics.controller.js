@@ -9,5 +9,6 @@ module.exports = {
   children: read(analytics.children),
   coverage: read(analytics.coverage),
   polio: read(analytics.polio),
+  polioFollowUp: read(analytics.polioFollowUp),
   hotspots: read(analytics.hotspots),
 };

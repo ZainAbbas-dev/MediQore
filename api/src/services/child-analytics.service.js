@@ -174,6 +174,47 @@ async function nutrition(viewer, selection = {}, client = db) {
   return result;
 }
 
+async function polioFollowUp(viewer, selection = {}, client = db) {
+  const { page, limit, offset } = pageOptions(selection);
+  const { rows: [result] } = await client.query(
+    `WITH ${FILTERS}, ${CHILDREN}, ${CAMPAIGNS}, pending AS (
+       SELECT DISTINCT ON (v.campaign_id, c.id)
+              r.id, c.id AS child_id, c.name AS child_name, c.date_of_birth, c.household_id,
+              c.household_number, c.village, c.area_id, c.area_name, a.round_id, a.name AS round_name,
+              CASE WHEN f.reason IS NULL THEN 'not_available' ELSE 'refused' END AS status,
+              f.reason, v.visited_on, r.scheduled_on AS revisit_on, o.no_opv
+       FROM revisits r
+       JOIN campaign_household_status v ON v.id = r.campaign_household_status_id AND v.area_id = r.area_id
+         AND v.deleted_at IS NULL AND v.vaccine_type = 'OPV'
+       JOIN campaign_areas a ON a.id = v.campaign_id AND a.area_id = r.area_id
+       JOIN under_five c ON c.id = r.child_id AND c.area_id = r.area_id
+       JOIN opv_status o ON o.child_id = c.id
+       LEFT JOIN refusals f ON f.campaign_household_status_id = v.id AND f.child_id = c.id AND f.area_id = r.area_id
+         AND f.deleted_at IS NULL
+       CROSS JOIN settings s
+       WHERE r.deleted_at IS NULL AND ($10::uuid IS NULL OR a.round_id = $10)
+         AND s.as_of BETWEEN a.starts_on AND a.ends_on AND v.visited_on <= s.as_of
+         AND r.scheduled_on BETWEEN v.visited_on AND a.ends_on
+         AND (s.since IS NULL OR v.visited_on >= s.since)
+         AND (r.completed_at IS NULL OR (r.completed_at AT TIME ZONE 'Asia/Karachi')::date > s.as_of)
+         AND NOT EXISTS (SELECT 1 FROM campaign_child_doses d WHERE d.campaign_id = a.id AND d.child_id = c.id
+                         AND d.area_id = c.area_id AND d.deleted_at IS NULL AND d.vaccine_type = 'OPV'
+                         AND d.given_on BETWEEN c.date_of_birth AND s.as_of)
+       ORDER BY v.campaign_id, c.id, v.visited_on DESC, v.server_seq DESC, r.id
+     )
+     SELECT s.as_of AS "asOf", (SELECT count(*)::int FROM pending) AS total,
+            array(SELECT jsonb_build_object('id', id, 'childId', child_id, 'childName', child_name,
+                       'dateOfBirth', date_of_birth, 'householdId', household_id, 'householdNumber', household_number,
+                       'village', village, 'areaId', area_id, 'areaName', area_name, 'roundId', round_id,
+                       'roundName', round_name, 'status', status, 'reason', reason, 'visitedOn', visited_on,
+                       'revisitOn', revisit_on, 'noOpv', no_opv)
+                  FROM pending ORDER BY revisit_on, visited_on DESC, id LIMIT $11 OFFSET $12) AS children
+     FROM settings s`,
+    [...await scopeParams(client, viewer, selection), selection.roundId, limit, offset],
+  );
+  return { ...result, page, limit };
+}
+
 async function hotspots(viewer, selection = {}, client = db) {
   const { page, limit, offset } = pageOptions({ ...selection, limit: selection.limit ?? 500 });
   const { rows: [result] } = await client.query(
@@ -206,4 +247,4 @@ async function hotspots(viewer, selection = {}, client = db) {
   return { ...result, page, limit };
 }
 
-module.exports = { filters, children, coverage, polio, nutrition, hotspots };
+module.exports = { filters, children, coverage, polio, nutrition, hotspots, polioFollowUp };

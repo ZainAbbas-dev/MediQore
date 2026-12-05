@@ -270,11 +270,17 @@ paths:
         identical record is harmless (status `unchanged`). A record in any other area is not changed
         (status `rejected`, reason `OUT_OF_AREA`).
 
-        A woman needs her household, and a pregnancy or obstetric history needs its woman, already on
+        A woman or child needs a household, and a pregnancy or obstetric history needs its woman, already on
         the server and in the same area (`MISSING_PARENT`, `OUT_OF_AREA`), so devices push parents first.
         A record that breaks a database rule is refused on its own and the rest of the batch still
         applies: a patient ID already used (`DUPLICATE_PATIENT_ID`), a second active pregnancy for the
         same woman (`ACTIVE_PREGNANCY_EXISTS`), a second obstetric history (`DUPLICATE_RECORD`).
+
+        A polio visit is append-only and contains per-child outcomes. The campaign and household
+        must be in the record's area. The server derives the household status, records campaign OPV
+        doses and schedules same-round revisits in the same transaction as the visit. Each visit
+        retains the roster observed on that device. A later visit can update only its recorded
+        children, so independently saved visits preserve outcomes and revisits for other children.
 
         Send a fresh UUID v4 as `operationId` for each mutation and keep it stable across retries.
         A replay returns the original committed result, even if another device has changed the record.
@@ -329,7 +335,8 @@ paths:
         `hasMore` is true. Device clocks are never used for ordering (LI-7). An edit gives a record a
         new number, so a child (a woman) can arrive before its parent (her household): apply pulled
         rows without requiring the parent. A pulled record can list `pendingConflictIds` for the
-        submitting device so it can preserve a held local edit until a resolution arrives.
+        submitting device so it can preserve a held local edit until a resolution arrives. Campaign
+        OPV doses and routine immunisations are separate, pull-only tables.
       operationId: syncPull
       parameters:
         - name: since
@@ -537,7 +544,7 @@ paths:
       summary: What the phone needs for its area besides records (M3 FE-2)
       description: |
         LHW only, from an activated phone. The referral facilities (hospitals and referral centres) of
-        her district, her area's escalation contacts and current polio campaign rounds, and the
+        her district, her area's escalation contacts and polio campaign rounds, and the
         Clinical Rules Table in force (the newest loaded version, or the bundled one), which includes
         the EPI configuration. `configVersion` is a hash of the answer: send it as `have` and an
         unchanged configuration comes back as `{ configVersion, unchanged: true }` only.
@@ -590,6 +597,7 @@ paths:
                         name: { type: string }
                         startsOn: { type: string, format: date }
                         endsOn: { type: string, format: date }
+                        vaccineType: { type: string, const: OPV }
                   clinicalRules:
                     type: object
                     description: The whole Clinical Rules Table (clinical-rules/clinical-rules.json format).
@@ -1186,6 +1194,69 @@ paths:
       responses:
         '200':
           description: Successful response.
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+  /child-analytics/polio/follow-up:
+    get:
+      tags: [Module 10]
+      operationId: listPolioChildRevisits
+      summary: List children with an open revisit in an active round
+      description: >-
+        Requires records.view. Filters are intersected with the supervisor's assigned areas.
+        Rounds must be active on endDate, which defaults to today in Pakistan.
+      parameters:
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - *id009
+      - *id012
+      - *id013
+      - *id014
+      - *id015
+      - *id016
+      - name: roundId
+        in: query
+        schema: *id001
+      responses:
+        '200':
+          description: Open per-child revisits, with pagination.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [children, total, page, limit, asOf]
+                properties:
+                  total: { type: integer }
+                  page: { type: integer }
+                  limit: { type: integer }
+                  asOf: { type: string, format: date }
+                  children:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, childId, childName, householdId, areaId, roundId, status, visitedOn, revisitOn, noOpv]
+                      properties:
+                        id: { type: string, format: uuid }
+                        childId: { type: string, format: uuid }
+                        childName: { type: string }
+                        dateOfBirth: { type: string, format: date }
+                        householdId: { type: string, format: uuid }
+                        householdNumber: { type: [string, 'null'] }
+                        village: { type: [string, 'null'] }
+                        areaId: { type: string, format: uuid }
+                        areaName: { type: string }
+                        roundId: { type: string, format: uuid }
+                        roundName: { type: string }
+                        status: { type: string, enum: [refused, not_available] }
+                        reason: { $ref: '#/components/schemas/PolioRefusalReason' }
+                        visitedOn: { type: string, format: date }
+                        revisitOn: { type: string, format: date }
+                        noOpv: { type: boolean }
         '400':
           $ref: '#/components/responses/Error'
         '401':
@@ -3469,6 +3540,78 @@ components:
         - $ref: '#/components/schemas/PregnancyData'
         - $ref: '#/components/schemas/ObstetricHistoryData'
         - $ref: '#/components/schemas/VisitData'
+        - $ref: '#/components/schemas/ChildData'
+        - $ref: '#/components/schemas/PolioVisitData'
+        - $ref: '#/components/schemas/CampaignDoseData'
+        - $ref: '#/components/schemas/RoutineImmunisationData'
+
+    ChildData:
+      type: object
+      required: [householdId, name, dateOfBirth, sex]
+      properties:
+        householdId: { type: string, format: uuid }
+        name: { type: string }
+        dateOfBirth: { type: string, format: date }
+        sex: { type: string, enum: [female, male] }
+        caregiverName: { type: [string, 'null'] }
+        birthWeightKg: { type: [number, 'null'] }
+        pregnancyId: { type: [string, 'null'], format: uuid }
+        pregnancyOutcomeId: { type: [string, 'null'], format: uuid }
+        source: { type: string, enum: [manual, outcome] }
+        status: { type: string, enum: [active, deceased] }
+        deceasedOn: { type: [string, 'null'], format: date }
+
+    PolioRefusalReason:
+      type: [string, 'null']
+      enum: [religious_concern, misinformation, past_reaction, null]
+
+    PolioVisitData:
+      type: object
+      required: [campaignId, householdId, visitedOn, outcomes]
+      properties:
+        campaignId: { type: string, format: uuid, description: Per-area campaign ID from sync config. }
+        householdId: { type: string, format: uuid }
+        visitedOn: { type: string, format: date }
+        vaccineType: { type: string, const: OPV, readOnly: true }
+        childrenUnder5: { type: integer, readOnly: true }
+        childrenVaccinated: { type: integer, readOnly: true }
+        status:
+          type: string
+          readOnly: true
+          enum: [all_vaccinated, partially_covered, refusal, not_available, no_eligible_child]
+        outcomes:
+          type: [array, 'null']
+          description: One outcome per eligible child. Null only on legacy pulled visits.
+          items:
+            type: object
+            required: [childId, status]
+            properties:
+              childId: { type: string, format: uuid }
+              status: { type: string, enum: [vaccinated, refused, not_available] }
+              reason: { $ref: '#/components/schemas/PolioRefusalReason', description: Required for a refusal. }
+              revisitOn: { type: [string, 'null'], format: date, readOnly: true }
+
+    CampaignDoseData:
+      type: object
+      readOnly: true
+      required: [campaignId, campaignHouseholdStatusId, childId, vaccineType, givenOn]
+      properties:
+        campaignId: { type: string, format: uuid }
+        campaignHouseholdStatusId: { type: string, format: uuid }
+        childId: { type: string, format: uuid }
+        vaccineType: { type: string, const: OPV }
+        givenOn: { type: string, format: date }
+
+    RoutineImmunisationData:
+      type: object
+      readOnly: true
+      required: [childId, antigen, doseNumber, givenOn, scheduleVersion]
+      properties:
+        childId: { type: string, format: uuid }
+        antigen: { type: string }
+        doseNumber: { type: integer }
+        givenOn: { type: string, format: date }
+        scheduleVersion: { type: string }
 
     SyncPushRequest:
       type: object
@@ -3488,7 +3631,7 @@ components:
             properties:
               table:
                 type: string
-                enum: [households, women, pregnancies, obstetric_history, visits]
+                enum: [households, women, pregnancies, obstetric_history, visits, children, campaign_household_status]
                 description: Tables are added as their modules are built.
               id:
                 type: string
@@ -3544,7 +3687,7 @@ components:
           description: With status `conflict`, the item in the supervisor's queue.
         reason:
           type: string
-          enum: [OUT_OF_AREA, MISSING_PARENT, DUPLICATE_PATIENT_ID, ACTIVE_PREGNANCY_EXISTS, DUPLICATE_RECORD, INVALID_VALUE, OPERATION_ID_REUSED, VERSION_AHEAD, MISSING_RECORD]
+          enum: [OUT_OF_AREA, MISSING_PARENT, DUPLICATE_PATIENT_ID, ACTIVE_PREGNANCY_EXISTS, DUPLICATE_RECORD, INVALID_VALUE, OPERATION_ID_REUSED, VERSION_AHEAD, MISSING_RECORD, WRONG_HOUSEHOLD, NOT_ELIGIBLE_CHILD, INVALID_CAMPAIGN_DATE, IMMUTABLE_CAMPAIGN_VISIT]
 
     SyncRecord:
       type: object
@@ -3552,6 +3695,7 @@ components:
       properties:
         table:
           type: string
+          enum: [households, women, pregnancies, obstetric_history, visits, children, campaign_household_status, campaign_child_doses, immunisations]
         id:
           type: string
           format: uuid

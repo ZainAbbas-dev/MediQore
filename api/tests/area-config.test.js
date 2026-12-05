@@ -117,7 +117,7 @@ describeDb('area administration (M10 FE-3)', () => {
     const path = `${campaigns}/${round.id}`;
     expect((await admin('patch', path, { name: 'Synthetic Updated Round', areaIds: [ids.areaA] })).status).toBe(200);
     expect((await phoneA('get', '/sync/config')).body.campaigns).toEqual([
-      { id: campaignA.id, name: 'Synthetic Updated Round', ...dates },
+      { id: campaignA.id, name: 'Synthetic Updated Round', vaccineType: 'OPV', ...dates },
     ]);
     expect((await phoneB('get', '/sync/config')).body.campaigns).toEqual([]);
     expect((await admin('patch', path, { areaIds: [ids.areaA, ids.areaB] })).status).toBe(200);
