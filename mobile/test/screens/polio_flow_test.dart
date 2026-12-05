@@ -50,11 +50,21 @@ void main() {
 
   Future<void> open(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    expect(finder.hitTestable(), findsOneWidget);
     await tester.runAsync(() async {
       await tester.tap(finder);
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
     });
+    await tester.pumpAndSettle();
     await settle(tester);
+  }
+
+  Future<void> expectAfterNavigation(WidgetTester tester, Finder finder) async {
+    for (var frame = 0; frame < 12 && finder.evaluate().isEmpty; frame++) {
+      await settle(tester);
+    }
+    expect(finder, findsOneWidget, reason: 'Visible text: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).nonNulls.join(' | ')}');
   }
 
   Finder outcome(String child, String label) => find.descendant(
@@ -136,12 +146,12 @@ void main() {
     await open(tester, outcome('Fatima', l10n.polioVaccinated));
     expect(find.text(l10n.polioAllVaccinated), findsOneWidget);
     await open(tester, find.text(l10n.polioSaveHouseholdVisit));
-    expect(find.text(l10n.polioNoRevisits), findsOneWidget);
 
     final latest = await tester.runAsync(
       () => services.data.polio.latestVisit(roundId, householdId, services.session.user!.areaId!),
     );
     expect(latest?.childrenVaccinated, 2);
+    await expectAfterNavigation(tester, find.text(l10n.polioNoRevisits));
   });
 
   testWidgets('shows the Urdu priority list and saves a visit with no eligible children', (tester) async {
@@ -171,7 +181,9 @@ void main() {
     await tester.enterText(field(l10n.regHouseholdNumber), 'HH-99');
     await tester.enterText(field(l10n.regVillage), 'New village');
     await open(tester, find.text(l10n.kitSaveButton));
-    expect(find.text(l10n.polioHouseholdNumber('HH-99')), findsOneWidget);
+    final homes = await tester.runAsync(services.households.all);
+    expect(homes?.any((home) => home.householdNumber == 'HH-99'), isTrue);
+    await expectAfterNavigation(tester, find.text(l10n.polioHouseholdNumber('HH-99')));
     await open(tester, find.text(l10n.polioNewChild));
     await tester.enterText(field(l10n.polioChildName), 'Amina');
     await open(tester, find.text(l10n.polioChooseDate));
