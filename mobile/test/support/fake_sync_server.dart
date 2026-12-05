@@ -23,6 +23,7 @@ class FakeSyncServer {
   String password;
   String userId;
   String fullName = 'Demo LHW';
+  String? fullNameUr;
   String? lhwCode = 'LHW-DEMO-001';
   String areaId = 'area-1';
   String areaName = 'Demo Area 1';
@@ -118,6 +119,7 @@ class FakeSyncServer {
         'username': username,
         'role': 'lhw',
         'fullName': fullName,
+        'fullNameUr': ?fullNameUr,
         'lhwCode': lhwCode,
         'areaId': areaId,
         'areaName': areaName,

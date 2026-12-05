@@ -15,6 +15,7 @@ class SessionUser {
     required this.username,
     required this.role,
     required this.fullName,
+    this.fullNameUr,
     this.lhwCode,
     this.areaId,
     this.areaName,
@@ -27,6 +28,7 @@ class SessionUser {
     username: json['username'] as String,
     role: json['role'] as String,
     fullName: json['fullName'] as String,
+    fullNameUr: json['fullNameUr'] as String?,
     lhwCode: json['lhwCode'] as String?,
     areaId: json['areaId'] as String?,
     areaName: json['areaName'] as String?,
@@ -38,9 +40,15 @@ class SessionUser {
   final String username;
   final String role;
   final String fullName;
+  final String? fullNameUr;
   final String? lhwCode;
   final String? areaId;
   final String? areaName;
+
+  String displayName({required bool urdu}) {
+    final urduName = fullNameUr?.trim();
+    return urdu && urduName != null && urduName.isNotEmpty ? urduName : fullName;
+  }
 
   /// The highest patient number the server knew for this LHW (M2 FE-1).
   final int? lastPatientNumber;
@@ -65,6 +73,7 @@ class SessionUser {
     'username': username,
     'role': role,
     'fullName': fullName,
+    'fullNameUr': ?fullNameUr,
     'lhwCode': lhwCode,
     'areaId': areaId,
     'areaName': areaName,
