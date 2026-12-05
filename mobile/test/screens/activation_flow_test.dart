@@ -179,7 +179,7 @@ void main() {
       expect(gradient, findsOneWidget);
       final fill = (tester.widget<Ink>(gradient).decoration as ShapeDecoration).gradient as LinearGradient;
       expect(fill.colors, const [Color(0xFF572B4F), Color(0xFF723D67), Color(0xFF87517C)]);
-      final logo = find.descendant(of: home, matching: find.byIcon(Icons.health_and_safety));
+      final logo = find.descendant(of: home, matching: find.byKey(const ValueKey('mediqore-brand-mark')));
       final wordmark = find.descendant(of: home, matching: find.text('MediQore'));
       final workerName = find.descendant(of: home, matching: find.text('Demo LHW'));
       final settings = find.descendant(of: home, matching: find.byIcon(Icons.settings));

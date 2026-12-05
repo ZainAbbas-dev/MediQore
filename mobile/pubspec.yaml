@@ -47,6 +47,7 @@ flutter:
   assets:
     - assets/clinical/
     - assets/branding/activation-newborn.webp
+    - assets/branding/mediqore-mark.png
     - assets/field-photos/
 
   # Jameel Noori Nastaleeq (scope Tools table: bundled Urdu font), used by

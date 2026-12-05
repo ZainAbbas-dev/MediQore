@@ -171,12 +171,7 @@ class _HomeScreenState extends State<HomeScreen> {
             title: l10n.appTitle,
             titleFontSize: isUrdu ? 25 : 24,
             titleRowDirection: TextDirection.ltr,
-            titleLeading: const CircleAvatar(
-              radius: 16,
-              backgroundColor: Colors.white,
-              foregroundColor: AppColors.primary,
-              child: Icon(Icons.health_and_safety, size: 20),
-            ),
+            titleLeading: Image.asset('assets/branding/mediqore-mark.png', key: const ValueKey('mediqore-brand-mark'), width: 36, height: 36),
             showBack: false,
             overlap: 44,
             actions: [

@@ -69,9 +69,8 @@ describe('web app manifest', () => {
     expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" />');
     expect(html).toContain(`<meta name="theme-color" content="${manifest.theme_color}" />`);
     expect(html).toContain('href="/icons/apple-touch-icon.png"');
-    const svg = read('public/icons/icon.svg').toString();
-    expect(svg).toContain(`fill="${manifest.theme_color}"`);
-    expect(svg).toContain(`fill="${manifest.background_color}"`);
+    expect(html).toContain('href="/icons/mediqore-mark.png"');
+    expect(read('public/icons/mediqore-mark.png').subarray(1, 4).toString()).toBe('PNG');
   });
 });
 

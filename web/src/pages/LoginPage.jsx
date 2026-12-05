@@ -38,7 +38,7 @@ export default function LoginPage() {
     <div className="login-page">
       <form className="login-card" onSubmit={handleSubmit}>
         <h1 className="login-brand">
-          <img src="/icons/icon.svg" alt="" width="56" height="56" />
+          <img src="/icons/mediqore-mark.png" alt="" width="56" height="56" />
           MediQore
         </h1>
         <p className="muted">Supervisor and admin portal</p>
