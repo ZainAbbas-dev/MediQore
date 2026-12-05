@@ -47,7 +47,9 @@ describeDb('LHW accounts (admin)', () => {
     let created;
 
     it('issues the next LHW ID as the username and a one-time-shown password', async () => {
-      const res = await admin.post('/admin/lhws', { fullName: 'Ayesha Test', areaId: ids.areaB, phone: '0300 1234567' });
+      const res = await admin.post('/admin/lhws', {
+        fullName: 'Ayesha Test', fullNameUr: '  عائشہ ٹیسٹ  ', areaId: ids.areaB, phone: '0300 1234567',
+      });
 
       expect(res.status).toBe(201);
       created = res.body;
@@ -55,6 +57,7 @@ describeDb('LHW accounts (admin)', () => {
         lhwCode: 'LHW-00001',
         username: 'LHW-00001',
         fullName: 'Ayesha Test',
+        fullNameUr: 'عائشہ ٹیسٹ',
         phone: '0300 1234567',
         isActive: true,
         area: { id: ids.areaB, name: 'Area B', district: { name: 'Area B District' } },
@@ -77,6 +80,11 @@ describeDb('LHW accounts (admin)', () => {
       expect(before.body.error.code).toBe('ACTIVATION_REQUIRED');
       expect(res.status).toBe(200);
       expect(res.body.user.lhwCode).toBe('LHW-00001');
+      expect(res.body.user.fullNameUr).toBe('عائشہ ٹیسٹ');
+      const edited = await admin.patch(`/admin/lhws/${created.lhw.id}`, { fullNameUr: ' ' });
+      expect(edited.body.lhw).toMatchObject({ fullName: 'Ayesha Test', fullNameUr: null });
+      const refresh = await request(app).post('/api/v1/auth/refresh').send({ refreshToken: res.body.refreshToken });
+      expect(refresh.body.user).toMatchObject({ fullName: 'Ayesha Test', fullNameUr: null });
     });
 
     it('gives each new LHW the next number and audits the creation', async () => {

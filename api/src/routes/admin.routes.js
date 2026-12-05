@@ -13,6 +13,7 @@ const router = Router();
 
 const uuid = Joi.string().guid();
 const fullName = Joi.string().trim().min(2).max(100);
+const fullNameUr = fullName.allow('', null);
 // Pakistani mobile numbers, typed with or without spaces and dashes.
 const phone = Joi.string().trim().pattern(/^\+?[0-9][0-9 -]{6,18}[0-9]$/).allow('');
 const status = Joi.string().valid('active', 'inactive', 'all').default('all');
@@ -29,11 +30,12 @@ const lhwListQuery = Joi.object({
 
 const lhwCreateBody = Joi.object({
   fullName: fullName.required(),
+  fullNameUr,
   areaId: uuid.required(),
   phone,
 });
 
-const lhwUpdateBody = Joi.object({ fullName, areaId: uuid, phone }).min(1);
+const lhwUpdateBody = Joi.object({ fullName, fullNameUr, areaId: uuid, phone }).min(1);
 
 // Supervisor and admin accounts (M10 FE-3). Usernames are chosen by the admin:
 // lower-case letters, digits, dots, dashes and underscores.

@@ -116,6 +116,7 @@ describe('LHW accounts (M1 FE-1, FE-3)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Add LHW' }));
     const dialog = screen.getByRole('dialog', { name: 'Add LHW' });
     fireEvent.change(within(dialog).getByLabelText('Full name'), { target: { value: 'Hina Shah' } });
+    fireEvent.change(within(dialog).getByLabelText('Urdu name (optional)'), { target: { value: ' حنا شاہ ' } });
     await waitFor(() => expect(within(dialog).getAllByRole('option')).toHaveLength(3));
     fireEvent.change(within(dialog).getByLabelText('Area'), { target: { value: 'a2' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create LHW' }));
@@ -124,7 +125,7 @@ describe('LHW accounts (M1 FE-1, FE-3)', () => {
     expect(within(done).getByText('LHW-00009')).toBeInTheDocument();
     expect(within(done).getByText('Xk7mPq2Rtz')).toBeInTheDocument();
     expect(within(done).getByText(/she also needs an activation code/)).toBeInTheDocument();
-    expect(bodyOf(fetchMock, 'POST', '/admin/lhws')).toEqual({ fullName: 'Hina Shah', areaId: 'a2' });
+    expect(bodyOf(fetchMock, 'POST', '/admin/lhws')).toEqual({ fullName: 'Hina Shah', fullNameUr: 'حنا شاہ', areaId: 'a2' });
 
     fireEvent.click(within(done).getByRole('button', { name: 'Done' }));
     expect(screen.queryByText('Xk7mPq2Rtz')).not.toBeInTheDocument();

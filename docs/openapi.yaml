@@ -1750,6 +1750,7 @@ paths:
                   type: string
                   minLength: 2
                   maxLength: 100
+                fullNameUr: { type: [string, 'null'], maxLength: 100 }
                 areaId:
                   type: string
                   format: uuid
@@ -1790,6 +1791,7 @@ paths:
               properties:
                 fullName:
                   type: string
+                fullNameUr: { type: [string, 'null'], maxLength: 100, description: A blank or null value clears the Urdu name. }
                 areaId:
                   type: string
                   format: uuid
@@ -2828,6 +2830,7 @@ components:
           enum: [lhw, supervisor, admin]
         fullName:
           type: string
+        fullNameUr: { type: [string, 'null'], description: Optional LHW display name in Urdu. }
         lhwCode:
           type: string
           description: LHWs only.
@@ -2898,6 +2901,7 @@ components:
           type: string
         fullName:
           type: string
+        fullNameUr: { type: [string, 'null'] }
         phone:
           type: [string, 'null']
         isActive:

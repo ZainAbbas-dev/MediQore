@@ -32,7 +32,12 @@ function build({ options, random, passwordHash }, geo) {
     const meta = geo.areaMeta.get(area.id);
     const lhw = user(`${options.prefix}.lhw.${pad(i + 1, 3)}`, 'lhw', `${random.pick(WOMEN)} ${random.pick(FAMILY)}`);
     const lhwCode = `${options.prefix.toUpperCase()}-${meta.districtCode}-${pad(i + 1, 3)}`;
-    lhwProfiles.push({ user_id: lhw.id, lhw_code: lhwCode, area_id: area.id });
+    lhwProfiles.push({
+      user_id: lhw.id,
+      lhw_code: lhwCode,
+      area_id: area.id,
+      full_name_ur: lhwCode === 'SYN-RWP-001' && lhw.full_name === 'Sadia Khan' ? 'سعدیہ خان' : null,
+    });
     lhws.push({ userId: lhw.id, lhwCode, areaId: area.id, centre: meta.centre });
   });
 
