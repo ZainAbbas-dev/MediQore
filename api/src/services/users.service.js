@@ -23,7 +23,7 @@ async function findById(id) {
 // continues after it, so patient IDs stay unique. Deleted records count too.
 async function profile(client, userId) {
   const { rows: [row] } = await client.query(
-    `SELECT u.id, u.username, u.role, u.full_name, p.lhw_code, p.area_id, a.name AS area_name,
+    `SELECT u.id, u.username, u.role, u.full_name, p.full_name_ur, p.lhw_code, p.area_id, a.name AS area_name,
             (SELECT max(substr(w.patient_code, length(p.lhw_code) + 2)::int)
              FROM women w
              WHERE left(w.patient_code, length(p.lhw_code) + 1) = p.lhw_code || '-'
@@ -37,6 +37,7 @@ async function profile(client, userId) {
   const result = { id: row.id, username: row.username, role: row.role, fullName: row.full_name };
   if (row.role === 'lhw') {
     Object.assign(result, {
+      fullNameUr: row.full_name_ur,
       lhwCode: row.lhw_code,
       areaId: row.area_id,
       areaName: row.area_name,

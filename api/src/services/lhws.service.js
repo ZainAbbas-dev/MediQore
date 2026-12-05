@@ -32,7 +32,7 @@ function newPassword() {
 
 const LHW_SQL = `
   SELECT u.id, u.username, u.full_name, u.phone, u.is_active, u.last_login_at, u.created_at,
-         p.lhw_code, p.area_id, a.name AS area_name,
+         p.lhw_code, p.full_name_ur, p.area_id, a.name AS area_name,
          uc.id AS union_council_id, uc.name AS union_council_name,
          t.id AS tehsil_id, t.name AS tehsil_name,
          d.id AS district_id, d.name AS district_name,
@@ -54,6 +54,7 @@ function toLhw(row) {
     lhwCode: row.lhw_code,
     username: row.username,
     fullName: row.full_name,
+    fullNameUr: row.full_name_ur,
     phone: row.phone,
     isActive: row.is_active,
     lastLoginAt: row.last_login_at,
@@ -113,7 +114,7 @@ async function list(viewer, { search, areaId, status }) {
 }
 
 // POST /admin/lhws
-async function create(admin, { fullName, areaId, phone }) {
+async function create(admin, { fullName, fullNameUr, areaId, phone }) {
   return db.withTransaction(async (client) => {
     await requireArea(client, areaId, await managedAreaIds(client, admin));
     const { rows: [{ n }] } = await client.query("SELECT nextval('lhw_code_seq') AS n");
@@ -124,7 +125,10 @@ async function create(admin, { fullName, areaId, phone }) {
        VALUES ('lhw', $1, $2, $3, $4) RETURNING id`,
       [lhwCode, fullName, phone || null, await bcrypt.hash(password, 10)],
     );
-    await client.query('INSERT INTO lhw_profiles (user_id, lhw_code, area_id) VALUES ($1, $2, $3)', [user.id, lhwCode, areaId]);
+    await client.query(
+      'INSERT INTO lhw_profiles (user_id, lhw_code, area_id, full_name_ur) VALUES ($1, $2, $3, $4)',
+      [user.id, lhwCode, areaId, fullNameUr || null],
+    );
     await writeAudit(client, {
       userId: admin.id, action: 'create', entityType: 'users', entityId: user.id,
       details: { role: 'lhw', lhwCode, areaId },
@@ -142,6 +146,11 @@ async function update(admin, id, changes) {
     if (changes.fullName !== undefined && changes.fullName !== before.full_name) {
       await client.query('UPDATE users SET full_name = $2 WHERE id = $1', [id, changes.fullName]);
       changed.fullName = { from: before.full_name, to: changes.fullName };
+    }
+    if (changes.fullNameUr !== undefined && (changes.fullNameUr || null) !== before.full_name_ur) {
+      const fullNameUr = changes.fullNameUr || null;
+      await client.query('UPDATE lhw_profiles SET full_name_ur = $2, updated_at = now() WHERE user_id = $1', [id, fullNameUr]);
+      changed.fullNameUr = { from: before.full_name_ur, to: fullNameUr };
     }
     if (changes.phone !== undefined && (changes.phone || null) !== before.phone) {
       await client.query('UPDATE users SET phone = $2 WHERE id = $1', [id, changes.phone || null]);

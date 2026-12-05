@@ -23,6 +23,7 @@ function phoneState(lhw) {
 
 function LhwForm({ areas, lhw, onSubmit, onCancel, children }) {
   const [fullName, setFullName] = useState(lhw?.fullName ?? '');
+  const [fullNameUr, setFullNameUr] = useState(lhw?.fullNameUr ?? '');
   const [phone, setPhone] = useState(lhw?.phone ?? '');
   const [areaId, setAreaId] = useState(lhw?.area.id ?? '');
   const [busy, setBusy] = useState(false);
@@ -34,7 +35,11 @@ function LhwForm({ areas, lhw, onSubmit, onCancel, children }) {
     setBusy(true);
     setError(null);
     try {
-      await onSubmit({ fullName: fullName.trim(), phone: phone.trim(), areaId });
+      const urduName = fullNameUr.trim();
+      await onSubmit({
+        fullName: fullName.trim(), phone: phone.trim(), areaId,
+        ...(urduName || lhw?.fullNameUr ? { fullNameUr: urduName || null } : {}),
+      });
     } catch (err) {
       setError(err.code === 'VALIDATION_ERROR' ? 'Check the name and phone number.' : err.message);
       setBusy(false);
@@ -45,6 +50,8 @@ function LhwForm({ areas, lhw, onSubmit, onCancel, children }) {
     <form onSubmit={handleSubmit} className="stack">
       <label htmlFor="lhw-name">Full name</label>
       <input id="lhw-name" value={fullName} onChange={(e) => setFullName(e.target.value)} required minLength={2} />
+      <label htmlFor="lhw-name-ur">Urdu name (optional)</label>
+      <input id="lhw-name-ur" lang="ur" dir="rtl" value={fullNameUr} onChange={(e) => setFullNameUr(e.target.value)} minLength={2} maxLength={100} />
       <label htmlFor="lhw-phone">Phone number (optional)</label>
       <input id="lhw-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="03xx xxxxxxx" />
       <label htmlFor="lhw-area">Area</label>
@@ -428,6 +435,6 @@ export default function LhwsPage() {
   );
 }
 
-function withoutEmptyPhone(values) {
-  return values.phone ? values : { fullName: values.fullName, areaId: values.areaId };
+function withoutEmptyPhone({ phone, ...values }) {
+  return phone ? { ...values, phone } : values;
 }

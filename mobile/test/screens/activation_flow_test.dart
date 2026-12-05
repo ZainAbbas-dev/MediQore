@@ -11,6 +11,7 @@ import 'package:mediqore/screens/pin_create_screen.dart';
 import 'package:mediqore/screens/pin_reset_screen.dart';
 import 'package:mediqore/screens/sign_in_again_screen.dart';
 import 'package:mediqore/settings/app_settings.dart';
+import 'package:mediqore/theme/app_colors.dart';
 import 'package:mediqore/widgets/field_photo_gallery.dart';
 import 'package:mediqore/widgets/language_switch.dart';
 
@@ -147,6 +148,18 @@ void main() {
     expect(find.byType(PinCreateScreen), findsNothing);
   });
 
+  testWidgets('Home uses the verified Urdu name when the phone switches language offline', (tester) async {
+    server.fullName = 'Sadia Khan';
+    server.fullNameUr = 'سعدیہ خان';
+    await tester.runAsync(() => activateApp(services, server));
+    server.offline = true;
+    await pumpApp(tester);
+    expect(find.text('سعدیہ خان'), findsOneWidget);
+    await services.settings.setLocale(AppSettings.english);
+    await tester.pumpAndSettle();
+    expect(find.text('Sadia Khan'), findsOneWidget);
+  });
+
   group('on an activated phone', () {
     setUp(() async {
       await activateApp(services, server);
@@ -194,9 +207,13 @@ void main() {
         await services.settings.setLocale(locale);
         await tester.pumpAndSettle();
         final strings = lookupAppLocalizations(locale);
-        final cards = [strings.patientsNewButton, strings.homePatientsButton, strings.polioCampaignsTitle]
-            .map((title) => tester.getRect(find.ancestor(of: find.text(title), matching: find.byType(Card)).first))
+        final actions = [strings.patientsNewButton, strings.homePatientsButton, strings.polioCampaignsTitle]
+            .map((title) => find.ancestor(of: find.text(title), matching: find.byType(Card)).first)
             .toList();
+        for (final action in actions) {
+          expect(tester.widget<Card>(action).color, AppColors.primaryLight);
+        }
+        final cards = actions.map(tester.getRect).toList();
         for (final card in cards.skip(1)) {
           expect(card.top, closeTo(cards.first.top, 1));
           expect(card.width, closeTo(cards.first.width, 1));

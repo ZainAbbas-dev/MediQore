@@ -191,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Text(l10n.homeGreeting, style: greetingStyle),
                 Text(
-                  user.fullName,
+                  user.displayName(urdu: isUrdu),
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: Colors.white,
                     fontSize: isUrdu ? 22.4 : 20.0,
@@ -249,7 +249,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             icon: Icons.person_add_alt_1_outlined,
                             title: l10n.patientsNewButton,
                             subtitle: l10n.homeRegisterHint,
-                            primary: true,
                             onTap: () => _open(AppRoutes.form(RegisterScreen(services: _services))),
                           ),
                         ),
@@ -414,25 +413,23 @@ class _SyncCard extends StatelessWidget {
 
 /// A main task: an icon in a circle, its name and a short line under it.
 class _TaskCard extends StatelessWidget {
-  const _TaskCard({required this.icon, required this.title, required this.onTap, this.subtitle = '', this.primary = false});
+  const _TaskCard({required this.icon, required this.title, required this.onTap, this.subtitle = ''});
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
 
-  /// The most used task, in the app's colour.
-  final bool primary;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final foreground = primary ? Colors.white : AppColors.text;
     return Card(
-      color: primary ? AppColors.primary : AppColors.surface,
+      color: AppColors.primaryLight,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        splashColor: AppColors.primary.withValues(alpha: 0.18),
+        highlightColor: AppColors.primary.withValues(alpha: 0.10),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           child: Column(
@@ -441,23 +438,21 @@ class _TaskCard extends StatelessWidget {
               Center(
                 child: CircleAvatar(
                   radius: 19,
-                  backgroundColor: primary ? Colors.white.withValues(alpha: 0.18) : AppColors.primaryLight,
-                  child: Icon(icon, size: 22, color: primary ? Colors.white : AppColors.primaryDark),
+                  backgroundColor: AppColors.primarySoft,
+                  child: Icon(icon, size: 22, color: AppColors.primary),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleSmall?.copyWith(color: foreground, fontWeight: FontWeight.w700),
+                style: theme.textTheme.titleSmall?.copyWith(color: AppColors.text, fontWeight: FontWeight.w700),
               ),
               if (subtitle.isNotEmpty)
                 Text(
                   subtitle,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: primary ? Colors.white.withValues(alpha: 0.85) : AppColors.mutedText,
-                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText),
                 ),
             ],
           ),
