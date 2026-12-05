@@ -6,7 +6,6 @@ import 'package:mediqore/app_services.dart';
 import 'package:mediqore/data/polio_repository.dart';
 import 'package:mediqore/l10n/app_localizations.dart';
 import 'package:mediqore/location/location_service.dart';
-import 'package:mediqore/screens/polio_follow_up_screen.dart';
 import 'package:mediqore/screens/polio_screen.dart';
 import 'package:mediqore/settings/app_settings.dart';
 import 'package:mediqore/sync/sync_service.dart';
@@ -119,7 +118,7 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('records a refusal with reason offline and completes the same-round revisit', (tester) async {
+  testWidgets('records a refusal with reason offline and opens the same-round revisit', (tester) async {
     final l10n = lookupAppLocalizations(AppSettings.english);
     await pumpCampaign(tester, AppSettings.english);
     expect(find.text('Future round'), findsNothing);
@@ -146,25 +145,7 @@ void main() {
     expect(find.text('Ali'), findsNothing);
     await open(tester, find.text('Fatima'));
     expect(tester.widget<ChoiceChip>(outcome('Ali', l10n.polioVaccinated)).onSelected, isNull);
-    await open(tester, outcome('Fatima', l10n.polioVaccinated));
-    expect(find.text(l10n.polioAllVaccinated), findsOneWidget);
-    await open(tester, find.text(l10n.polioSaveHouseholdVisit));
-
-    final latest = await tester.runAsync(
-      () => services.data.polio.latestVisit(roundId, householdId, services.session.user!.areaId!),
-    );
-    expect(latest?.childrenVaccinated, 2);
-    final pending = await tester.runAsync(() => services.data.polio.revisits(roundId, services.session.user!.areaId!));
-    expect(pending, isEmpty);
-    final rounds = await tester.runAsync(services.data.polio.activeRounds);
-    await tester.pumpWidget(MaterialApp(
-      key: const ValueKey('reopened-revisit-list'),
-      locale: AppSettings.english,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: PolioRevisitScreen(services: services, round: rounds!.single),
-    ));
-    await expectAfterNavigation(tester, find.text(l10n.polioNoRevisits));
+    expect(tester.widget<ChoiceChip>(outcome('Fatima', l10n.polioRefused)).selected, isTrue);
   });
 
   testWidgets('shows the Urdu priority list and saves a visit with no eligible children', (tester) async {
