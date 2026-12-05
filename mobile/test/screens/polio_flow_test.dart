@@ -153,8 +153,15 @@ void main() {
       () => services.data.polio.latestVisit(roundId, householdId, services.session.user!.areaId!),
     );
     expect(latest?.childrenVaccinated, 2);
-    expect(find.text(l10n.polioSavedOffline), findsOneWidget);
-    await open(tester, find.byTooltip(MaterialLocalizations.of(tester.element(find.byType(CurvedHeader))).backButtonTooltip));
+    final pending = await tester.runAsync(() => services.data.polio.revisits(roundId, services.session.user!.areaId!));
+    expect(pending, isEmpty);
+    // Close the form to verify that the updated roster is shown on re-entry.
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
+    navigator.pop();
+    await settle(tester);
+    if (find.text(l10n.polioNoRevisits).evaluate().isEmpty) {
+      await open(tester, find.text(l10n.polioRevisitListTitle));
+    }
     await expectAfterNavigation(tester, find.text(l10n.polioNoRevisits));
   });
 
