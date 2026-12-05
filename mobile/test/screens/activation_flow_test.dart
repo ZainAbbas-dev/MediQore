@@ -222,6 +222,15 @@ void main() {
         (widget) => widget is Image && assetName(widget) == 'assets/field-photos/visit-$index.webp',
       );
       final carousel = find.descendant(of: gallery, matching: find.byType(PageView));
+      final dots = find.descendant(
+        of: gallery,
+        matching: find.byWidgetPredicate((widget) => widget is Semantics && widget.properties.selected != null),
+      );
+      expect(dots, findsNWidgets(5));
+      final dotCenters = [for (var index = 0; index < 5; index++) tester.getCenter(dots.at(index)).dx];
+      for (var index = 1; index < dotCenters.length; index++) {
+        expect((dotCenters[index] - dotCenters[index - 1]).abs(), closeTo(26, 1));
+      }
       expect(photo(1).hitTestable(), findsOneWidget);
       for (final index in [2, 3, 4, 5, 1]) {
         await tester.pump(const Duration(seconds: 3));
