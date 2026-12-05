@@ -119,13 +119,15 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
     }
     if (!mounted) return;
     setState(() => _saving = false);
-    // Let PopScope's saving guard update before returning to the list.
-    await WidgetsBinding.instance.endOfFrame;
-    if (!mounted) return;
     final confirmation = AppLocalizations.of(context).polioSavedOffline;
     final messenger = ScaffoldMessenger.of(context);
-    widget.onSaved?.call();
-    Navigator.of(context).pop(true);
+    final refreshRevisits = widget.onSaved;
+    if (refreshRevisits == null) {
+      Navigator.of(context).pop(true);
+    } else {
+      refreshRevisits();
+      _load();
+    }
     messenger
       ..removeCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(confirmation)));
