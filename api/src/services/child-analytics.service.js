@@ -182,7 +182,7 @@ async function polioFollowUp(viewer, selection = {}, client = db) {
               r.id, c.id AS child_id, c.name AS child_name, c.date_of_birth, c.household_id,
               c.household_number, c.village, c.area_id, c.area_name, a.round_id, a.name AS round_name,
               CASE WHEN f.reason IS NULL THEN 'not_available' ELSE 'refused' END AS status,
-              f.reason, v.visited_on, r.scheduled_on AS revisit_on, o.no_opv
+              f.reason, f.reason_text, v.visited_on, r.scheduled_on AS revisit_on, o.no_opv
        FROM revisits r
        JOIN campaign_household_status v ON v.id = r.campaign_household_status_id AND v.area_id = r.area_id
          AND v.deleted_at IS NULL AND v.vaccine_type = 'OPV'
@@ -206,7 +206,7 @@ async function polioFollowUp(viewer, selection = {}, client = db) {
             array(SELECT jsonb_build_object('id', id, 'childId', child_id, 'childName', child_name,
                        'dateOfBirth', date_of_birth, 'householdId', household_id, 'householdNumber', household_number,
                        'village', village, 'areaId', area_id, 'areaName', area_name, 'roundId', round_id,
-                       'roundName', round_name, 'status', status, 'reason', reason, 'visitedOn', visited_on,
+                       'roundName', round_name, 'status', status, 'reason', reason, 'reasonText', reason_text, 'visitedOn', visited_on,
                        'revisitOn', revisit_on, 'noOpv', no_opv)
                   FROM pending ORDER BY revisit_on, visited_on DESC, id LIMIT $11 OFFSET $12) AS children
      FROM settings s`,
