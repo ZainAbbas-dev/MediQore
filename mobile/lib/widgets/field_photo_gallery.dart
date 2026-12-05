@@ -162,6 +162,12 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
                   child: IconButton(
                     tooltip: captions[index],
                     onPressed: () => _select(index),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(26, 48),
+                      maximumSize: const Size(26, 48),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: EdgeInsets.zero,
+                    ),
                     icon: AnimatedContainer(
                       duration: AppMotion.of(context, AppMotion.short),
                       width: index == _selected ? 12 : 8,
