@@ -154,7 +154,7 @@ class _RevisitTile extends StatelessWidget {
     final km = distance;
     final details = [
       polioHouseholdName(l10n, revisit.household),
-      if (polioText(revisit.household.village) case final village?) village,
+      ?polioText(revisit.household.village),
       reason == null ? status : '$status · ${polioRefusalReason(l10n, reason)}',
       l10n.polioRevisitDue(polioDate(l10n, revisit.dueOn)),
       if (km != null) l10n.patientsDistance(NumberFormat('0.0', l10n.localeName).format(km)),
@@ -193,7 +193,7 @@ class _PolioNoOpvScreenState extends State<PolioNoOpvScreen> {
     final areaId = widget.services.session.user!.areaId!;
     final repository = widget.services.data.polio;
     final children = await repository.noOpvChildren(areaId);
-    if (children.isEmpty) return (children: children, households: {});
+    if (children.isEmpty) return (children: children, households: <String, PolioHousehold>{});
     final households = await repository.households(areaId);
     return (children: children, households: {for (final entry in households) entry.household.id: entry});
   }
@@ -229,7 +229,7 @@ class _PolioNoOpvScreenState extends State<PolioNoOpvScreen> {
                       l10n.polioChildAge(child.ageInMonths(today)),
                       if (entry != null)
                         polioHouseholdName(l10n, entry.household, representative: entry.representativeName),
-                      if (polioText(entry?.household.village) case final village?) village,
+                      ?polioText(entry?.household.village),
                     ];
                     return Card(
                       child: ListTile(
