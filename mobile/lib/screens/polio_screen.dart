@@ -238,9 +238,9 @@ class _PolioRoundScreenState extends State<_PolioRoundScreen> {
                     final household = entry.household;
                     final name = polioHouseholdName(l10n, household, representative: entry.representativeName);
                     final details = [
-                      if (polioText(household.village) case final village?) village,
-                      if (polioText(household.address) case final address?) address,
-                      if (polioText(entry.representativeName) case final representative?) representative,
+                      ?polioText(household.village),
+                      ?polioText(household.address),
+                      ?polioText(entry.representativeName),
                     ].where((label) => label != name);
                     return Card(
                       child: ListTile(
