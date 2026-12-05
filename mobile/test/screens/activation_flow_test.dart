@@ -165,7 +165,7 @@ void main() {
       );
       expect(gradient, findsOneWidget);
       final fill = (tester.widget<Ink>(gradient).decoration as ShapeDecoration).gradient as LinearGradient;
-      expect(fill.colors, const [Color(0xFF723D67), Color(0xFF87517C)]);
+      expect(fill.colors, const [Color(0xFF572B4F), Color(0xFF723D67), Color(0xFF87517C)]);
       final logo = find.descendant(of: home, matching: find.byIcon(Icons.health_and_safety));
       final wordmark = find.descendant(of: home, matching: find.text('MediQore'));
       final workerName = find.descendant(of: home, matching: find.text('Demo LHW'));
@@ -186,6 +186,25 @@ void main() {
       checkHeader(titleSize: 24, nameSize: 20, direction: TextDirection.ltr);
     });
 
+    testWidgets('Today’s Work keeps the three actions equal on a narrow dashboard', (tester) async {
+      await pumpApp(tester);
+      tester.view.physicalSize = const Size(640, 1800);
+      await tester.pumpAndSettle();
+      for (final locale in [AppSettings.urdu, AppSettings.english]) {
+        await services.settings.setLocale(locale);
+        await tester.pumpAndSettle();
+        final strings = lookupAppLocalizations(locale);
+        final cards = [strings.patientsNewButton, strings.homePatientsButton, strings.polioCampaignsTitle]
+            .map((title) => tester.getRect(find.ancestor(of: find.text(title), matching: find.byType(Card)).first))
+            .toList();
+        for (final card in cards.skip(1)) {
+          expect(card.top, closeTo(cards.first.top, 1));
+          expect(card.width, closeTo(cards.first.width, 1));
+          expect(card.height, closeTo(cards.first.height, 1));
+        }
+      }
+    });
+
     testWidgets('the field gallery works offline between Today’s Work and Recent Visits', (tester) async {
       server.offline = true;
       await pumpApp(tester);
@@ -204,8 +223,16 @@ void main() {
       );
       final carousel = find.descendant(of: gallery, matching: find.byType(PageView));
       expect(photo(1).hitTestable(), findsOneWidget);
-      await tester.pump(const Duration(seconds: 9));
-      expect(photo(1).hitTestable(), findsOneWidget, reason: 'the gallery starts paused');
+      for (final index in [2, 3, 4, 5, 1]) {
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpAndSettle();
+        expect(photo(index).hitTestable(), findsOneWidget);
+        final selected = find.descendant(
+          of: gallery,
+          matching: find.byWidgetPredicate((widget) => widget is Semantics && widget.properties.selected == true),
+        );
+        expect(tester.widget<Semantics>(selected).properties.label, tester.widget<Image>(photo(index).hitTestable()).semanticLabel);
+      }
 
       // The right-to-left carousel advances with a rightward swipe.
       await tester.drag(carousel, const Offset(460, 0));
@@ -213,7 +240,7 @@ void main() {
       expect(photo(2).hitTestable(), findsOneWidget);
 
       await tester.tap(find.byTooltip(l10n.fieldPhotosPlay));
-      await tester.pump(const Duration(seconds: 8));
+      await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
       expect(photo(3).hitTestable(), findsOneWidget);
 

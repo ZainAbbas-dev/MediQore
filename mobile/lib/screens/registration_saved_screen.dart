@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
+import '../widgets/curved_header.dart';
 import '../widgets/app_cards.dart';
 import '../widgets/large_button.dart';
 import 'patient_file_screen.dart';
@@ -29,12 +30,8 @@ class RegistrationSavedScreen extends StatelessWidget {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          // Final design 12: a teal success header with the card over its edge.
-          Material(
-            color: AppColors.primary,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppTheme.headerRadius)),
-            ),
+          // Final design 12: a plum success header with the card over its edge.
+          PlumHeaderSurface(
             child: SafeArea(
               bottom: false,
               child: Padding(

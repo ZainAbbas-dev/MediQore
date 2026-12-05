@@ -8,6 +8,7 @@ import '../app_services.dart';
 import '../data/app_database.dart';
 import '../l10n/app_localizations.dart';
 import '../sync/sync_api.dart';
+import '../widgets/curved_header.dart';
 import '../widgets/large_button.dart';
 import '../widgets/offline_status_bar.dart';
 
@@ -102,7 +103,7 @@ class _SyncTestScreenState extends State<SyncTestScreen> {
     final signedIn = _services.session.canSync;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.syncTestTitle)),
+      appBar: PlumAppBar(title: Text(l10n.syncTestTitle)),
       body: Column(
         children: [
           OfflineStatusBar(isOnline: _lastSyncOk, pendingCount: _pending),

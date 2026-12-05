@@ -170,7 +170,6 @@ class _HomeScreenState extends State<HomeScreen> {
           CurvedHeader(
             title: l10n.appTitle,
             titleFontSize: isUrdu ? 25 : 24,
-            backgroundGradient: const LinearGradient(colors: [AppColors.primary, Color(0xFF87517C)]),
             titleRowDirection: TextDirection.ltr,
             titleLeading: const CircleAvatar(
               radius: 16,
@@ -254,7 +253,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             onTap: () => _open(AppRoutes.form(RegisterScreen(services: _services))),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Builder(
                             builder: (card) => _TaskCard(
@@ -265,14 +264,16 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _TaskCard(
+                            icon: Icons.vaccines_outlined,
+                            title: l10n.polioCampaignsTitle,
+                            onTap: () => _open(AppRoutes.screen(PolioScreen(services: _services))),
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                  gap,
-                  LargeButton(
-                    label: l10n.polioCampaignsTitle,
-                    icon: Icons.vaccines_outlined,
-                    onPressed: () => _open(AppRoutes.screen(PolioScreen(services: _services))),
                   ),
                   const SizedBox(height: 20),
                   SectionHeading(l10n.homeFieldPhotos),
@@ -413,7 +414,7 @@ class _SyncCard extends StatelessWidget {
 
 /// A main task: an icon in a circle, its name and a short line under it.
 class _TaskCard extends StatelessWidget {
-  const _TaskCard({required this.icon, required this.title, required this.subtitle, required this.onTap, this.primary = false});
+  const _TaskCard({required this.icon, required this.title, required this.onTap, this.subtitle = '', this.primary = false});
 
   final IconData icon;
   final String title;
@@ -433,21 +434,28 @@ class _TaskCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CircleAvatar(
-                radius: 26,
-                backgroundColor: primary ? Colors.white.withValues(alpha: 0.18) : AppColors.primaryLight,
-                child: Icon(icon, size: 28, color: primary ? Colors.white : AppColors.primaryDark),
+              Center(
+                child: CircleAvatar(
+                  radius: 19,
+                  backgroundColor: primary ? Colors.white.withValues(alpha: 0.18) : AppColors.primaryLight,
+                  child: Icon(icon, size: 22, color: primary ? Colors.white : AppColors.primaryDark),
+                ),
               ),
-              const SizedBox(height: 14),
-              Text(title, style: theme.textTheme.titleMedium?.copyWith(color: foreground, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleSmall?.copyWith(color: foreground, fontWeight: FontWeight.w700),
+              ),
               if (subtitle.isNotEmpty)
                 Text(
                   subtitle,
-                  style: theme.textTheme.bodyMedium?.copyWith(
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
                     color: primary ? Colors.white.withValues(alpha: 0.85) : AppColors.mutedText,
                   ),
                 ),
