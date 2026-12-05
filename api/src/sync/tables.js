@@ -58,8 +58,13 @@ const childOutcome = Joi.object({
   status: Joi.string().valid('vaccinated', 'refused', 'not_available').required(),
   reason: Joi.when('status', {
     is: 'refused',
-    then: Joi.string().valid('religious_concern', 'misinformation', 'past_reaction').required(),
+    then: Joi.string().valid('religious_concern', 'misinformation', 'past_reaction', 'other').required(),
     otherwise: Joi.valid(null).default(null),
+  }),
+  reasonText: Joi.when('reason', {
+    is: 'other',
+    then: Joi.string().trim().min(1).max(250).required(),
+    otherwise: Joi.forbidden(),
   }),
 });
 
@@ -263,7 +268,7 @@ const TABLES = {
     },
     check(data) {
       // Stable child order and field order make an equivalent retry idempotent.
-      data.outcomes = data.outcomes.map(({ childId, status, reason }) => ({ childId, status, reason }))
+      data.outcomes = data.outcomes.map(({ childId, status, reason, reasonText }) => ({ childId, status, reason, reasonText }))
         .sort((a, b) => a.childId.localeCompare(b.childId));
       return null;
     },

@@ -34,6 +34,7 @@ class AppTextField extends StatefulWidget {
     super.key,
     this.label,
     this.controller,
+    this.initialValue,
     this.validator,
     this.onChanged,
     this.keyboardType,
@@ -43,12 +44,15 @@ class AppTextField extends StatefulWidget {
     this.icon,
     this.code = false,
     this.isRequired = false,
+    this.enabled = true,
   });
 
   /// Shown above the field; null when the card's heading already says it.
   final String? label;
   final bool isRequired;
   final TextEditingController? controller;
+  final String? initialValue;
+  final bool enabled;
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onChanged;
   final TextInputType? keyboardType;
@@ -85,6 +89,8 @@ class _AppTextFieldState extends State<AppTextField> {
         if (widget.label != null) _FieldLabel(widget.label!, isRequired: widget.isRequired),
         TextFormField(
           controller: widget.controller,
+          initialValue: widget.initialValue,
+          enabled: widget.enabled,
           validator: widget.validator,
           onChanged: widget.onChanged,
           keyboardType: widget.keyboardType,
@@ -425,7 +431,7 @@ class DropdownField<T> extends StatelessWidget {
   final bool isRequired;
   final List<DropdownOption<T>> options;
   final T? value;
-  final ValueChanged<T?> onChanged;
+  final ValueChanged<T?>? onChanged;
   final FormFieldValidator<T>? validator;
 
   @override

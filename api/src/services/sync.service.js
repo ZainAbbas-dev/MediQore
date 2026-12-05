@@ -287,6 +287,12 @@ function toRecord(table, def, row) {
   const data = Object.fromEntries(
     Object.entries(def.fields).map(([name, field]) => [name, normalise(field, row[field.column])]),
   );
+  // Older APKs accept a null reason but cannot parse a new enum member.
+  // The text survives in their offline cache and identifies Other on upgrade.
+  if (table === 'campaign_household_status' && data.outcomes) {
+    data.outcomes = data.outcomes.map((outcome) => outcome.reason === 'other'
+      ? { ...outcome, reason: null } : outcome);
+  }
   return {
     table,
     id: row.id,

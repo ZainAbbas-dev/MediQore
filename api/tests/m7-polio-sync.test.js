@@ -175,6 +175,25 @@ describeDb('Module 7 polio campaign sync', () => {
     await expect(get('/child-analytics/polio/follow-up', supervisor).then((res) => res.body.total)).resolves.toBe(0);
   });
 
+  test('syncs a manual refusal reason and keeps older devices able to read the visit', async () => {
+    const home = household();
+    const person = child(home.id);
+    await push([home, person]).expect(200);
+    const refused = { childId: person.id, status: 'refused', reason: 'other' };
+    await push([visit(home.id, [refused])]).expect(400);
+    await push([visit(home.id, [{ ...refused, reasonText: '   ' }])]).expect(400);
+    await push([visit(home.id, [{ ...refused, reason: 'misinformation', reasonText: 'Extra' }])]).expect(400);
+
+    const saved = visit(home.id, [{ ...refused, reasonText: '  Family requests another visit  ' }]);
+    expect((await push([saved]).expect(200)).body.results[0].status).toBe('created');
+    expect((await push([{ ...saved, operationId: undefined }]).expect(200)).body.results[0].status).toBe('unchanged');
+    const pull = await get('/sync/pull').expect(200);
+    const outcome = pull.body.records.find(({ id }) => id === saved.id).data.outcomes[0];
+    expect(outcome).toMatchObject({ status: 'refused', reason: null, reasonText: 'Family requests another visit' });
+    const queue = await get('/child-analytics/polio/follow-up', supervisor, { endDate: VISITED }).expect(200);
+    expect(queue.body.children[0]).toMatchObject({ reason: 'other', reasonText: 'Family requests another visit' });
+  });
+
   test('concurrent retries across two activated devices retain one visit and one dose', async () => {
     const h = household();
     const c = child(h.id);

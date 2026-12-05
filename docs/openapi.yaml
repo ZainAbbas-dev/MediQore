@@ -1254,6 +1254,7 @@ paths:
                         roundName: { type: string }
                         status: { type: string, enum: [refused, not_available] }
                         reason: { $ref: '#/components/schemas/PolioRefusalReason' }
+                        reasonText: { type: [string, 'null'], maxLength: 250 }
                         visitedOn: { type: string, format: date }
                         revisitOn: { type: string, format: date }
                         noOpv: { type: boolean }
@@ -3563,7 +3564,7 @@ components:
 
     PolioRefusalReason:
       type: [string, 'null']
-      enum: [religious_concern, misinformation, past_reaction, null]
+      enum: [religious_concern, misinformation, past_reaction, other, null]
 
     PolioVisitData:
       type: object
@@ -3588,7 +3589,14 @@ components:
             properties:
               childId: { type: string, format: uuid }
               status: { type: string, enum: [vaccinated, refused, not_available] }
-              reason: { $ref: '#/components/schemas/PolioRefusalReason', description: Required for a refusal. }
+              reason:
+                $ref: '#/components/schemas/PolioRefusalReason'
+                description: Required on push for a refusal. For Other, pull returns null here for compatibility.
+              reasonText:
+                type: string
+                minLength: 1
+                maxLength: 250
+                description: Required only for Other on push. On pull, identifies an Other refusal and contains the explanation.
               revisitOn: { type: [string, 'null'], format: date, readOnly: true }
 
     CampaignDoseData:

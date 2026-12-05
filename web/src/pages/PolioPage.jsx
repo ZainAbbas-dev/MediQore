@@ -7,7 +7,7 @@ const STATUS = {
   all_vaccinated: 'All vaccinated', partially_covered: 'Partially covered', refusal: 'Refusal',
   no_eligible_child: 'No eligible child', not_available: 'Not available',
 };
-const REFUSAL_REASON = { religious_concern: 'Religious concern', misinformation: 'Misinformation', past_reaction: 'Past reaction' };
+const REFUSAL_REASON = { religious_concern: 'Religious concern', misinformation: 'Misinformation', past_reaction: 'Past reaction', other: 'Other' };
 
 function ChildRevisits({ data, error, onPage }) {
   return (
@@ -39,6 +39,7 @@ function ChildRevisits({ data, error, onPage }) {
                       <td>
                         {child.status === 'refused' ? 'Refused' : 'Not available'}
                         {child.reason && <div className="muted">{REFUSAL_REASON[child.reason] ?? child.reason}</div>}
+                        {child.reasonText && <div className="muted" dir="auto">{child.reasonText}</div>}
                       </td>
                       <td className="nowrap"><time dateTime={child.revisitOn}>{child.revisitOn}</time></td>
                     </tr>

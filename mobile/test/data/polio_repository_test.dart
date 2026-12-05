@@ -130,6 +130,25 @@ void main() {
     expect(await db.pendingCount(), 2);
   });
 
+  test('requires a manual explanation for Other and preserves it in offline visits', () async {
+    final house = await home(db);
+    final person = await child(repository, house, 'Synthetic Other');
+    Future<PolioVisit> save(String text) => repository.saveVisit(
+      user: lhw, round: round, householdId: house.id, outcomes: [
+        PolioOutcome(childId: person.id, status: PolioChildStatus.refused, reason: PolioRefusalReason.other, reasonText: text),
+      ],
+    );
+
+    await expectLater(save('   '), throwsArgumentError);
+    final visit = await save('  Family asked for another visit  ');
+    expect(visit.outcomes.single.reasonText, 'Family asked for another visit');
+    final revisit = (await repository.revisits(round.id, lhw.areaId!)).single;
+    expect(revisit.reasonText, 'Family asked for another visit');
+    final pulled = PolioOutcome.fromJson({...visit.outcomes.single.toJson(), 'reason': null});
+    expect(pulled.reason, PolioRefusalReason.other);
+    expect(pulled.reasonText, revisit.reasonText);
+  });
+
   test('handles no eligible children and caps a last-day revisit at the round end', () async {
     final empty = await home(db);
     final latest = await repository.saveVisit(user: lhw, round: round, householdId: empty.id, outcomes: []);

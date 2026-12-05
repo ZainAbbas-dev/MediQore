@@ -182,6 +182,7 @@ class _RevisitTile extends StatelessWidget {
       polioHouseholdName(l10n, revisit.household),
       ?polioText(revisit.household.village),
       reason == null ? status : '$status · ${polioRefusalReason(l10n, reason)}',
+      ?revisit.reasonText,
       l10n.polioRevisitDue(polioDate(l10n, revisit.dueOn)),
       if (km != null) l10n.patientsDistance(NumberFormat('0.0', l10n.localeName).format(km)),
     ];
