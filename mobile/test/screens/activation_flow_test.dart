@@ -155,6 +155,17 @@ void main() {
     testWidgets('Home keeps its logo beside the wordmark and uses the requested sizes in both languages', (tester) async {
       await pumpApp(tester);
       final home = find.byType(HomeScreen);
+      final gradient = find.descendant(
+        of: home,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Ink &&
+              widget.decoration is ShapeDecoration &&
+              (widget.decoration as ShapeDecoration).gradient is LinearGradient,
+        ),
+      );
+      expect(gradient, findsOneWidget);
+      final fill = (tester.widget<Ink>(gradient).decoration as ShapeDecoration).gradient as LinearGradient;
+      expect(fill.colors, const [Color(0xFF723D67), Color(0xFF87517C)]);
       final logo = find.descendant(of: home, matching: find.byIcon(Icons.health_and_safety));
       final wordmark = find.descendant(of: home, matching: find.text('MediQore'));
       final workerName = find.descendant(of: home, matching: find.text('Demo LHW'));

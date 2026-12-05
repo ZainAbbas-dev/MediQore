@@ -90,6 +90,44 @@ it('shows shared rounds without offering an unauthorized edit', async () => {
   expect(row.queryByRole('button', { name: /Edit|Delete/ })).not.toBeInTheDocument();
 });
 
+it('lets an admin update a round and confirm its removal', async () => {
+  let round = {
+    id: 'round-a', name: 'Original Round', startsOn: '2090-02-01', endsOn: '2090-02-07', areas: [areas[0]], editable: true,
+  };
+  mockApi({
+    [`GET ${campaigns}/options`]: [200, { areas }],
+    [`GET ${campaigns}`]: () => [200, { rounds: round ? [round] : [] }],
+    [`PATCH ${campaigns}/round-a`]: ({ body }) => {
+      const { areaIds, ...values } = JSON.parse(body);
+      round = { ...round, ...values, areas: areas.filter(({ id }) => areaIds.includes(id)) };
+      return [200, { round }];
+    },
+    [`DELETE ${campaigns}/round-a`]: () => {
+      round = null;
+      return [204, {}];
+    },
+  });
+  renderApp('/admin/campaign-rounds', { session: adminSession });
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit Original Round' }));
+  const form = within(screen.getByRole('dialog'));
+  expect(form.getByLabelText('Start date')).toHaveValue('2090-02-01');
+  expect(form.getByLabelText(/District A/)).toBeChecked();
+  fireEvent.change(form.getByLabelText('Round name'), { target: { value: 'Updated Round' } });
+  fireEvent.change(form.getByLabelText('End date'), { target: { value: '2090-02-08' } });
+  fireEvent.click(form.getByLabelText(/District B/));
+  fireEvent.click(form.getByRole('button', { name: 'Save round' }));
+  const row = (await screen.findByText('Updated Round')).closest('tr');
+  expect(row).toHaveTextContent('Area B');
+  expect(round).toMatchObject({ endsOn: '2090-02-08', areas });
+
+  fireEvent.click(within(row).getByRole('button', { name: 'Delete Updated Round' }));
+  const confirmation = within(screen.getByRole('dialog', { name: 'Delete Updated Round?' }));
+  expect(confirmation.getByText(/next time their phones sync/)).toBeInTheDocument();
+  fireEvent.click(confirmation.getByRole('button', { name: 'Delete' }));
+  expect(await screen.findByText('No polio campaign rounds are configured.')).toBeInTheDocument();
+});
+
 it('offers Nutrition Rehabilitation Centre as a referral centre type', async () => {
   const districts = [{ id: 'district-a', name: 'District A', tehsils: [] }];
   let facility;

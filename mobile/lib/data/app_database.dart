@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'field_record_store.dart';
+
 part 'app_database.g.dart';
 
 // Every synced table carries the same base columns as on the server (roadmap,
@@ -239,16 +241,23 @@ class AppDatabase extends _$AppDatabase {
   /// directly: the file is only readable with the key from the password.
   AppDatabase(super.executor);
 
+  late final fieldRecords = FieldRecordStore(this);
+
   /// 1: households (P0-6). 2: women, pregnancies, obstetric history (M2) and the
   /// area and creator of every record (M1 FE-3). 3: visits (M3). 4: blood sugar
   /// details and the danger-sign checklist. 5: record versions and held
   /// records on every table, the estimated delivery date, and blood sugar in
-  /// the unit it was recorded in (roadmap of 22 Oct 2026).
+  /// the unit it was recorded in (roadmap of 22 Oct 2026). 6: the child
+  /// register, polio visits and the separate vaccination histories (M7).
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+      await fieldRecords.create();
+    },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.addColumn(households, households.areaId);
@@ -322,6 +331,12 @@ class AppDatabase extends _$AppDatabase {
         }));
       }
       if (from >= 3 && from < 5) await _upgradeQueuedVisits();
+      if (from < 6) {
+        await fieldRecords.create();
+        // Older clients skipped these field records while advancing the pull
+        // cursor. Replay the area's records once without replacing local edits.
+        await deleteState(lastServerSeqKey);
+      }
     },
   );
 
@@ -346,9 +361,12 @@ class AppDatabase extends _$AppDatabase {
 
   /// The synced tables by server name, parents before children: the order the
   /// outbox fills when a whole registration is saved at once.
-  static const List<String> syncedTables = ['households', 'women', 'pregnancies', 'obstetric_history', 'visits'];
+  static const List<String> _generatedSyncedTables = ['households', 'women', 'pregnancies', 'obstetric_history', 'visits'];
+  static const List<String> syncedTables = [..._generatedSyncedTables, ...FieldRecordStore.tables];
 
   static const String lastServerSeqKey = 'last_server_seq';
+  static const String areaConfigKey = 'config';
+  static const String areaConfigVersionKey = 'config_version';
 
   /// When the last sync finished, by the phone's clock: shown to the LHW and
   /// used for the daily reminder only, never to order records (LI-7, LI-8).
@@ -418,58 +436,79 @@ class AppDatabase extends _$AppDatabase {
 
   /// Stores the number the server gave a pushed record, and its version there.
   Future<void> setServerSeq(String table, String id, int serverSeq, {int? version}) async {
-    final target = _syncedTable(table);
+    final target = _syncedRecord(table, id);
     await customUpdate(
-      'UPDATE ${target.actualTableName} SET server_seq = ?, version = coalesce(?, version) WHERE id = ?',
-      variables: [Variable.withInt(serverSeq), Variable<int>(version), Variable.withString(id)],
-      updates: {target},
+      'UPDATE ${target.tableName} SET server_seq = ?, version = coalesce(?, version) WHERE ${target.whereId}',
+      variables: [Variable.withInt(serverSeq), Variable<int>(version), ...target.variables],
+      updates: target.trackedTables,
     );
   }
 
   /// Stores the server's version of a record without marking it synced: the
   /// server accepted an edit while a newer one was queued, which is now based on it.
   Future<void> setVersion(String table, String id, int version) async {
-    final target = _syncedTable(table);
+    final target = _syncedRecord(table, id);
     await customUpdate(
-      'UPDATE ${target.actualTableName} SET version = ? WHERE id = ?',
-      variables: [Variable.withInt(version), Variable.withString(id)],
-      updates: {target},
+      'UPDATE ${target.tableName} SET version = ? WHERE ${target.whereId}',
+      variables: [Variable.withInt(version), ...target.variables],
+      updates: target.trackedTables,
     );
   }
 
   /// The server version a local record is based on, or null if the server does not have it yet.
   Future<int?> versionOf(String table, String id) async {
-    final target = _syncedTable(table);
+    final target = _syncedRecord(table, id);
     final row = await customSelect(
-      'SELECT version FROM ${target.actualTableName} WHERE id = ?',
-      variables: [Variable.withString(id)],
-      readsFrom: {target},
+      'SELECT version FROM ${target.tableName} WHERE ${target.whereId}',
+      variables: target.variables,
+      readsFrom: target.trackedTables,
     ).getSingleOrNull();
     return row?.read<int?>('version');
   }
 
   Future<String?> conflictIdOf(String table, String id) async {
-    final target = _syncedTable(table);
+    final target = _syncedRecord(table, id);
     final row = await customSelect(
-      'SELECT conflict_id FROM ${target.actualTableName} WHERE id = ?',
-      variables: [Variable.withString(id)],
-      readsFrom: {target},
+      'SELECT conflict_id FROM ${target.tableName} WHERE ${target.whereId}',
+      variables: target.variables,
+      readsFrom: target.trackedTables,
     ).getSingleOrNull();
     return row?.read<String?>('conflict_id');
   }
 
   /// Marks a record the server holds for the supervisor's review (M3 FE-2).
   Future<void> markHeld(String table, String id, String conflictId) async {
-    final target = _syncedTable(table);
+    final target = _syncedRecord(table, id);
     await customUpdate(
-      'UPDATE ${target.actualTableName} SET conflict_id = ? WHERE id = ?',
-      variables: [Variable.withString(conflictId), Variable.withString(id)],
-      updates: {target},
+      'UPDATE ${target.tableName} SET conflict_id = ? WHERE ${target.whereId}',
+      variables: [Variable.withString(conflictId), ...target.variables],
+      updates: target.trackedTables,
+    );
+  }
+
+  ({String tableName, String whereId, List<Variable> variables, Set<TableInfo> trackedTables}) _syncedRecord(
+    String table,
+    String id,
+  ) {
+    if (FieldRecordStore.tables.contains(table)) {
+      return (
+        tableName: FieldRecordStore.tableName,
+        whereId: 'entity_table = ? AND id = ?',
+        variables: [Variable.withString(table), Variable.withString(id)],
+        trackedTables: <TableInfo>{},
+      );
+    }
+    final target = _syncedTable(table);
+    return (
+      tableName: target.actualTableName,
+      whereId: 'id = ?',
+      variables: [Variable.withString(id)],
+      trackedTables: {target},
     );
   }
 
   TableInfo<Table, Object?> _syncedTable(String name) {
-    if (!syncedTables.contains(name)) throw ArgumentError.value(name, 'table', 'not a synced table');
+    if (!_generatedSyncedTables.contains(name)) throw ArgumentError.value(name, 'table', 'not a generated synced table');
     return allTables.firstWhere((t) => t.actualTableName == name);
   }
 
@@ -477,7 +516,7 @@ class AppDatabase extends _$AppDatabase {
   /// the whole area again. Used when an admin moves the LHW to another area
   /// (M1 FE-3). Records still waiting in the outbox are kept.
   Future<void> clearAreaData() => transaction(() async {
-        for (final table in syncedTables) {
+        for (final table in _generatedSyncedTables) {
           final target = _syncedTable(table);
           await customUpdate(
             'DELETE FROM ${target.actualTableName} '
@@ -487,16 +526,18 @@ class AppDatabase extends _$AppDatabase {
             updateKind: UpdateKind.delete,
           );
         }
-        await (delete(syncState)..where((s) => s.key.equals(lastServerSeqKey))).go();
+        await fieldRecords.clear(keepQueued: true);
+        await (delete(syncState)..where((s) => s.key.isIn([lastServerSeqKey, areaConfigKey, areaConfigVersionKey]))).go();
       });
 
   /// Removes every local record, for when another user signs in on this phone.
   /// The caller checks first that nothing is waiting to be pushed.
   Future<void> clearAllData() => transaction(() async {
         await delete(outbox).go();
-        for (final table in syncedTables) {
+        for (final table in _generatedSyncedTables) {
           await delete(_syncedTable(table)).go();
         }
+        await fieldRecords.clear(keepQueued: false);
         await delete(syncState).go();
       });
 
