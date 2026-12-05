@@ -235,11 +235,7 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 8),
               GestureDetector(
                 onLongPress: onLongPressLogo,
-                child: const CircleAvatar(
-                  radius: 36,
-                  backgroundColor: Colors.white,
-                  child: Icon(Icons.health_and_safety, size: 44, color: AppColors.primary),
-                ),
+                child: Image.asset('assets/branding/mediqore-mark.png', key: const ValueKey('mediqore-brand-mark'), width: 62, height: 62),
               ),
               const SizedBox(height: 12),
               Text(
