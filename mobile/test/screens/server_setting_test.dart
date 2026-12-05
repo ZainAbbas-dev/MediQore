@@ -64,7 +64,7 @@ void main() {
 
   // Pressing and holding the logo opens the server dialog.
   Future<void> openDialog(WidgetTester tester) async {
-    await tester.longPress(find.byIcon(Icons.health_and_safety));
+    await tester.longPress(find.byKey(const ValueKey('mediqore-brand-mark')));
     await tester.pumpAndSettle();
   }
 
