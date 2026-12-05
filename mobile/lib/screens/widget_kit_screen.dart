@@ -29,7 +29,7 @@ class _WidgetKitScreenState extends State<WidgetKitScreen> {
     final headingStyle = Theme.of(context).textTheme.titleLarge;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.kitTitle)),
+      appBar: PlumAppBar(title: Text(l10n.kitTitle)),
       body: Column(
         children: [
           const OfflineStatusBar(isOnline: false),

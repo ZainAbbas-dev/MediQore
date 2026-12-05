@@ -12,6 +12,7 @@ import '../auth/session.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../widgets/curved_header.dart';
 import '../widgets/app_cards.dart';
 import '../widgets/emergency_call_button.dart';
 import '../widgets/form_fields.dart';
@@ -161,7 +162,7 @@ class _LockScreenState extends State<LockScreen> {
   }
 }
 
-/// The teal header: the LHW's initial, the greeting and the instruction.
+/// The plum header: the LHW's initial, the greeting and the instruction.
 class _Header extends StatelessWidget {
   const _Header({required this.name});
 
@@ -172,11 +173,7 @@ class _Header extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final firstName = name.trim().split(RegExp(r'\s+')).first;
-    return Material(
-      color: AppColors.primary,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppTheme.headerRadius)),
-      ),
+    return PlumHeaderSurface(
       child: SafeArea(
         bottom: false,
         child: Padding(
