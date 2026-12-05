@@ -6,12 +6,14 @@ import '../sync/sync_service.dart';
 import 'app_database.dart';
 import 'household_repository.dart';
 import 'patient_repository.dart';
+import 'polio_repository.dart';
 import 'visit_repository.dart';
 
 class LocalData {
-  LocalData(this.db, {required SyncApi api, required String deviceId, DateTime Function()? clock})
+  LocalData(this.db, {required SyncApi api, required String deviceId, DateTime Function()? clock, bool Function()? areaAvailable})
       : households = HouseholdRepository(db),
         patients = PatientRepository(db),
+        polio = PolioRepository(db, clock: clock, areaAvailable: areaAvailable),
         visits = VisitRepository(db),
         sync = SyncService(db: db, api: api, deviceId: deviceId, clock: clock);
 
@@ -20,6 +22,9 @@ class LocalData {
 
   /// Registered women and their pregnancy files (M2).
   final PatientRepository patients;
+
+  /// Polio field operations over the shared child register (M7).
+  final PolioRepository polio;
 
   /// Home visits with their vitals (M3 FE-1).
   final VisitRepository visits;

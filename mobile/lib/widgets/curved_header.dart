@@ -15,6 +15,7 @@ class CurvedHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.titleLeading,
+    this.backgroundGradient,
     this.titleFontSize,
     this.titleRowDirection,
     this.subtitle,
@@ -27,6 +28,7 @@ class CurvedHeader extends StatelessWidget {
 
   final String title;
   final Widget? titleLeading;
+  final Gradient? backgroundGradient;
   final double? titleFontSize;
 
   /// An optional direction for the top row. Content below follows the locale.
@@ -53,62 +55,66 @@ class CurvedHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final canPop = showBack ?? ModalRoute.of(context)?.canPop ?? false;
     final subtitleText = subtitle;
+    const shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppTheme.headerRadius)),
+    );
     return Semantics(
       container: true,
       header: true,
       child: Material(
         color: AppColors.primary,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppTheme.headerRadius)),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(12, 8, 12, 16 + overlap),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  textDirection: titleRowDirection,
-                  children: [
-                    if (canPop) ...[
-                      HeaderIconButton(
-                        icon: close ? const Icon(Icons.close) : const BackButtonIcon(),
-                        tooltip: close
-                            ? MaterialLocalizations.of(context).closeButtonTooltip
-                            : MaterialLocalizations.of(context).backButtonTooltip,
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
-                      const SizedBox(width: 8),
-                    ] else
-                      const SizedBox(width: 8),
-                    if (titleLeading != null) ...[titleLeading!, const SizedBox(width: 8)],
-                    Expanded(
-                      child: Column(
-                        textDirection: titleRowDirection,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              color: Colors.white,
-                              fontSize: titleFontSize,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (subtitleText != null)
+        shape: shape,
+        child: Ink(
+          decoration: ShapeDecoration(shape: shape, gradient: backgroundGradient),
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(12, 8, 12, 16 + overlap),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    textDirection: titleRowDirection,
+                    children: [
+                      if (canPop) ...[
+                        HeaderIconButton(
+                          icon: close ? const Icon(Icons.close) : const BackButtonIcon(),
+                          tooltip: close
+                              ? MaterialLocalizations.of(context).closeButtonTooltip
+                              : MaterialLocalizations.of(context).backButtonTooltip,
+                          onPressed: () => Navigator.of(context).maybePop(),
+                        ),
+                        const SizedBox(width: 8),
+                      ] else
+                        const SizedBox(width: 8),
+                      if (titleLeading != null) ...[titleLeading!, const SizedBox(width: 8)],
+                      Expanded(
+                        child: Column(
+                          textDirection: titleRowDirection,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
-                              subtitleText,
-                              style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+                              title,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                color: Colors.white,
+                                fontSize: titleFontSize,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                        ],
+                            if (subtitleText != null)
+                              Text(
+                                subtitleText,
+                                style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                    for (final action in actions) ...[const SizedBox(width: 8), action],
-                  ],
-                ),
-                if (child != null) ...[const SizedBox(height: 12), child!],
-              ],
+                      for (final action in actions) ...[const SizedBox(width: 8), action],
+                    ],
+                  ),
+                  if (child != null) ...[const SizedBox(height: 12), child!],
+                ],
+              ),
             ),
           ),
         ),

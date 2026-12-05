@@ -23,6 +23,7 @@ import '../widgets/field_photo_gallery.dart';
 import '../widgets/large_button.dart';
 import 'patient_file_screen.dart';
 import 'patient_list_screen.dart';
+import 'polio_screen.dart';
 import 'register_screen.dart';
 import 'settings_screen.dart';
 import 'sign_in_again_screen.dart';
@@ -169,6 +170,7 @@ class _HomeScreenState extends State<HomeScreen> {
           CurvedHeader(
             title: l10n.appTitle,
             titleFontSize: isUrdu ? 25 : 24,
+            backgroundGradient: const LinearGradient(colors: [AppColors.primary, Color(0xFF87517C)]),
             titleRowDirection: TextDirection.ltr,
             titleLeading: const CircleAvatar(
               radius: 16,
@@ -265,6 +267,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ],
                     ),
+                  ),
+                  gap,
+                  LargeButton(
+                    label: l10n.polioCampaignsTitle,
+                    icon: Icons.vaccines_outlined,
+                    onPressed: () => _open(AppRoutes.screen(PolioScreen(services: _services))),
                   ),
                   const SizedBox(height: 20),
                   SectionHeading(l10n.homeFieldPhotos),

@@ -12,9 +12,10 @@ const router = Router();
 const MAX_BATCH = 100;
 
 const uuidV4 = Joi.string().guid({ version: 'uuidv4' });
+const pushTables = Object.entries(TABLES).filter(([, def]) => !def.pullOnly);
 
 const recordSchema = Joi.object({
-  table: Joi.string().valid(...Object.keys(TABLES)).required(),
+  table: Joi.string().valid(...pushTables.map(([table]) => table)).required(),
   id: uuidV4.required(),
   operationId: uuidV4,
   // The area the record was made in (M1 FE-3); without it, the LHW's current area.
@@ -24,7 +25,7 @@ const recordSchema = Joi.object({
   // The server version the edit was made on (M3 FE-2); a new record has none.
   baseVersion: Joi.number().integer().min(1),
   data: Joi.when('table', {
-    switch: Object.entries(TABLES).map(([table, def]) => ({ is: table, then: dataSchema(def).required() })),
+    switch: pushTables.map(([table, def]) => ({ is: table, then: dataSchema(def).required() })),
   }),
 });
 

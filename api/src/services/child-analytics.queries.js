@@ -36,7 +36,7 @@ const CHILDREN = `scoped_children AS (
 ), under_five AS (
   SELECT * FROM scoped_children WHERE active AND as_of < date_of_birth + interval '5 years'
 ), routine_doses AS (
-  SELECT i.child_id, lower(i.antigen) AS antigen, i.dose_number
+  SELECT i.child_id, lower(trim(i.antigen)) AS antigen, i.dose_number
   FROM under_five c
   JOIN immunisations i ON i.child_id = c.id AND i.area_id = c.area_id
   WHERE i.deleted_at IS NULL AND i.given_on BETWEEN c.date_of_birth AND c.as_of
@@ -49,7 +49,7 @@ const CHILDREN = `scoped_children AS (
            JOIN campaign_household_status h ON h.id = d.campaign_household_status_id
              AND h.area_id = d.area_id AND h.campaign_id = d.campaign_id AND h.deleted_at IS NULL
            WHERE d.child_id = c.id AND d.area_id = c.area_id AND d.deleted_at IS NULL
-             AND d.vaccine_type = 'OPV' AND h.household_id = c.household_id
+             AND d.vaccine_type = 'OPV'
              AND d.given_on BETWEEN c.date_of_birth AND c.as_of
              AND d.given_on BETWEEN a.starts_on AND a.ends_on
          ) AS no_opv
@@ -126,10 +126,10 @@ const POLIO = `round_areas AS (
   SELECT c.* FROM campaign_areas c CROSS JOIN settings s
   WHERE c.starts_on <= s.as_of AND (s.since IS NULL OR c.ends_on >= s.since)
     AND ($10::uuid IS NULL OR c.round_id = $10)
-), latest_visits AS (
-  SELECT DISTINCT ON (c.round_id, r.household_id)
-         c.round_id, c.name AS round_name, r.id, r.area_id, p.name AS area_name, r.household_id,
+), household_visits AS (
+  SELECT c.round_id, c.name AS round_name, r.id, r.area_id, p.name AS area_name, r.household_id,
          h.village, h.household_number, r.visited_on, r.server_seq, r.children_under_5, r.children_vaccinated,
+         r.outcomes,
          CASE WHEN r.children_under_5 = 0 AND r.status <> 'not_available' THEN 'no_eligible_child'
               WHEN r.status = 'not_available' AND r.children_vaccinated = 0 THEN 'not_available'
               WHEN r.children_vaccinated = r.children_under_5 THEN 'all_vaccinated'
@@ -144,13 +144,47 @@ const POLIO = `round_areas AS (
     AND r.visited_on BETWEEN c.starts_on AND least(c.ends_on, s.as_of)
     AND (s.since IS NULL OR r.visited_on >= s.since)
     AND (s.lhw_id IS NULL OR r.created_by = s.lhw_id)
-  ORDER BY c.round_id, r.household_id, r.visited_on DESC, r.server_seq DESC
+), latest_visits AS (
+  SELECT DISTINCT ON (round_id, household_id) * FROM household_visits
+  ORDER BY round_id, household_id, visited_on DESC, server_seq DESC
+), child_outcomes AS (
+  -- Keep each child's latest observed answer, with an earlier vaccination
+  -- remaining effective if another offline phone later records an absence.
+  SELECT DISTINCT ON (v.round_id, v.household_id, a."childId")
+         v.round_id, v.household_id, v.id, v.area_id, a."childId" AS child_id, a.status, a.reason
+  FROM household_visits v
+  CROSS JOIN LATERAL jsonb_to_recordset(v.outcomes) AS a("childId" uuid, status text, reason text)
+  ORDER BY v.round_id, v.household_id, a."childId", (a.status = 'vaccinated') DESC,
+           v.visited_on DESC, v.server_seq DESC
+), child_progress AS (
+  SELECT a.round_id, a.household_id, count(*)::int AS children_under_5,
+         count(*) FILTER (WHERE a.status = 'vaccinated')::int AS children_vaccinated,
+         count(*) FILTER (WHERE a.status = 'refused')::int AS refusals,
+         coalesce(array_agg(DISTINCT a.reason ORDER BY a.reason) FILTER (WHERE a.reason IS NOT NULL), '{}') AS refusal_reasons,
+         min(re.scheduled_on) AS next_revisit_on
+  FROM child_outcomes a CROSS JOIN settings s
+  LEFT JOIN revisits re ON re.campaign_household_status_id = a.id AND re.child_id = a.child_id
+    AND re.area_id = a.area_id AND re.deleted_at IS NULL AND a.status <> 'vaccinated'
+    AND (re.completed_at IS NULL OR (re.completed_at AT TIME ZONE 'Asia/Karachi')::date > s.as_of)
+  GROUP BY a.round_id, a.household_id
 ), campaign_households AS (
-  SELECT v.*, r.refusals, r.refusal_reasons,
-         (SELECT min(re.scheduled_on) FROM revisits re
+  SELECT v.round_id, v.round_name, v.id, v.area_id, v.area_name, v.household_id,
+         v.village, v.household_number, v.visited_on, v.server_seq,
+         coalesce(p.children_under_5, v.children_under_5) AS children_under_5,
+         coalesce(p.children_vaccinated, v.children_vaccinated) AS children_vaccinated,
+         CASE WHEN p.children_under_5 IS NULL THEN v.status
+              WHEN p.children_vaccinated = p.children_under_5 THEN 'all_vaccinated'
+              WHEN p.children_vaccinated > 0 THEN 'partially_covered'
+              WHEN p.refusals > 0 THEN 'refusal'
+              ELSE 'not_available' END AS status,
+         coalesce(p.refusals, r.refusals) AS refusals,
+         coalesce(p.refusal_reasons, r.refusal_reasons) AS refusal_reasons,
+         CASE WHEN p.children_under_5 IS NOT NULL THEN p.next_revisit_on
+         ELSE (SELECT min(re.scheduled_on) FROM revisits re
           WHERE re.campaign_household_status_id = v.id AND re.area_id = v.area_id AND re.deleted_at IS NULL
-            AND (re.completed_at IS NULL OR (re.completed_at AT TIME ZONE 'Asia/Karachi')::date > s.as_of)) AS next_revisit_on
+            AND (re.completed_at IS NULL OR (re.completed_at AT TIME ZONE 'Asia/Karachi')::date > s.as_of)) END AS next_revisit_on
   FROM latest_visits v CROSS JOIN settings s
+  LEFT JOIN child_progress p ON p.round_id = v.round_id AND p.household_id = v.household_id AND v.outcomes IS NOT NULL
   CROSS JOIN LATERAL (
     SELECT count(*)::int AS refusals, coalesce(array_agg(DISTINCT rr.reason ORDER BY rr.reason), '{}') AS refusal_reasons
     FROM refusals rr WHERE rr.campaign_household_status_id = v.id AND rr.area_id = v.area_id AND rr.deleted_at IS NULL

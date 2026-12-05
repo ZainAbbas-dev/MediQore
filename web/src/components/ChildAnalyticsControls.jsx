@@ -35,11 +35,11 @@ export function ChildAnalyticsControls({ selection, options, onChange, children,
   );
 }
 
-export function ChildPagination({ data, onPage }) {
+export function ChildPagination({ data, onPage, label = 'Pagination' }) {
   const pageCount = Math.ceil(data.total / data.limit);
   if (pageCount < 2 && data.page === 1) return null;
   return (
-    <nav className="actions" aria-label="Pagination">
+    <nav className="actions" aria-label={label}>
       <button className="secondary" type="button" disabled={data.page === 1} onClick={() => onPage(data.page - 1)}>
         Previous page
       </button>
