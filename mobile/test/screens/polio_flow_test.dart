@@ -11,6 +11,7 @@ import 'package:mediqore/settings/app_settings.dart';
 import 'package:mediqore/sync/sync_service.dart';
 import 'package:mediqore/theme/app_theme.dart';
 import 'package:mediqore/widgets/app_cards.dart';
+import 'package:mediqore/widgets/curved_header.dart';
 import 'package:mediqore/widgets/form_fields.dart';
 
 import '../helpers.dart';
@@ -64,7 +65,8 @@ void main() {
     for (var frame = 0; frame < 12 && finder.evaluate().isEmpty; frame++) {
       await settle(tester);
     }
-    expect(finder, findsOneWidget, reason: 'Actual: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).nonNulls.join(' | ')}');
+    final route = tester.widgetList<CurvedHeader>(find.byType(CurvedHeader)).map((header) => header.title).join(' | ');
+    expect(finder, findsOneWidget, reason: 'Actual: visible header $route');
   }
 
   Finder outcome(String child, String label) => find.descendant(
