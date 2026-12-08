@@ -1,7 +1,4 @@
-// M10 FE-3: supervisor and admin accounts, for admins. Create one (the admin
-// picks the username, the system issues a password shown once), choose a
-// supervisor's areas, change the role, deactivate or reactivate, and reset the
-// password. LHW accounts are on their own page (M1 FE-1).
+// M10 FE-3: create supervisors, assign areas and manage staff accounts.
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/context';
 import AreaChecklist from '../components/AreaChecklist';
@@ -10,8 +7,8 @@ import { formatWhen } from '../format';
 
 const ROLE_LABELS = { supervisor: 'Supervisor', admin: 'Admin' };
 
-function StaffForm({ areas, staff, ownAccount, onSubmit, onCancel, children }) {
-  const [role, setRole] = useState(staff?.role ?? 'supervisor');
+function StaffForm({ areas, staff, onSubmit, onCancel, children }) {
+  const role = staff?.role ?? 'supervisor';
   const [username, setUsername] = useState('');
   const [fullName, setFullName] = useState(staff?.fullName ?? '');
   const [phone, setPhone] = useState(staff?.phone ?? '');
@@ -27,8 +24,12 @@ function StaffForm({ areas, staff, ownAccount, onSubmit, onCancel, children }) {
     }
     setBusy(true);
     setError(null);
-    const values = { role, fullName: fullName.trim(), phone: phone.trim(), areaIds: role === 'supervisor' ? areaIds : [] };
-    if (!staff) values.username = username.trim().toLowerCase();
+    const values = { fullName: fullName.trim(), phone: phone.trim() };
+    if (role === 'supervisor') values.areaIds = areaIds;
+    if (!staff) {
+      values.role = role;
+      values.username = username.trim().toLowerCase();
+    }
     try {
       await onSubmit(values);
     } catch (err) {
@@ -39,12 +40,7 @@ function StaffForm({ areas, staff, ownAccount, onSubmit, onCancel, children }) {
 
   return (
     <form onSubmit={handleSubmit} className="stack">
-      <label htmlFor="staff-role">Role</label>
-      <select id="staff-role" value={role} onChange={(e) => setRole(e.target.value)} disabled={ownAccount}>
-        <option value="supervisor">Supervisor: sees the areas chosen below</option>
-        <option value="admin">Admin: sees every area and manages the system</option>
-      </select>
-      {ownAccount && <p className="muted">You cannot change the role of your own account.</p>}
+      {staff && <p className="muted">Role · {ROLE_LABELS[role]}</p>}
       {!staff && (
         <>
           <label htmlFor="staff-username">Username</label>
@@ -64,9 +60,6 @@ function StaffForm({ areas, staff, ownAccount, onSubmit, onCancel, children }) {
       <label htmlFor="staff-phone">Phone number (optional)</label>
       <input id="staff-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="03xx xxxxxxx" />
       {role === 'supervisor' && <AreaChecklist areas={areas} selected={areaIds} onChange={setAreaIds} />}
-      {staff && role !== staff.role && (
-        <p className="warning">Changing the role signs {staff.fullName} out; the new role applies at their next sign-in.</p>
-      )}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -144,9 +137,7 @@ export default function StaffPage() {
   }
 
   async function save(account, values) {
-    const changes = { ...values };
-    if (account.id === user?.id) delete changes.role;
-    await request(`/admin/staff/${account.id}`, { method: 'PATCH', body: changes });
+    await request(`/admin/staff/${account.id}`, { method: 'PATCH', body: values });
     close();
     load();
   }
@@ -179,12 +170,11 @@ export default function StaffPage() {
       <div className="page-header">
         <h1>Supervisors and admins</h1>
         <button type="button" onClick={() => setDialog({ type: 'create' })}>
-          Add account
+          Add supervisor
         </button>
       </div>
       <p className="muted">
-        Accounts for the portal. A supervisor sees the records, LHWs and phones of their areas; an admin sees everything.
-        LHW accounts are under LHW accounts.
+        Supervisors see the records, LHWs and phones of their assigned areas. The system admin has access to all areas.
       </p>
       <div className="toolbar">
         <label htmlFor="staff-search">Search</label>
@@ -242,7 +232,7 @@ export default function StaffPage() {
                   <td className="nowrap">{formatWhen(account.lastLoginAt) ?? 'Never'}</td>
                   <td>
                     <div className="row-actions">
-                      {!account.isActive && account.id !== user?.id && (
+                      {!account.isActive && account.role === 'supervisor' && (
                         <button type="button" className="secondary" onClick={() => setActive(account, true)} aria-label={`Activate ${account.username}`}>
                           Activate
                         </button>
@@ -260,7 +250,7 @@ export default function StaffPage() {
       )}
 
       {dialog?.type === 'create' && (
-        <Dialog title="Add supervisor or admin">
+        <Dialog title="Add supervisor">
           <StaffForm areas={areas} onSubmit={create} onCancel={close} />
         </Dialog>
       )}
@@ -274,7 +264,6 @@ export default function StaffPage() {
           <StaffForm
             areas={areas}
             staff={dialog.staff}
-            ownAccount={dialog.staff.id === user?.id}
             onSubmit={(values) => save(dialog.staff, values)}
             onCancel={close}
           >
@@ -298,7 +287,7 @@ export default function StaffPage() {
                   >
                     Deactivate
                   </button>
-                ) : (
+                ) : dialog.staff.role === 'supervisor' && (
                   <button
                     type="button"
                     className="secondary"

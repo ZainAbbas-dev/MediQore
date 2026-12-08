@@ -5,7 +5,7 @@ const { writeAudit } = require('./audit.service');
 const tokens = require('./tokens.service');
 const { newPassword } = require('./lhws.service');
 
-// M10 FE-3: supervisor and admin accounts, managed by admins on the portal
+// M10 FE-3: supervisor accounts and the existing system admin
 // (LHW accounts are in lhws.service, M1 FE-1). The admin chooses the username;
 // the password is random, shown once and stored only as a bcrypt hash. A
 // supervisor sees the areas assigned here (supervisor_areas). An admin cannot
@@ -84,6 +84,11 @@ async function setAreas(client, userId, areaIds) {
   return removed.length || added.length ? { added, removed } : null;
 }
 
+// Serialize admin provisioning and retirement before counting active admins.
+async function lockAdminRoster(client) {
+  await client.query("SELECT pg_advisory_xact_lock(hashtext('mediqore.admin_roster'))");
+}
+
 // Refuses a change that would leave no active admin.
 async function keepOneAdmin(client, id) {
   const { rows: [{ n }] } = await client.query(
@@ -113,23 +118,26 @@ async function list({ search, role, status }) {
 
 // POST /admin/staff
 async function create(admin, { role, username, fullName, phone, areaIds = [] }) {
-  if (role === 'supervisor' && areaIds.length === 0) {
+  if (role !== 'supervisor') {
+    throw new AppError(409, 'SINGLE_ADMIN', 'The portal can only create supervisor accounts');
+  }
+  if (areaIds.length === 0) {
     throw new AppError(400, 'AREAS_REQUIRED', 'A supervisor needs at least one area');
   }
   return db.withTransaction(async (client) => {
     const { rowCount: taken } = await client.query('SELECT 1 FROM users WHERE lower(username) = lower($1)', [username]);
     if (taken) throw new AppError(409, 'USERNAME_TAKEN', 'This username is already used');
-    if (role === 'supervisor') await requireAreas(client, areaIds);
+    await requireAreas(client, areaIds);
     const password = newPassword();
     const { rows: [user] } = await client.query(
       `INSERT INTO users (role, username, full_name, phone, password_hash)
        VALUES ($1, $2, $3, $4, $5) RETURNING id`,
       [role, username, fullName, phone || null, await bcrypt.hash(password, 10)],
     );
-    if (role === 'supervisor') await setAreas(client, user.id, areaIds);
+    await setAreas(client, user.id, areaIds);
     await writeAudit(client, {
       userId: admin.id, action: 'create', entityType: 'users', entityId: user.id,
-      details: { role, username, ...(role === 'supervisor' ? { areaIds } : {}) },
+      details: { role, username, areaIds },
     });
     return { staff: toStaff(await findStaff(client, user.id)), credentials: { username, password } };
   });
@@ -138,12 +146,14 @@ async function create(admin, { role, username, fullName, phone, areaIds = [] }) 
 // PATCH /admin/staff/:id: name, phone, role and areas.
 async function update(admin, id, changes) {
   return db.withTransaction(async (client) => {
+    if (changes.role !== undefined) await lockAdminRoster(client);
     const before = await lockStaff(client, id);
     const changed = {};
     const role = changes.role ?? before.role;
 
     if (role !== before.role) {
       if (id === admin.id) throw new AppError(409, 'OWN_ACCOUNT', 'You cannot change the role of your own account');
+      if (role === 'admin') throw new AppError(409, 'SINGLE_ADMIN', 'Supervisors cannot be promoted to admin');
       if (before.role === 'admin') await keepOneAdmin(client, id);
       await client.query('UPDATE users SET role = $2 WHERE id = $1', [id, role]);
       // Signs them out, so the new role applies from their next sign-in.
@@ -178,9 +188,13 @@ async function update(admin, id, changes) {
 // POST /admin/staff/:id/deactivate and /activate
 async function setActive(admin, id, active) {
   return db.withTransaction(async (client) => {
+    await lockAdminRoster(client);
     const before = await lockStaff(client, id);
     if (before.is_active !== active) {
       if (!active && id === admin.id) throw new AppError(409, 'OWN_ACCOUNT', 'You cannot deactivate your own account');
+      if (active && before.role === 'admin') {
+        throw new AppError(409, 'SINGLE_ADMIN', 'The portal cannot activate another admin account');
+      }
       if (!active && before.role === 'admin') await keepOneAdmin(client, id);
       await client.query('UPDATE users SET is_active = $2 WHERE id = $1', [id, active]);
       if (!active) await tokens.revokeAllForUser(client, id);

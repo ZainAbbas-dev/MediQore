@@ -11,6 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const bcrypt = require('bcryptjs');
 const { Client } = require('pg');
+const { findSeedAdmin } = require('./admin-account');
 
 const envFile = path.join(__dirname, '..', '.env');
 if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
@@ -38,6 +39,7 @@ async function main() {
   await client.connect();
   try {
     await client.query('BEGIN');
+    const existingAdmin = await findSeedAdmin(client);
 
     const districtId = await findOrInsert(client,
       'SELECT id FROM districts WHERE name = $1', ['Demo District'],
@@ -54,6 +56,7 @@ async function main() {
 
     const passwordHash = await bcrypt.hash(PASSWORD, 10);
     for (const user of USERS) {
+      if (user.role === 'admin' && existingAdmin) continue;
       const userId = await findOrInsert(client,
         'SELECT id FROM users WHERE lower(username) = lower($1)', [user.username],
         'INSERT INTO users (username, full_name, role, password_hash) VALUES ($1, $2, $3, $4) RETURNING id',
@@ -75,7 +78,9 @@ async function main() {
     }
 
     await client.query('COMMIT');
-    console.log(`Demo data ready in "Demo Area 1". Users: ${USERS.map((u) => u.username).join(', ')}`);
+    const accounts = USERS.map((user) => user.role === 'admin' && existingAdmin ? existingAdmin.username : user.username);
+    console.log(`Demo data ready in "Demo Area 1". Users: ${accounts.join(', ')}`);
+    if (existingAdmin) console.log(`Reused admin ${existingAdmin.username} with its existing password.`);
     console.log(process.env.DEMO_PASSWORD ? 'Password: the DEMO_PASSWORD you set.' : `Password: ${PASSWORD}`);
   } catch (error) {
     await client.query('ROLLBACK');

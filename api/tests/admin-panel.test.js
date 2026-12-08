@@ -143,12 +143,12 @@ describeDb('admin panel (M10 FE-3)', () => {
     });
 
     it('refuses a taken username, a supervisor without areas and an unknown area', async () => {
-      const taken = await admin.post('/admin/staff', { role: 'admin', username: 'supervisor.a', fullName: 'Someone' });
+      const taken = await admin.post('/admin/staff', { role: 'supervisor', username: 'supervisor.a', fullName: 'Someone', areaIds: [ids.areaA] });
       const noAreas = await admin.post('/admin/staff', { role: 'supervisor', username: 'sup.none', fullName: 'No Areas' });
       const unknown = await admin.post('/admin/staff', {
         role: 'supervisor', username: 'sup.unknown', fullName: 'Unknown Area', areaIds: ['6f1c2b8e-4d3a-4f5b-9c7d-2e1a0b9c8d7e'],
       });
-      const badName = await admin.post('/admin/staff', { role: 'admin', username: '9 bad name', fullName: 'Bad' });
+      const badName = await admin.post('/admin/staff', { role: 'supervisor', username: '9 bad name', fullName: 'Bad', areaIds: [ids.areaA] });
 
       expect([taken.status, taken.body.error.code]).toEqual([409, 'USERNAME_TAKEN']);
       expect([noAreas.status, noAreas.body.error.code]).toEqual([400, 'AREAS_REQUIRED']);
@@ -176,15 +176,16 @@ describeDb('admin panel (M10 FE-3)', () => {
       expect(admins.body.staff.map((s) => s.username)).toEqual(['admin']);
     });
 
-    it('turns a supervisor into an admin (areas dropped, signed out) and back', async () => {
+    it('rejects both creating another admin and promoting a supervisor', async () => {
+      const created = await admin.post('/admin/staff', { role: 'admin', username: 'second.admin', fullName: 'Second Admin' });
       const promoted = await admin.patch(`/admin/staff/${supervisor.id}`, { role: 'admin' });
-      expect(promoted.body.staff).toMatchObject({ role: 'admin', areas: [] });
-
-      const demotedWithoutAreas = await admin.patch(`/admin/staff/${supervisor.id}`, { role: 'supervisor' });
-      expect(demotedWithoutAreas.body.error.code).toBe('AREAS_REQUIRED');
-
-      const demoted = await admin.patch(`/admin/staff/${supervisor.id}`, { role: 'supervisor', areaIds: [ids.areaA] });
-      expect(demoted.body.staff).toMatchObject({ role: 'supervisor', areas: [expect.objectContaining({ id: ids.areaA })] });
+      expect([created.status, promoted.status]).toEqual([409, 409]);
+      expect([created.body.error.code, promoted.body.error.code]).toEqual(['SINGLE_ADMIN', 'SINGLE_ADMIN']);
+      const roster = (await admin.get('/admin/staff')).body.staff;
+      expect(roster.filter((account) => account.role === 'admin').map((account) => account.id)).toEqual([ids.admin]);
+      expect(roster.find((account) => account.id === supervisor.id)).toMatchObject({
+        role: 'supervisor', areas: [expect.objectContaining({ id: ids.areaB })],
+      });
     });
 
     it('never lets an admin lock themselves or everyone out', async () => {
@@ -193,6 +194,15 @@ describeDb('admin panel (M10 FE-3)', () => {
 
       expect([ownRole.status, ownRole.body.error.code]).toEqual([409, 'OWN_ACCOUNT']);
       expect([ownDeactivate.status, ownDeactivate.body.error.code]).toEqual([409, 'OWN_ACCOUNT']);
+    });
+
+    it('does not reactivate an extra legacy admin through the portal', async () => {
+      const { rows: [extra] } = await query(
+        `INSERT INTO users (username, full_name, role, password_hash, is_active)
+         VALUES ('inactive.admin', 'Inactive Admin', 'admin', 'unused', false) RETURNING id`,
+      );
+      const activation = await admin.post(`/admin/staff/${extra.id}/activate`);
+      expect([activation.status, activation.body.error.code]).toEqual([409, 'SINGLE_ADMIN']);
     });
 
     it('deactivates (refused at sign-in), activates and resets the password', async () => {
