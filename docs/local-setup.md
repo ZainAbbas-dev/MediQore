@@ -65,6 +65,8 @@ Press Ctrl+Shift+P, choose **Tasks: Run Task**, then **MediQore: first-time setu
 2. creates the schema in `mediqore` and in `mediqore_test`;
 3. loads the demo accounts and the synthetic data (P0-8).
 
+The synthetic seed reuses the `admin.demo` account created by this task. Running the synthetic seed alone on an empty database creates `syn.admin`.
+
 ## 5. Start the system and try the portal
 
 Run the task **MediQore: start API + portal**. Two terminals open, one for the API and one for the portal.
@@ -76,11 +78,10 @@ Run the task **MediQore: start API + portal**. Two terminals open, one for the A
 |---|---|
 | `syn.sup.01` | Dashboard: cards for registered women, visits this week, **LHWs synced today** ("4 of 4") and sync conflicts to review; **Households with GPS · 100** on a map with four clusters near Rawalpindi |
 | `syn.sup.03` | A **different** 100 households near Attock: each supervisor sees only their own areas |
-| `syn.admin` | Households from every area; the map shows the latest 200. |
-| `admin.demo` or `syn.admin` | Also **LHW accounts** (add an LHW; **New activation code** shows the code in a banner above the list; **Edit** also holds reset password and deactivate) and **PIN reset codes** (M1) |
+| `admin.demo` | Households from every area. The map shows the latest 200. Also **LHW accounts** (add an LHW, issue an activation code, reset a password, or deactivate) and **PIN reset codes** (M1). |
 | `syn.sup.01` → **Registered women** | The synthetic pregnant women in that supervisor's areas, with their obstetric history and visit count. Click a visit count: her visits open with BP, pulse, weight, temperature, blood sugar (unit, source, date), symptoms and any danger sign answered yes (M2, M3, M10) |
 | `syn.sup.01` → **Dashboard** | Below the map, **LHW activity**: each LHW of the supervisor's areas with last sync, women registered, visits this week and in total, last visit and last sign-in; an LHW with no sync for 2 days or more is highlighted. Choose a district, Union Council or LHW: the cards, the map and LHW activity follow; the period narrows the map. The page reloads itself every 5 minutes (M10) |
-| `syn.admin` → **Administration** | **Supervisors and admins** (add a supervisor, tick their areas, the password is shown once), **Geography** (add, rename and delete districts, tehsils, Union Councils and areas; a district still in use cannot be deleted), **Hospitals** (a DHQ per district and a THQ per tehsil from the synthetic data; add one), **Roles** (what each role may do) and **Audit log** (everything you just did, with your username) (M10) |
+| `admin.demo` → **Administration** | **Supervisors and admins** (add a supervisor, tick their areas, the password is shown once), **Geography** (add, rename and delete districts, tehsils, Union Councils and areas; a district still in use cannot be deleted), **Hospitals** (a DHQ per district and a THQ per tehsil from the synthetic data; add one), **Roles** (what each role may do) and **Audit log** (everything you just did, with your username) (M10) |
 | `syn.sup.01` → **Sync conflicts** | Visits held because the same pregnancy already had a visit that day, each next to the stored visit with the differences highlighted. Decide one: it moves to **Decided** and the dashboard count drops (M3) |
 | `supervisor.demo` | No households yet, until the phone syncs one in step 7. **PIN reset codes** gives the reply code for an LHW in the supervisor's areas. |
 | `lhw.demo` | Refused: the portal is for supervisors and admins |

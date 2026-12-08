@@ -61,7 +61,7 @@ export default function RolesPage() {
       <p className="muted">
         Every account has one of three roles. This is what each role may do; the server checks it on every request. Tick
         or clear a box and save to change it; every change is in the audit log, and an account sees the change at its
-        next sign-in. LHWs only sync from the app. Give a role to an account under{' '}
+        next sign-in. LHWs only sync from the app. Manage accounts under{' '}
         <Link to="/admin/lhws">LHW accounts</Link> or <Link to="/admin/staff">Supervisors and admins</Link>.
       </p>
       <p className="muted">

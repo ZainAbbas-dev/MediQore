@@ -199,6 +199,20 @@ describe('synthetic data (in PostgreSQL)', () => {
     await client?.end();
   });
 
+  test('reuses the existing admin when a second set of synthetic accounts is loaded', async () => {
+    await client.query('BEGIN');
+    try {
+      const first = await generateSynthetic(client, { ...SMALL, prefix: 'first', seed: 101 });
+      const second = await generateSynthetic(client, { ...SMALL, prefix: 'second', seed: 102 });
+      assert.equal(second.accounts.admin, first.accounts.admin);
+      assert.equal(second.reusedAdmin, true);
+      const { rows } = await client.query("SELECT username FROM users WHERE role = 'admin' AND username IN ('first.admin', 'second.admin')");
+      assert.deepEqual(rows, [{ username: 'first.admin' }]);
+    } finally {
+      await client.query('ROLLBACK');
+    }
+  });
+
   test('the polio demo migration only adds one active round and three children to the seeded LHW area', async () => {
     const migration = fs.readFileSync(path.join(__dirname, '../migrations/1792300000001_seed_sadia_polio_demo.sql'), 'utf8')
       .split('-- Down Migration')[0];

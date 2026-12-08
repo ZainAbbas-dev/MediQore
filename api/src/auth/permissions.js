@@ -34,7 +34,7 @@ const PERMISSIONS = {
     roles: ['admin'],
     label: 'Create and manage LHW accounts, give activation codes and reset passwords',
   },
-  'staff.manage': { roles: ['admin'], label: 'Create and manage supervisor and admin accounts' },
+  'staff.manage': { roles: ['admin'], label: 'Create supervisor accounts and manage existing portal accounts' },
   'geography.manage': { roles: ['admin'], label: 'Manage districts, tehsils, Union Councils and areas' },
   'facilities.manage': { roles: ['admin'], label: 'Manage hospitals and referral centres' },
   'alerts.view': { roles: ['supervisor', 'admin'], label: 'View alerts and recently synced high-risk cases' },
