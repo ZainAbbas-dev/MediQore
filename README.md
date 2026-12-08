@@ -110,7 +110,7 @@ Each part's `CLAUDE.md` lists its full set of commands.
   npm run seed:synthetic                              # synthetic districts, LHWs, households, pregnancies and visits
   ```
   - Schema overview and design decisions: [docs/schema-v1.md](docs/schema-v1.md).
-  - The generator signs in as `syn.admin`, `syn.sup.01` or `syn.lhw.001` (password `demo-password`); `npm run seed:synthetic -- --help` lists the options.
+  - Sign in as `syn.sup.01` or `syn.lhw.001` (password `demo-password`). The generator reuses an existing admin and creates `syn.admin` only when the database has no admin. Run `npm run seed:synthetic -- --help` for the generator options.
 - **API (`api/`):**
   ```powershell
   cd api; npm install; Copy-Item .env.example .env

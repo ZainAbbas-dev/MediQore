@@ -101,19 +101,23 @@ async function main() {
       );
       await client.query(`TRUNCATE ${rows.map((r) => r.table_name).join(', ')} RESTART IDENTITY CASCADE`);
     } else {
-      const { rowCount } = await client.query('SELECT 1 FROM users WHERE lower(username) = lower($1)', [`${prefix}.admin`]);
+      const { rowCount } = await client.query(
+        'SELECT 1 FROM users WHERE lower(username) IN ($1, $2) LIMIT 1',
+        [`${prefix}.sup.01`, `${prefix}.lhw.001`],
+      );
       if (rowCount) {
         throw new Error(`Synthetic data with prefix "${prefix}" is already loaded. Use another --prefix, or --reset to empty the local database first.`);
       }
     }
 
-    const { counts, accounts } = await generateSynthetic(client, overrides);
+    const { counts, accounts, reusedAdmin } = await generateSynthetic(client, overrides);
     await client.query('COMMIT');
 
     console.log('Synthetic data loaded (LI-10: made-up records only).');
     for (const [table, n] of Object.entries(counts)) console.log(`  ${table.padEnd(18)} ${n}`);
     console.log(`Sign in as ${accounts.admin}, ${accounts.supervisors[0]} … ${accounts.supervisors.at(-1)} or ${accounts.lhws[0]} … ${accounts.lhws.at(-1)}.`);
     console.log(process.env.SYNTHETIC_PASSWORD ? 'Password: the SYNTHETIC_PASSWORD you set.' : `Password: ${accounts.password}`);
+    if (reusedAdmin) console.log(`Reused admin ${accounts.admin} with its existing password.`);
     if (reset) console.log('The database was emptied first; run npm run seed:demo again if you need the demo accounts.');
   } catch (error) {
     await client.query('ROLLBACK');

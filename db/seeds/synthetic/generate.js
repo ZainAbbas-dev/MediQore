@@ -15,6 +15,7 @@ const maternal = require('./steps/maternal');
 const conflicts = require('./steps/conflicts');
 const facilities = require('./steps/facilities');
 const supervision = require('./steps/supervision');
+const { findSeedAdmin } = require('../admin-account');
 
 const DEFAULTS = {
   seed: 1,
@@ -46,7 +47,7 @@ async function insertRows(client, table, rows) {
 
 // Builds every row in memory, without touching the database. The same seed,
 // `now` and password hash always give exactly the same rows.
-function buildSynthetic(overrides, passwordHash) {
+function buildSynthetic(overrides, passwordHash, existingAdmin) {
   const options = { ...DEFAULTS, ...overrides };
   const ctx = {
     options,
@@ -57,6 +58,10 @@ function buildSynthetic(overrides, passwordHash) {
 
   const geo = geography.build(ctx);
   const people = accounts.build(ctx, geo);
+  if (existingAdmin) {
+    people.users.find((user) => user.role === 'admin').id = existingAdmin.id;
+    people.summary.admin = existingAdmin.username;
+  }
   const homes = households.build(ctx, people.lhws);
   const pregnant = maternal.build(ctx, homes);
   const held = conflicts.build(ctx, pregnant);
@@ -69,7 +74,7 @@ function buildSynthetic(overrides, passwordHash) {
     ['tehsils', geo.tehsils],
     ['union_councils', geo.unionCouncils],
     ['areas', geo.areas],
-    ['users', people.users],
+    ['users', existingAdmin ? people.users.filter((user) => user.role !== 'admin') : people.users],
     ['lhw_profiles', people.lhwProfiles],
     ['supervisor_areas', people.supervisorAreas],
     ['households', homes.rows],
@@ -86,13 +91,15 @@ function buildSynthetic(overrides, passwordHash) {
 
 async function generateSynthetic(client, overrides = {}) {
   const password = overrides.password || DEFAULTS.password;
-  const { tables, accounts: summary } = buildSynthetic(overrides, await bcrypt.hash(password, 10));
+  const existingAdmin = await findSeedAdmin(client);
+  const { tables, accounts: summary } = buildSynthetic(overrides, await bcrypt.hash(password, 10), existingAdmin);
   for (const [table, rows] of tables) {
     await insertRows(client, table, rows);
   }
   return {
     counts: Object.fromEntries(tables.map(([table, rows]) => [table, rows.length])),
     accounts: summary,
+    reusedAdmin: Boolean(existingAdmin),
   };
 }
 

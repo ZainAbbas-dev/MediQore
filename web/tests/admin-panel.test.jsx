@@ -52,8 +52,9 @@ describe('supervisors and admins (M10 FE-3)', () => {
       'POST /admin/staff': [201, { staff: supervisor, credentials: { username: 'sup.rwp', password: 'Pa55wordXy' } }],
     });
     renderApp('/admin/staff', { session: adminSession });
-    fireEvent.click(await screen.findByRole('button', { name: 'Add account' }));
-    const dialog = screen.getByRole('dialog', { name: 'Add supervisor or admin' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Add supervisor' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add supervisor' });
+    expect(within(dialog).queryByLabelText('Role')).not.toBeInTheDocument();
 
     fireEvent.change(within(dialog).getByLabelText('Username'), { target: { value: 'Sup.Rwp' } });
     fireEvent.change(within(dialog).getByLabelText('Full name'), { target: { value: 'Nadia Supervisor' } });
@@ -81,12 +82,11 @@ describe('supervisors and admins (M10 FE-3)', () => {
       'POST /admin/staff': [409, { error: { code: 'USERNAME_TAKEN', message: 'This username is already used' } }],
     });
     renderApp('/admin/staff', { session: adminSession });
-    fireEvent.click(await screen.findByRole('button', { name: 'Add account' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add supervisor' }));
     const dialog = screen.getByRole('dialog');
-    fireEvent.change(within(dialog).getByLabelText('Role'), { target: { value: 'admin' } });
-    fireEvent.change(within(dialog).getByLabelText('Username'), { target: { value: 'admin.two' } });
-    fireEvent.change(within(dialog).getByLabelText('Full name'), { target: { value: 'Second Admin' } });
-    expect(within(dialog).queryByText('Areas (0 chosen)')).not.toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText('Username'), { target: { value: 'sup.rwp' } });
+    fireEvent.change(within(dialog).getByLabelText('Full name'), { target: { value: 'Nadia Supervisor' } });
+    fireEvent.click(within(dialog).getByLabelText(/Area 0101-1/));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create account' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('This username is already used');
@@ -97,7 +97,8 @@ describe('supervisors and admins (M10 FE-3)', () => {
     renderApp('/admin/staff', { session: adminSession });
     fireEvent.click(await screen.findByRole('button', { name: 'Edit admin.demo' }));
 
-    expect(within(screen.getByRole('dialog')).getByLabelText('Role')).toBeDisabled();
+    expect(within(screen.getByRole('dialog')).getByText('Role · Admin')).toBeInTheDocument();
+    expect(within(screen.getByRole('dialog')).queryByLabelText('Role')).not.toBeInTheDocument();
   });
 });
 
