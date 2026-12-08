@@ -1,6 +1,6 @@
 # db/: PostgreSQL migrations and seed scripts
 
-PostgreSQL 15 schema for all ten modules (roadmap P0-4), managed with node-pg-migrate, and the synthetic data generator (P0-8). Follow the root `CLAUDE.md` first; this file only adds what is specific to `db/`.
+PostgreSQL 15 schema for all ten modules (roadmap P0-4), managed with node-pg-migrate, and the synthetic data generator (P0-8). Follow the [repository-wide guidance](../AGENTS.md) as well.
 
 ## Stack
 
@@ -18,13 +18,13 @@ PostgreSQL 15 schema for all ten modules (roadmap P0-4), managed with node-pg-mi
   - `schema.test.js`: checks the schema against the rules below.
   - `synthetic.test.js`: checks the generator (same seed gives the same data, area and date consistency, units and ranges, held conflicts, hospitals) and loads it into the schema.
 - `seeds/demo.js` (`npm run seed:demo`): minimal synthetic accounts for local end-to-end testing.
-  - It creates one area, `admin.demo`, `supervisor.demo` (assigned to the area) and `lhw.demo` (in the area).
+  - It creates one area, `supervisor.demo` (assigned to the area) and `lhw.demo` (in the area). It provisions `admin.demo` on a database with no admin and otherwise reuses the existing active admin with its password intact.
   - The password is `demo-password` unless you set `DEMO_PASSWORD`. It is for local development only.
   - Safe to re-run.
 - `seeds/synthetic/` (`npm run seed:synthetic`): the synthetic data generator (P0-8, LI-10).
-  - It builds districts, tehsils, Union Councils and areas; an admin, one supervisor per tehsil and one LHW per area; households with GPS; pregnant women with obstetric history; and home visits with vitals and symptoms.
+  - It builds districts, tehsils, Union Councils and areas, one supervisor per tehsil, one LHW per area, households with GPS, pregnant women with obstetric history, and home visits with vitals and symptoms. It reuses the existing active admin or creates `<prefix>.admin` (`syn.admin` by default) on a database with no admin. Both seed commands serialize this lookup in `seeds/admin-account.js` so they can share one admin.
   - Defaults: 2 districts, 16 areas and LHWs, 400 households, about 160 pregnancies and 460 visits. `--help` lists the options.
-  - Every name and username carries a prefix (`syn` by default), for example `syn.sup.01` and `syn.lhw.001`. Contact numbers start with `0000-`, so none is a real number.
+  - Generated names and usernames carry a prefix (`syn` by default), for example `syn.sup.01` and `syn.lhw.001`. Contact numbers start with `0000-`, so none is a real number.
   - The same `--seed` always gives the same rows (seeded random numbers and UUIDs).
   - The password is `demo-password` unless you set `SYNTHETIC_PASSWORD`.
   - Safety: it refuses a `DATABASE_URL` that is not on this computer unless you add `--allow-remote` (for example for the staging server). It also refuses to load the same prefix twice. `--reset` empties every table first (local only); run `npm run seed:demo` again afterwards if you need the demo accounts.
@@ -41,7 +41,7 @@ PostgreSQL 15 schema for all ten modules (roadmap P0-4), managed with node-pg-mi
 - **Never edit a migration that has been merged.** Add a new one with `npm run migrate:create -- <name>`.
 - Every down section must undo its up section exactly. CI runs all migrations up, then down, then up again.
 - A synced table (anything a device pushes or pulls) has:
-  - the base columns `id`, `server_seq`, `area_id`, `created_by`, `created_on_device`, `synced_at`, `deleted_at`;
+  - the base columns `id`, `server_seq`, `version`, `area_id`, `created_by`, `created_on_device`, `synced_at`, `deleted_at`;
   - the `assign_server_seq` and `prevent_hard_delete` triggers;
   - a unique index on `server_seq` and an index on `(area_id, server_seq)`.
   

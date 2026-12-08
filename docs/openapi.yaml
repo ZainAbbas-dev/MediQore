@@ -5,7 +5,7 @@ info:
   description: |
     REST API for the MediQore LHW app and the supervisor/admin portal (roadmap P0-3, P0-6; Phase 1: M1 FE-1–3, M2, M3 FE-2, M10 base).
 
-    Conventions (see CLAUDE.md):
+    Conventions (see the repository's AGENTS.md and api/AGENTS.md):
     - Every route is under `/api/v1` and exchanges JSON.
     - Every request body is validated with Joi before any database call.
     - Errors always use the `Error` shape below.

@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# Secrets and environment files: NEVER commit these (see CLAUDE.md).
+# Secrets and environment files: NEVER commit these (see AGENTS.md).
 # Each part keeps a committed .env.example that lists the variables it needs.
 # ---------------------------------------------------------------------------
 .env

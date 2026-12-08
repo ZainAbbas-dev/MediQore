@@ -1,6 +1,6 @@
 # api/: REST API
 
-Node.js + Express REST API: auth and activation codes, sync endpoints, conflict detection, emergency alerts (web push, re-send at the time limit, alert status for the phone), reports and audit log. Follow the root `CLAUDE.md` first; this file only adds what is specific to `api/`.
+Node.js + Express REST API: auth and activation codes, sync endpoints, conflict detection, emergency alerts (web push, re-send at the time limit, alert status for the phone), reports and audit log. Follow the [repository-wide guidance](../AGENTS.md) as well.
 
 ## Stack (scope Tools table)
 
@@ -17,8 +17,9 @@ Node.js + Express REST API: auth and activation codes, sync endpoints, conflict 
 From the roadmap:
 
 - Tests use Jest + Supertest.
-- Migrations use node-pg-migrate, chosen in P0-4, and live in `db/` (see `db/CLAUDE.md` and `docs/schema-v1.md`). The API never changes the schema itself.
+- Migrations use node-pg-migrate, chosen in P0-4, and live in `db/` (see [db/AGENTS.md](../db/AGENTS.md) and `docs/schema-v1.md`). The API never changes the schema itself.
 - P0-12 checks a bilingual report page rendered to PDF with Puppeteer on the staging server. See `docs/decisions/0003-urdu-pdf-method.md`.
+- PDF rendering requires an installed Chromium or Chrome executable. Set `CHROME_PATH` to its executable path. The staging `Dockerfile` supplies Chromium and the bundled Urdu font.
 
 ## Key rules
 
@@ -68,7 +69,7 @@ From the roadmap:
     - Reassignment keeps the old area in `lhw_profiles.previous_area_id`. Push files a new record under the area the phone made it in (`areaId`), if that is the LHW's current or previous area, so records made before the move and synced after it stay in the old area (M1 FE-3).
 - Sync accepts only an activated phone, and only the phone named in the token (`DEVICE_NOT_ALLOWED`).
 - `src/sync/tables.js`: the tables devices may push and pull, with their fields. Add a table here when its module is built. `services/sync.service.js` implements `/sync/push` and `/sync/pull`.
-  - Synced so far: `households` (M2 FE-3), `women`, `pregnancies` (M2 FE-1), `obstetric_history` (M2 FE-2) and `visits` (M3 FE-1).
+  - The Phase 1 synced tables are `households` (M2 FE-3), `women`, `pregnancies` (M2 FE-1), `obstetric_history` (M2 FE-2) and `visits` (M3 FE-1). Check `src/sync/tables.js` for the current set, including Module 7 child and campaign records.
   - Vital bounds in `tables.js` are the `allowed` ranges of the Clinical Rules Table (`clinical-rules/clinical-rules.json`, `visit_entry_checks`), the same table the app bundles. They refuse only impossible values; the app confirms implausible ones.
   - Visits (M3 FE-1): `pulseBpm` is required. Blood sugar is stored as typed: `bloodSugarValue` with `bloodSugarUnit` (`mmol_l` or `mg_dl`; the allowed range is checked in mmol/L after ÷ 18); `bloodSugarMeasuredOn` and `bloodSugarSource` (`glucometer` or `lab_report`) are required with a value and must be null without one. The six danger-sign answers (`convulsions` … `feverWithWeakness`) are `true`, `false` or `null` (not asked).
   - Pregnancies (M2 FE-1): `eddBasis` (`lmp`, `edd`, `month`) with `lmpDate`, `reportedEdd` and `estimatedDeliveryDate`; an older app that sends none gets the EDD worked out from the month (`gestational_age` in the Clinical Rules Table), and registration must fall within its `registration_weeks`.
@@ -88,7 +89,7 @@ From the roadmap:
     - Last sync (`LAST_SYNC`): the latest push or pull from her phone (`devices.last_sync_at`, set by `requireActivatedDevice` in `sync.service.js`), or the latest record the server received from her. Pull checks the phone before its read-only snapshot, because the check writes the time.
   - `GET /dashboard/filters`: the districts, tehsils, Union Councils and LHWs the viewer may filter by.
 - Admin panel (M10 FE-3, admins only), every change with an audit row:
-  - `staff.service.js`: supervisor and admin accounts (`/admin/staff`). The admin picks the username; the password is random and shown once. Supervisors get areas (`supervisor_areas`). An admin cannot change their own role or deactivate themselves (`OWN_ACCOUNT`), and the last active admin stays (`LAST_ADMIN`).
+  - `staff.service.js`: supervisor and admin accounts (`/admin/staff`). Create supervisors only. The admin picks the username and assigned areas (`supervisor_areas`), and the API shows the random password once. A request to create, promote or reactivate an additional admin is refused (`SINGLE_ADMIN`). An admin cannot change their own role or deactivate themselves (`OWN_ACCOUNT`), and the last active admin stays (`LAST_ADMIN`).
   - `geography.service.js`: the district > tehsil > Union Council > area tree (`/admin/geography/:level`). Names are unique among siblings; deleting is soft and refused while anything uses the unit (`IN_USE`, with `details.uses`); re-creating a deleted name restores it with its ID.
   - `facilities.service.js`: hospitals and referral centres (`/admin/hospitals`, `/admin/referral-centres`), per district with optional area and GPS. They carry the sync columns, so phones can pull them in Phase 2 (M5 FE-1); the trigger numbers every change.
   - `audit.service.js` `list`: the audit log viewer (`/admin/audit`), filtered by user, action, record type and Pakistan-time dates, paged with `before`.
@@ -121,4 +122,4 @@ psql -U postgres -c "CREATE DATABASE mediqore_test OWNER mediqore;"
 cd ..\db; npm run migrate:test    # migrates TEST_DATABASE_URL from db/.env
 ```
 
-Demo accounts for local testing: `cd ..\db; npm run seed:demo` creates `admin.demo`, `supervisor.demo` and `lhw.demo` (see `db/CLAUDE.md`). Before `lhw.demo` signs in on a phone, generate an activation code for her on the portal (**LHW accounts** as `admin.demo`, **New activation code**) and type it in the app with the password.
+For local end-to-end tests, `cd ..\db; npm run seed:demo` creates `supervisor.demo` and `lhw.demo`, and provisions `admin.demo` when the database has no admin. See the [database guidance](../db/AGENTS.md) for seed order. Before `lhw.demo` signs in on a phone, sign in to the portal as the admin, choose **LHW accounts** → **New activation code**, and enter the code with the password in the app.

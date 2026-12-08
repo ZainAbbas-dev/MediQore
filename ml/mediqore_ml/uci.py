@@ -22,7 +22,7 @@ COLUMNS = [*FEATURES, TARGET]
 LABELS = ["low risk", "mid risk", "high risk"]  # ordered from lowest to highest risk
 
 # Units as the dataset records them. MediQore stores temperature in °C, so the
-# app converts to °F only at the model input (CLAUDE.md: units).
+# app converts to °F only at the model input (root AGENTS.md, units).
 UNITS = {
     "Age": "years",
     "SystolicBP": "mmHg",

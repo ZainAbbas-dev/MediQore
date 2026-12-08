@@ -1,6 +1,6 @@
 # clinical-rules/: the Clinical Rules Table
 
-The one versioned Clinical Rules Table (P0-11, M4 FE-4, LI-12), read by the app and the server. Follow the root `CLAUDE.md` first; `README.md` here describes every section, the condition language and the sign-off steps.
+The one versioned Clinical Rules Table (P0-11, M4 FE-4, LI-12), read by the app and the server. Follow the [repository-wide guidance](../AGENTS.md) as well. The [Clinical Rules Table README](README.md) describes every section, the condition language and the sign-off steps.
 
 ## Key rules
 

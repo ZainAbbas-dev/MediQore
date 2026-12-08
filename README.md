@@ -70,7 +70,7 @@ mediqore/
 - [Phase 1 screens](docs/design/phase1-screens.md): the final screen design (Clinical Teal) and screen spec (P0-7).
 - [IEC application draft](docs/iec/README.md): the ethics application for the usability evaluation with LHWs (P0-9), ready to copy into the committee's form.
 - [Decision records](docs/decisions/README.md): the earlier roadmap's open items (model inputs, OTP channel, Urdu PDF method, Urdu voice, language switch, encryption library), with evidence and how the updated scope settled each.
-- [CLAUDE.md](CLAUDE.md): permanent project rules for contributors and AI coding sessions.
+- [AGENTS.md](AGENTS.md): repository-wide rules for contributors and AI coding sessions, with links to scoped guidance.
 
 ## Getting started (Windows)
 
@@ -99,7 +99,7 @@ Each part reads its settings from a local `.env` file that you create from the c
 
 ### How to run each part
 
-Each part's `CLAUDE.md` lists its full set of commands.
+The [component guides](AGENTS.md#project) list the full commands for each part.
 
 - **Database (`db/`):** needs a local PostgreSQL 15 database.
   ```powershell

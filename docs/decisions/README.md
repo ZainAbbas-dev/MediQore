@@ -3,7 +3,7 @@
 These records settle the open items of the earlier roadmap's Phase 0 (its task P0-11), so later phases did not stall. Each sets out the evidence, the options and a decision. The updated final scope and the roadmap of 10 Oct 2026 have since decided most of them; each record starts with an **Update, 2026-10-10** note that says how.
 
 - An **Accepted** record binds like the roadmap.
-- A **Proposed** record is not decided yet: ask before building on it. To accept one, fill in its sign-off table, change its status to **Accepted** and update `CLAUDE.md` and the part's `CLAUDE.md` if it adds a rule. A record that changes the scope's Tools table also needs the supervisor's agreement.
+- A **Proposed** record is not decided yet: ask before building on it. To accept one, fill in its sign-off table and change its status to **Accepted**. Document new cross-cutting rules in the [root AGENTS.md](../../AGENTS.md) and component-specific rules in the scoped `AGENTS.md`. A record that changes the scope's Tools table also needs the supervisor's agreement.
 - A **Superseded** or **Withdrawn** record is kept as history.
 
 | No. | Decision | Status | Still needed from people |
