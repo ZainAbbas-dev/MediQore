@@ -1,7 +1,7 @@
 // M3 FE-1: range checks on the visit form, read from the visit_entry_checks
 // section of the Clinical Rules Table (P0-11). The app bundles a copy of
 // clinical-rules/clinical-rules.json as assets/clinical/clinical-rules.json
-// (CLAUDE.md: clinical rules live in that table, never in code), so the Clinical
+// (root AGENTS.md: clinical rules live in that table, never in code), so the Clinical
 // Advisor reviews one file and the server checks the same bounds.
 import 'dart:convert';
 

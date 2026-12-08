@@ -59,7 +59,7 @@ The page holds an Urdu title, five label–value lines that mix Urdu with an ID,
 ## Consequences
 
 - The scope's Tools table names pdfkit. This replaces it for PDFs, which needs the supervisor's agreement. The report should explain the change with the images above.
-- The API gains a dependency on an installed browser. Document it in `api/CLAUDE.md` and in the staging setup.
+- The API gains a dependency on an installed browser. See the [API guidance](../../api/AGENTS.md) and the [staging setup](../staging.md).
 - `npm audit` reports high-severity advisories in `basic-ftp` and `extract-zip`. They come through puppeteer-core's browser-download helper, which this setup does not use, but check the advisories again before adopting the package.
 - Confirm that the font's licence allows embedding it in generated PDFs. It is already bundled in the app.
 

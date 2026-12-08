@@ -1,6 +1,6 @@
 # web/: supervisor and admin portal
 
-React portal for Module 10: dashboard, map, alerts, reports and admin panel. Follow the root `CLAUDE.md` first; this file only adds what is specific to `web/`.
+React portal for Module 10: dashboard, map, alerts, reports and admin panel. Follow the [repository-wide guidance](../AGENTS.md) as well.
 
 ## Stack
 
@@ -59,7 +59,7 @@ React portal for Module 10: dashboard, map, alerts, reports and admin panel. Fol
     - edits and reassigns; the note says the phone's unsynced records keep the old area (M1 FE-3);
     - resets the password; the phone keeps its data and PIN (LI-8).
   - Admin panel (admins, M10 FE-3):
-    - `StaffPage` (`/admin/staff`, `staff.manage`, admins only): supervisor and admin accounts. Create with a chosen username (password shown once), supervisor areas with `AreaChecklist`, role change (never for your own account). **Edit** also holds reset password and deactivate (never your own account); a deactivated account shows **Activate** in its row.
+    - `StaffPage` (`/admin/staff`, `staff.manage`, admins only): **Supervisors and Admin** lists the accounts and adds supervisors only, using a chosen username (password shown once) and `AreaChecklist`. The role is shown when editing. **Edit** also holds reset password and deactivate, with self-deactivation prohibited. A deactivated supervisor shows **Activate**. Earlier versions exposed role changes and admin reactivation. See the [API account rules](../api/AGENTS.md#layout) for the current safeguards.
     - `GeographyPage` (`/admin/geography`, **Geography** in the sidebar): four columns (district, tehsil, Union Council, area); choosing a unit shows its children. Add, rename, delete; a unit in use is refused with the API's reason.
     - `FacilitiesPage` (`/admin/facilities`): hospitals and referral centres as two tabs, by district, with optional area and GPS.
     - `RolesPage` (`/admin/roles`, `roles.manage`): the permission table from `GET /admin/roles`; the cells the API marks editable are checkboxes, saved together with **Save changes** (`PUT /admin/roles/permissions`, audited); the fixed ones show ✓ or –.
@@ -73,7 +73,7 @@ React portal for Module 10: dashboard, map, alerts, reports and admin panel. Fol
 - `src/runtime-config.js`: the API base URL from `import.meta.env`. Jest swaps it for `tests/runtime-config-stub.js`.
 - Installable web app (P0-5, M10 FE-1):
   - `public/manifest.webmanifest` and `public/icons/` (192 px, 512 px, maskable 512 px, Apple touch icon and SVG favicon) use Deep Plum `#723D67` and Warm Ivory `#FFFBF8`. `index.html` links them.
-  - `public/sw.js`: the service worker. It shows a push message (JSON `{ title, body, url, tag }`) as a notification that stays until tapped, and a tap opens or focuses the portal on `url`. Web push subscription through Firebase Cloud Messaging for web is added in Phase 2 (M10 update, M5 FE-2).
+  - `public/sw.js`: the service worker. It shows a push message (JSON `{ title, body, url, tag }`) as a notification that stays until tapped, and a tap opens or focuses the portal on `url`. Phase 2 added web push subscription through Firebase Cloud Messaging for web in `src/pwa/alerts-push.js` (M10 update, M5 FE-2).
   - The service worker has **no fetch handler and caches nothing**: the portal shows patient data, which must never sit in browser storage.
   - `src/pwa/register-service-worker.js` registers it from `main.jsx`, in production builds only.
 - `tests/`: Jest + Testing Library.
@@ -83,7 +83,7 @@ React portal for Module 10: dashboard, map, alerts, reports and admin panel. Fol
 
 ## Commands
 
-Run from `web/` (start the API first, see `api/CLAUDE.md`):
+Run from `web/` (start the API first, see [api/AGENTS.md](../api/AGENTS.md)):
 
 ```powershell
 npm install

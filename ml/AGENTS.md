@@ -1,6 +1,6 @@
 # ml/: model training
 
-Python pipeline for the Module 4 risk models (training, SHAP explanation lookup, ONNX export). Module 6 trends run on the phone in Dart (M6 FE-3), so there is no server analytics worker. Follow the root `CLAUDE.md` first; this file only adds what is specific to `ml/`.
+Python pipeline for the Module 4 risk models (training, SHAP explanation lookup, ONNX export). Module 6 trends run on the phone in Dart (M6 FE-3), so there is no server analytics worker. Follow the [repository-wide guidance](../AGENTS.md) as well.
 
 ## Stack (scope Tools table)
 

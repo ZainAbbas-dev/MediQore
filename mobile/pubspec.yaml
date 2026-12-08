@@ -43,7 +43,7 @@ flutter:
   # Generates AppLocalizations from lib/l10n/*.arb (see l10n.yaml).
   generate: true
 
-  # Versioned clinical config (CLAUDE.md: clinical rules live in JSON config).
+  # Versioned clinical config. See the repository's AGENTS.md for the clinical rules policy.
   assets:
     - assets/clinical/
     - assets/branding/activation-newborn.webp

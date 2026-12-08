@@ -163,7 +163,7 @@ class VitalField extends StatefulWidget {
   /// number. It only points the value out; the validator decides what is wrong.
   final String? Function(String text)? flag;
 
-  /// Stored unit of the vital, for example mmHg (CLAUDE.md: one unit per vital).
+  /// Stored unit of the vital, for example mmHg. See the units in the root AGENTS.md.
   final String unit;
   final TextEditingController? controller;
   final FormFieldValidator<String>? validator;
