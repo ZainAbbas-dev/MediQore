@@ -24,12 +24,14 @@ const postBody = (fetchMock, path) => {
   return JSON.parse(call[1].body);
 };
 
-describe('supervisors and admins (M10 FE-3)', () => {
+describe('Supervisors and Admin (M10 FE-3)', () => {
   it('lists the portal accounts with role and areas; your own account cannot be deactivated', async () => {
     mockApi({ 'GET /admin/staff': [200, { staff: [me, supervisor] }], 'GET /admin/areas': [200, { areas }] });
     renderApp('/admin/staff', { session: adminSession });
 
     const row = (await screen.findByText('sup.rwp')).closest('tr');
+    expect(screen.getByRole('heading', { name: 'Supervisors and Admin' })).toBeInTheDocument();
+    expect(within(screen.getByLabelText('Role')).getByRole('option', { name: 'Admin' })).toHaveValue('admin');
     expect(row).toHaveTextContent('Supervisor');
     expect(row).toHaveTextContent('Area 0101-1');
     const mine = screen.getByText('admin.demo').closest('tr');
@@ -333,7 +335,7 @@ describe('administration in the sidebar', () => {
     });
     const { unmount } = renderApp('/', { session: adminSession });
     const admin = await screen.findByRole('navigation', { name: 'Administration' });
-    for (const name of ['LHW accounts', 'Supervisors and admins', 'Geography', 'Hospitals', 'Roles', 'Audit log']) {
+    for (const name of ['LHW accounts', 'Supervisors and Admin', 'Geography', 'Hospitals', 'Roles', 'Audit log']) {
       expect(within(admin).getByRole('link', { name })).toBeInTheDocument();
     }
     unmount();

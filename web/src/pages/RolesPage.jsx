@@ -62,7 +62,7 @@ export default function RolesPage() {
         Every account has one of three roles. This is what each role may do; the server checks it on every request. Tick
         or clear a box and save to change it; every change is in the audit log, and an account sees the change at its
         next sign-in. LHWs only sync from the app. Manage accounts under{' '}
-        <Link to="/admin/lhws">LHW accounts</Link> or <Link to="/admin/staff">Supervisors and admins</Link>.
+        <Link to="/admin/lhws">LHW accounts</Link> or <Link to="/admin/staff">Supervisors and Admin</Link>.
       </p>
       <p className="muted">
         An administration permission given to supervisors works only on each supervisor&apos;s own areas: their LHWs,
