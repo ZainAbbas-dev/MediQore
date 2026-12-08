@@ -168,7 +168,7 @@ export default function StaffPage() {
   return (
     <>
       <div className="page-header">
-        <h1>Supervisors and admins</h1>
+        <h1>Supervisors and Admin</h1>
         <button type="button" onClick={() => setDialog({ type: 'create' })}>
           Add supervisor
         </button>
@@ -183,7 +183,7 @@ export default function StaffPage() {
         <select id="staff-role-filter" value={role} onChange={(e) => setRole(e.target.value)}>
           <option value="">All</option>
           <option value="supervisor">Supervisors</option>
-          <option value="admin">Admins</option>
+          <option value="admin">Admin</option>
         </select>
       </div>
       {error && (
