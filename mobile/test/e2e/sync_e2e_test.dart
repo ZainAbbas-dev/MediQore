@@ -30,6 +30,7 @@ import '../support/memory_database_opener.dart';
 
 const String apiBaseUrl = String.fromEnvironment('E2E_API_BASE_URL');
 const String password = String.fromEnvironment('E2E_PASSWORD', defaultValue: 'demo-password');
+const bool polioDemo = bool.fromEnvironment('E2E_POLIO_DEMO');
 
 Future<Map<String, dynamic>> send(String method, String path, {String? token, Object? body}) async {
   final request = http.Request(method, Uri.parse('$apiBaseUrl$path'))
@@ -92,6 +93,54 @@ Future<AppServices> signedInNewPhone() async {
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  test(
+    'each worker gets only her assigned OPV demo and pending work in the offline store',
+    () async {
+      final token = await adminToken();
+      final lhws = (await send('GET', '/admin/lhws', token: token))['lhws'] as List;
+      const expected = [
+        PolioHouseholdStatus.partiallyCovered,
+        PolioHouseholdStatus.notAvailable,
+        PolioHouseholdStatus.allVaccinated,
+        PolioHouseholdStatus.refusal,
+      ];
+      for (final (index, status) in expected.indexed) {
+        final suffix = (index + 1).toString().padLeft(3, '0');
+        final username = 'syn.lhw.$suffix';
+        final account = lhws.cast<Map>().singleWhere((row) => row['username'] == username);
+        final code = await send('POST', '/admin/lhws/${account['id']}/activation-code', token: token);
+        final phone = newPhone();
+        addTearDown(phone.dispose);
+        expect(
+          await phone.session.activate(username, password, code['activationCode'] as String),
+          SignInResult.activated,
+        );
+        await phone.session.completeActivation(e2ePin);
+        await phone.session.sync();
+        final worker = phone.session.user!;
+        final areaId = worker.areaId!;
+        final local = phone.session.data!.polio;
+        final round = (await local.activeRounds()).singleWhere((round) => round.name == 'Synthetic OPV Field Demo');
+        final houses = (await local.households(areaId)).map((item) => item.household).where(
+          (household) => household.householdNumber?.startsWith('SYN-OPV-') ?? false,
+        );
+        expect(houses.map((home) => home.householdNumber), unorderedEquals(['SYN-OPV-$suffix-A', 'SYN-OPV-$suffix-B']));
+        final visited = houses.singleWhere((home) => home.householdNumber == 'SYN-OPV-$suffix-A');
+        final pending = houses.singleWhere((home) => home.householdNumber == 'SYN-OPV-$suffix-B');
+        expect((await local.latestVisit(round.id, visited.id, areaId))?.status, status);
+        expect(await local.latestVisit(round.id, pending.id, areaId), isNull);
+        expect(await local.eligibleChildren(pending.id, areaId), hasLength(1));
+        final revisits = await local.revisits(round.id, areaId);
+        expect(revisits, hasLength(index == 2 ? 0 : 1));
+        if (index == 3) {
+          expect(revisits.single.reason, PolioRefusalReason.other);
+          expect(revisits.single.reasonText, startsWith('Synthetic example'));
+        }
+      }
+    },
+    skip: apiBaseUrl.isEmpty || !polioDemo ? 'Run with the disposable API and E2E_POLIO_DEMO=true' : false,
+  );
 
   test(
     'a polio visit saved offline reaches the supervisor and a revisit clears follow-up',

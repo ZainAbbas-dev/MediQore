@@ -99,7 +99,7 @@ async function seedPolioDemo(client) {
      WHERE worker.username = ANY($1::text[]) AND worker.role = 'lhw'
        AND worker.deleted_at IS NULL AND worker.is_active
        AND worker_profile.lhw_code LIKE 'SYN-%' AND d.name LIKE '% [syn]'
-       AND admin.username = 'syn.admin' AND admin.role = 'admin' AND admin.deleted_at IS NULL AND admin.is_active
+       AND admin.username IN ('syn.admin', 'admin.demo') AND admin.role = 'admin' AND admin.deleted_at IS NULL AND admin.is_active
      ORDER BY worker.username`,
     [usernames],
   );

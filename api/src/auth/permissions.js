@@ -5,10 +5,8 @@
 // except where the choice is fixed:
 //   - LHWs use only the app: they hold `sync` and nothing else, and no portal role syncs;
 //   - admins always keep `roles.manage`, so the system can never lock itself out;
-//   - only admins manage roles, supervisor and admin accounts and the geography:
-//     none of these is limited to an area, and a supervisor holding one could
-//     give themselves more. The other administration permissions a supervisor
-//     may be given apply to their own areas only (services/scope.service.js).
+//   - only admins manage roles, portal and LHW accounts, geography and campaign rounds;
+//     other delegated administration permissions are scoped to the supervisor's areas.
 
 const ROLES = {
   lhw: { label: 'LHW', description: 'Uses the Android app only. Sees and syncs the records of her own area.' },
@@ -47,8 +45,8 @@ const PERMISSIONS = {
   'roles.manage': { roles: ['admin'], label: 'Choose which role holds which permission' },
 };
 
-// Permissions only admins hold: they are not limited to areas.
-const ADMIN_ONLY = ['roles.manage', 'staff.manage', 'geography.manage'];
+// SRS FR18.1–3, FR18.5–6: only admins hold these permissions.
+const ADMIN_ONLY = ['roles.manage', 'staff.manage', 'geography.manage', 'accounts.manage', 'campaigns.manage'];
 
 // Whether an admin may change this role's hold on this permission.
 function editable(role, permission) {

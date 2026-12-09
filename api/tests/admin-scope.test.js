@@ -1,8 +1,9 @@
 // M10 FE-3: an admin may give a supervisor some administration permissions;
-// they then work only on the supervisor's own areas. Roles, supervisor and admin
-// accounts and the geography stay with admins (auth/permissions.js).
+// they then work only on the supervisor's own areas. LHW onboarding and
+// Polio Campaign configuration stay with admins (SRS FR18.2–3 and FR18.5).
 const request = require('supertest');
 const { createApp } = require('../src/app');
+const rolePermissions = require('../src/services/role-permissions.service');
 const { describeDb, resetDatabase, createFixtures, tokenFor, closePool, query } = require('./db');
 
 const app = createApp();
@@ -30,26 +31,31 @@ describeDb('administration for supervisors (M10 FE-3)', () => {
       ids = await createFixtures();
       admin = as(tokenFor(ids.admin, 'admin'));
       supervisor = as(tokenFor(ids.supervisorA, 'supervisor'));
-      for (const permission of ['accounts.manage', 'facilities.manage', 'audit.view']) await grant(permission, true);
+      for (const permission of ['facilities.manage', 'audit.view']) await grant(permission, true);
     });
 
 
 
-    it('LHW accounts: lists, edits and places LHWs only in their areas', async () => {
-      const listed = await supervisor.get('/admin/lhws');
-      expect(listed.status).toBe(200);
-      expect(listed.body.lhws.map((l) => l.lhwCode)).toEqual(['LHW-A']);
-      expect((await supervisor.get('/admin/areas')).body.areas.map((a) => a.id)).toEqual([ids.areaA]);
-
-      expect((await supervisor.post(`/admin/lhws/${ids.lhwB}/reset-password`)).status).toBe(404);
-      expect((await supervisor.post(`/admin/lhws/${ids.lhwB}/activation-code`)).status).toBe(404);
-      expect((await supervisor.patch(`/admin/lhws/${ids.lhwA}`, { areaId: ids.areaB })).body.error.code).toBe('OUT_OF_AREA');
-      expect((await supervisor.post('/admin/lhws', { fullName: 'Synthetic LHW', areaId: ids.areaB })).body.error.code).toBe('OUT_OF_AREA');
-
-      const created = await supervisor.post('/admin/lhws', { fullName: 'Synthetic LHW', areaId: ids.areaA });
-      expect(created.status).toBe(201);
-      expect(created.body.lhw.area.id).toBe(ids.areaA);
-      expect((await supervisor.get('/admin/staff')).status).toBe(403);
+    it('keeps LHW onboarding and campaign configuration fixed to admins, including old grants', async () => {
+      for (const permission of ['accounts.manage', 'campaigns.manage']) {
+        const result = await grant(permission, true);
+        expect(result.status).toBe(409);
+        expect(result.body.error.code).toBe('PERMISSION_FIXED');
+        // An override saved by an earlier version must no longer grant access.
+        await query(
+          "INSERT INTO role_permissions (role, permission, granted, updated_by) VALUES ('supervisor', $1, true, $2)",
+          [permission, ids.admin],
+        );
+      }
+      rolePermissions.forget();
+      expect((await supervisor.get('/admin/lhws')).status).toBe(403);
+      expect((await supervisor.post(`/admin/lhws/${ids.lhwA}/activation-code`)).status).toBe(403);
+      expect((await supervisor.post(`/admin/lhws/${ids.lhwA}/reset-password`)).status).toBe(403);
+      expect((await supervisor.patch(`/admin/lhws/${ids.lhwA}`, { areaId: ids.areaA })).status).toBe(403);
+      expect((await supervisor.get('/area-config/campaign-rounds')).status).toBe(403);
+      expect((await supervisor.post('/area-config/campaign-rounds')).status).toBe(403);
+      expect((await admin.get('/admin/lhws')).status).toBe(200);
+      expect((await admin.get('/area-config/campaign-rounds')).status).toBe(200);
     });
 
     it("hospitals: only the districts of their areas", async () => {
@@ -71,7 +77,11 @@ describeDb('administration for supervisors (M10 FE-3)', () => {
 
     it('audit log: only what they and the LHWs of their areas did', async () => {
       await admin.post(`/admin/lhws/${ids.lhwB}/reset-password`);
-      await supervisor.post(`/admin/lhws/${ids.lhwA}/reset-password`);
+      const { rows: [{ district_id: districtId }] } = await query(
+        'SELECT district_id FROM tehsils t JOIN union_councils uc ON uc.tehsil_id = t.id JOIN areas a ON a.union_council_id = uc.id WHERE a.id = $1',
+        [ids.areaA],
+      );
+      expect((await supervisor.post('/admin/hospitals', { name: 'Synthetic Audit Hospital', districtId })).status).toBe(201);
 
       const entries = (await supervisor.get('/admin/audit')).body.entries;
       expect(entries.length).toBeGreaterThan(0);

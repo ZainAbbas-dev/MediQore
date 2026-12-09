@@ -15,6 +15,8 @@ const ROLE_DEFAULTS = {
 
 // Whether the signed-in account may open the pages behind `permission` (M10 FE-3).
 export function can(user, permission) {
+  // Older saved sessions may still carry a supervisor grant for these permissions.
+  if (permission === 'accounts.manage' || permission === 'campaigns.manage') return user?.role === 'admin';
   return (user?.permissions ?? ROLE_DEFAULTS[user?.role] ?? []).includes(permission);
 }
 
