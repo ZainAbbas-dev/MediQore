@@ -21,7 +21,7 @@ async function ask(challenge) {
   const lhwSelect = await screen.findByLabelText('LHW *');
   await screen.findByRole('option', { name: 'LHW-00007 · Sana Iqbal' });
   fireEvent.change(lhwSelect, { target: { value: 'l1' } });
-  fireEvent.change(screen.getByLabelText('Code on her phone *'), { target: { value: challenge } });
+  fireEvent.change(screen.getByLabelText('6-digit reset code *'), { target: { value: challenge } });
   fireEvent.click(screen.getByRole('button', { name: 'Get reply code' }));
 }
 
@@ -33,10 +33,12 @@ describe('PIN reset codes (M1 FE-2)', () => {
     });
     renderApp('/pin-reset', { session: supervisorSession });
 
+    expect(screen.getByText(/confirm the LHW’s identity/i)).toBeInTheDocument();
     await ask('483 917');
 
     const notice = await screen.findByRole('region', { name: 'Reply code' });
     expect(within(notice).getByText('26434093')).toBeInTheDocument();
+    expect(within(notice).getByText(/read this 8-digit reply code back to the LHW on the same call/i)).toBeInTheDocument();
     expect(within(notice).getByText(/Tecno Spark/)).toBeInTheDocument();
     const call = fetchMock.mock.calls.find(([url]) => url.endsWith('/pin-reset/reply-code'));
     expect(JSON.parse(call[1].body)).toEqual({ lhwId: 'l1', challenge: '483917' });

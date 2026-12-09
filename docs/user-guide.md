@@ -11,7 +11,7 @@ The app is in Urdu by default; the Urdu button labels are given with their Engli
 - **First time on a phone (needs the internet):** type your LHW ID, your password and the activation code your admin gave you, then tap **فون فعال کریں** (activate phone). The code works once, on one phone, for 48 hours. Then choose a six-digit PIN and type it again. The app downloads your area's records.
 - **Every day:** type your PIN. It works without the internet.
 - **Wrong PIN:** the app makes you wait 30 seconds, then 1 minute, 5 minutes and 15 minutes after more wrong PINs. The emergency call still works while you wait.
-- **Forgot your PIN:** tap **پن بھول گئیں؟**. Read the 6-digit code on the screen to your supervisor; she types it on the portal and reads back an 8-digit reply code. Type it, then choose a new PIN. Your records stay on the phone. No internet is needed.
+- **Forgot your PIN:** tap **پن بھول گئیں؟**. Tap **سپروائزر کو کال کریں** (Call supervisor) beneath the reset code. Read the 6-digit reset code aloud and enter the 8-digit reply code your supervisor reads back. Choose a new PIN and keep it private. The app checks the reply offline and keeps your records.
 - **Emergency:** the lock screen always has **ایمرجنسی: سپروائزر کو کال** (call the supervisor), even when the app is locked or waiting after a wrong PIN.
 - **Auto-lock:** after 5 minutes without a touch the app locks; type the PIN again.
 - **Sign in again:** after your admin resets your password, the app asks for the new password once, at the next sync. Your PIN and records stay.
@@ -55,7 +55,7 @@ Open the portal address in a browser (it can be installed as an app from the bro
 - **Dashboard:** registered women, visits this week, LHWs synced today and sync conflicts to review; the households with GPS on the map; and each LHW's activity (last sync, women, visits, last visit, last sign-in). An LHW who has not synced for 2 days or more is highlighted. Filter by district, Union Council, LHW and period; the page refreshes every 5 minutes, or press **Reload**.
 - **Registered women:** the women in your areas with their pregnancy file and history. Click the visit count to see her visits.
 - **Sync conflicts:** a visit held because the same woman already had a visit that day, next to the stored one with the differences highlighted. Keep both, keep the stored visit, or keep the new one.
-- **PIN reset codes:** choose the LHW, type the 6-digit code from her phone and read her the 8-digit reply code.
+- **PIN reset codes:** confirm the LHW’s identity on the call and choose her account. Type the 6-digit reset code from her phone and read the 8-digit reply code back on the same call.
 - **Dashboard and Alerts.** Use the map layer selector to see household risk, high-risk clusters, immunisation coverage gaps or malnutrition hotspots. Recent emergencies show the LHW, recorded danger signs and contact attempts. Use **Acknowledge** from the dashboard or the Alerts page. Use **Turn on web notifications** when the portal offers it. On iPhone, add the portal to the home screen first.
 - **Children and Polio campaigns.** Review immunisation coverage, the Penta-1 zero-dose list, children with no recorded OPV dose, nutrition screenings and campaign follow-up by area and period.
 - **LHW activity.** The previous completed week is assessed after the phone completes another records sync. Use **Manage excluded weeks** to mark leave or campaign weeks.

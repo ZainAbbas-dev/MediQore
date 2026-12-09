@@ -48,9 +48,8 @@ export default function PinResetPage() {
     <>
       <h1>PIN reset codes</h1>
       <p className="muted">
-        When an LHW forgets her PIN, her phone shows a 6-digit code. Ask her for it on a call, choose her name, type the
-        code and read the reply code back to her. She types it on her phone and sets a new PIN. No internet is needed on
-        her phone, and her records stay on it.
+        On the call, confirm the LHW’s identity and choose her account. Enter the 6-digit reset code from her
+        Forgot PIN screen. She can enter the reply code offline and set her new PIN privately.
       </p>
       <form onSubmit={handleSubmit} className="stack narrow">
         <RequiredLegend />
@@ -63,7 +62,7 @@ export default function PinResetPage() {
             </option>
           ))}
         </select>
-        <RequiredField htmlFor="reset-challenge">Code on her phone</RequiredField>
+        <RequiredField htmlFor="reset-challenge">6-digit reset code</RequiredField>
         <input
           id="reset-challenge"
           className="mono"
@@ -92,6 +91,7 @@ export default function PinResetPage() {
             Reply code for <strong>{reply.lhw.fullName}</strong> ({reply.lhw.lhwCode}):
           </p>
           <p className="code">{reply.replyCode}</p>
+          <p>Read this 8-digit reply code back to the LHW on the same call.</p>
           <p className="muted">
             It works only for the code you typed, on her phone activated on {formatTime(reply.device.activatedAt)}
             {reply.device.model ? ` (${reply.device.model})` : ''}. It is not shown again; this request is in the audit log.
