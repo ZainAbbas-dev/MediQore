@@ -260,6 +260,51 @@ textarea {
   color: var(--attention-text);
 }
 
+.dashboard-summary .card {
+  display: grid;
+  grid-template-rows: minmax(2.6em, 1fr) auto;
+  border: 1px solid transparent;
+}
+
+.dashboard-summary .card-value {
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-summary .card-link {
+  border-color: var(--border);
+  text-decoration: none;
+}
+
+.dashboard-summary .card-link .card-label {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.dashboard-summary .card-link.attention .card-label {
+  color: var(--attention-text);
+}
+
+.dashboard-summary .card-link:hover {
+  border-color: var(--primary);
+}
+
+.card-link:focus-visible,
+.action-link:focus-visible {
+  outline: 2px solid var(--primary-dark);
+  outline-offset: 3px;
+}
+
+.required-mark {
+  color: var(--error);
+  font-weight: 700;
+}
+
+.required-legend {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+}
+
 /* White rounded panel for a map or a table; .table-scroll is one too. */
 .panel,
 .table-scroll {
@@ -414,6 +459,24 @@ button.secondary {
 }
 
 button.secondary:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--field-border);
+  border-radius: 999px;
+  color: var(--primary-dark);
+  background: var(--surface);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.action-link:hover {
   border-color: var(--primary);
   background: var(--primary-soft);
 }
@@ -781,7 +844,13 @@ td.row-actions button {
 
 .add-unit {
   display: flex;
+  align-items: flex-end;
   gap: 6px;
+}
+
+.add-unit .field {
+  flex: 1;
+  min-width: 0;
 }
 
 .add-unit input {

@@ -1,4 +1,10 @@
 {
+  "requiredFieldAnnouncement": "{label}, required",
+  "@requiredFieldAnnouncement": {"description": "Accessible announcement for a required input label.", "placeholders": {"label": {"type": "String"}}},
+  "requiredFieldsLegend": "Fields marked with * are required.",
+  "@requiredFieldsLegend": {"description": "Explains the asterisk beside mandatory fields."},
+  "polioChildOutcomeLabel": "Child outcome",
+  "@polioChildOutcomeLabel": {"description": "Label for the required vaccination outcome for one child."},
   "@@locale": "en",
   "appTitle": "MediQore",
   "@appTitle": {
@@ -1395,13 +1401,13 @@
   "@homeFieldPhotos": {
     "description": "Title of the image carousel below Today’s work."
   },
-  "fieldPhotosPlay": "Play photo rotation",
-  "@fieldPhotosPlay": {
-    "description": "Tooltip to start rotating the field photos."
+  "fieldPhotoPrevious": "Previous photo",
+  "@fieldPhotoPrevious": {
+    "description": "Tooltip to view the previous field photo."
   },
-  "fieldPhotosPause": "Pause photo rotation",
-  "@fieldPhotosPause": {
-    "description": "Tooltip to pause automatic photo rotation."
+  "fieldPhotoNext": "Next photo",
+  "@fieldPhotoNext": {
+    "description": "Tooltip to view the next field photo."
   },
   "fieldPhotoIllustration": "AI-generated illustration",
   "@fieldPhotoIllustration": {

@@ -6,7 +6,7 @@
 // Council, LHW and period), and the page refreshes itself
 // every five minutes or on Reload. Supervisors see only their areas; the API
 // scopes every list.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { can, useAuth } from '../auth/context';
 import AreaMap from '../components/AreaMap';
@@ -34,6 +34,23 @@ function queryString(values) {
   for (const [key, value] of Object.entries(values)) if (value) params.set(key, value);
   const text = params.toString();
   return text ? `?${text}` : '';
+}
+
+function SummaryCard({ label, value, total, to, attention }) {
+  const labelId = useId();
+  const valueId = useId();
+  const className = `card${attention ? ' attention' : ''}`;
+  const content = (
+    <>
+      <div id={labelId} className="card-label">{label}</div>
+      <div id={valueId} className="card-value">{value ?? '–'}{total != null && <span className="of">of {total}</span>}</div>
+    </>
+  );
+  return to ? (
+    <Link className={`${className} card-link`} to={to} aria-labelledby={labelId} aria-describedby={valueId}>
+      {content}
+    </Link>
+  ) : <div className={className}>{content}</div>;
 }
 
 export default function DashboardPage() {
@@ -239,38 +256,15 @@ export default function DashboardPage() {
         </p>
       )}
 
-      <section className="cards" aria-label="Summary">
-        <div className="card">
-          <div className="card-label">Registered women</div>
-          <div className="card-value">{summary?.registeredWomen ?? '–'}</div>
-        </div>
-        <div className="card">
-          <div className="card-label">Visits this week</div>
-          <div className="card-value">{summary?.visitsThisWeek ?? '–'}</div>
-        </div>
-        <div className="card">
-          <div className="card-label">LHWs synced today</div>
-          <div className="card-value">
-            {summary ? summary.lhwsSyncedToday : '–'}
-            {summary && <span className="of">of {summary.lhws}</span>}
-          </div>
-        </div>
-        <div className={maternal?.riskDistribution.red ? 'card attention' : 'card'}>
-          <div className="card-label">High-risk pregnancies</div>
-          <div className="card-value">{maternal?.riskDistribution.red ?? '–'}</div>
-        </div>
-        <div className={maternal?.unacknowledgedAlerts ? 'card attention' : 'card'}>
-          <div className="card-label">
-            {can(user, 'alerts.view') ? <Link to="/alerts">Unacknowledged alerts</Link> : 'Unacknowledged alerts'}
-          </div>
-          <div className="card-value">{maternal?.unacknowledgedAlerts ?? '–'}</div>
-        </div>
-        <div className={summary?.pendingConflicts ? 'card attention' : 'card'}>
-          <div className="card-label">
-            {can(user, 'conflicts.resolve') ? <Link to="/conflicts">Sync conflicts to review</Link> : 'Sync conflicts to review'}
-          </div>
-          <div className="card-value">{summary?.pendingConflicts ?? '–'}</div>
-        </div>
+      <section className="cards dashboard-summary" aria-label="Summary">
+        <SummaryCard label="Registered women" value={summary?.registeredWomen} />
+        <SummaryCard label="Visits this week" value={summary?.visitsThisWeek} />
+        <SummaryCard label="LHWs synced today" value={summary?.lhwsSyncedToday} total={summary?.lhws} />
+        <SummaryCard label="High-risk pregnancies" value={maternal?.riskDistribution.red} attention={maternal?.riskDistribution.red > 0} />
+        <SummaryCard label="Unacknowledged alerts" value={maternal?.unacknowledgedAlerts}
+          to={can(user, 'alerts.view') ? '/alerts' : undefined} attention={maternal?.unacknowledgedAlerts > 0} />
+        <SummaryCard label="Sync conflicts to review" value={summary?.pendingConflicts}
+          to={can(user, 'conflicts.resolve') ? '/conflicts' : undefined} attention={summary?.pendingConflicts > 0} />
       </section>
 
       {can(user, 'alerts.view') && (

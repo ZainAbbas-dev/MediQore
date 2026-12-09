@@ -1,5 +1,6 @@
 // M10 FE-3: create supervisors, assign areas and manage staff accounts.
 import { useCallback, useEffect, useState } from 'react';
+import { RequiredField, RequiredLegend } from '../components/RequiredField';
 import { useAuth } from '../auth/context';
 import AreaChecklist from '../components/AreaChecklist';
 import Dialog from '../components/Dialog';
@@ -40,10 +41,11 @@ function StaffForm({ areas, staff, onSubmit, onCancel, children }) {
 
   return (
     <form onSubmit={handleSubmit} className="stack">
+      <RequiredLegend />
       {staff && <p className="muted">Role · {ROLE_LABELS[role]}</p>}
       {!staff && (
         <>
-          <label htmlFor="staff-username">Username</label>
+          <RequiredField htmlFor="staff-username">Username</RequiredField>
           <input
             id="staff-username"
             value={username}
@@ -55,9 +57,9 @@ function StaffForm({ areas, staff, onSubmit, onCancel, children }) {
           />
         </>
       )}
-      <label htmlFor="staff-name">Full name</label>
+      <RequiredField htmlFor="staff-name">Full name</RequiredField>
       <input id="staff-name" value={fullName} onChange={(e) => setFullName(e.target.value)} required minLength={2} />
-      <label htmlFor="staff-phone">Phone number (optional)</label>
+      <label htmlFor="staff-phone">Phone number</label>
       <input id="staff-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="03xx xxxxxxx" />
       {role === 'supervisor' && <AreaChecklist areas={areas} selected={areaIds} onChange={setAreaIds} />}
       {error && (

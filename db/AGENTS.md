@@ -65,4 +65,18 @@ npm run migrate:create -- add-thing  # new SQL migration in migrations/
 npm test                             # schema and generator tests (needs the migrations applied)
 npm run seed:demo                    # demo accounts for local end-to-end testing
 npm run seed:synthetic               # full synthetic data set (P0-8); add -- --help for options
+npm run seed:polio-demo              # active weekly OPV demo for syn.lhw.001 through syn.lhw.004
 ```
+
+### Polio Campaign demo
+
+After migrations and the standard synthetic seed, set `DATABASE_URL` explicitly to a disposable loopback PostgreSQL database ending in `_demo` or `_test`. Run `npm run seed:polio-demo` from `db/`. It requires `syn.admin` and four active synthetic LHWs in distinct synthetic areas. It creates one weekly round across those areas, with one unvisited synthetic household per LHW and the following first-visit examples.
+
+| Account | Recorded first visit |
+|---|---|
+| `syn.lhw.001` | Partially covered with one OPV dose and one refusal |
+| `syn.lhw.002` | Child unavailable with a revisit |
+| `syn.lhw.003` | All eligible children vaccinated at the first household |
+| `syn.lhw.004` | Refusal using Other with a synthetic explanation and a revisit |
+
+Rerunning during the same Pakistan-time week preserves existing rows and follow-up work. Later weeks create a new round for the same demo households. The command accepts no remote database override.

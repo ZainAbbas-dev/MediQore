@@ -137,7 +137,7 @@ class _PinCreateScreenState extends State<PinCreateScreen> {
                   EnterTransition(
                     key: ValueKey(('instruction', _step)),
                     duration: _stepChanged ? AppMotion.medium : Duration.zero,
-                    child: Text(requiredLabel(stepText), textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
+                    child: FieldLabelText(stepText, isRequired: true, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
                   ),
                   const SizedBox(height: 12),
                   if (_error != null) ...[NoticeCard(text: _error!, tone: NoticeTone.problem), const SizedBox(height: 12)],

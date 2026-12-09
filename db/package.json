@@ -11,6 +11,7 @@
     "test": "node --test",
     "seed:demo": "node seeds/demo.js",
     "seed:synthetic": "node seeds/synthetic/index.js",
+    "seed:polio-demo": "node seeds/polio-demo.js",
     "rules:load": "node seeds/clinical-rules.js"
   },
   "engines": {

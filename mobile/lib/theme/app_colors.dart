@@ -44,6 +44,7 @@ abstract final class AppColors {
   static const Color riskGreen = Color(0xFF2E7D32);
   static const Color riskYellow = Color(0xFFF9A825);
   static const Color riskRed = Color(0xFFC62828);
+  static const Color requiredOnPlum = Color(0xFFFFB4AB);
 
   /// Text and icon colours that stay readable on each risk colour.
   static const Color onRiskGreen = Colors.white;

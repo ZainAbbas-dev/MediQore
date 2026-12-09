@@ -115,10 +115,10 @@ describe('LHW accounts (M1 FE-1, FE-3)', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Add LHW' }));
     const dialog = screen.getByRole('dialog', { name: 'Add LHW' });
-    fireEvent.change(within(dialog).getByLabelText('Full name'), { target: { value: 'Hina Shah' } });
-    fireEvent.change(within(dialog).getByLabelText('Urdu name (optional)'), { target: { value: ' حنا شاہ ' } });
+    fireEvent.change(within(dialog).getByLabelText('Full name *'), { target: { value: 'Hina Shah' } });
+    fireEvent.change(within(dialog).getByLabelText('Urdu name'), { target: { value: ' حنا شاہ ' } });
     await waitFor(() => expect(within(dialog).getAllByRole('option')).toHaveLength(3));
-    fireEvent.change(within(dialog).getByLabelText('Area'), { target: { value: 'a2' } });
+    fireEvent.change(within(dialog).getByLabelText('Area *'), { target: { value: 'a2' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create LHW' }));
 
     const done = await screen.findByRole('dialog', { name: 'LHW created' });
@@ -142,7 +142,7 @@ describe('LHW accounts (M1 FE-1, FE-3)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Edit LHW-00001' }));
     const dialog = screen.getByRole('dialog', { name: 'Edit LHW-00001' });
     await waitFor(() => expect(within(dialog).getAllByRole('option')).toHaveLength(3));
-    fireEvent.change(within(dialog).getByLabelText('Area'), { target: { value: 'a2' } });
+    fireEvent.change(within(dialog).getByLabelText('Area *'), { target: { value: 'a2' } });
 
     expect(within(dialog).getByText(/still go to the old area when they arrive/)).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));

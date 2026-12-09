@@ -102,7 +102,8 @@ class _PinResetScreenState extends State<PinResetScreen> {
                   const SizedBox(height: 12),
                   _StepCard(
                     number: 2,
-                    title: requiredLabel(l10n.resetStep2),
+                    title: l10n.resetStep2,
+                    isRequired: true,
                     children: [
                       // The card's heading is the field's label.
                       Semantics(
@@ -140,8 +141,9 @@ class _PinResetScreenState extends State<PinResetScreen> {
 
 /// A numbered step in a white card.
 class _StepCard extends StatelessWidget {
-  const _StepCard({required this.number, required this.title, required this.children});
+  const _StepCard({required this.number, required this.title, required this.children, this.isRequired = false});
 
+  final bool isRequired;
   final int number;
   final String title;
   final List<Widget> children;
@@ -164,7 +166,11 @@ class _StepCard extends StatelessWidget {
                   child: Text('$number', style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
                 const SizedBox(width: 10),
-                Expanded(child: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600))),
+                Expanded(
+                  child: FieldLabelText(
+                    title, isRequired: isRequired, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
               ],
             ),
             for (final child in children) ...[const SizedBox(height: 12), child],

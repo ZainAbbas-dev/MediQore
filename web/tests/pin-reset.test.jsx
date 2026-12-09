@@ -18,10 +18,10 @@ const reply = {
 };
 
 async function ask(challenge) {
-  const lhwSelect = await screen.findByLabelText('LHW');
+  const lhwSelect = await screen.findByLabelText('LHW *');
   await screen.findByRole('option', { name: 'LHW-00007 · Sana Iqbal' });
   fireEvent.change(lhwSelect, { target: { value: 'l1' } });
-  fireEvent.change(screen.getByLabelText('Code on her phone'), { target: { value: challenge } });
+  fireEvent.change(screen.getByLabelText('Code on her phone *'), { target: { value: challenge } });
   fireEvent.click(screen.getByRole('button', { name: 'Get reply code' }));
 }
 

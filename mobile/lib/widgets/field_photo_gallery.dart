@@ -7,7 +7,10 @@ import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import 'curved_header.dart';
 
-/// A local photo gallery that pauses when the worker interacts with it.
+const _photoCount = 5;
+String _photoAsset(int index) => 'assets/field-photos/visit-${index + 1}.webp';
+
+/// An offline gallery that advances only while the dashboard is visible.
 class FieldPhotoGallery extends StatefulWidget {
   const FieldPhotoGallery({super.key});
 
@@ -16,12 +19,14 @@ class FieldPhotoGallery extends StatefulWidget {
 }
 
 class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
-  static const _photoCount = 5;
+  static const _firstPage = _photoCount * 1000;
   static const _interval = Duration(seconds: 3);
-  final _pages = PageController();
+  final _pages = PageController(initialPage: _firstPage);
   late final AppLifecycleListener _lifecycle;
-  int _page = 0;
-  bool _checkedInitialMotion = false;
+  int _page = _firstPage;
+  bool _foreground = true;
+  bool _dragging = false;
+  bool _viewerOpen = false;
   Timer? _rotation;
 
   int get _selected => _page % _photoCount;
@@ -29,19 +34,18 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onHide: _pause);
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (state) {
+        _foreground = state == AppLifecycleState.resumed;
+        _scheduleRotation();
+      },
+    );
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    if (!_checkedInitialMotion && !reduceMotion) _startRotation();
-    _checkedInitialMotion = true;
-    if (reduceMotion) {
-      _rotation?.cancel();
-      _rotation = null;
-    }
+    _scheduleRotation();
   }
 
   @override
@@ -52,36 +56,47 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
     super.dispose();
   }
 
-  void _pause() {
-    if (_rotation == null) return;
-    _rotation!.cancel();
-    setState(() => _rotation = null);
-  }
-
-  void _startRotation() {
-    _rotation = Timer.periodic(_interval, (_) {
-      if (ModalRoute.isCurrentOf(context) == false) {
-        _pause();
-        return;
-      }
+  void _scheduleRotation() {
+    _rotation?.cancel();
+    final media = MediaQuery.of(context);
+    final isCurrent = ModalRoute.isCurrentOf(context) != false;
+    if (!_foreground || _dragging || _viewerOpen || !isCurrent ||
+        media.disableAnimations || media.accessibleNavigation) {
+      return;
+    }
+    _rotation = Timer(_interval, () {
       if (_pages.hasClients) {
         unawaited(_pages.animateToPage(_page + 1, duration: AppMotion.medium, curve: AppMotion.enter));
       }
+      _scheduleRotation();
     });
   }
 
-  void _select(int index) {
-    _pause();
-    _pages.jumpToPage(_page - _selected + index);
+  bool _onScroll(ScrollNotification event) {
+    if (event is ScrollStartNotification && event.dragDetails != null) {
+      _dragging = true;
+      _rotation?.cancel();
+    } else if (event is ScrollEndNotification && _dragging) {
+      _dragging = false;
+      _scheduleRotation();
+    }
+    return false;
   }
 
-  String _asset(int index) => 'assets/field-photos/visit-${index + 1}.webp';
+  void _select(int index) {
+    _pages.jumpToPage(_page - _selected + index);
+    _scheduleRotation();
+  }
 
-  void _open(int index, String caption) {
-    _pause();
-    Navigator.of(context).push(
-      AppRoutes.screen(_FieldPhotoViewer(asset: _asset(index), caption: caption)),
+  Future<void> _open(int index, List<String> captions) async {
+    _viewerOpen = true;
+    _rotation?.cancel();
+    await Navigator.of(context).push<void>(
+      AppRoutes.screen(_FieldPhotoViewer(initialPhoto: index, captions: captions)),
     );
+    if (!mounted) return;
+    _viewerOpen = false;
+    _scheduleRotation();
   }
 
   @override
@@ -95,7 +110,7 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
       l10n.fieldPhotoPolio,
       l10n.fieldPhotoSupervisor,
     ];
-    final playing = _rotation != null;
+    final targetWidth = MediaQuery.accessibleNavigationOf(context) ? 48.0 : 24.0;
     return Card(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
@@ -110,23 +125,17 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
               borderRadius: BorderRadius.circular(14),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
-                child: NotificationListener<ScrollStartNotification>(
-                  onNotification: (event) {
-                    if (event.dragDetails != null) _pause();
-                    return false;
-                  },
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: _onScroll,
                   child: PageView.builder(
                     controller: _pages,
                     onPageChanged: (page) => setState(() => _page = page),
                     itemBuilder: (context, page) {
                       final index = page % _photoCount;
                       return InkWell(
-                        onTap: () => _open(index, captions[index]),
-                        onFocusChange: (focused) {
-                          if (focused) _pause();
-                        },
+                        onTap: () => _open(index, captions),
                         child: Image.asset(
-                          _asset(index), fit: BoxFit.cover, cacheWidth: 880, semanticLabel: captions[index],
+                          _photoAsset(index), fit: BoxFit.cover, cacheWidth: 880, semanticLabel: captions[index],
                         ),
                       );
                     },
@@ -136,21 +145,8 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
             ),
           ),
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 4, 0),
-            child: Row(
-              children: [
-                Expanded(child: Text(captions[_selected], style: theme.textTheme.titleMedium)),
-                IconButton(
-                  tooltip: playing ? l10n.fieldPhotosPause : l10n.fieldPhotosPlay,
-                  onPressed: playing
-                      ? _pause
-                      : MediaQuery.disableAnimationsOf(context)
-                      ? null
-                      : () => setState(_startRotation),
-                  icon: Icon(playing ? Icons.pause : Icons.play_arrow),
-                ),
-              ],
-            ),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 0),
+            child: Text(captions[_selected], style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -163,17 +159,17 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
                     tooltip: captions[index],
                     onPressed: () => _select(index),
                     style: IconButton.styleFrom(
-                      minimumSize: const Size(26, 48),
-                      maximumSize: const Size(26, 48),
+                      minimumSize: Size(targetWidth, 48),
+                      maximumSize: Size(targetWidth, 48),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       padding: EdgeInsets.zero,
                     ),
                     icon: AnimatedContainer(
                       duration: AppMotion.of(context, AppMotion.short),
-                      width: index == _selected ? 12 : 8,
-                      height: index == _selected ? 12 : 8,
+                      width: index == _selected ? 18 : 7,
+                      height: 7,
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
+                        borderRadius: BorderRadius.circular(999),
                         color: index == _selected ? AppColors.primaryDark : AppColors.fieldBorder,
                       ),
                     ),
@@ -187,15 +183,48 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
   }
 }
 
-class _FieldPhotoViewer extends StatelessWidget {
-  const _FieldPhotoViewer({required this.asset, required this.caption});
+class _FieldPhotoViewer extends StatefulWidget {
+  const _FieldPhotoViewer({required this.initialPhoto, required this.captions});
 
-  final String asset;
-  final String caption;
+  final int initialPhoto;
+  final List<String> captions;
+
+  @override
+  State<_FieldPhotoViewer> createState() => _FieldPhotoViewerState();
+}
+
+class _FieldPhotoViewerState extends State<_FieldPhotoViewer> {
+  final _transform = TransformationController();
+  final _pointers = <int>{};
+  late int _selected = widget.initialPhoto;
+  Offset? _swipeStart;
+
+  @override
+  void dispose() {
+    _transform.dispose();
+    super.dispose();
+  }
+
+  void _changePhoto(int step) {
+    _transform.value = Matrix4.identity();
+    setState(() => _selected = (_selected + step) % _photoCount);
+  }
+
+  void _finishSwipe(PointerUpEvent event) {
+    _pointers.remove(event.pointer);
+    final start = _swipeStart;
+    _swipeStart = null;
+    if (start == null || _transform.value.getMaxScaleOnAxis() > 1.01) return;
+    final delta = event.localPosition - start;
+    if (delta.dx.abs() < 48 || delta.dx.abs() < delta.dy.abs() * 1.5) return;
+    final forward = Directionality.of(context) == TextDirection.rtl ? delta.dx > 0 : delta.dx < 0;
+    _changePhoto(forward ? 1 : -1);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final caption = widget.captions[_selected];
     return Scaffold(
       appBar: PlumAppBar(title: Text(caption)),
       body: SafeArea(
@@ -203,16 +232,43 @@ class _FieldPhotoViewer extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: InteractiveViewer(
-                maxScale: 4,
-                child: SizedBox.expand(
-                  child: Image.asset(asset, fit: BoxFit.contain, semanticLabel: caption),
+              child: Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: (event) {
+                  _pointers.add(event.pointer);
+                  _swipeStart = _pointers.length == 1 && _transform.value.getMaxScaleOnAxis() <= 1.01
+                      ? event.localPosition
+                      : null;
+                },
+                onPointerUp: _finishSwipe,
+                onPointerCancel: (event) {
+                  _pointers.remove(event.pointer);
+                  _swipeStart = null;
+                },
+                child: InteractiveViewer(
+                  transformationController: _transform,
+                  maxScale: 4,
+                  child: SizedBox.expand(
+                    child: Image.asset(_photoAsset(_selected), fit: BoxFit.contain, semanticLabel: caption),
+                  ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(l10n.fieldPhotoIllustration, textAlign: TextAlign.center),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  tooltip: l10n.fieldPhotoPrevious,
+                  onPressed: () => _changePhoto(-1),
+                  icon: const BackButtonIcon(),
+                ),
+                Flexible(child: Text(l10n.fieldPhotoIllustration, textAlign: TextAlign.center)),
+                IconButton(
+                  tooltip: l10n.fieldPhotoNext,
+                  onPressed: () => _changePhoto(1),
+                  icon: const Icon(Icons.arrow_forward),
+                ),
+              ],
             ),
           ],
         ),

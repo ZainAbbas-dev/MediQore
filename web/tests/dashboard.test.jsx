@@ -120,6 +120,10 @@ describe('dashboard (M10 FE-1)', () => {
     expect(conflicts.closest('.card')).toHaveTextContent('2');
     expect(conflicts.closest('.card')).toHaveClass('attention');
     expect(conflicts).toHaveAttribute('href', '/conflicts');
+    expect(conflicts).toHaveClass('card', 'card-link');
+    expect(conflicts).toHaveTextContent('2');
+    expect(screen.getByRole('link', { name: 'Unacknowledged alerts' })).toHaveClass('card', 'card-link');
+    expect(screen.getByRole('link', { name: 'View all alerts' })).toHaveClass('action-link');
 
     const row = (await screen.findByText('Sana Iqbal')).closest('tr');
     for (const text of ['LHW-00007', '3', '41', '12', 'Never']) expect(within(row).getByText(text)).toBeInTheDocument();
@@ -269,7 +273,7 @@ describe('dashboard (M10 FE-1)', () => {
 
     renderApp('/', { session: supervisorSession });
 
-    expect(await screen.findByLabelText('Username')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Username *')).toBeInTheDocument();
   });
 
   it('shows an API error and still shows the parts that loaded', async () => {

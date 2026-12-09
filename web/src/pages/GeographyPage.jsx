@@ -2,7 +2,8 @@
 // Four columns: choosing a unit shows the units under it. Each level can add,
 // rename and delete; the API refuses to delete a unit that is still in use and
 // says what uses it. LHWs and supervisors are given areas from this structure.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
+import { RequiredField, RequiredLegend } from '../components/RequiredField';
 import { useAuth } from '../auth/context';
 import Dialog from '../components/Dialog';
 
@@ -16,6 +17,7 @@ const LEVELS = [
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function AddForm({ label, onAdd }) {
+  const id = useId();
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -29,7 +31,10 @@ function AddForm({ label, onAdd }) {
 
   return (
     <form className="add-unit" onSubmit={handleSubmit}>
-      <input aria-label={`New ${label}`} placeholder={`New ${label}`} value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={100} />
+      <div className="field">
+        <RequiredField htmlFor={id}>{`New ${label}`}</RequiredField>
+        <input id={id} value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={100} />
+      </div>
       <button type="submit" disabled={busy}>
         Add
       </button>
@@ -47,7 +52,8 @@ function RenameForm({ unit, onRename, onCancel }) {
         onRename(name.trim());
       }}
     >
-      <label htmlFor="unit-name">Name</label>
+      <RequiredLegend />
+      <RequiredField htmlFor="unit-name">Name</RequiredField>
       <input id="unit-name" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={100} />
       <div className="actions">
         <button type="submit">Save</button>
