@@ -75,19 +75,13 @@ it('creates a campaign with more than one target area', async () => {
   expect(round).toMatchObject({ startsOn: '2090-02-01', endsOn: '2090-02-07', areas });
 });
 
-it('shows shared rounds without offering an unauthorized edit', async () => {
+it('blocks a supervisor from campaign administration even with a saved grant', async () => {
   const session = { ...adminSession, user: { ...adminSession.user, role: 'supervisor', permissions: ['campaigns.manage'] } };
-  mockApi({
-    [`GET ${campaigns}/options`]: [200, { areas: [areas[0]] }],
-    [`GET ${campaigns}`]: [200, { rounds: [{
-      id: 'round-a', name: 'Synthetic Shared Round', startsOn: '2090-02-01', endsOn: '2090-02-07', areas: [areas[0]], editable: false,
-    }] }],
-  });
+  const fetchMock = mockApi({});
   renderApp('/admin/campaign-rounds', { session });
 
-  const row = within((await screen.findByText('Synthetic Shared Round')).closest('tr'));
-  expect(row.getByText('Area A')).toBeInTheDocument();
-  expect(row.queryByRole('button', { name: /Edit|Delete/ })).not.toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Not available' })).toBeInTheDocument();
+  expect(fetchMock).not.toHaveBeenCalled();
 });
 
 it('lets an admin update a round and confirm its removal', async () => {
