@@ -133,19 +133,19 @@ describeDb('area administration (M10 FE-3)', () => {
     expect(audit.rows).toEqual(['create', 'edit', 'edit', 'delete'].map((action) => ({ action, user_id: ids.admin })));
   });
 
-  it('shows supervisors only their campaign areas and prevents edits to shared rounds', async () => {
-    await grant('campaigns.manage');
+  it('keeps round administration with the admin and the supervisor analytics scoped to their areas', async () => {
     const values = { name: 'Synthetic Shared Round', ...dates };
     const { body } = await admin('post', campaigns, { ...values, areaIds: [ids.areaA, ids.areaB] });
-    expect((await supervisor('post', campaigns, { ...values, areaIds: [ids.areaA, ids.areaB] })).status).toBe(403);
-    const options = await supervisor('get', `${campaigns}/options`);
-    expect(options.body.areas.map(({ id }) => id)).toEqual([ids.areaA]);
-    const { rounds: [visible] } = (await supervisor('get', campaigns)).body;
-    expect(visible.editable).toBe(false);
-    expect(visible.areas.map(({ id }) => id)).toEqual([ids.areaA]);
+    expect((await supervisor('post', campaigns, { ...values, areaIds: [ids.areaA] })).status).toBe(403);
+    expect((await supervisor('get', `${campaigns}/options`)).status).toBe(403);
+    expect((await supervisor('get', campaigns)).status).toBe(403);
     expect((await supervisor('patch', `${campaigns}/${body.round.id}`, { name: 'Edited' })).status).toBe(403);
     expect((await supervisor('delete', `${campaigns}/${body.round.id}`)).status).toBe(403);
-    expect((await supervisor('post', campaigns, { ...values, areaIds: [ids.areaA] })).status).toBe(201);
+
+    const analytics = await supervisor('get', '/child-analytics/filters');
+    expect(analytics.status).toBe(200);
+    expect(analytics.body.areas.map(({ id }) => id)).toEqual([ids.areaA]);
+    expect(analytics.body.rounds).toContainEqual(expect.objectContaining({ id: body.round.id }));
   });
 
   it('rejects invalid dates and areas without storing a partial campaign', async () => {
