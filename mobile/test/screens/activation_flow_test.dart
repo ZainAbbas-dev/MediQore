@@ -403,8 +403,17 @@ void main() {
             (text) => RegExp(r'^\d{3} \d{3}$').hasMatch(text),
           );
       final challenge = shown.replaceAll(' ', '');
+      final call = find.widgetWithText(OutlinedButton, l10n.resetCallSupervisor);
+      final replyEntry = find.byType(TextFormField);
+      expect(tester.getBottomLeft(find.text(shown)).dy, lessThan(tester.getTopLeft(call).dy));
+      expect(tester.getBottomLeft(call).dy, lessThan(tester.getTopLeft(replyEntry).dy));
 
-      await tester.enterText(find.byType(TextFormField), '11112222');
+      await tester.tap(call);
+      await tester.pumpAndSettle();
+      expect(dialer.dialled, ['0000-1112223']);
+      expect(find.text(shown), findsOneWidget);
+
+      await tester.enterText(replyEntry, '11112222');
       await tapAndWait(tester, find.text(l10n.resetCheckButton));
       expect(find.text(l10n.resetWrongReply), findsOneWidget);
 

@@ -415,19 +415,19 @@
   "@resetTitle": {
     "description": "Title of the PIN reset screen (final design screen 5)."
   },
-  "resetIntro": "Without the internet: call your supervisor and do these two steps",
+  "resetIntro": "Reset your PIN without internet on this phone.",
   "@resetIntro": {
     "description": "Introduction of the PIN reset screen."
   },
-  "resetStep1": "Tell your supervisor this code",
+  "resetStep1": "6-digit reset code",
   "@resetStep1": {
     "description": "PIN reset step 1."
   },
-  "resetStep1Hint": "Your supervisor types it on the portal and tells you a reply code.",
+  "resetStep1Hint": "Call your supervisor and read the 6-digit code above. Your supervisor will read back an 8-digit reply code.",
   "@resetStep1Hint": {
     "description": "Under the code of step 1."
   },
-  "resetStep2": "Type the supervisor's reply code",
+  "resetStep2": "Enter your supervisor's 8-digit reply code",
   "@resetStep2": {
     "description": "PIN reset step 2."
   },
@@ -435,7 +435,7 @@
   "@resetCheckButton": {
     "description": "Button that checks the reply code."
   },
-  "resetNote": "The records on the phone stay as they are. The code is checked on the phone, so no internet is needed.",
+  "resetNote": "Keep your new PIN private. Your records stay on this phone.",
   "@resetNote": {
     "description": "Note on the PIN reset screen."
   },
