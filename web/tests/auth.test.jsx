@@ -6,8 +6,8 @@ jest.mock('../src/components/AreaMap', () => function AreaMapStub() {
 });
 
 function signIn(username, password) {
-  fireEvent.change(screen.getByLabelText('Username'), { target: { value: username } });
-  fireEvent.change(screen.getByLabelText('Password'), { target: { value: password } });
+  fireEvent.change(screen.getByLabelText('Username *'), { target: { value: username } });
+  fireEvent.change(screen.getByLabelText('Password *'), { target: { value: password } });
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 }
 
@@ -16,11 +16,20 @@ describe('auth guard', () => {
     renderApp('/');
 
     expect(await screen.findByRole('heading', { name: 'MediQore' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Username')).toBeInTheDocument();
+    expect(screen.getByLabelText('Username *')).toBeInTheDocument();
   });
 });
 
 describe('login page', () => {
+  it('marks mandatory fields visibly while keeping their accessible labels', () => {
+    renderApp('/login');
+    for (const name of ['Username', 'Password']) {
+      expect(screen.getByLabelText(`${name} *`)).toBeRequired();
+      expect(screen.getByText(name).querySelector('.required-mark')).toHaveTextContent('*');
+      expect(screen.getByText(name).querySelector('.required-mark')).toHaveAttribute('aria-hidden', 'true');
+    }
+    expect(screen.getByText('Required fields')).toBeInTheDocument();
+  });
   it('signs a supervisor in and opens the dashboard', async () => {
     const fetchMock = mockApi({
       'POST /auth/login': [200, { accessToken: 'token-1', refreshToken: 'refresh-1', tokenType: 'Bearer', user: supervisorSession.user }],
@@ -76,7 +85,7 @@ describe('sign out', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
 
-    expect(await screen.findByLabelText('Username')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Username *')).toBeInTheDocument();
     expect(sessionStorage.getItem('mediqore.session')).toBeNull();
     const logout = fetchMock.mock.calls.find(([url]) => url.endsWith('/auth/logout'));
     expect(JSON.parse(logout[1].body)).toEqual({ refreshToken: 'refresh-1' });
@@ -111,7 +120,7 @@ describe('expired access token (M1 FE-2)', () => {
     });
     renderApp('/', { session: supervisorSession });
 
-    expect(await screen.findByLabelText('Username')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Username *')).toBeInTheDocument();
     expect(sessionStorage.getItem('mediqore.session')).toBeNull();
   });
 });

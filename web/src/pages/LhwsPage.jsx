@@ -6,6 +6,7 @@
 // rest is under Edit. Passwords are shown once in their dialog, and the
 // activation code once in the banner above the list.
 import { useCallback, useEffect, useState } from 'react';
+import { RequiredField, RequiredLegend } from '../components/RequiredField';
 import { useAuth } from '../auth/context';
 import Dialog from '../components/Dialog';
 import { formatWhen } from '../format';
@@ -48,13 +49,14 @@ function LhwForm({ areas, lhw, onSubmit, onCancel, children }) {
 
   return (
     <form onSubmit={handleSubmit} className="stack">
-      <label htmlFor="lhw-name">Full name</label>
+      <RequiredLegend />
+      <RequiredField htmlFor="lhw-name">Full name</RequiredField>
       <input id="lhw-name" value={fullName} onChange={(e) => setFullName(e.target.value)} required minLength={2} />
-      <label htmlFor="lhw-name-ur">Urdu name (optional)</label>
+      <label htmlFor="lhw-name-ur">Urdu name</label>
       <input id="lhw-name-ur" lang="ur" dir="rtl" value={fullNameUr} onChange={(e) => setFullNameUr(e.target.value)} minLength={2} maxLength={100} />
-      <label htmlFor="lhw-phone">Phone number (optional)</label>
+      <label htmlFor="lhw-phone">Phone number</label>
       <input id="lhw-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="03xx xxxxxxx" />
-      <label htmlFor="lhw-area">Area</label>
+      <RequiredField htmlFor="lhw-area">Area</RequiredField>
       <select id="lhw-area" value={areaId} onChange={(e) => setAreaId(e.target.value)} required>
         <option value="">Choose an area</option>
         {areas.map((a) => (

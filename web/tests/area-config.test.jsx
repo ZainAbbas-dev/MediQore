@@ -30,14 +30,14 @@ it('saves an area contact with its supervisor and secondary numbers', async () =
   await waitFor(() => expect(add).toBeEnabled());
   fireEvent.click(add);
   const dialog = within(screen.getByRole('dialog'));
-  fireEvent.change(dialog.getByLabelText('Area'), { target: { value: 'area-a' } });
-  fireEvent.change(dialog.getByLabelText('Assigned supervisor (optional)'), { target: { value: 'supervisor-a' } });
-  expect(dialog.getByLabelText('Supervisor phone')).toHaveValue('0000-0000001');
-  fireEvent.change(dialog.getByLabelText('Assigned supervisor (optional)'), { target: { value: 'supervisor-b' } });
-  expect(dialog.getByLabelText('Supervisor phone')).toHaveValue('');
-  fireEvent.change(dialog.getByLabelText('Assigned supervisor (optional)'), { target: { value: 'supervisor-a' } });
-  fireEvent.change(dialog.getByLabelText('Secondary contact name (optional)'), { target: { value: 'Synthetic District Hospital' } });
-  fireEvent.change(dialog.getByLabelText('Secondary contact phone (optional)'), { target: { value: '0000-0000002' } });
+  fireEvent.change(dialog.getByLabelText('Area *'), { target: { value: 'area-a' } });
+  fireEvent.change(dialog.getByLabelText('Assigned supervisor'), { target: { value: 'supervisor-a' } });
+  expect(dialog.getByLabelText('Supervisor phone *')).toHaveValue('0000-0000001');
+  fireEvent.change(dialog.getByLabelText('Assigned supervisor'), { target: { value: 'supervisor-b' } });
+  expect(dialog.getByLabelText('Supervisor phone *')).toHaveValue('');
+  fireEvent.change(dialog.getByLabelText('Assigned supervisor'), { target: { value: 'supervisor-a' } });
+  fireEvent.change(dialog.getByLabelText('Secondary contact name'), { target: { value: 'Synthetic District Hospital' } });
+  fireEvent.change(dialog.getByLabelText('Secondary contact phone'), { target: { value: '0000-0000002' } });
   fireEvent.click(dialog.getByRole('button', { name: 'Save contact' }));
 
   expect(await screen.findByText('Synthetic District Hospital')).toBeInTheDocument();
@@ -62,9 +62,9 @@ it('creates a campaign with more than one target area', async () => {
   await waitFor(() => expect(add).toBeEnabled());
   fireEvent.click(add);
   const dialog = within(screen.getByRole('dialog'));
-  fireEvent.change(dialog.getByLabelText('Round name'), { target: { value: 'Synthetic Spring Round' } });
-  fireEvent.change(dialog.getByLabelText('Start date'), { target: { value: '2090-02-01' } });
-  fireEvent.change(dialog.getByLabelText('End date'), { target: { value: '2090-02-07' } });
+  fireEvent.change(dialog.getByLabelText('Round name *'), { target: { value: 'Synthetic Spring Round' } });
+  fireEvent.change(dialog.getByLabelText('Start date *'), { target: { value: '2090-02-01' } });
+  fireEvent.change(dialog.getByLabelText('End date *'), { target: { value: '2090-02-07' } });
   fireEvent.click(dialog.getByLabelText(/District A/));
   fireEvent.click(dialog.getByLabelText(/District B/));
   fireEvent.click(dialog.getByRole('button', { name: 'Save round' }));
@@ -111,10 +111,10 @@ it('lets an admin update a round and confirm its removal', async () => {
 
   fireEvent.click(await screen.findByRole('button', { name: 'Edit Original Round' }));
   const form = within(screen.getByRole('dialog'));
-  expect(form.getByLabelText('Start date')).toHaveValue('2090-02-01');
+  expect(form.getByLabelText('Start date *')).toHaveValue('2090-02-01');
   expect(form.getByLabelText(/District A/)).toBeChecked();
-  fireEvent.change(form.getByLabelText('Round name'), { target: { value: 'Updated Round' } });
-  fireEvent.change(form.getByLabelText('End date'), { target: { value: '2090-02-08' } });
+  fireEvent.change(form.getByLabelText('Round name *'), { target: { value: 'Updated Round' } });
+  fireEvent.change(form.getByLabelText('End date *'), { target: { value: '2090-02-08' } });
   fireEvent.click(form.getByLabelText(/District B/));
   fireEvent.click(form.getByRole('button', { name: 'Save round' }));
   const row = (await screen.findByText('Updated Round')).closest('tr');
@@ -147,9 +147,9 @@ it('offers Nutrition Rehabilitation Centre as a referral centre type', async () 
   fireEvent.click(await screen.findByRole('button', { name: 'Add referral centre' }));
   const dialog = within(screen.getByRole('dialog'));
   fireEvent.click(dialog.getByRole('button', { name: 'Nutrition Rehabilitation Centre (NRC)' }));
-  fireEvent.change(dialog.getByLabelText('Name'), { target: { value: 'Synthetic NRC' } });
+  fireEvent.change(dialog.getByLabelText('Name *'), { target: { value: 'Synthetic NRC' } });
   await dialog.findByRole('option', { name: 'District A' });
-  fireEvent.change(dialog.getByLabelText('District'), { target: { value: 'district-a' } });
+  fireEvent.change(dialog.getByLabelText('District *'), { target: { value: 'district-a' } });
   fireEvent.click(dialog.getByRole('button', { name: 'Add referral centre' }));
 
   expect(await screen.findByText('Synthetic NRC')).toBeInTheDocument();

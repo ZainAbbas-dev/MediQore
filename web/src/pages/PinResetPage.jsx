@@ -3,6 +3,7 @@
 // reads back the 8-digit reply. The phone checks the reply offline and keeps
 // its data. Supervisors see the LHWs in their areas; admins see every LHW.
 import { useEffect, useState } from 'react';
+import { RequiredField, RequiredLegend } from '../components/RequiredField';
 import { useAuth } from '../auth/context';
 
 const formatTime = (value) => (value ? new Date(value).toLocaleString() : '–');
@@ -52,7 +53,8 @@ export default function PinResetPage() {
         her phone, and her records stay on it.
       </p>
       <form onSubmit={handleSubmit} className="stack narrow">
-        <label htmlFor="reset-lhw">LHW</label>
+        <RequiredLegend />
+        <RequiredField htmlFor="reset-lhw">LHW</RequiredField>
         <select id="reset-lhw" value={lhwId} onChange={(e) => setLhwId(e.target.value)} required>
           <option value="">Choose an LHW</option>
           {(lhws ?? []).map((lhw) => (
@@ -61,7 +63,7 @@ export default function PinResetPage() {
             </option>
           ))}
         </select>
-        <label htmlFor="reset-challenge">Code on her phone</label>
+        <RequiredField htmlFor="reset-challenge">Code on her phone</RequiredField>
         <input
           id="reset-challenge"
           className="mono"

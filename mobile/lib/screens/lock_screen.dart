@@ -195,8 +195,9 @@ class _Header extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
               ),
-              Text(
-                requiredLabel(l10n.lockPrompt),
+              FieldLabelText(
+                l10n.lockPrompt,
+                isRequired: true,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
               ),

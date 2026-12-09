@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { RequiredField, RequiredLegend } from '../components/RequiredField';
 import { useAuth } from '../auth/context';
 import AreaChecklist from '../components/AreaChecklist';
 import Dialog from '../components/Dialog';
@@ -82,30 +83,31 @@ function ContactForm({ contact, areas, supervisors, onSave, onCancel }) {
 
   return (
     <form className="stack" onSubmit={submit}>
+      <RequiredLegend />
       {contact ? (
         <p>{areaLabel(contact.area)}</p>
       ) : (
         <>
-          <label htmlFor="escalation-area">Area</label>
+          <RequiredField htmlFor="escalation-area">Area</RequiredField>
           <select id="escalation-area" required value={values.areaId} onChange={chooseArea}>
             <option value="">Choose an area</option>
             {areas.map((area) => <option key={area.id} value={area.id}>{areaLabel(area)}</option>)}
           </select>
         </>
       )}
-      <label htmlFor="escalation-supervisor">Assigned supervisor (optional)</label>
+      <label htmlFor="escalation-supervisor">Assigned supervisor</label>
       <select id="escalation-supervisor" disabled={!values.areaId} value={values.supervisorUserId} onChange={chooseSupervisor}>
         <option value="">Enter a phone number manually</option>
         {existingSupervisorMissing && <option value={values.supervisorUserId}>Previously assigned supervisor</option>}
         {availableSupervisors.map(({ userId, fullName }) => <option key={userId} value={userId}>{fullName}</option>)}
       </select>
-      <label htmlFor="escalation-supervisor-phone">Supervisor phone</label>
+      <RequiredField htmlFor="escalation-supervisor-phone">Supervisor phone</RequiredField>
       <input id="escalation-supervisor-phone" type="tel" required maxLength={24} value={values.supervisorPhone} onChange={setField('supervisorPhone')} />
-      <label htmlFor="escalation-secondary-name">Secondary contact name (optional)</label>
+      <label htmlFor="escalation-secondary-name">Secondary contact name</label>
       <input id="escalation-secondary-name" maxLength={150} value={values.secondaryName} onChange={setField('secondaryName')} />
-      <label htmlFor="escalation-secondary-phone">Secondary contact phone (optional)</label>
+      <label htmlFor="escalation-secondary-phone">Secondary contact phone</label>
       <input id="escalation-secondary-phone" type="tel" maxLength={24} value={values.secondaryPhone} onChange={setField('secondaryPhone')} />
-      <label htmlFor="escalation-minutes">Escalate after (minutes)</label>
+      <RequiredField htmlFor="escalation-minutes">Escalate after (minutes)</RequiredField>
       <input id="escalation-minutes" type="number" min="1" max="32767" step="1" required
         value={values.escalateAfterMinutes} onChange={setField('escalateAfterMinutes')} />
       <FormActions error={error} busy={busy} label="Save contact" onCancel={onCancel} />
@@ -143,15 +145,16 @@ function RoundForm({ round, areas, onSave, onCancel }) {
 
   return (
     <form className="stack" onSubmit={submit}>
-      <label htmlFor="round-name">Round name</label>
+      <RequiredLegend />
+      <RequiredField htmlFor="round-name">Round name</RequiredField>
       <input id="round-name" required minLength={2} maxLength={150} value={name} onChange={(event) => setName(event.target.value)} />
       <div className="coordinates">
         <div className="stack">
-          <label htmlFor="round-starts">Start date</label>
+          <RequiredField htmlFor="round-starts">Start date</RequiredField>
           <input id="round-starts" type="date" required value={startsOn} onChange={(event) => setStartsOn(event.target.value)} />
         </div>
         <div className="stack">
-          <label htmlFor="round-ends">End date</label>
+          <RequiredField htmlFor="round-ends">End date</RequiredField>
           <input id="round-ends" type="date" required value={endsOn} onChange={(event) => setEndsOn(event.target.value)} />
         </div>
       </div>

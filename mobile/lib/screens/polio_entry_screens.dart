@@ -141,6 +141,7 @@ class _PolioNewHouseholdScreenState extends State<PolioNewHouseholdScreen> {
       save: _save,
       error: _missingDetails ? l10n.polioHouseholdRequired : _failed ? l10n.polioSaveFailed : null,
       children: [
+        Text(l10n.polioHouseholdRequired),
         AppTextField(label: l10n.regHouseholdNumber, controller: _number, maxLength: 50, ltr: true),
         AppTextField(label: l10n.regVillage, controller: _village, maxLength: 200),
         AppTextField(label: l10n.regAddress, controller: _address, maxLength: 500),
@@ -241,9 +242,11 @@ class _PolioNewChildScreenState extends State<PolioNewChildScreen> {
       save: _save,
       error: _missingDetails ? l10n.polioChildRequired : _failed ? l10n.polioSaveFailed : null,
       children: [
+        Text(l10n.requiredFieldsLegend),
         AppTextField(label: l10n.polioChildName, controller: _name, isRequired: true, maxLength: 200),
         SectionCard(
           title: l10n.polioDateOfBirth,
+          isRequired: true,
           children: [
             OutlinedButton.icon(
               onPressed: _saving ? null : _pickBirthDate,

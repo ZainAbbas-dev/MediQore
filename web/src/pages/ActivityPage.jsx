@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { RequiredMark } from '../components/RequiredField';
 import { can, useAuth } from '../auth/context';
 import Dialog from '../components/Dialog';
 import './ActivityPage.css';
@@ -97,12 +98,12 @@ function ExclusionsDialog({ worker, weekStart, canManage, onClose, onChanged }) 
       {canManage && (
         <form className="toolbar wrap activity-exclusion-form" onSubmit={save}>
           <label className="field">
-            Week start (Monday)
+            <span>Week start (Monday)<RequiredMark /></span>
             <input type="date" min="0001-01-01" max="9999-12-31" value={date} onChange={(event) => setDate(event.target.value)} required />
           </label>
           <label className="field">
-            Reason
-            <select value={kind} onChange={(event) => setKind(event.target.value)}>
+            <span>Reason<RequiredMark /></span>
+            <select required value={kind} onChange={(event) => setKind(event.target.value)}>
               <option value="leave">Leave</option>
               <option value="campaign">Campaign</option>
             </select>

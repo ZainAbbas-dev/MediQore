@@ -1,4 +1,7 @@
 {
+  "requiredFieldAnnouncement": "{label}، لازمی",
+  "requiredFieldsLegend": "* والے خانے لازمی ہیں۔",
+  "polioChildOutcomeLabel": "بچے کا نتیجہ",
   "@@locale": "ur",
   "appTitle": "MediQore",
   "riskGreen": "کم خطرہ",
@@ -300,8 +303,8 @@
   "homeAllSent": "سب کچھ بھیج دیا گیا",
   "homeTodayTasks": "آج کے کام",
   "homeFieldPhotos": "فیلڈ کی جھلکیاں",
-  "fieldPhotosPlay": "تصاویر خودکار طور پر چلائیں",
-  "fieldPhotosPause": "تصاویر کی گردش روکیں",
+  "fieldPhotoPrevious": "پچھلی تصویر",
+  "fieldPhotoNext": "اگلی تصویر",
   "fieldPhotoIllustration": "مصنوعی ذہانت سے تیار کردہ منظر",
   "fieldPhotoRegistration": "گھرانے کا اندراج",
   "fieldPhotoBloodPressure": "بلڈ پریشر کی پیمائش",

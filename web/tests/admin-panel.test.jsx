@@ -58,8 +58,8 @@ describe('Supervisors and Admin (M10 FE-3)', () => {
     const dialog = screen.getByRole('dialog', { name: 'Add supervisor' });
     expect(within(dialog).queryByLabelText('Role')).not.toBeInTheDocument();
 
-    fireEvent.change(within(dialog).getByLabelText('Username'), { target: { value: 'Sup.Rwp' } });
-    fireEvent.change(within(dialog).getByLabelText('Full name'), { target: { value: 'Nadia Supervisor' } });
+    fireEvent.change(within(dialog).getByLabelText('Username *'), { target: { value: 'Sup.Rwp' } });
+    fireEvent.change(within(dialog).getByLabelText('Full name *'), { target: { value: 'Nadia Supervisor' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create account' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Choose at least one area');
 
@@ -86,8 +86,8 @@ describe('Supervisors and Admin (M10 FE-3)', () => {
     renderApp('/admin/staff', { session: adminSession });
     fireEvent.click(await screen.findByRole('button', { name: 'Add supervisor' }));
     const dialog = screen.getByRole('dialog');
-    fireEvent.change(within(dialog).getByLabelText('Username'), { target: { value: 'sup.rwp' } });
-    fireEvent.change(within(dialog).getByLabelText('Full name'), { target: { value: 'Nadia Supervisor' } });
+    fireEvent.change(within(dialog).getByLabelText('Username *'), { target: { value: 'sup.rwp' } });
+    fireEvent.change(within(dialog).getByLabelText('Full name *'), { target: { value: 'Nadia Supervisor' } });
     fireEvent.click(within(dialog).getByLabelText(/Area 0101-1/));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create account' }));
 
@@ -137,7 +137,7 @@ describe('areas (M10 FE-3)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Rawalpindi' }));
 
     const tehsils = screen.getByRole('region', { name: 'Tehsils' });
-    fireEvent.change(within(tehsils).getByLabelText('New tehsil'), { target: { value: 'Gujar Khan' } });
+    fireEvent.change(within(tehsils).getByLabelText('New tehsil *'), { target: { value: 'Gujar Khan' } });
     fireEvent.click(within(tehsils).getByRole('button', { name: 'Add' }));
 
     expect(await screen.findByRole('status')).toHaveTextContent('Gujar Khan added.');
@@ -165,7 +165,7 @@ describe('areas (M10 FE-3)', () => {
     });
     renderApp('/admin/geography', { session: adminSession });
     fireEvent.click(await screen.findByRole('button', { name: 'Rename Rawalpindi' }));
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Rawalpindi District' } });
+    fireEvent.change(screen.getByLabelText('Name *'), { target: { value: 'Rawalpindi District' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByRole('status')).toHaveTextContent('Renamed to Rawalpindi District.');
@@ -208,14 +208,14 @@ describe('hospitals and referral centres (M10 FE-3)', () => {
     const dialog = screen.getByRole('dialog', { name: 'Add hospital' });
     await within(dialog).findByRole('option', { name: 'Rawalpindi' });
 
-    fireEvent.change(within(dialog).getByLabelText('Name'), { target: { value: 'THQ Gujar Khan' } });
-    fireEvent.change(within(dialog).getByLabelText('District'), { target: { value: 'd1' } });
-    fireEvent.change(within(dialog).getByLabelText('Area (optional)'), { target: { value: 'a1' } });
-    fireEvent.change(within(dialog).getByLabelText('Latitude (optional)'), { target: { value: '33.25' } });
+    fireEvent.change(within(dialog).getByLabelText('Name *'), { target: { value: 'THQ Gujar Khan' } });
+    fireEvent.change(within(dialog).getByLabelText('District *'), { target: { value: 'd1' } });
+    fireEvent.change(within(dialog).getByLabelText('Area'), { target: { value: 'a1' } });
+    fireEvent.change(within(dialog).getByLabelText('Latitude'), { target: { value: '33.25' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add hospital' }));
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Give both latitude and longitude');
 
-    fireEvent.change(within(dialog).getByLabelText('Longitude (optional)'), { target: { value: '73.3' } });
+    fireEvent.change(within(dialog).getByLabelText('Longitude'), { target: { value: '73.3' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add hospital' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());

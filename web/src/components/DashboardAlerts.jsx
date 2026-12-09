@@ -39,7 +39,7 @@ export default function DashboardAlerts({ query, refreshes, onAcknowledged }) {
     <section className="panel" aria-labelledby="dashboard-alerts-title">
       <div className="toolbar wrap">
         <h2 className="panel-title" id="dashboard-alerts-title">Recent emergency alerts</h2>
-        <Link to="/alerts">View all alerts</Link>
+        <Link className="action-link" to="/alerts">View all alerts</Link>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       {alerts?.length === 0 && <p className="muted">No emergency alerts match these filters.</p>}

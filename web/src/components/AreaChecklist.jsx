@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RequiredMark } from './RequiredField';
 
 const areaLabel = (a) => `${a.district} › ${a.tehsil} › ${a.unionCouncil} › ${a.name}`;
 
@@ -14,7 +15,8 @@ export default function AreaChecklist({ areas, selected, onChange }) {
 
   return (
     <fieldset className="area-checklist">
-      <legend>Areas ({selected.length} chosen)</legend>
+      <legend>Areas ({selected.length} chosen)<RequiredMark /></legend>
+      <p className="muted required-legend">Choose at least one area.</p>
       <input
         type="search"
         aria-label="Find an area"
