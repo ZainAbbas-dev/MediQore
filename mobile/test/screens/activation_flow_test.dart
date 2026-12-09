@@ -246,7 +246,7 @@ void main() {
       expect(dots, findsNWidgets(5));
       final dotCenters = [for (var index = 0; index < 5; index++) tester.getCenter(dots.at(index)).dx];
       for (var index = 1; index < dotCenters.length; index++) {
-        expect((dotCenters[index] - dotCenters[index - 1]).abs(), closeTo(26, 1));
+        expect((dotCenters[index] - dotCenters[index - 1]).abs(), closeTo(24, 1));
       }
       expect(photo(1).hitTestable(), findsOneWidget);
       for (final index in [2, 3, 4, 5, 1]) {
@@ -265,7 +265,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(photo(2).hitTestable(), findsOneWidget);
 
-      await tester.tap(find.byTooltip(l10n.fieldPhotosPlay));
+      expect(find.descendant(of: gallery, matching: find.byIcon(Icons.pause)), findsNothing);
+      expect(find.descendant(of: gallery, matching: find.byIcon(Icons.play_arrow)), findsNothing);
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
       expect(photo(3).hitTestable(), findsOneWidget);
@@ -289,12 +290,24 @@ void main() {
       await right.up();
       await tester.pumpAndSettle();
       expect(tester.getRect(fullPhoto).width, closeTo(initialWidth, 2));
+      await tester.drag(viewer, const Offset(130, 0));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: viewer, matching: photo(4)), findsOneWidget);
       await tester.pump(const Duration(seconds: 9));
+      expect(find.descendant(of: viewer, matching: photo(4)), findsOneWidget);
+      await tester.drag(viewer, const Offset(-130, 0));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: viewer, matching: photo(3)), findsOneWidget);
       final backTooltip = MaterialLocalizations.of(tester.element(viewer)).backButtonTooltip;
       await tester.tap(find.byTooltip(backTooltip));
       await tester.pumpAndSettle();
       expect(photo(3).hitTestable(), findsOneWidget);
-      expect(find.byTooltip(l10n.fieldPhotosPlay), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(photo(4).hitTestable(), findsOneWidget);
+      await tester.tap(dots.at(0));
+      await tester.pumpAndSettle();
+      expect(photo(1).hitTestable(), findsOneWidget);
     });
 
     testWidgets('Settings opens its language menu below the opposite corner in Urdu and English', (tester) async {

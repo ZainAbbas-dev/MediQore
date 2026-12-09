@@ -372,7 +372,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             }),
           ),
           if (_basis == EddBasis.month) ...[
-            Text(requiredLabel(l10n.regMonthQuestion), style: theme.textTheme.titleMedium),
+            FieldLabelText(l10n.regMonthQuestion, isRequired: true, style: theme.textTheme.titleMedium),
             _MonthGrid(
               selected: _month,
               onSelected: (month) => setState(() {
@@ -388,8 +388,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             OutlinedButton.icon(
               onPressed: _rules == null ? null : _pickDate,
               icon: const Icon(Icons.event),
-              label: Text(
-                requiredLabel(_knownDate == null ? l10n.regPickDate : '\u2066${_formatDate(context, _knownDate!)}\u2069'),
+              label: FieldLabelText(
+                _knownDate == null ? l10n.regPickDate : '\u2066${_formatDate(context, _knownDate!)}\u2069',
+                isRequired: true,
               ),
             ),
           ],

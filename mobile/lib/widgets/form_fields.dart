@@ -9,8 +9,37 @@ import '../theme/app_theme.dart';
 /// rather than floating inside it, so tall Nastaliq text is never clipped.
 /// The app has no audio guidance (LI-6): it relies on written labels.
 
-/// Marks a field whose value the form requires for submission.
-String requiredLabel(String label) => '$label *';
+/// A visible label and a localized announcement for required inputs.
+class FieldLabelText extends StatelessWidget {
+  const FieldLabelText(this.label, {super.key, this.isRequired = false, this.style, this.textAlign});
+
+  final String label;
+  final bool isRequired;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isRequired) return Text(label, style: style, textAlign: textAlign);
+
+    final l10n = AppLocalizations.of(context);
+    final foreground = style?.color;
+    final markColor = foreground != null && foreground.computeLuminance() > 0.6
+        ? AppColors.requiredOnPlum
+        : AppColors.riskRed;
+    return Text.rich(
+      TextSpan(
+        text: label,
+        children: [
+          TextSpan(text: ' *', style: TextStyle(color: markColor, fontWeight: FontWeight.w700)),
+        ],
+      ),
+      style: style,
+      textAlign: textAlign,
+      semanticsLabel: l10n.requiredFieldAnnouncement(label),
+    );
+  }
+}
 
 class _FieldLabel extends StatelessWidget {
   const _FieldLabel(this.text, {this.isRequired = false});
@@ -22,7 +51,7 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(isRequired ? requiredLabel(text) : text, style: Theme.of(context).textTheme.titleMedium),
+      child: FieldLabelText(text, isRequired: isRequired, style: Theme.of(context).textTheme.titleMedium),
     );
   }
 }
@@ -299,8 +328,9 @@ class _VitalFieldState extends State<VitalField> {
                 spacing: 8,
                 runSpacing: 6,
                 children: [
-                  Text(
-                    isRequired ? requiredLabel(widget.label) : widget.label,
+                  FieldLabelText(
+                    widget.label,
+                    isRequired: isRequired,
                     style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
                   ),
                   ?widget.headerTrailing,

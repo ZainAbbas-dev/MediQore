@@ -2,6 +2,7 @@
 // optionally one area in it, with its phone and GPS position. The LHW app will
 // use them to find the nearest hospital offline (M5 FE-1, Phase 2).
 import { useCallback, useEffect, useState } from 'react';
+import { RequiredField, RequiredLegend } from '../components/RequiredField';
 import { useAuth } from '../auth/context';
 import Dialog from '../components/Dialog';
 
@@ -74,9 +75,10 @@ function FacilityForm({ kind, districts, facility, onSubmit, onCancel }) {
 
   return (
     <form onSubmit={handleSubmit} className="stack">
-      <label htmlFor="facility-name">Name</label>
+      <RequiredLegend />
+      <RequiredField htmlFor="facility-name">Name</RequiredField>
       <input id="facility-name" value={values.name} onChange={set('name')} required minLength={2} maxLength={150} />
-      <label htmlFor="facility-type">{def.typeLabel}</label>
+      <RequiredField htmlFor="facility-type" required={def.typeRequired}>{def.typeLabel}</RequiredField>
       <input id="facility-type" value={values.type} onChange={set('type')} required={def.typeRequired} placeholder={def.typePlaceholder} maxLength={100} />
       {kind === 'referral-centres' && (
         <div className="actions">
@@ -86,7 +88,7 @@ function FacilityForm({ kind, districts, facility, onSubmit, onCancel }) {
           </button>
         </div>
       )}
-      <label htmlFor="facility-district">District</label>
+      <RequiredField htmlFor="facility-district">District</RequiredField>
       <select id="facility-district" value={values.districtId} onChange={set('districtId')} required>
         <option value="">Choose a district</option>
         {districts.map((d) => (
@@ -95,7 +97,7 @@ function FacilityForm({ kind, districts, facility, onSubmit, onCancel }) {
           </option>
         ))}
       </select>
-      <label htmlFor="facility-area">Area (optional)</label>
+      <label htmlFor="facility-area">Area</label>
       <select id="facility-area" value={values.areaId} onChange={set('areaId')} disabled={!values.districtId}>
         <option value="">The whole district</option>
         {areas.map((a) => (
@@ -104,17 +106,17 @@ function FacilityForm({ kind, districts, facility, onSubmit, onCancel }) {
           </option>
         ))}
       </select>
-      <label htmlFor="facility-address">Address (optional)</label>
+      <label htmlFor="facility-address">Address</label>
       <input id="facility-address" value={values.address} onChange={set('address')} maxLength={300} />
-      <label htmlFor="facility-phone">Phone number (optional)</label>
+      <label htmlFor="facility-phone">Phone number</label>
       <input id="facility-phone" value={values.phone} onChange={set('phone')} placeholder="051 xxxxxxx" />
       <div className="coordinates">
         <div className="stack">
-          <label htmlFor="facility-latitude">Latitude (optional)</label>
+          <label htmlFor="facility-latitude">Latitude</label>
           <input id="facility-latitude" type="number" step="0.000001" min="-90" max="90" value={values.latitude} onChange={set('latitude')} />
         </div>
         <div className="stack">
-          <label htmlFor="facility-longitude">Longitude (optional)</label>
+          <label htmlFor="facility-longitude">Longitude</label>
           <input id="facility-longitude" type="number" step="0.000001" min="-180" max="180" value={values.longitude} onChange={set('longitude')} />
         </div>
       </div>

@@ -6,13 +6,15 @@ import 'package:flutter/material.dart';
 import '../data/patient_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
+import 'form_fields.dart';
 import 'sync_status_text.dart';
 
 /// A white card with a heading (and an optional icon) above its content.
 class SectionCard extends StatelessWidget {
-  const SectionCard({super.key, required this.title, this.icon, required this.children, this.spacing = 12});
+  const SectionCard({super.key, required this.title, this.icon, required this.children, this.spacing = 12, this.isRequired = false});
 
   final String title;
+  final bool isRequired;
   final IconData? icon;
   final List<Widget> children;
 
@@ -32,8 +34,9 @@ class SectionCard extends StatelessWidget {
               children: [
                 if (icon != null) ...[Icon(icon, color: theme.colorScheme.primary, size: 22), const SizedBox(width: 8)],
                 Expanded(
-                  child: Text(
+                  child: FieldLabelText(
                     title,
+                    isRequired: isRequired,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: theme.colorScheme.primary,
                       fontWeight: FontWeight.w600,

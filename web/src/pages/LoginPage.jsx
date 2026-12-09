@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RequiredField, RequiredLegend } from '../components/RequiredField';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/context';
 
@@ -37,14 +38,15 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={handleSubmit}>
+        <RequiredLegend />
         <h1 className="login-brand">
           <img src="/icons/mediqore-mark.png" alt="" width="56" height="56" />
           MediQore
         </h1>
         <p className="muted">Supervisor and admin portal</p>
-        <label htmlFor="username">Username</label>
+        <RequiredField htmlFor="username">Username</RequiredField>
         <input id="username" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
-        <label htmlFor="password">Password</label>
+        <RequiredField htmlFor="password">Password</RequiredField>
         <input
           id="password"
           type="password"

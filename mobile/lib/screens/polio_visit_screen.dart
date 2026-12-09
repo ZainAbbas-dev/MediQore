@@ -295,7 +295,10 @@ class _ChildCard extends StatelessWidget {
       spacing: 6,
       children: [
         Text(l10n.polioChildAge(child.ageInMonths(today))),
-        if (recordedEarlier) Text(l10n.polioVaccinationAlreadyRecorded),
+        if (recordedEarlier)
+          Text(l10n.polioVaccinationAlreadyRecorded)
+        else
+          FieldLabelText(l10n.polioChildOutcomeLabel, isRequired: true),
         Wrap(
           spacing: 6,
           children: [

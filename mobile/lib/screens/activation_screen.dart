@@ -137,6 +137,8 @@ class _ActivationScreenState extends State<ActivationScreen> {
                               l10n.activateTitle,
                               style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                             ),
+                            const SizedBox(height: 8),
+                            Text(l10n.requiredFieldsLegend, style: theme.textTheme.bodySmall),
                             const SizedBox(height: 12),
                             AppTextField(
                               label: l10n.loginUsername,
@@ -341,7 +343,7 @@ class _ServerDialogState extends State<_ServerDialog> {
               autocorrect: false,
               enableSuggestions: false,
               decoration: InputDecoration(
-                labelText: requiredLabel(l10n.loginServerTitle),
+                label: FieldLabelText(l10n.loginServerTitle, isRequired: true),
                 border: const OutlineInputBorder(),
                 errorText: _invalid ? l10n.loginServerInvalid : null,
                 errorMaxLines: 3,

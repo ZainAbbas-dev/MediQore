@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mediqore/l10n/app_localizations.dart';
+import 'package:mediqore/theme/app_colors.dart';
 import 'package:mediqore/theme/app_theme.dart';
 import 'package:mediqore/widgets/form_fields.dart';
 import 'package:mediqore/widgets/large_button.dart';
@@ -7,6 +9,24 @@ import 'package:mediqore/widgets/large_button.dart';
 import '../helpers.dart';
 
 void main() {
+  testWidgets('required labels show a red mark and announce the requirement in Urdu', (tester) async {
+    const name = 'نام';
+    const address = 'پتا';
+    await tester.pumpWidget(wrapInApp(const Column(
+      children: [
+        AppTextField(label: name, isRequired: true),
+        AppTextField(label: address),
+      ],
+    )));
+    final requiredLabel = find.text('$name *');
+    final text = tester.widget<Text>(requiredLabel);
+    final mark = (text.textSpan! as TextSpan).children!.single as TextSpan;
+    expect(mark.style?.color, AppColors.riskRed);
+    expect(text.semanticsLabel, AppLocalizations.of(tester.element(requiredLabel)).requiredFieldAnnouncement(name));
+    expect(find.text('$address *'), findsNothing);
+    expect(find.text(address), findsOneWidget);
+  });
+
   group('LargeButton', () {
     testWidgets('is full width, at least the large control height, and tappable', (tester) async {
       var taps = 0;
