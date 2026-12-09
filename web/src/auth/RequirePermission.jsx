@@ -9,7 +9,7 @@ export default function RequirePermission({ permission }) {
     return (
       <>
         <h1>Not available</h1>
-        <p className="muted">Your role does not have access to this page. An admin can change that under Roles.</p>
+        <p className="muted">Your role does not have access to this page. Contact the administrator if you need access.</p>
       </>
     );
   }
