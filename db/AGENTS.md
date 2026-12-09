@@ -70,7 +70,7 @@ npm run seed:polio-demo              # active weekly OPV demo for syn.lhw.001 th
 
 ### Polio Campaign demo
 
-After migrations and the standard synthetic seed, set `DATABASE_URL` explicitly to a disposable loopback PostgreSQL database ending in `_demo` or `_test`. Run `npm run seed:polio-demo` from `db/`. It requires `syn.admin` and four active synthetic LHWs in distinct synthetic areas. It creates one weekly round across those areas, with one unvisited synthetic household per LHW and the following first-visit examples.
+After migrations and the standard synthetic seed, set `DATABASE_URL` explicitly to a disposable loopback PostgreSQL database ending in `_demo` or `_test`. Run `npm run seed:polio-demo` from `db/`. It requires `syn.admin` or `admin.demo` and four active synthetic LHWs in distinct synthetic areas. It creates one weekly round across those areas, with one unvisited synthetic household per LHW and the following first-visit examples.
 
 | Account | Recorded first visit |
 |---|---|

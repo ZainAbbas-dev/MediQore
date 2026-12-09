@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
@@ -27,6 +28,7 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
   bool _foreground = true;
   bool _dragging = false;
   bool _viewerOpen = false;
+  bool _paginationFocused = false;
   Timer? _rotation;
 
   int get _selected => _page % _photoCount;
@@ -60,7 +62,7 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
     _rotation?.cancel();
     final media = MediaQuery.of(context);
     final isCurrent = ModalRoute.isCurrentOf(context) != false;
-    if (!_foreground || _dragging || _viewerOpen || !isCurrent ||
+    if (!_foreground || _dragging || _viewerOpen || _paginationFocused || !isCurrent ||
         media.disableAnimations || media.accessibleNavigation) {
       return;
     }
@@ -110,7 +112,10 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
       l10n.fieldPhotoPolio,
       l10n.fieldPhotoSupervisor,
     ];
-    final targetWidth = MediaQuery.accessibleNavigationOf(context) ? 48.0 : 24.0;
+    final slotWidth = MediaQuery.accessibleNavigationOf(context) ? 48.0 : 24.0;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final previous = (_selected - 1) % _photoCount;
+    final next = (_selected + 1) % _photoCount;
     return Card(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
@@ -148,34 +153,75 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
             padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 0),
             child: Text(captions[_selected], style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var index = 0; index < _photoCount; index++)
-                Semantics(
-                  label: captions[index],
-                  selected: index == _selected,
-                  child: IconButton(
-                    tooltip: captions[index],
-                    onPressed: () => _select(index),
-                    style: IconButton.styleFrom(
-                      minimumSize: Size(targetWidth, 48),
-                      maximumSize: Size(targetWidth, 48),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: EdgeInsets.zero,
-                    ),
-                    icon: AnimatedContainer(
-                      duration: AppMotion.of(context, AppMotion.short),
-                      width: index == _selected ? 18 : 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        color: index == _selected ? AppColors.primaryDark : AppColors.fieldBorder,
-                      ),
+          Center(
+            child: Focus(
+              onFocusChange: (focused) {
+                setState(() => _paginationFocused = focused);
+                _scheduleRotation();
+              },
+              onKeyEvent: (_, event) {
+                if (event is! KeyDownEvent) return KeyEventResult.ignored;
+                final key = event.logicalKey;
+                if (key != LogicalKeyboardKey.arrowLeft && key != LogicalKeyboardKey.arrowRight) {
+                  return KeyEventResult.ignored;
+                }
+                _select((key == LogicalKeyboardKey.arrowRight) != rtl ? next : previous);
+                return KeyEventResult.handled;
+              },
+              child: Semantics(
+                label: l10n.homeFieldPhotos,
+                value: captions[_selected],
+                increasedValue: captions[next],
+                decreasedValue: captions[previous],
+                slider: true,
+                onIncrease: () => _select(next),
+                onDecrease: () => _select(previous),
+                excludeSemantics: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTapUp: (details) {
+                    final slot = (details.localPosition.dx / slotWidth).floor().clamp(0, _photoCount - 1).toInt();
+                    _select(rtl ? _photoCount - 1 - slot : slot);
+                  },
+                  child: Container(
+                    height: 48,
+                    width: slotWidth * _photoCount,
+                    decoration: _paginationFocused
+                        ? BoxDecoration(
+                            border: Border.all(color: AppColors.primaryDark),
+                            borderRadius: BorderRadius.circular(16),
+                          )
+                        : null,
+                    child: Row(
+                      children: [
+                        for (var index = 0; index < _photoCount; index++)
+                          Expanded(
+                            child: Semantics(
+                              label: captions[index],
+                              selected: index == _selected,
+                              child: Tooltip(
+                                message: captions[index],
+                                child: Center(
+                                  child: AnimatedContainer(
+                                    duration: AppMotion.of(context, AppMotion.short),
+                                    width: index == _selected ? 18 : 7,
+                                    height: 7,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(999),
+                                      color: index == _selected ? AppColors.primaryDark : AppColors.fieldBorder,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
-            ],
+              ),
+            ),
           ),
         ],
       ),

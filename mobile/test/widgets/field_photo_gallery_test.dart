@@ -22,6 +22,9 @@ void main() {
         home: Scaffold(body: ListView(children: const [FieldPhotoGallery()])),
       ));
       await tester.pumpAndSettle();
+      final paginator = find.byWidgetPredicate((widget) => widget is Semantics && widget.properties.slider == true);
+      expect(tester.getSize(paginator).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(paginator).width, greaterThanOrEqualTo(48));
       final pageView = tester.widget<PageView>(find.byType(PageView));
       final initial = pageView.controller!.page;
       await tester.pump(const Duration(seconds: 6));
