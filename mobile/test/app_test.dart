@@ -301,7 +301,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
         await tester.pumpAndSettle();
-        expect(find.text(l10n.homeRefused(1)), findsOneWidget);
+        expect(find.text(l10n.homeRefusedShort(1)), findsOneWidget);
         expect(find.text(l10n.homeSyncReminder(1)), findsOneWidget);
         expect(find.textContaining(l10n.homeLastSync('').trim()), findsOneWidget);
         await scrollToEnd(tester);

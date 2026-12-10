@@ -118,7 +118,9 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
             subtitle: widget.round.name,
             actions: [
               HeaderIconButton(
-                icon: const Icon(Icons.my_location),
+                icon: _locating
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : const Icon(Icons.my_location),
                 tooltip: l10n.patientsSortNearest,
                 onPressed: _locating ? null : () => _locate(showFeedback: true),
               ),

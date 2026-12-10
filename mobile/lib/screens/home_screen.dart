@@ -387,6 +387,8 @@ class _SyncCard extends StatelessWidget {
                               : l10n.homeAllSent,
                           style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.mutedText),
                         ),
+                        if (pending > 0 && refused > 0)
+                          Text(l10n.homeRefusedShort(refused), style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.statusProblem)),
                         Text(lastSync, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText)),
                       ],
                     ),
