@@ -3,6 +3,6 @@
     <style name="LaunchTheme" parent="@style/MediQoreLaunchBase">
         <item name="android:windowBackground">@color/splash_ivory</item>
         <item name="android:windowSplashScreenBackground">@color/splash_ivory</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/launch_splash_mark</item>
     </style>
 </resources>
