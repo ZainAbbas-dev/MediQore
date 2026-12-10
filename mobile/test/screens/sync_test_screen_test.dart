@@ -61,7 +61,7 @@ void main() {
     await tapAndWait(tester, 'ابھی سنک کریں');
 
     expect(server.records, hasLength(1));
-    expect(find.text('بھیجے گئے 1، موصول 1، مسترد 0'), findsOneWidget);
+    expect(find.text(lookupAppLocalizations(const Locale('ur')).syncResult(1, 0, 0)), findsOneWidget);
     expect(find.text('سرور نمبر 1'), findsOneWidget);
     expect(find.text('آن لائن: تمام ڈیٹا بھیج دیا گیا ہے'), findsOneWidget);
   });
