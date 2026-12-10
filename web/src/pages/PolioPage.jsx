@@ -162,7 +162,7 @@ export default function PolioPage() {
       </div>
       {optionState.error && <p className="error" role="alert">{optionState.error}</p>}
       <ChildLoadStatus {...progress} />
-      <section className="cards" aria-label="Campaign summary">
+      <section className="cards summary-cards" aria-label="Campaign summary">
         <div className="card"><div className="card-label">Households visited</div><div className="card-value">{summary?.householdsVisited ?? '—'}</div></div>
         <div className="card">
           <div className="card-label">Children vaccinated</div>

@@ -253,13 +253,14 @@ textarea {
   color: var(--attention-text);
 }
 
-.dashboard-summary .card {
+/* Reserve the same value row even when a summary label wraps or contains a button. */
+.summary-cards .card {
   display: grid;
   grid-template-rows: minmax(2.6em, 1fr) auto;
   border: 1px solid transparent;
 }
 
-.dashboard-summary .card-value {
+.summary-cards .card-value {
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }

@@ -261,7 +261,7 @@ export default function DashboardPage() {
         </p>
       )}
 
-      <section className="cards dashboard-summary" aria-label="Summary">
+      <section className="cards summary-cards dashboard-summary" aria-label="Summary">
         <SummaryCard label="Registered women" value={summary?.registeredWomen} />
         <SummaryCard label="Visits this week" value={summary?.visitsThisWeek} />
         <SummaryCard label="LHWs synced today" value={summary?.lhwsSyncedToday} total={summary?.lhws} />
