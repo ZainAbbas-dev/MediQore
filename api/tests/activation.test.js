@@ -203,9 +203,19 @@ describeDb('sign-in from the app (M1 FE-2)', () => {
   });
 
   describe('PIN-reset reply codes', () => {
+    it('denies an admin even if an earlier permission override granted PIN resets', async () => {
+      await query("INSERT INTO role_permissions (role, permission, granted, updated_by) VALUES ('admin', 'pin_reset.reply', true, $1)", [ids.admin]);
+      try {
+        const res = await replyCode(tokenFor(ids.admin, 'admin'), { lhwId: ids.lhwA, challenge: '483917' });
+        expect(res.status).toBe(403);
+      } finally {
+        await query("DELETE FROM role_permissions WHERE role = 'admin' AND permission = 'pin_reset.reply'");
+      }
+    });
+
     it('differ for each challenge', async () => {
-      const a = await replyCode(tokenFor(ids.admin, 'admin'), { lhwId: ids.lhwA, challenge: '000001' });
-      const b = await replyCode(tokenFor(ids.admin, 'admin'), { lhwId: ids.lhwA, challenge: '000002' });
+      const a = await replyCode(tokenFor(ids.supervisorA, 'supervisor'), { lhwId: ids.lhwA, challenge: '000001' });
+      const b = await replyCode(tokenFor(ids.supervisorA, 'supervisor'), { lhwId: ids.lhwA, challenge: '000002' });
 
       expect(a.body.replyCode).not.toBe(b.body.replyCode);
     });
@@ -213,9 +223,9 @@ describeDb('sign-in from the app (M1 FE-2)', () => {
     it('are refused outside the supervisor\'s areas, to LHWs, for a bad challenge and without an activated phone', async () => {
       const otherArea = await replyCode(tokenFor(ids.supervisorA, 'supervisor'), { lhwId: ids.lhwB, challenge: '123456' });
       const lhw = await replyCode(tokenFor(ids.lhwA, 'lhw', ids.deviceA), { lhwId: ids.lhwA, challenge: '123456' });
-      const badChallenge = await replyCode(tokenFor(ids.admin, 'admin'), { lhwId: ids.lhwA, challenge: '12345' });
+      const badChallenge = await replyCode(tokenFor(ids.supervisorA, 'supervisor'), { lhwId: ids.lhwA, challenge: '12345' });
       await query("UPDATE devices SET revoked_at = now() WHERE user_id = $1", [ids.inactiveLhw]);
-      const noPhone = await replyCode(tokenFor(ids.admin, 'admin'), { lhwId: ids.inactiveLhw, challenge: '123456' });
+      const noPhone = await replyCode(tokenFor(ids.supervisorA, 'supervisor'), { lhwId: ids.inactiveLhw, challenge: '123456' });
 
       expect(otherArea.status).toBe(404);
       expect(lhw.status).toBe(403);

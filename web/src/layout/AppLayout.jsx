@@ -1,6 +1,9 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { can, useAuth } from '../auth/context';
 import NavIcon from './NavIcon';
+import { LiveRecordsContext, useRecordFeed } from '../hooks/live-records';
+
+const LIVE_PAGES = new Set(['/', '/women', '/alerts', '/activity', '/conflicts', '/children', '/polio']);
 
 // Portal frame: sidebar navigation and the signed-in user. Each Module 10
 // screen adds its link here as it is built. Each link shows only when the
@@ -36,7 +39,9 @@ const renderLink = (link) => (
 );
 
 export default function AppLayout() {
-  const { user, logout } = useAuth();
+  const { user, logout, request } = useAuth();
+  const { pathname } = useLocation();
+  const liveRevision = useRecordFeed(request, LIVE_PAGES.has(pathname) && can(user, 'records.view'));
   const admin = ADMIN_LINKS.filter((link) => can(user, link.permission));
 
   return (
@@ -60,13 +65,15 @@ export default function AppLayout() {
             <div>{user?.fullName}</div>
             <div className="role">{user?.role}</div>
           </div>
-          <button type="button" className="link-button" onClick={logout}>
+          <button type="button" className="secondary" onClick={logout}>
             Sign out
           </button>
         </div>
       </aside>
       <main className="content">
-        <Outlet />
+        <LiveRecordsContext.Provider value={liveRevision}>
+          <Outlet />
+        </LiveRecordsContext.Provider>
       </main>
     </div>
   );

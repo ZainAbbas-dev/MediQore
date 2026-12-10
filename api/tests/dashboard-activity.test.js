@@ -235,4 +235,21 @@ describeDb('dashboard: LHW activity and map filters (M10 FE-1)', () => {
   });
 
 
+
+  it('signals completed sync and new visits in scope, without exposing other areas', async () => {
+    const path = '/dashboard/changes';
+    const before = (await get(supervisor, path).expect(200)).body.revision;
+    const beforeAdmin = (await get(admin, path).expect(200)).body.revision;
+    await push(ids.lhwB, ids.deviceB, [visit(b.pregnancy.id, new Date().toISOString())]).expect(200);
+    expect((await get(supervisor, path).expect(200)).body.revision).toBe(before);
+    expect((await get(admin, path).expect(200)).body.revision).not.toBe(beforeAdmin);
+
+    const next = get(supervisor, `${path}?after=${before}`).timeout(2500).then((response) => response);
+    await get(tokenFor(ids.lhwA, 'lhw', ids.deviceA), '/sync/pull').expect(200);
+    const result = await next;
+    expect(result.status).toBe(200);
+    expect(result.body.revision).not.toBe(before);
+    await get(tokenFor(ids.lhwA, 'lhw', ids.deviceA), path).expect(403);
+  });
+
 });

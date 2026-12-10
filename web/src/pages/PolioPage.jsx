@@ -170,7 +170,7 @@ export default function PolioPage() {
         </div>
         <div className="card"><div className="card-label">Recorded refusals</div><div className="card-value">{summary?.refusals ?? '—'}</div></div>
         <div className="card">
-          <div className="card-label">{selection.roundId && !selection.areaId ? 'No OPV dose recorded' : <Link to={`/children${childQuery}`}>No OPV dose recorded</Link>}</div>
+          <div className="card-label">{selection.roundId && !selection.areaId ? 'No OPV dose recorded' : <Link className="action-link" to={`/children${childQuery}`}>No OPV dose recorded</Link>}</div>
           <div className="card-value">{summary?.noOpv ?? '—'}</div>
         </div>
       </section>

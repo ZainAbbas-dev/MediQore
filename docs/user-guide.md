@@ -13,7 +13,7 @@ The app is in Urdu by default; the Urdu button labels are given with their Engli
 - **Wrong PIN:** the app makes you wait 30 seconds, then 1 minute, 5 minutes and 15 minutes after more wrong PINs. The emergency call still works while you wait.
 - **Forgot your PIN:** tap **پن بھول گئیں؟**. Tap **سپروائزر کو کال کریں** (Call supervisor) beneath the reset code. Read the 6-digit reset code aloud and enter the 8-digit reply code your supervisor reads back. Choose a new PIN and keep it private. The app checks the reply offline and keeps your records.
 - **Emergency:** the lock screen always has **ایمرجنسی: سپروائزر کو کال** (call the supervisor), even when the app is locked or waiting after a wrong PIN.
-- **Auto-lock:** after 5 minutes without a touch the app locks; type the PIN again.
+- **Auto-lock:** after 10 minutes without a touch the app locks; type the PIN again.
 - **Sign in again:** after your admin resets your password, the app asks for the new password once, at the next sync. Your PIN and records stay.
 - **Deactivated account:** at the next connection the app locks and explains why. Ask your admin.
 
@@ -22,7 +22,7 @@ The app is in Urdu by default; the Urdu button labels are given with their Engli
 - On the home screen tap **نیا اندراج** (new registration). The form has four steps; **اگلا قدم** (next step) checks each one.
   1. Her name, age, husband's name and contact number.
   2. The pregnancy month (tap a number from 1 to 9).
-  3. Her home: the same home as a woman already registered, or the village and address. Outdoors, tap **مقام محفوظ کریں** (record location) for GPS; it can be added later from her file.
+  3. Her home: the same home as a woman already registered, or the village and address. For a new home, enter its number, village and address, then use **مقام محفوظ کریں** (record location) to save its GPS position.
   4. Earlier pregnancies, C-sections and stillbirths (the − and + buttons), and any known illness.
 - **اندراج محفوظ کریں** (save registration) gives her patient ID, for example `LHW-00001-03-0007` (her LHW ID, the phone's activation number, then her number). It works without the internet. Then open her file, register another woman, or **ہوم پر جائیں** (go to home).
 - The X at the top of the form closes it without saving.
@@ -52,10 +52,10 @@ Open the portal address in a browser (it can be installed as an app from the bro
 
 ### Supervisors
 
-- **Dashboard:** registered women, visits this week, LHWs synced today and sync conflicts to review; the households with GPS on the map; and each LHW's activity (last sync, women, visits, last visit, last sign-in). An LHW who has not synced for 2 days or more is highlighted. Filter by district, Union Council, LHW and period; the page refreshes every 5 minutes, or press **Reload**.
+- **Dashboard:** registered women, visits this week, LHWs synced today and sync conflicts to review; the households with GPS on the map; and each LHW's activity (last sync, women, visits, last visit, last sign-in). An LHW who has not synced for 2 days or more is highlighted. Filter by district, Union Council, LHW and period; the page refreshes when field data syncs, with a five-minute fallback and a **Reload** button.
 - **Registered women:** the women in your areas with their pregnancy file and history. Click the visit count to see her visits.
 - **Sync conflicts:** a visit held because the same woman already had a visit that day, next to the stored one with the differences highlighted. Keep both, keep the stored visit, or keep the new one.
-- **PIN reset codes:** confirm the LHW’s identity on the call and choose her account. Type the 6-digit reset code from her phone and read the 8-digit reply code back on the same call.
+- **PIN reset codes (assigned supervisor):** confirm the LHW’s identity on the call and choose her account. Type the 6-digit reset code from her phone and read the 8-digit reply code back on the same call.
 - **Dashboard and Alerts.** Use the map layer selector to see household risk, high-risk clusters, immunisation coverage gaps or malnutrition hotspots. Recent emergencies show the LHW, recorded danger signs and contact attempts. Use **Acknowledge** from the dashboard or the Alerts page. Use **Turn on web notifications** when the portal offers it. On iPhone, add the portal to the home screen first.
 - **Children and Polio campaigns.** Review immunisation coverage, the Penta-1 zero-dose list, children with no recorded OPV dose, nutrition screenings and campaign follow-up by area and period.
 - **LHW activity.** The previous completed week is assessed after the phone completes another records sync. Use **Manage excluded weeks** to mark leave or campaign weeks.

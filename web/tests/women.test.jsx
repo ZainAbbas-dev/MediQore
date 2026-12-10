@@ -42,6 +42,23 @@ describe('registered women (M2, M10 FE-1)', () => {
     expect(screen.getByText('Showing 1 of 1')).toBeInTheDocument();
   });
 
+  it('updates the visit count when a sync arrives while the list is open', async () => {
+    let count = 0;
+    let publish;
+    const next = new Promise((resolve) => { publish = resolve; });
+    mockApi({
+      'GET /dashboard/changes': [200, { revision: 'one' }],
+      'GET /dashboard/changes?after=one': () => next,
+      'GET /women': () => [200, { women: [{ ...woman, visits: { count } }], total: 1 }],
+    });
+    renderApp('/women', { session: supervisorSession });
+    const row = (await screen.findByText(woman.patientCode)).closest('tr');
+    expect(within(row).getByText('0')).toBeInTheDocument();
+    count = 1;
+    publish([200, { revision: 'two' }]);
+    expect(await within(row).findByRole('button', { name: 'Visits of Synthetic Woman' })).toHaveTextContent('1');
+  });
+
   it("opens a woman's visits with vitals, blood sugar details and danger signs (M3 FE-1)", async () => {
     const visit = {
       id: 'v2', pregnancyId: 'p1', visitedAt: '2026-10-03T06:30:00.000Z',

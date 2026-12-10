@@ -42,7 +42,7 @@ export function mockApi(routes) {
     const key = `${options.method || 'GET'} ${url.replace('/api/v1', '')}`;
     const route = routes[key];
     if (!route) return json(404, { error: { code: 'NOT_FOUND', message: `No mock for ${key}` } });
-    return json(...(typeof route === 'function' ? route(options) : route));
+    return json(...(typeof route === 'function' ? await route(options) : route));
   });
   globalThis.fetch = fetchMock;
   return fetchMock;

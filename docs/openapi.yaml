@@ -1601,6 +1601,36 @@ paths:
         '403':
           $ref: '#/components/responses/Error'
 
+  /dashboard/changes:
+    get:
+      tags: [Dashboard]
+      summary: Wait for a field-data update in the caller’s areas
+      operationId: dashboardChanges
+      description: Returns an opaque revision immediately when the supplied revision is stale, or after up to 20 seconds. A disconnected browser can reconnect with its last revision. Record data comes from the regular scoped endpoints.
+      parameters:
+        - in: query
+          name: after
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{64}$'
+      responses:
+        '200':
+          description: Latest revision for the caller’s areas, also returned on timeout.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revision]
+                properties:
+                  revision:
+                    type: string
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+
   /dashboard/filters:
     get:
       tags: [Dashboard]
@@ -2537,7 +2567,7 @@ paths:
         The phone of an LHW who forgot her PIN shows a 6-digit code. She reads it to her supervisor, who
         enters it here and reads back the 8-digit reply code. The phone checks the reply offline with the
         secret it received at activation, then lets her set a new PIN; its data is kept. Supervisors can do
-        this for LHWs in their areas, admins for any LHW. Each reply code is audited (without the code).
+        this only for LHWs in their assigned areas. Each reply is audited without its code.
         Formula, shared with the app: HMAC-SHA256(secret, "mediqore/pin-reset/" + challenge), first 4 bytes
         as an unsigned big-endian integer, modulo 100000000, padded to 8 digits.
       operationId: pinResetReplyCode

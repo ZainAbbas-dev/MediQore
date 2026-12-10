@@ -25,7 +25,7 @@ const PERMISSIONS = {
   },
   'conflicts.resolve': { roles: ['supervisor', 'admin'], label: 'Review and decide sync conflicts' },
   'pin_reset.reply': {
-    roles: ['supervisor', 'admin'],
+    roles: ['supervisor'],
     label: 'Give an LHW the reply code that resets a forgotten PIN on her phone',
   },
   'accounts.manage': {
@@ -50,7 +50,7 @@ const ADMIN_ONLY = ['roles.manage', 'staff.manage', 'geography.manage', 'account
 
 // Whether an admin may change this role's hold on this permission.
 function editable(role, permission) {
-  if (role === 'lhw' || permission === 'sync') return false;
+  if (role === 'lhw' || permission === 'sync' || permission === 'pin_reset.reply') return false;
   return !ADMIN_ONLY.includes(permission);
 }
 

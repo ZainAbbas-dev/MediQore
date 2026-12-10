@@ -4,6 +4,7 @@ import '../app_services.dart';
 import '../data/app_database.dart';
 import '../data/polio_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import '../widgets/app_cards.dart';
 import '../widgets/curved_header.dart';
@@ -55,17 +56,7 @@ class _PolioScreenState extends State<PolioScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CurvedHeader(
-            title: l10n.polioCampaignsTitle,
-            actions: [
-              if (hasArea)
-                HeaderIconButton(
-                  icon: const Icon(Icons.refresh),
-                  tooltip: l10n.polioRefresh,
-                  onPressed: _refresh,
-                ),
-            ],
-          ),
+          CurvedHeader(title: l10n.polioCampaignsTitle),
           Expanded(
             child: hasArea
                 ? FutureBuilder(
@@ -75,12 +66,21 @@ class _PolioScreenState extends State<PolioScreen> {
                       return ListView(
                         padding: const EdgeInsets.all(16),
                         children: [
-                          OutlinedButton.icon(
-                            onPressed: () => Navigator.of(context).push(
-                              AppRoutes.screen<void>(PolioNoOpvScreen(services: widget.services)),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: FilledButton.tonalIcon(
+                              onPressed: () => Navigator.of(context).push(
+                                AppRoutes.screen<void>(PolioNoOpvScreen(services: widget.services)),
+                              ),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                                backgroundColor: AppColors.primaryLight,
+                                foregroundColor: AppColors.primaryDark,
+                                textStyle: Theme.of(context).textTheme.labelLarge,
+                              ),
+                              icon: const Icon(Icons.assignment_late_outlined, size: 20),
+                              label: Text(l10n.polioNoOpvTitle),
                             ),
-                            icon: const Icon(Icons.priority_high),
-                            label: Text(l10n.polioNoOpvTitle),
                           ),
                           const SizedBox(height: 12),
                           Text(l10n.polioActiveRounds, style: Theme.of(context).textTheme.titleLarge),
@@ -193,17 +193,26 @@ class _PolioRoundScreenState extends State<_PolioRoundScreen> {
               children: [
                 Wrap(
                   spacing: 8,
+                  runSpacing: 8,
                   children: [
                     OutlinedButton.icon(
                       onPressed: () => Navigator.of(context).push(
                         AppRoutes.screen<void>(PolioRevisitScreen(services: widget.services, round: widget.round)),
                       ),
-                      icon: const Icon(Icons.event_repeat),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        textStyle: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      icon: const Icon(Icons.event_repeat, size: 20),
                       label: Text(l10n.polioRevisitListTitle),
                     ),
-                    OutlinedButton.icon(
+                    FilledButton.icon(
                       onPressed: _addHousehold,
-                      icon: const Icon(Icons.add_home_outlined),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        textStyle: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      icon: const Icon(Icons.add_home_outlined, size: 20),
                       label: Text(l10n.polioNewHousehold),
                     ),
                   ],

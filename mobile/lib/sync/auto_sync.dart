@@ -105,7 +105,11 @@ class AutoSync extends ChangeNotifier {
   /// Syncs now, or joins a sync that is already running. Waits for a background
   /// sync to finish first. Network problems are reported in the outcome, never
   /// thrown.
-  Future<SyncOutcome> run() async {
+  Future<SyncOutcome>? _running;
+
+  Future<SyncOutcome> run() => _running ??= _run().whenComplete(() => _running = null);
+
+  Future<SyncOutcome> _run() async {
     _soon?.cancel();
     SyncOutcome outcome;
     try {
