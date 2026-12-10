@@ -59,8 +59,7 @@ class EmergencyCallButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
+    return Center(
       child: OutlinedButton.icon(
         onPressed: () => _call(context),
         icon: const Icon(Icons.call_outlined, size: 20),

@@ -64,7 +64,7 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
 
   bool _hasPosition(LocalHousehold household) => household.latitude != null && household.longitude != null;
 
-  Future<void> _locate({bool showFeedback = false}) async {
+  Future<void> _locate() async {
     if (_locating) return;
     setState(() => _locating = true);
     LocationFix? fix;
@@ -79,12 +79,6 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
       _locating = false;
       _locationUnavailable = fix == null;
     });
-    if (showFeedback) {
-      final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(fix == null ? l10n.polioLocationFallback : l10n.polioLocationUpdated),
-      ));
-    }
   }
 
   double? _distance(LocalHousehold household) {
@@ -94,7 +88,6 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
   }
 
   Future<void> _visit(LocalHousehold household) async {
-    ScaffoldMessenger.of(context).removeCurrentSnackBar();
     await Navigator.of(context).push(
       AppRoutes.form<bool>(PolioVisitScreen(
         services: widget.services,
@@ -113,19 +106,7 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CurvedHeader(
-            title: l10n.polioRevisitListTitle,
-            subtitle: widget.round.name,
-            actions: [
-              HeaderIconButton(
-                icon: _locating
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Icon(Icons.my_location),
-                tooltip: l10n.patientsSortNearest,
-                onPressed: _locating ? null : () => _locate(showFeedback: true),
-              ),
-            ],
-          ),
+          CurvedHeader(title: l10n.polioRevisitListTitle, subtitle: widget.round.name),
           Expanded(
             child: FutureBuilder(
               future: _revisits,
@@ -150,15 +131,18 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
                   final date = a.revisit.dueOn.compareTo(b.revisit.dueOn);
                   return date == 0 ? a.revisit.child.name.compareTo(b.revisit.child.name) : date;
                 });
-                final hasMissingLocations = rows.any((row) => !_hasPosition(row.revisit.household));
+                final hasSavedLocations = revisits.any((revisit) => _hasPosition(revisit.household));
                 return ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    if (_locating)
+                    if (!hasSavedLocations)
+                      NoticeCard(text: l10n.polioRevisitsByDate)
+                    else if (_locating)
                       Text(l10n.gpsCapturing)
-                    else if (_fix == null)
-                      NoticeCard(text: l10n.polioLocationFallback)
-                    else if (hasMissingLocations)
+                    else if (_locationUnavailable) ...[
+                      NoticeCard(text: l10n.polioLocationFallback),
+                      Center(child: TextButton(onPressed: _locate, child: Text(l10n.polioRetryLocation))),
+                    ] else if (_fix != null && rows.any((row) => row.distance == null))
                       NoticeCard(text: l10n.polioLocationMissing),
                     for (final row in rows)
                       _RevisitTile(revisit: row.revisit, distance: row.distance, onTap: () => _visit(row.revisit.household)),

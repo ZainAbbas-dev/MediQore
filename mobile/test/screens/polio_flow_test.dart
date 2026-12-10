@@ -9,6 +9,7 @@ import 'package:mediqore/location/location_service.dart';
 import 'package:mediqore/screens/polio_screen.dart';
 import 'package:mediqore/settings/app_settings.dart';
 import 'package:mediqore/sync/sync_service.dart';
+import 'package:mediqore/theme/app_colors.dart';
 import 'package:mediqore/theme/app_theme.dart';
 import 'package:mediqore/widgets/app_cards.dart';
 import 'package:mediqore/widgets/curved_header.dart';
@@ -143,6 +144,11 @@ void main() {
     await open(tester, find.text(l10n.polioRevisitListTitle));
     expect(find.text('Fatima'), findsOneWidget);
     expect(find.text('Ali'), findsNothing);
+    expect(find.text(l10n.polioRevisitsByDate), findsOneWidget);
+    expect(find.text(l10n.polioLocationFallback), findsNothing);
+    expect(find.text(l10n.polioRetryLocation), findsNothing);
+    expect(find.byIcon(Icons.my_location), findsNothing);
+    expect(gps.calls, 0);
     await open(tester, find.text('Fatima'));
     expect(tester.widget<ChoiceChip>(outcome('Ali', l10n.polioVaccinated)).onSelected, isNull);
     expect(tester.widget<ChoiceChip>(outcome('Fatima', l10n.polioRefused)).selected, isTrue);
@@ -165,6 +171,37 @@ void main() {
       () => services.data.polio.latestVisit(roundId, householdId, services.session.user!.areaId!),
     );
     expect(latest?.status, PolioHouseholdStatus.noEligibleChild);
+  });
+
+  testWidgets('campaign actions are compact and centered on a narrow phone', (tester) async {
+    final l10n = lookupAppLocalizations(AppSettings.english);
+    await pumpCampaign(tester, AppSettings.english, withChildren: false);
+    tester.view.physicalSize = const Size(640, 1280);
+    await tester.pumpAndSettle();
+    final title = tester.getTopLeft(find.text(l10n.polioCampaignsTitle));
+    final surface = tester.getTopLeft(find.byType(PlumHeaderSurface));
+    expect(title.dy - surface.dy, greaterThanOrEqualTo(20));
+
+    Rect buttonRect(String label, Color background) {
+      final button = find.widgetWithText(FilledButton, label);
+      expect(tester.widget<FilledButton>(button).style?.backgroundColor?.resolve({}), background);
+      final rect = tester.getRect(button);
+      expect(rect.height, greaterThanOrEqualTo(48));
+      expect(rect.width, lessThan(288));
+      return rect;
+    }
+
+    expect(buttonRect(l10n.polioNoOpvTitle, AppColors.primary).center.dx, closeTo(160, 1));
+    await open(tester, find.text('December round'));
+    final revisit = buttonRect(l10n.polioRevisitListTitle, AppColors.primaryLight);
+    final household = buttonRect(l10n.polioNewHousehold, AppColors.primaryLight);
+    if (revisit.top == household.top) {
+      expect(revisit.expandToInclude(household).center.dx, closeTo(160, 1));
+    } else {
+      expect(revisit.center.dx, closeTo(160, 1));
+      expect(household.center.dx, closeTo(160, 1));
+    }
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('registers a household and a child offline and shows the new child on the visit', (tester) async {
@@ -200,35 +237,50 @@ void main() {
     expect(priority?.map((child) => child.name), ['Amina']);
   });
 
-  testWidgets('orders revisits by GPS distance and keeps the list available if a fix fails', (tester) async {
+  testWidgets('falls back to due dates and retries nearest-first sorting if GPS fails', (tester) async {
     final l10n = lookupAppLocalizations(AppSettings.english);
     await pumpCampaign(tester, AppSettings.english, withChildren: false);
     await tester.runAsync(() async {
       final user = services.session.user!;
       final repo = services.data.polio;
       final round = (await repo.activeRounds()).single;
-      for (final (name, latitude) in [('Zara', 33.69), ('Aman', 34.9)]) {
+      for (final (name, latitude, visitDay) in [
+        ('Zara', 33.69, today),
+        ('Aman', 34.9, today),
+        ('Ayesha', null, today.subtract(const Duration(days: 1))),
+      ]) {
         final house = await services.households.create(
-          householdNumber: 'House $name', areaId: user.areaId, createdBy: user.id, latitude: latitude, longitude: 73,
+          householdNumber: 'House $name', areaId: user.areaId, createdBy: user.id,
+          latitude: latitude, longitude: latitude == null ? null : 73,
         );
         final child = await repo.addChild(
-          user: user, householdId: house.id, name: name, dateOfBirth: today, sex: ChildSex.female,
+          user: user, householdId: house.id, name: name,
+          dateOfBirth: today.subtract(const Duration(days: 500)), sex: ChildSex.female,
         );
         await repo.saveVisit(
           user: user,
           round: round,
           householdId: house.id,
+          visitedOn: visitDay,
           outcomes: [PolioOutcome(childId: child.id, status: PolioChildStatus.notAvailable)],
         );
       }
     });
+    gps.result = const LocationResult.failed(LocationProblem.denied);
     await open(tester, find.text('December round'));
     await open(tester, find.text(l10n.polioRevisitListTitle));
-    expect(tester.getTopLeft(find.text('Zara')).dy, lessThan(tester.getTopLeft(find.text('Aman')).dy));
-
-    gps.result = const LocationResult.failed(LocationProblem.denied);
-    await open(tester, find.byTooltip(l10n.patientsSortNearest));
-    expect(find.descendant(of: find.byType(SnackBar), matching: find.text(l10n.polioLocationFallback)), findsOneWidget);
+    expect(find.byIcon(Icons.my_location), findsNothing);
+    expect(find.text(l10n.polioLocationFallback), findsOneWidget);
+    expect(find.text(l10n.polioLocationMissing), findsNothing);
+    expect(tester.getTopLeft(find.text('Ayesha')).dy, lessThan(tester.getTopLeft(find.text('Aman')).dy));
     expect(tester.getTopLeft(find.text('Aman')).dy, lessThan(tester.getTopLeft(find.text('Zara')).dy));
+
+    gps.result = const LocationResult.found(LocationFix(latitude: 33.684412, longitude: 73, accuracyMetres: 8));
+    await open(tester, find.widgetWithText(TextButton, l10n.polioRetryLocation));
+    expect(find.text(l10n.polioLocationFallback), findsNothing);
+    expect(find.text(l10n.polioLocationMissing), findsOneWidget);
+    expect(find.text(l10n.polioRetryLocation), findsNothing);
+    expect(tester.getTopLeft(find.text('Zara')).dy, lessThan(tester.getTopLeft(find.text('Aman')).dy));
+    expect(tester.getTopLeft(find.text('Aman')).dy, lessThan(tester.getTopLeft(find.text('Ayesha')).dy));
   });
 }
