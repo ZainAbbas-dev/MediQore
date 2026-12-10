@@ -66,20 +66,19 @@ class _PolioScreenState extends State<PolioScreen> {
                       return ListView(
                         padding: const EdgeInsets.all(16),
                         children: [
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: FilledButton.tonalIcon(
+                          Center(
+                            child: FilledButton.icon(
                               onPressed: () => Navigator.of(context).push(
                                 AppRoutes.screen<void>(PolioNoOpvScreen(services: widget.services)),
                               ),
                               style: FilledButton.styleFrom(
                                 minimumSize: const Size(48, 48),
-                                backgroundColor: AppColors.primaryLight,
-                                foregroundColor: AppColors.primaryDark,
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
                                 textStyle: Theme.of(context).textTheme.labelLarge,
                               ),
                               icon: const Icon(Icons.assignment_late_outlined, size: 20),
-                              label: Text(l10n.polioNoOpvTitle),
+                              label: Text(l10n.polioNoOpvTitle, textAlign: TextAlign.center),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -181,6 +180,12 @@ class _PolioRoundScreenState extends State<_PolioRoundScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final roundActionStyle = FilledButton.styleFrom(
+      minimumSize: const Size(48, 48),
+      backgroundColor: AppColors.primaryLight,
+      foregroundColor: AppColors.primaryDark,
+      textStyle: Theme.of(context).textTheme.labelLarge,
+    );
     return Scaffold(
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -192,28 +197,23 @@ class _PolioRoundScreenState extends State<_PolioRoundScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Wrap(
+                  alignment: WrapAlignment.center,
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    OutlinedButton.icon(
+                    FilledButton.tonalIcon(
                       onPressed: () => Navigator.of(context).push(
                         AppRoutes.screen<void>(PolioRevisitScreen(services: widget.services, round: widget.round)),
                       ),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                        textStyle: Theme.of(context).textTheme.labelLarge,
-                      ),
+                      style: roundActionStyle,
                       icon: const Icon(Icons.event_repeat, size: 20),
-                      label: Text(l10n.polioRevisitListTitle),
+                      label: Text(l10n.polioRevisitListTitle, textAlign: TextAlign.center),
                     ),
-                    FilledButton.icon(
+                    FilledButton.tonalIcon(
                       onPressed: _addHousehold,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                        textStyle: Theme.of(context).textTheme.labelLarge,
-                      ),
+                      style: roundActionStyle,
                       icon: const Icon(Icons.add_home_outlined, size: 20),
-                      label: Text(l10n.polioNewHousehold),
+                      label: Text(l10n.polioNewHousehold, textAlign: TextAlign.center),
                     ),
                   ],
                 ),

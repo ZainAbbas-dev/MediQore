@@ -1,5 +1,4 @@
 {
-  "polioLocationUpdated": "مقام تازہ ہو گیا۔ محفوظ مقام والے گھر فاصلے کے لحاظ سے ترتیب دیے گئے ہیں۔",
   "homeGpsRequired": "آگے بڑھنے کے لیے گھر کا مقام محفوظ کریں۔",
   "syncHeldCount": "جائزے کے لیے روکے گئے {count}",
   "syncRefusedCount": "مسترد {count}",
@@ -411,8 +410,10 @@
   "polioNoRevisits": "اس راؤنڈ میں دوبارہ کوئی وزٹ نہیں ہے۔",
   "polioNoOpvTitle": "او پی وی کی کوئی خوراک درج نہیں",
   "polioNoPriorityChildren": "کسی بچے کو او پی وی کے لیے ترجیحی فالو اپ کی ضرورت نہیں۔",
-  "polioLocationFallback": "مقام دستیاب نہیں۔ دوبارہ وزٹ مقررہ تاریخ کے مطابق دکھائے جا رہے ہیں۔",
-  "polioLocationMissing": "جن گھرانوں کا مقام محفوظ نہیں وہ آخر میں ہیں۔",
+  "polioRevisitsByDate": "دوبارہ وزٹ مقررہ تاریخ کے مطابق دکھائے جا رہے ہیں۔",
+  "polioLocationFallback": "آپ کا مقام معلوم نہیں ہو سکا۔ دوبارہ وزٹ مقررہ تاریخ کے مطابق دکھائے جا رہے ہیں۔",
+  "polioRetryLocation": "مقام دوبارہ چیک کریں",
+  "polioLocationMissing": "قریب ترین گھرانے پہلے دکھائے جا رہے ہیں۔ جن گھرانوں کا مقام محفوظ نہیں وہ آخر میں ہیں۔",
   "polioRevisitScheduled": "اسی راؤنڈ میں دوبارہ وزٹ",
   "polioCampaignDate": "مہم کی تاریخ",
   "polioHouseholdNumber": "گھر نمبر {number}",

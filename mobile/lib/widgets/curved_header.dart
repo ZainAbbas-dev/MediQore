@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 const _headerShape = RoundedRectangleBorder(
   borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppTheme.headerRadius)),
 );
+const _headerVerticalInset = 12.0;
 
 /// Rounded plum surface used by custom screen headers.
 class PlumHeaderSurface extends StatelessWidget {
@@ -19,7 +20,7 @@ class PlumHeaderSurface extends StatelessWidget {
     shape: _headerShape,
     child: Ink(
       decoration: const ShapeDecoration(shape: _headerShape, gradient: AppColors.headerGradient),
-      child: child,
+      child: Padding(padding: const EdgeInsets.symmetric(vertical: _headerVerticalInset), child: child),
     ),
   );
 }
@@ -30,6 +31,7 @@ class PlumAppBar extends AppBar {
     : super(
         shape: _headerShape,
         clipBehavior: Clip.antiAlias,
+        toolbarHeight: kToolbarHeight + 2 * _headerVerticalInset,
         flexibleSpace: const DecoratedBox(decoration: BoxDecoration(gradient: AppColors.headerGradient)),
       );
 }

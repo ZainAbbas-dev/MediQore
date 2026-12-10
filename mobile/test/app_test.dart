@@ -25,8 +25,10 @@ import 'package:mediqore/screens/sync_test_screen.dart';
 import 'package:mediqore/screens/visit_screen.dart';
 import 'package:mediqore/screens/widget_kit_screen.dart';
 import 'package:mediqore/settings/app_settings.dart';
+import 'package:mediqore/theme/app_colors.dart';
 import 'package:mediqore/theme/app_theme.dart';
 import 'package:mediqore/widgets/app_cards.dart';
+import 'package:mediqore/widgets/curved_header.dart';
 import 'package:mediqore/widgets/language_switch.dart';
 
 import 'helpers.dart';
@@ -242,7 +244,8 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
         await tester.pump();
         expect(find.text(l10n.lockWrongPin), findsOneWidget);
-        expect(find.text(l10n.emergencyCallButton), findsOneWidget);
+        final call = find.widgetWithText(OutlinedButton, l10n.emergencyCallButton);
+        expect(tester.getCenter(call).dx, closeTo(160, 1));
         await scrollToEnd(tester);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox()); // stops the countdown
@@ -255,6 +258,8 @@ void main() {
           services.session.lock();
         });
         await pumpScreen(tester, PinResetScreen(services: services), english: english);
+        final call = find.widgetWithText(OutlinedButton, l10n.resetCallSupervisor);
+        expect(tester.getCenter(call).dx, closeTo(160, 1));
         await tester.enterText(find.byType(TextFormField), '12345678');
         await tester.ensureVisible(find.text(l10n.resetCheckButton));
         await tester.runAsync(() async {
@@ -277,6 +282,9 @@ void main() {
       testWidgets('the home screen fits ($language)', (tester) async {
         await tester.runAsync(() => activateApp(services, server));
         await pumpScreen(tester, HomeScreen(services: services), english: english);
+        final sync = find.byKey(const ValueKey('sync'));
+        expect(tester.getCenter(sync).dx, closeTo(160, 1));
+        expect(tester.widget<FilledButton>(sync).style?.backgroundColor?.resolve({}), AppColors.primary);
         await scrollToEnd(tester);
         expect(tester.takeException(), isNull);
       });
@@ -330,6 +338,9 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
         await tester.pumpAndSettle();
         final l10n = lookupAppLocalizations(english ? AppSettings.english : AppSettings.urdu);
+        final stepLabel = find.text(l10n.stepOf(1, 4, l10n.regWomanSection));
+        final headerBottom = tester.getBottomLeft(find.byType(CurvedHeader)).dy;
+        expect(headerBottom - tester.getBottomLeft(stepLabel).dy, greaterThanOrEqualTo(40));
         Future<void> next() async {
           await tester.runAsync(() async {
             await tester.tap(find.text(l10n.stepNext));

@@ -1,6 +1,4 @@
 {
-  "polioLocationUpdated": "Location updated. Homes with saved locations are ordered by distance.",
-  "@polioLocationUpdated": {"description": "Field validation, location feedback or sync result displayed to the LHW."},
   "homeGpsRequired": "Save the home’s GPS location to continue.",
   "@homeGpsRequired": {"description": "Field validation, location feedback or sync result displayed to the LHW."},
   "syncHeldCount": "Held for review {count}",
@@ -1885,11 +1883,19 @@
   "@polioNoPriorityChildren": {
     "description": "Empty state in the no recorded OPV dose list."
   },
-  "polioLocationFallback": "Location unavailable. Showing revisits by due date.",
+  "polioRevisitsByDate": "Showing revisits by due date.",
+  "@polioRevisitsByDate": {
+    "description": "Revisit ordering when none of the households in the list have a saved location."
+  },
+  "polioLocationFallback": "Couldn't get your location. Showing revisits by due date.",
   "@polioLocationFallback": {
     "description": "Revisit ordering when the app could not obtain a GPS position."
   },
-  "polioLocationMissing": "Households without a saved location are shown last.",
+  "polioRetryLocation": "Retry location",
+  "@polioRetryLocation": {
+    "description": "Tries again to get the worker's location for sorting campaign revisits."
+  },
+  "polioLocationMissing": "Nearest households first. Homes without a saved location are listed last.",
   "@polioLocationMissing": {
     "description": "Explanation of the position of revisits lacking household GPS."
   },
