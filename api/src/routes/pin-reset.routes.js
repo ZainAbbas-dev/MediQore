@@ -2,7 +2,7 @@
 const { Router } = require('express');
 const Joi = require('joi');
 const validate = require('../middleware/validate');
-const { authenticate, requirePermission } = require('../middleware/auth');
+const { authenticate, requireRole } = require('../middleware/auth');
 const pinResetController = require('../controllers/pin-reset.controller');
 
 const router = Router();
@@ -16,7 +16,7 @@ const replyBody = Joi.object({
 router.post(
   '/reply-code',
   authenticate,
-  requirePermission('pin_reset.reply'),
+  requireRole('supervisor'),
   validate({ body: replyBody }),
   pinResetController.replyCode,
 );

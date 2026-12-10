@@ -52,7 +52,7 @@ describe('PIN reset codes (M1 FE-2)', () => {
       'GET /dashboard/filters': [200, filters],
       'POST /pin-reset/reply-code': [404, { error: { code: 'NO_ACTIVATED_PHONE', message: 'This LHW has no activated phone' } }],
     });
-    renderApp('/pin-reset', { session: adminSession });
+    renderApp('/pin-reset', { session: supervisorSession });
 
     await ask('483917');
 
@@ -61,11 +61,11 @@ describe('PIN reset codes (M1 FE-2)', () => {
 });
 
 describe('navigation by role', () => {
-  it('shows LHW accounts to admins only, PIN reset codes to both', async () => {
+  it('shows PIN reset only to supervisors and LHW administration only to admins', async () => {
     mockApi({ 'GET /households': [200, { households: [] }] });
     const { unmount } = renderApp('/', { session: adminSession });
     expect(await screen.findByRole('link', { name: 'LHW accounts' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'PIN reset codes' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'PIN reset codes' })).not.toBeInTheDocument();
     unmount();
     sessionStorage.clear();
 

@@ -69,6 +69,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _previewCode;
   bool _codeChanged = false;
   LocationFix? _fix;
+  bool _gpsMissing = false;
   bool _saving = false;
   bool _monthMissing = false;
 
@@ -201,11 +202,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final valid = _forms[_step].currentState!.validate();
     final monthMissing = _step == 1 && _basis == EddBasis.month && _month == null;
     final dateMissing = _step == 1 && _basis != EddBasis.month && _knownDate == null;
+    final gpsMissing = _step == 2 && !_sameHome && _fix == null;
     setState(() {
       _monthMissing = monthMissing;
       _dateMissing = dateMissing;
+      _gpsMissing = gpsMissing;
     });
-    if (!valid || monthMissing || dateMissing || (_step == 1 && _edd == null)) return;
+    if (!valid || monthMissing || dateMissing || gpsMissing || (_step == 1 && _edd == null)) return;
     if (_step == 0 && !await _notAlreadyRegistered()) return;
     if (!mounted) return;
     if (_step != _stepOrder.last) {
@@ -416,7 +419,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: CheckboxField(
                 label: l10n.regSameHome,
                 value: _sameHome,
-                onChanged: (same) => setState(() => _sameHome = same),
+                onChanged: (same) => setState(() {
+                  _sameHome = same;
+                  _gpsMissing = false;
+                }),
               ),
             ),
           if (_sameHome)
@@ -440,8 +446,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               icon: Icons.holiday_village_outlined,
             ),
             AppTextField(
-              label: l10n.regAddress, controller: _address,
-              validator: (text) => validateText(text, 500), icon: Icons.home_outlined,
+              label: l10n.regAddress, controller: _address, isRequired: true,
+              validator: (text) => validateText(text, 500, isRequired: true), icon: Icons.home_outlined,
             ),
             AppTextField(
               label: l10n.regHouseholdNumber, isRequired: true, controller: _householdNumber, ltr: true,
@@ -449,10 +455,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             SectionCard(
               title: l10n.gpsLabel,
+              isRequired: true,
               icon: Icons.location_on_outlined,
               children: [
                 Text(l10n.gpsHint, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.mutedText)),
-                GpsCapture(location: widget.services.location, onCaptured: (fix) => _fix = fix, initial: _fix, showLabel: false),
+                GpsCapture(
+                  location: widget.services.location,
+                  onCaptured: (fix) => setState(() {
+                    _fix = fix;
+                    _gpsMissing = false;
+                  }),
+                  initial: _fix,
+                  showLabel: false,
+                ),
+                if (_gpsMissing)
+                  Semantics(liveRegion: true, child: NoticeCard(text: l10n.homeGpsRequired, tone: NoticeTone.problem)),
               ],
             ),
           ],
@@ -526,7 +543,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [for (final (i, w) in content.indexed) ...[if (i > 0) gap, w]],
+            children: [
+              Text(l10n.requiredFieldsLegend),
+              gap,
+              for (final (i, w) in content.indexed) ...[if (i > 0) gap, w],
+            ],
           ),
         ),
       ),

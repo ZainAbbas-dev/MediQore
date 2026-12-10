@@ -8,6 +8,7 @@
 // scopes every list.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useLiveRecords } from '../hooks/live-records';
 import { can, useAuth } from '../auth/context';
 import AreaMap from '../components/AreaMap';
 import ChildCoverageTable from '../components/ChildCoverageTable';
@@ -55,6 +56,7 @@ function SummaryCard({ label, value, total, to, attention }) {
 
 export default function DashboardPage() {
   const { request, user } = useAuth();
+  const liveRevision = useLiveRecords();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [options, setOptions] = useState(NO_OPTIONS);
   const [summary, setSummary] = useState(null);
@@ -62,6 +64,7 @@ export default function DashboardPage() {
   const [activity, setActivity] = useState(null);
   const [maternal, setMaternal] = useState(null);
   const pageRequest = useRef(0);
+  const maternalOffset = useRef(0);
   const [hotspots, setHotspots] = useState([]);
   const [coverage, setCoverage] = useState(null);
   const [inactivity, setInactivity] = useState(null);
@@ -80,13 +83,13 @@ export default function DashboardPage() {
   // Each part loads on its own, so one failure does not hide the rest.
   useEffect(() => {
     let cancelled = false;
-    pageRequest.current++;
+    const generation = ++pageRequest.current;
     const query = queryString(filters);
     Promise.allSettled([
       request(`/dashboard/summary${query}`),
       request(`/households${query}`),
       request(`/dashboard/lhw-activity${query}`),
-      request(`/dashboard/maternal${query}`),
+      request(`/dashboard/maternal${queryString({ ...filters, offset: maternalOffset.current || '' })}`),
       request(`/child-analytics/hotspots${query}`),
       request('/inactivity'),
       request(`/child-analytics/coverage${query}`),
@@ -95,7 +98,7 @@ export default function DashboardPage() {
       setSummary(summaryResult.status === 'fulfilled' ? summaryResult.value : null);
       setHouseholds(householdsResult.status === 'fulfilled' ? householdsResult.value.households : null);
       setActivity(activityResult.status === 'fulfilled' ? activityResult.value.lhws : null);
-      setMaternal(maternalResult.status === 'fulfilled' ? maternalResult.value : null);
+      if (generation === pageRequest.current) setMaternal(maternalResult.status === 'fulfilled' ? maternalResult.value : null);
       setHotspots(hotspotResult.status === 'fulfilled' ? hotspotResult.value.households : []);
       setInactivity(inactivityResult.status === 'fulfilled' ? inactivityResult.value : null);
       setCoverage(coverageResult.status === 'fulfilled' ? coverageResult.value : null);
@@ -109,7 +112,7 @@ export default function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [request, filters, refreshes]);
+  }, [request, filters, refreshes, liveRevision]);
 
   // M10 FE-1: the map and counts refresh automatically every five minutes.
   useEffect(() => {
@@ -139,6 +142,7 @@ export default function DashboardPage() {
   // A narrower place clears the choices that are no longer inside it.
   const setFilter = (field) => (event) => {
     const value = event.target.value;
+    maternalOffset.current = 0;
     setFilters((current) => {
       const next = { ...current, [field]: value };
       if (field === 'districtId') next.tehsilId = '';
@@ -155,6 +159,7 @@ export default function DashboardPage() {
     try {
       const data = await request(`/dashboard/maternal${queryString({ ...filters, offset })}`);
       if (generation !== pageRequest.current) return;
+      maternalOffset.current = offset;
       setMaternal(data);
       setError(null);
     } catch (error) {
@@ -182,7 +187,7 @@ export default function DashboardPage() {
         <div>
           <h1>Dashboard</h1>
           <p className="page-subtitle">
-            Refreshes every 5 minutes{updatedAt && ` · last refresh ${clock(updatedAt)}`}
+            Updates after field sync{updatedAt && ` · last refresh ${clock(updatedAt)}`}
           </p>
         </div>
         <div className="header-controls" role="group" aria-label="Filters">
@@ -271,7 +276,7 @@ export default function DashboardPage() {
         <DashboardAlerts
           key={queryString(filters)}
           query={queryString({ emergencyOnly: true, limit: 3, ...filters })}
-          refreshes={refreshes}
+          refreshes={refreshes} liveRevision={liveRevision}
           onAcknowledged={() => setRefreshes((count) => count + 1)}
         />
       )}
@@ -316,7 +321,7 @@ export default function DashboardPage() {
       {coverage && (
         <section className="panel" aria-labelledby="coverage-title">
           <h2 className="panel-title" id="coverage-title">Immunisation coverage</h2>
-          <p className="muted">Penta-1 zero-dose: {coverage.zeroDose} · <Link to="/children">View child register</Link></p>
+          <div className="panel-actions"><span className="muted">Penta-1 zero-dose: {coverage.zeroDose}</span><Link className="action-link" to="/children">View child register</Link></div>
           <ChildCoverageTable antigens={coverage.antigens} threshold={coverage.coverageThreshold} />
         </section>
       )}

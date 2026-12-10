@@ -454,19 +454,36 @@ void main() {
       expect(find.text(l10n.emergencyCallFailed('0000-1000001')), findsOneWidget);
     });
 
-    testWidgets('locks itself after five minutes without a touch', (tester) async {
+    testWidgets('locks itself after ten minutes without a touch', (tester) async {
       await pumpApp(tester);
       expect(find.byType(HomeScreen), findsOneWidget);
 
-      await tester.pump(const Duration(minutes: 4));
+      await tester.pump(const Duration(minutes: 9));
       await tester.tap(find.text('Demo LHW')); // a touch restarts the timer
-      await tester.pump(const Duration(minutes: 4));
+      await tester.pump(const Duration(minutes: 9));
       expect(services.session.isUnlocked, isTrue);
 
       await tester.pump(const Duration(minutes: 1));
       await tester.pumpAndSettle();
       expect(find.byType(LockScreen), findsOneWidget);
       expect(find.text(l10n.loginLockedNotice), findsOneWidget);
+    });
+
+    testWidgets('sync shows a four-second notification for changes and stays quiet for an empty sync', (tester) async {
+      final l10n = lookupAppLocalizations(AppSettings.urdu);
+      await pumpApp(tester);
+      await tester.runAsync(() => services.households.create(village: 'Pending home'));
+
+      await tester.runAsync(() => services.autoSync.run());
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.syncSentCount(1)), findsOneWidget);
+      expect(find.text(l10n.syncReceivedCount(1)), findsNothing);
+
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      await tapAndWait(tester, find.text(l10n.syncNowButton));
+      expect(find.byType(SnackBar), findsNothing);
     });
 
     testWidgets('locking closes every open screen', (tester) async {

@@ -8,13 +8,14 @@ export const PORTAL_ROLES = ['supervisor', 'admin'];
 const ROLE_DEFAULTS = {
   supervisor: ['records.view', 'conflicts.resolve', 'pin_reset.reply', 'alerts.view', 'alerts.acknowledge', 'reports.view', 'inactivity.manage'],
   admin: [
-    'records.view', 'conflicts.resolve', 'pin_reset.reply', 'accounts.manage', 'staff.manage', 'geography.manage',
+    'records.view', 'conflicts.resolve', 'accounts.manage', 'staff.manage', 'geography.manage',
     'facilities.manage', 'audit.view', 'roles.manage', 'alerts.view', 'reports.view', 'escalation.manage', 'campaigns.manage',
   ],
 };
 
 // Whether the signed-in account may open the pages behind `permission` (M10 FE-3).
 export function can(user, permission) {
+  if (permission === 'pin_reset.reply') return user?.role === 'supervisor';
   // Older saved sessions may still carry a supervisor grant for these permissions.
   if (permission === 'accounts.manage' || permission === 'campaigns.manage') return user?.role === 'admin';
   return (user?.permissions ?? ROLE_DEFAULTS[user?.role] ?? []).includes(permission);

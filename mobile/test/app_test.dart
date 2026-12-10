@@ -374,12 +374,18 @@ void main() {
 
         expect(find.text(l10n.regSameHome), findsOneWidget, reason: 'households are registered, so the option shows');
         await next();
-        expect(find.text(l10n.regErrorRequired), findsNWidgets(2));
+        expect(find.text(l10n.regErrorRequired), findsNWidgets(3));
         await scrollToEnd(tester);
         expect(tester.takeException(), isNull);
         await tester.enterText(find.byType(TextFormField).first, 'ڈھوک سیداں والی بستی نمبر دو');
         await tester.ensureVisible(find.byType(TextFormField).at(2));
         await tester.enterText(find.byType(TextFormField).at(2), 'HH-21');
+        await tester.ensureVisible(find.byType(TextFormField).at(1));
+        await tester.enterText(find.byType(TextFormField).at(1), 'House 21');
+        final capture = find.text(l10n.gpsCaptureButton);
+        await tester.ensureVisible(capture);
+        await tester.tap(capture);
+        await tester.pumpAndSettle();
         await next();
 
         expect(find.text(l10n.stepOf(4, 4, l10n.regHistorySection)), findsOneWidget);

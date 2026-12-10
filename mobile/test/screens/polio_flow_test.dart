@@ -175,6 +175,10 @@ void main() {
     await tester.enterText(field(l10n.regHouseholdNumber), 'HH-99');
     await tester.enterText(field(l10n.regVillage), 'New village');
     await open(tester, find.text(l10n.kitSaveButton));
+    expect(find.text(l10n.polioHouseholdRequired), findsOneWidget);
+    await tester.enterText(field(l10n.regAddress), 'House 99');
+    await open(tester, find.text(l10n.gpsCaptureButton));
+    await open(tester, find.text(l10n.kitSaveButton));
     final homes = await tester.runAsync(services.households.all);
     expect(homes?.any((home) => home.householdNumber == 'HH-99'), isTrue);
     await expectAfterNavigation(tester, find.text(l10n.polioHouseholdNumber('HH-99')));
@@ -224,7 +228,7 @@ void main() {
 
     gps.result = const LocationResult.failed(LocationProblem.denied);
     await open(tester, find.byTooltip(l10n.patientsSortNearest));
-    expect(find.text(l10n.polioLocationFallback), findsOneWidget);
+    expect(find.descendant(of: find.byType(SnackBar), matching: find.text(l10n.polioLocationFallback)), findsOneWidget);
     expect(tester.getTopLeft(find.text('Aman')).dy, lessThan(tester.getTopLeft(find.text('Zara')).dy));
   });
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLiveRecords } from '../hooks/live-records';
 import { useAuth } from '../auth/context';
 
 export function childAnalyticsQuery(values) {
@@ -12,6 +13,8 @@ export function childAnalyticsQuery(values) {
 
 export function useChildAnalytics(endpoint, selection = {}) {
   const { request } = useAuth();
+  const revision = useLiveRecords();
+  const liveRevision = endpoint === 'filters' ? null : revision;
   const [result, setResult] = useState(null);
   const url = `/child-analytics/${endpoint}${childAnalyticsQuery(selection)}`;
 
@@ -22,7 +25,7 @@ export function useChildAnalytics(endpoint, selection = {}) {
       (error) => { if (!cancelled) setResult({ url, error: error.message }); },
     );
     return () => { cancelled = true; };
-  }, [request, url]);
+  }, [request, url, liveRevision]);
 
   return result?.url === url ? result : {};
 }

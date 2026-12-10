@@ -1,3 +1,4 @@
+import { useLiveRecords } from '../hooks/live-records';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { can, useAuth } from '../auth/context';
 import {
@@ -9,6 +10,7 @@ const REFRESH_MS = 30000;
 
 export default function AlertsPage() {
   const { request, user } = useAuth();
+  const liveRevision = useLiveRecords();
   const [before, setBefore] = useState(null);
   const [page, setPage] = useState(null);
   const [listError, setListError] = useState('');
@@ -38,7 +40,7 @@ export default function AlertsPage() {
       clearTimeout(initial);
       clearInterval(timer);
     };
-  }, [before, load]);
+  }, [before, load, liveRevision]);
 
   async function acknowledge(id) {
     setBusyId(id);

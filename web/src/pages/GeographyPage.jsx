@@ -153,7 +153,7 @@ export default function GeographyPage() {
                 {column.units.map((unit) => (
                   <li key={unit.id} className={path[index] === unit.id ? 'chosen' : undefined}>
                     {column.children ? (
-                      <button type="button" className="link-button unit-name" onClick={() => setPath([...path.slice(0, index), unit.id])}>
+                      <button type="button" className="secondary unit-name" onClick={() => setPath([...path.slice(0, index), unit.id])}>
                         {unit.name}
                       </button>
                     ) : (

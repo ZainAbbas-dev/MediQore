@@ -108,12 +108,13 @@ class _PendingActivation {
 }
 
 class Session extends ChangeNotifier {
+  static const defaultAutoLockAfter = Duration(minutes: 10);
   Session({
     required this._opener,
     required this._api,
     required this._settings,
     required this._secure,
-    this.autoLockAfter = const Duration(minutes: 5),
+    this.autoLockAfter = defaultAutoLockAfter,
     this.pinIterations = PinVerifier.defaultIterations,
     DateTime Function()? clock,
   }) : _now = clock ?? DateTime.now,
@@ -390,6 +391,8 @@ class Session extends ChangeNotifier {
     // An admin moved the LHW to another area (M1 FE-3): send what is waiting.
     // The old area's records leave the phone only after every upload has
     // succeeded; then the new area's records download.
+    var sentBeforeReassignment = 0;
+    var heldBeforeReassignment = 0;
     if (account.user.areaId != account.dataAreaId) {
       final (pushed, rejected, held) = await data.sync.push(token);
       if (await data.db.pendingCount() + await data.db.refusedCount() > 0) {
@@ -403,11 +406,19 @@ class Session extends ChangeNotifier {
       }
       await data.db.clearAreaData();
       await _saveAccount(account.copyWith(dataAreaId: account.user.areaId));
+      sentBeforeReassignment = pushed;
+      heldBeforeReassignment = held;
     }
     final report = await data.sync.syncNow(token);
     await _readDownloadedRules(data.db);
     notifyListeners();
-    return report;
+    return SyncReport(
+      pushed: report.pushed + sentBeforeReassignment,
+      pulled: report.pulled,
+      rejected: report.rejected,
+      held: report.held + heldBeforeReassignment,
+      lastServerSeq: report.lastServerSeq,
+    );
   }
 
   Future<void> _refresh() async {

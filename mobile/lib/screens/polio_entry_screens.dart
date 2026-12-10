@@ -99,7 +99,8 @@ class _PolioNewHouseholdScreenState extends State<PolioNewHouseholdScreen> {
     final number = polioText(_number.text);
     final village = polioText(_village.text);
     final address = polioText(_address.text);
-    if (number == null && village == null && address == null) {
+    final fix = _fix;
+    if (number == null || village == null || address == null || fix == null) {
       setState(() {
         _missingDetails = true;
         _failed = false;
@@ -118,8 +119,8 @@ class _PolioNewHouseholdScreenState extends State<PolioNewHouseholdScreen> {
         householdNumber: number,
         village: village,
         address: address,
-        latitude: _fix?.latitude,
-        longitude: _fix?.longitude,
+        latitude: fix.latitude,
+        longitude: fix.longitude,
         areaId: user.areaId!,
         createdBy: user.id,
       );
@@ -141,12 +142,13 @@ class _PolioNewHouseholdScreenState extends State<PolioNewHouseholdScreen> {
       save: _save,
       error: _missingDetails ? l10n.polioHouseholdRequired : _failed ? l10n.polioSaveFailed : null,
       children: [
-        Text(l10n.polioHouseholdRequired),
-        AppTextField(label: l10n.regHouseholdNumber, controller: _number, maxLength: 50, ltr: true),
-        AppTextField(label: l10n.regVillage, controller: _village, maxLength: 200),
-        AppTextField(label: l10n.regAddress, controller: _address, maxLength: 500),
+        Text(l10n.requiredFieldsLegend),
+        AppTextField(label: l10n.regHouseholdNumber, controller: _number, isRequired: true, maxLength: 50, ltr: true),
+        AppTextField(label: l10n.regVillage, controller: _village, isRequired: true, maxLength: 200),
+        AppTextField(label: l10n.regAddress, controller: _address, isRequired: true, maxLength: 500),
         SectionCard(
           title: l10n.gpsLabel,
+          isRequired: true,
           icon: Icons.my_location,
           children: [
             GpsCapture(location: widget.services.location, onCaptured: (fix) => _fix = fix, showLabel: false),

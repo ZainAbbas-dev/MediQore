@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { can, useAuth } from '../auth/context';
 import AlertCard from './AlertCard';
 
-export default function DashboardAlerts({ query, refreshes, onAcknowledged }) {
+export default function DashboardAlerts({ query, refreshes, liveRevision, onAcknowledged }) {
   const { request, user } = useAuth();
   const [alerts, setAlerts] = useState(null);
   const [error, setError] = useState('');
@@ -19,7 +19,7 @@ export default function DashboardAlerts({ query, refreshes, onAcknowledged }) {
       if (!cancelled) setError(failure.message);
     });
     return () => { cancelled = true; };
-  }, [request, query, refreshes]);
+  }, [request, query, refreshes, liveRevision]);
 
   async function acknowledge(id) {
     setBusyId(id);
