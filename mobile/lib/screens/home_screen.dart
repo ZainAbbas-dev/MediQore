@@ -66,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<RecentVisit> _recent = const [];
   bool _online = false;
   bool _busy = false;
-  String? _message;
+  SyncOutcome? _seenOutcome;
   bool _needsSignIn = false;
 
   AppServices get _services => widget.services;
@@ -75,6 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _online = _services.autoSync.online ?? _services.session.canSync;
+    _seenOutcome = _services.autoSync.lastOutcome;
     _services.autoSync.addListener(_onAutoSync);
     _refresh();
   }
@@ -91,6 +92,21 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     final online = _services.autoSync.online;
     if (online != null) setState(() => _online = online);
+    final outcome = _services.autoSync.lastOutcome;
+    if (outcome != _seenOutcome) {
+      _seenOutcome = outcome;
+      final report = outcome?.report;
+      if (report != null) {
+        final l10n = AppLocalizations.of(context);
+        final counts = [
+          if (report.pushed > 0) l10n.syncSentCount(report.pushed),
+          if (report.pulled > 0) l10n.syncReceivedCount(report.pulled),
+          if (report.rejected > 0) l10n.syncRefusedCount(report.rejected),
+          if (report.held > 0) l10n.syncHeldCount(report.held),
+        ];
+        if (counts.isNotEmpty) _showSyncMessage(counts.join(' · '));
+      }
+    }
     _refresh();
   }
 
@@ -121,33 +137,35 @@ class _HomeScreenState extends State<HomeScreen> {
     await _refresh();
   }
 
+  void _showSyncMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(message),
+      behavior: SnackBarBehavior.floating,
+      duration: const Duration(seconds: 4),
+    ));
+  }
+
   Future<void> _sync(AppLocalizations l10n) async {
     setState(() {
       _busy = true;
-      _message = null;
       _needsSignIn = false;
     });
     try {
       final outcome = await _services.autoSync.run();
+      if (!mounted) return;
       switch (outcome.problem) {
         case null:
-          final report = outcome.report!;
-          _message = [
-            l10n.syncResult(report.pushed, report.pulled, report.rejected),
-            if (report.held > 0) l10n.syncResultHeld(report.held),
-          ].join('\n');
+          break;
         case SyncProblem.needsSignIn:
           _needsSignIn = true;
-          _message = l10n.homeSyncNeedsSignIn;
+          _showSyncMessage(l10n.homeSyncNeedsSignIn);
         case SyncProblem.offline:
-          _message = l10n.homeSyncOffline;
+          _showSyncMessage(l10n.homeSyncOffline);
         case SyncProblem.failed:
-          if (outcome.errorCode == 'ACCOUNT_INACTIVE') return; // the app locks; the lock screen explains
-          _message = l10n.syncFailed(outcome.errorCode ?? '');
+          if (outcome.errorCode != 'ACCOUNT_INACTIVE') _showSyncMessage(l10n.syncFailed(outcome.errorCode ?? ''));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
-      await _refresh();
     }
   }
 
@@ -216,12 +234,10 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (_message != null) ...[NoticeCard(text: _message!, icon: Icons.sync), gap],
                 if (_pending > 0 && (_lastSync == null || DateTime.now().difference(_lastSync!) >= syncReminderAfter)) ...[
                   NoticeCard(text: l10n.homeSyncReminder(_pending), tone: NoticeTone.attention),
                   gap,
                 ],
-                if (_refused > 0) ...[NoticeCard(text: l10n.homeRefused(_refused), icon: Icons.report_outlined, tone: NoticeTone.problem), gap],
                 if (!session.canSync && !_needsSignIn) ...[NoticeCard(text: l10n.homeSyncNeedsSignIn), gap],
                 if (_needsSignIn || !session.canSync) ...[
                   LargeButton(
@@ -334,6 +350,7 @@ class _SyncCard extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Card(
+        color: AppColors.primaryLight,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -377,26 +394,21 @@ class _SyncCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              // Under the text, full width: beside it the text had no room on a small phone.
-              // Sync now and the spinner cross-fade in the same space, so the
-              // card does not jump while it syncs.
-              AnimatedSwitcher(
-                duration: AppMotion.of(context, AppMotion.short),
-                child: busy
-                    ? const SizedBox(
-                        key: ValueKey('syncing'),
-                        height: 48,
-                        child: Center(
-                          child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3)),
-                        ),
-                      )
-                    : FilledButton.tonalIcon(
-                        key: const ValueKey('sync'),
-                        onPressed: onSync,
-                        style: FilledButton.styleFrom(minimumSize: const Size(double.infinity, 48)),
-                        icon: const Icon(Icons.sync),
-                        label: Text(l10n.syncNowButton),
-                      ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton.icon(
+                  key: const ValueKey('sync'),
+                  onPressed: onSync,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    backgroundColor: AppColors.primaryDark,
+                    textStyle: theme.textTheme.labelLarge,
+                  ),
+                  icon: busy
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.sync, size: 20),
+                  label: Text(l10n.syncNowButton),
+                ),
               ),
             ],
           ),

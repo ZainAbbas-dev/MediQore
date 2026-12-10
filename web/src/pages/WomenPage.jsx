@@ -1,3 +1,4 @@
+import { useLiveRecords } from '../hooks/live-records';
 // M2 FE-1, FE-2, FE-3: registered women for supervisors and admins (M10 FE-1
 // shows registered patients). A supervisor sees only their areas; the API
 // scopes the list. Each row has the woman's pregnancy file in short, and how
@@ -101,14 +102,18 @@ function Visit({ visit }) {
 
 function VisitsDialog({ woman, onClose }) {
   const { request } = useAuth();
+  const liveRevision = useLiveRecords();
   const [visits, setVisits] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    request(`/women/${woman.id}/visits`)
-      .then((result) => setVisits(result.visits))
-      .catch((err) => setError(err.message));
-  }, [request, woman.id]);
+    let cancelled = false;
+    request(`/women/${woman.id}/visits`).then(
+      (result) => { if (!cancelled) { setVisits(result.visits); setError(null); } },
+      (err) => { if (!cancelled) setError(err.message); },
+    );
+    return () => { cancelled = true; };
+  }, [request, woman.id, liveRevision]);
 
   return (
     <Dialog title={`Visits of ${woman.name} (${woman.patientCode})`} wide>
@@ -143,6 +148,7 @@ function historyText(history) {
 
 export default function WomenPage() {
   const { request } = useAuth();
+  const liveRevision = useLiveRecords();
   const [search, setSearch] = useState('');
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -165,7 +171,7 @@ export default function WomenPage() {
     return () => {
       cancelled = true;
     };
-  }, [request, search]);
+  }, [request, search, liveRevision]);
 
   const women = data?.women;
 

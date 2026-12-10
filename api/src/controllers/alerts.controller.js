@@ -1,3 +1,4 @@
+const { publishRecordUpdate } = require('../services/record-updates');
 const alerts = require('../services/alerts.service');
 
 async function list(req, res) {
@@ -5,7 +6,9 @@ async function list(req, res) {
 }
 
 async function acknowledge(req, res) {
-  res.json(await alerts.acknowledge(req.user, req.params.id));
+  const result = await alerts.acknowledge(req.user, req.params.id);
+  publishRecordUpdate([result.alert.areaId]);
+  res.json(result);
 }
 
 async function subscribe(req, res) {

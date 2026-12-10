@@ -63,8 +63,9 @@ class SyncService {
   /// Pushes everything waiting, then pulls. Throws [ApiException] or a network
   /// error if the server cannot be reached; nothing is lost, the outbox stays.
   Future<SyncReport> syncNow(String token) async {
-    final (pushed, rejected, held) = await push(token);
-    final pulled = await pull(token);
+    final sentSequences = <int>{};
+    final (pushed, rejected, held) = await push(token, sentSequences: sentSequences);
+    final pulled = await pull(token, sentSequences: sentSequences);
     await pullConfig(token);
     await _db.writeState(AppDatabase.lastSyncKey, _clock().toUtc().toIso8601String());
     return SyncReport(
@@ -80,7 +81,7 @@ class SyncService {
   /// held for review. Records refused before are sent once more, in the same
   /// order as the rest (highest priority, then oldest first, so parents go
   /// before their children).
-  Future<(int, int, int)> push(String token) async {
+  Future<(int, int, int)> push(String token, {Set<int>? sentSequences}) async {
     await _db.prepareOutboxOperations();
     final device = deviceId;
     var pushed = 0;
@@ -131,7 +132,9 @@ class SyncService {
             continue;
           }
           pushed++;
-          await _markAccepted(entry, result['serverSeq'] as int, result['version'] as int?);
+          final sequence = result['serverSeq'] as int;
+          sentSequences?.add(sequence);
+          await _markAccepted(entry, sequence, result['version'] as int?);
         }
         await _db.deleteState(_pushSnapshotKey);
       });
@@ -221,34 +224,34 @@ class SyncService {
   static const String clinicalRulesKey = 'clinical_rules';
 
   /// Pulls everything after the last server number seen; returns how many records came.
-  Future<int> pull(String token) async {
+  Future<int> pull(String token, {Set<int> sentSequences = const {}}) async {
     var since = await lastServerSeq();
     var pulled = 0;
     while (true) {
       final page = await _api.pull(token, since, limit: batchSize);
       await _db.transaction(() async {
         for (final record in page.records) {
-          await _apply(record);
+          final applied = await _apply(record);
+          if (applied && !sentSequences.contains(record.serverSeq)) pulled++;
         }
         await _db.writeState(lastServerSeqKey, '${page.nextSince}');
       });
-      pulled += page.records.length;
       since = page.nextSince;
       if (!page.hasMore) return pulled;
     }
   }
 
-  Future<void> _apply(PulledRecord record) async {
-    if (!AppDatabase.syncedTables.contains(record.table)) return;
+  Future<bool> _apply(PulledRecord record) async {
+    if (!AppDatabase.syncedTables.contains(record.table)) return false;
     // Keep local edits and their original base version until they are accepted
     // or a supervisor decides the conflict.
     final queued = await (_db.select(_db.outbox)
           ..where((o) => o.entityTable.equals(record.table) & o.recordId.equals(record.id)))
         .getSingleOrNull();
-    if (queued != null) return;
+    if (queued != null) return false;
     if (record.pendingConflictIds.isNotEmpty) {
       final held = await _db.conflictIdOf(record.table, record.id);
-      if (record.pendingConflictIds.contains(held)) return;
+      if (record.pendingConflictIds.contains(held)) return false;
     }
 
     if (FieldRecordStore.tables.contains(record.table)) {
@@ -262,7 +265,7 @@ class SyncService {
         deleted: record.deleted,
         data: record.data,
       );
-      return;
+      return true;
     }
 
     final d = record.data;
@@ -382,8 +385,8 @@ class SyncService {
               ),
             );
       default:
-        // Tables added by later modules are applied here as they are built.
-        break;
+        return false;
     }
+    return true;
   }
 }

@@ -143,15 +143,8 @@ a {
   text-transform: capitalize;
 }
 
-.link-button {
+.sidebar-footer button {
   margin-top: 8px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: #fff;
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 .content {
@@ -461,6 +454,14 @@ button.secondary {
 button.secondary:hover:not(:disabled) {
   border-color: var(--primary);
   background: var(--primary-soft);
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
 }
 
 .action-link {
@@ -832,6 +833,8 @@ td.row-actions button {
 }
 
 .geography-column .unit-name {
+  min-height: 34px;
+  padding: 4px 12px;
   color: var(--text);
   text-align: left;
 }
@@ -945,7 +948,7 @@ td.row-actions button {
     padding: 10px 0 0;
   }
 
-  .link-button {
+  .sidebar-footer button {
     margin-top: 0;
   }
 

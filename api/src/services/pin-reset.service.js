@@ -8,22 +8,17 @@ const { supervisorAreaIds } = require('./scope.service');
 // 6-digit code; the LHW reads it to her supervisor, who enters it here with
 // the LHW's name and reads back the 8-digit reply code. The phone checks the
 // reply with the secret it received at activation, without internet.
-// A supervisor can do this only for LHWs in their own areas; an admin for any LHW.
+// The supervisor can issue a reply only for LHWs in their assigned areas.
 
 // POST /pin-reset/reply-code
 async function replyCode(viewer, { lhwId, challenge }) {
   return db.withTransaction(async (client) => {
-    const params = [lhwId];
-    let scope = '';
-    if (viewer.role !== 'admin') {
-      params.push(await supervisorAreaIds(client, viewer.id));
-      scope = ` AND p.area_id = ANY($${params.length})`;
-    }
+    const areaIds = await supervisorAreaIds(client, viewer.id);
     const { rows: [lhw] } = await client.query(
       `SELECT u.id, u.full_name, p.lhw_code
        FROM users u JOIN lhw_profiles p ON p.user_id = u.id AND p.deleted_at IS NULL
-       WHERE u.id = $1 AND u.role = 'lhw' AND u.deleted_at IS NULL${scope}`,
-      params,
+       WHERE u.id = $1 AND u.role = 'lhw' AND u.deleted_at IS NULL AND p.area_id = ANY($2::uuid[])`,
+      [lhwId, areaIds],
     );
     if (!lhw) throw new AppError(404, 'NOT_FOUND', 'No LHW with this ID in your areas');
 

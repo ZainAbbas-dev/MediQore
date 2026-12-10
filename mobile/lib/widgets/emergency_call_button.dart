@@ -59,14 +59,19 @@ class EmergencyCallButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return OutlinedButton.icon(
-      onPressed: () => _call(context),
-      icon: const Icon(Icons.call, size: 26),
-      label: Text(label ?? l10n.emergencyCallButton, textAlign: TextAlign.center),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.statusProblem,
-        backgroundColor: AppColors.surface,
-        side: const BorderSide(color: AppColors.statusProblem, width: 2),
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: OutlinedButton.icon(
+        onPressed: () => _call(context),
+        icon: const Icon(Icons.call_outlined, size: 20),
+        label: Text(label ?? l10n.emergencyCallButton, textAlign: TextAlign.center),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          textStyle: Theme.of(context).textTheme.labelLarge,
+          foregroundColor: AppColors.statusProblem,
+          backgroundColor: AppColors.surface,
+          side: const BorderSide(color: AppColors.statusProblem),
+        ),
       ),
     );
   }

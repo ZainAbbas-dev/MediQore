@@ -1,3 +1,4 @@
+import { useLiveRecords } from '../hooks/live-records';
 import { useEffect, useState } from 'react';
 import { RequiredMark } from '../components/RequiredField';
 import { can, useAuth } from '../auth/context';
@@ -145,6 +146,7 @@ function ExclusionsDialog({ worker, weekStart, canManage, onClose, onChanged }) 
 }
 
 export default function ActivityPage() {
+  const liveRevision = useLiveRecords();
   const { request, user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -163,7 +165,7 @@ export default function ActivityPage() {
       (failure) => { if (!ignore) setError(failure.message); },
     );
     return () => { ignore = true; };
-  }, [request, refresh]);
+  }, [request, refresh, liveRevision]);
 
   const reload = () => setRefresh((version) => version + 1);
   return (

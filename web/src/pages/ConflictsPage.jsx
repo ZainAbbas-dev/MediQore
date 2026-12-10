@@ -1,3 +1,4 @@
+import { useLiveRecords } from '../hooks/live-records';
 // M3 FE-2, M10 FE-3: the supervisor's Conflict Review page. Nothing a phone
 // sends is overwritten without a decision here (LI-7):
 // - outdated_edit: an edit made on an older version of the record than the
@@ -8,7 +9,7 @@
 // - same_parent_same_day: a visit held by the earlier same-day rule.
 // A supervisor of the area, or an admin, decides; every decision is in the
 // audit log, and the phone gets it at its next sync.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/context';
 
 const formatTime = (value) => (value ? new Date(value).toLocaleString() : '–');
@@ -193,6 +194,7 @@ function Comparison({ conflict, columns }) {
 }
 
 export default function ConflictsPage() {
+  const liveRevision = useLiveRecords();
   const { request } = useAuth();
   const [status, setStatus] = useState('pending');
   const [conflicts, setConflicts] = useState(null);
@@ -200,20 +202,26 @@ export default function ConflictsPage() {
   const [busyId, setBusyId] = useState(null);
   const [decided, setDecided] = useState(null);
 
-  const load = useCallback(
-    () =>
-      request(`/conflicts?status=${status}`)
-        .then((data) => {
-          setConflicts(data.conflicts);
-          setError(null);
-        })
-        .catch((err) => setError(err.message)),
-    [request, status],
-  );
+  const generation = useRef(0);
+  const load = useCallback(async () => {
+    const current = ++generation.current;
+    try {
+      const data = await request(`/conflicts?status=${status}`);
+      if (current !== generation.current) return;
+      setConflicts(data.conflicts);
+      setError(null);
+    } catch (err) {
+      if (current === generation.current) setError(err.message);
+    }
+  }, [request, status]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    const initial = setTimeout(load, 0);
+    return () => {
+      generation.current += 1;
+      clearTimeout(initial);
+    };
+  }, [load, liveRevision]);
 
   async function resolve(conflict, resolution) {
     // Merging moves her visits and deletes the newer record, so it is confirmed first.

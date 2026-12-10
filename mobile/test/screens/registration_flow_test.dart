@@ -192,9 +192,12 @@ void main() {
     await next(tester);
 
     await next(tester);
-    expect(find.text(l10n.regErrorRequired), findsNWidgets(2), reason: 'village and household number');
+    expect(find.text(l10n.regErrorRequired), findsNWidgets(3), reason: 'village, address and household number');
+    expect(find.text(l10n.homeGpsRequired), findsOneWidget);
     await enter(tester, l10n.regVillage, 'Dhok Syedan');
     await enter(tester, l10n.regHouseholdNumber, 'HH-12');
+    await enter(tester, l10n.regAddress, 'House 12');
+    await tapAndWait(tester, find.text(l10n.gpsCaptureButton));
     await next(tester);
 
     await setCounter(tester, l10n.regPreviousPregnancies, 1);
@@ -207,7 +210,7 @@ void main() {
     expect(await tester.runAsync(services.db.pendingCount), 0);
   });
 
-  testWidgets('saves without GPS when the location is off, and records it later from the file (M2 FE-3)', (tester) async {
+  testWidgets('requires GPS for a new home and lets the LHW retry after enabling the location (M2 FE-3)', (tester) async {
     gps.result = const LocationResult.failed(LocationProblem.serviceOff);
     await pumpHome(tester);
     await tapAndWait(tester, find.text(l10n.patientsNewButton));
@@ -218,6 +221,7 @@ void main() {
     await next(tester);
     await enter(tester, l10n.regVillage, 'Dhok Syedan');
     await enter(tester, l10n.regHouseholdNumber, 'HH-12');
+    await enter(tester, l10n.regAddress, 'House 12');
 
     await tapAndWait(tester, find.text(l10n.gpsCaptureButton));
     expect(find.text(l10n.gpsServiceOff), findsOneWidget);
@@ -225,16 +229,13 @@ void main() {
     expect(gps.openedSettings, [LocationProblem.serviceOff]);
 
     await next(tester);
-    await tapAndWait(tester, find.text(l10n.regSaveButton));
-    await tapAndWait(tester, find.text(l10n.savedOpenFile));
-    expect(find.text(l10n.gpsNotRecorded), findsOneWidget);
-    expect(find.text(l10n.fileNoRiskFactors), findsOneWidget);
-
+    expect(find.text(l10n.homeGpsRequired), findsOneWidget);
+    expect(await tester.runAsync(services.db.pendingCount), 0);
     gps.result = const LocationResult.found(LocationFix(latitude: 33.7, longitude: 73.1, accuracyMetres: 12));
-    await tapAndWait(tester, find.text(l10n.gpsCaptureButton));
-
+    await tapAndWait(tester, find.text(l10n.gpsRetryButton));
     expect(find.text('33.700000, 73.100000'), findsOneWidget);
-    expect(find.text(l10n.fileLocationSaved), findsOneWidget);
+    await next(tester);
+    await tapAndWait(tester, find.text(l10n.regSaveButton));
     final [woman] = await tester.runAsync(services.patients.list) ?? [];
     expect(woman.household?.latitude, 33.7);
   });
@@ -327,6 +328,8 @@ void main() {
     await next(tester);
     await enter(tester, l10n.regVillage, 'Dhok Syedan');
     await enter(tester, l10n.regHouseholdNumber, 'HH-12');
+    await enter(tester, l10n.regAddress, 'House 12');
+    await tapAndWait(tester, find.text(l10n.gpsCaptureButton));
     await next(tester);
     await tapAndWait(tester, find.text(l10n.regSaveButton));
 
@@ -341,7 +344,7 @@ void main() {
     );
   });
 
-  testWidgets('saves an English registration offline with a known EDD, no contact, and GPS denied', (tester) async {
+  testWidgets('saves an English registration offline with a known EDD, no contact, and GPS after a retry', (tester) async {
     final en = lookupAppLocalizations(AppSettings.english);
     await services.settings.setLocale(AppSettings.english);
     gps.result = const LocationResult.failed(LocationProblem.denied);
@@ -364,12 +367,16 @@ void main() {
     await tapAndWait(tester, find.text(en.gpsCaptureButton));
     expect(find.text(en.gpsDenied), findsOneWidget);
     await tapAndWait(tester, find.text(en.stepNext));
+    expect(find.text(en.homeGpsRequired), findsOneWidget);
+    gps.result = const LocationResult.found(LocationFix(latitude: 33.7, longitude: 73.1, accuracyMetres: 8));
+    await tapAndWait(tester, find.text(en.gpsRetryButton));
+    await tapAndWait(tester, find.text(en.stepNext));
     await tapAndWait(tester, find.text(en.regSaveButton));
 
     expect(find.text(en.savedOnPhone), findsOneWidget);
     final [saved] = (await tester.runAsync(services.patients.list))!;
     expect(saved.woman.contactNumber, isNull);
-    expect(saved.household?.latitude, isNull);
+    expect(saved.household?.latitude, 33.7);
     expect(saved.pregnancy?.reportedEdd, PatientRepository.calendarDate(date));
     expect(saved.pregnancy?.eddBasis, 'edd');
   });

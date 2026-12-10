@@ -5,7 +5,7 @@ export default function NotFoundPage() {
     <>
       <h1>Page not found</h1>
       <p>
-        <Link to="/">Back to the dashboard</Link>
+        <Link className="action-link" to="/">Back to the dashboard</Link>
       </p>
     </>
   );

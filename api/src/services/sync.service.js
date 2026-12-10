@@ -1,3 +1,4 @@
+const { publishRecordUpdate } = require('./record-updates');
 const crypto = require('node:crypto');
 const db = require('../db/pool');
 const AppError = require('../utils/app-error');
@@ -270,7 +271,7 @@ async function applyRecordOrRefuse(client, ctx, record) {
 
 // POST /sync/push: one transaction for the whole batch.
 async function push(user, deviceId, records) {
-  return db.withTransaction(async (client) => {
+  const { results, allowedAreaIds } = await db.withTransaction(async (client) => {
     const { areaId, previousAreaId } = await lhwAreas(client, user.id);
     await requireActivatedDevice(client, deviceId, user, { touch: true });
     const allowedAreaIds = previousAreaId ? [areaId, previousAreaId] : [areaId];
@@ -279,8 +280,12 @@ async function push(user, deviceId, records) {
     for (const record of records) {
       results.push(await applyRecordOrRefuse(client, ctx, record));
     }
-    return { results };
+    return { results, allowedAreaIds };
   });
+  if (results.some(({ status }) => status !== 'rejected' && status !== 'unchanged')) {
+    publishRecordUpdate(allowedAreaIds);
+  }
+  return { results };
 }
 
 function toRecord(table, def, row) {
@@ -311,7 +316,7 @@ function toRecord(table, def, row) {
 async function pull(user, since, limit) {
   // The device check writes the sync time, so it runs before the read-only snapshot.
   await requireActivatedDevice(db, user.deviceId, user);
-  const result = await db.withTransaction(async (client) => {
+  const { areaId, ...result } = await db.withTransaction(async (client) => {
     const areaId = await lhwAreaId(client, user.id);
     const rows = [];
     for (const [table, def] of Object.entries(TABLES)) {
@@ -345,6 +350,7 @@ async function pull(user, since, limit) {
       }
     }
     return {
+      areaId,
       records,
       nextSince: records.length ? records[records.length - 1].serverSeq : since,
       hasMore: rows.length > limit,
@@ -357,6 +363,7 @@ async function pull(user, since, limit) {
       'UPDATE devices SET last_records_sync_at = now() WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL',
       [user.deviceId, user.id],
     );
+    publishRecordUpdate([areaId]);
   }
   return result;
 }

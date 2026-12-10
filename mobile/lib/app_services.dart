@@ -55,7 +55,7 @@ class AppServices {
       api: api,
       settings: this.settings,
       secure: secureStore,
-      autoLockAfter: autoLockAfter ?? const Duration(minutes: 5),
+      autoLockAfter: autoLockAfter ?? Session.defaultAutoLockAfter,
       pinIterations: pinIterations ?? PinVerifier.defaultIterations,
       clock: clock,
     );

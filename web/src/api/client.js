@@ -11,7 +11,7 @@ export class ApiError extends Error {
 }
 
 // Calls the REST API (docs/openapi.yaml) and returns parsed JSON or a requested file.
-export async function apiRequest(path, { method = 'GET', body, token, responseType } = {}) {
+export async function apiRequest(path, { method = 'GET', body, token, responseType, signal } = {}) {
   const headers = { Accept: responseType === 'blob' ? '*/*' : 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -21,6 +21,7 @@ export async function apiRequest(path, { method = 'GET', body, token, responseTy
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers,
+      signal,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {

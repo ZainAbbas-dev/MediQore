@@ -64,7 +64,7 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
 
   bool _hasPosition(LocalHousehold household) => household.latitude != null && household.longitude != null;
 
-  Future<void> _locate() async {
+  Future<void> _locate({bool showFeedback = false}) async {
     if (_locating) return;
     setState(() => _locating = true);
     LocationFix? fix;
@@ -79,6 +79,12 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
       _locating = false;
       _locationUnavailable = fix == null;
     });
+    if (showFeedback) {
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(fix == null ? l10n.polioLocationFallback : l10n.polioLocationUpdated),
+      ));
+    }
   }
 
   double? _distance(LocalHousehold household) {
@@ -114,7 +120,7 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
               HeaderIconButton(
                 icon: const Icon(Icons.my_location),
                 tooltip: l10n.patientsSortNearest,
-                onPressed: _locating ? null : _locate,
+                onPressed: _locating ? null : () => _locate(showFeedback: true),
               ),
             ],
           ),

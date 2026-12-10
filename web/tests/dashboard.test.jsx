@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { mockApi, renderApp, supervisorSession } from './helpers';
+import { formatWhen } from '../src/format';
 
 jest.mock('../src/components/AreaMap', () => function AreaMapStub({ households = [] }) {
   return <div data-testid="area-map">{households.length} on map</div>;
@@ -240,6 +241,33 @@ describe('dashboard (M10 FE-1)', () => {
     expect(screen.getByLabelText('Tehsil')).toHaveValue('');
   });
 
+  it('updates the sync time and visits in place when a phone syncs', async () => {
+    let count = 0;
+    let publish;
+    const next = new Promise((resolve) => { publish = resolve; });
+    const before = '2026-10-04T06:00:00.000Z';
+    const synced = '2026-10-05T06:00:00.000Z';
+    dashboardApi({
+      'GET /dashboard/changes': [200, { revision: 'before' }],
+      'GET /dashboard/changes?after=before': () => next,
+      'GET /dashboard/summary': () => [200, { ...summary, visitsThisWeek: count }],
+      'GET /dashboard/lhw-activity': () => [200, { lhws: [
+        { ...activity.lhws[0], lastSyncAt: count ? synced : before },
+      ] }],
+    });
+    renderApp('/', { session: supervisorSession });
+    const heading = await screen.findByText('Visits this week', { selector: '.card-label' });
+    const visits = within(heading.closest('.card'));
+    await visits.findByText('0');
+    expect(await screen.findByRole('link', { name: 'View child register' })).toHaveClass('action-link');
+
+    count = 1;
+    publish([200, { revision: 'after' }]);
+    await visits.findByText('1');
+    const row = screen.getByText('Sana Iqbal').closest('tr');
+    expect(row.cells[2]).toHaveTextContent(formatWhen(synced));
+  });
+
   it('refreshes itself every five minutes and on Reload', async () => {
     jest.useFakeTimers();
     const fetchMock = dashboardApi();
@@ -256,7 +284,7 @@ describe('dashboard (M10 FE-1)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
     await act(async () => {});
     expect(requested(fetchMock, '/households')).toBe(3);
-    expect(screen.getByText(/Refreshes every 5 minutes/)).toBeInTheDocument();
+    expect(screen.getByText(/Updates after field sync/)).toBeInTheDocument();
   });
 
   it('says so when nothing has been synced yet', async () => {

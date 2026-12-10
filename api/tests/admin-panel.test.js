@@ -74,7 +74,7 @@ describeDb('admin panel (M10 FE-3)', () => {
 
       const adminLogin = await request(app).post('/api/v1/auth/login').send({ username: 'admin', password: PASSWORD });
       expect(adminLogin.body.user.permissions).toEqual([
-        'records.view', 'conflicts.resolve', 'pin_reset.reply', 'accounts.manage',
+        'records.view', 'conflicts.resolve', 'accounts.manage',
         'staff.manage', 'geography.manage', 'facilities.manage', 'alerts.view',
         'reports.view', 'escalation.manage', 'campaigns.manage', 'audit.view', 'roles.manage',
       ]);

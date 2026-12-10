@@ -1,12 +1,11 @@
 // M3 FE-3, M1 FE-2: the app's settings (final design screen 7), opened from
 // the gear icon on the home screen: the language row and its sheet (اردو /
 // English, saved on the phone), the account with Change PIN, Lock the app and Sign out, and the
-// Phase 0 checks in development and test builds.
+// Phase 0 checks in debug builds.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../app_services.dart';
-import '../build_flags.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -73,6 +72,7 @@ class SettingsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Card(
+                    color: AppColors.primaryLight,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Row(
@@ -122,7 +122,7 @@ class SettingsScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (kDebugMode || testBuild) ...[
+                  if (kDebugMode) ...[
                     gap,
                     SectionHeading(l10n.settingsTestingSection),
                     Card(

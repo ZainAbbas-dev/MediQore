@@ -280,7 +280,7 @@ describe('roles and the audit log (M10 FE-3)', () => {
     // Old supervisor sessions may still contain these admin-only permissions.
     expect(within(admin).getAllByRole('link').map((link) => link.textContent)).toEqual(['Audit log']);
     const main = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(main).getAllByRole('link').map((link) => link.textContent)).toEqual(['Sync conflicts']);
+    expect(within(main).getAllByRole('link').map((link) => link.textContent)).toEqual(['Sync conflicts', 'PIN reset codes']);
     expect(screen.queryByText('Not available')).not.toBeInTheDocument();
   });
 

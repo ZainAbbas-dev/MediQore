@@ -1,4 +1,16 @@
 {
+  "polioLocationUpdated": "Location updated. Homes with saved locations are ordered by distance.",
+  "@polioLocationUpdated": {"description": "Field validation, location feedback or sync result displayed to the LHW."},
+  "homeGpsRequired": "Save the home’s GPS location to continue.",
+  "@homeGpsRequired": {"description": "Field validation, location feedback or sync result displayed to the LHW."},
+  "syncHeldCount": "Held for review {count}",
+  "@syncHeldCount": {"description": "Field validation, location feedback or sync result displayed to the LHW.", "placeholders": {"count": {"type": "int"}}},
+  "syncRefusedCount": "Refused {count}",
+  "@syncRefusedCount": {"description": "Field validation, location feedback or sync result displayed to the LHW.", "placeholders": {"count": {"type": "int"}}},
+  "syncReceivedCount": "Received {count}",
+  "@syncReceivedCount": {"description": "Field validation, location feedback or sync result displayed to the LHW.", "placeholders": {"count": {"type": "int"}}},
+  "syncSentCount": "Sent {count}",
+  "@syncSentCount": {"description": "Field validation, location feedback or sync result displayed to the LHW.", "placeholders": {"count": {"type": "int"}}},
   "requiredFieldAnnouncement": "{label}, required",
   "@requiredFieldAnnouncement": {"description": "Accessible announcement for a required input label.", "placeholders": {"label": {"type": "String"}}},
   "requiredFieldsLegend": "Fields marked with * are required.",
@@ -602,7 +614,7 @@
   "@regHusbandName": {
     "description": "Registration field."
   },
-  "regContactNumber": "Contact number (optional)",
+  "regContactNumber": "Contact number",
   "@regContactNumber": {
     "description": "Registration field."
   },
@@ -651,7 +663,7 @@
   "@regVillage": {
     "description": "Registration field."
   },
-  "regAddress": "Address (optional)",
+  "regAddress": "Address",
   "@regAddress": {
     "description": "Registration field."
   },
@@ -671,7 +683,7 @@
   "@regStillbirths": {
     "description": "Obstetric history field."
   },
-  "regKnownConditions": "Known illness (optional)",
+  "regKnownConditions": "Known illness",
   "@regKnownConditions": {
     "description": "Obstetric history field (free text)."
   },
@@ -984,7 +996,7 @@
   "@fieldPulse": {
     "description": "Visit field: pulse (heart rate)."
   },
-  "fieldBloodSugar": "Blood sugar (optional)",
+  "fieldBloodSugar": "Blood sugar",
   "@fieldBloodSugar": {
     "description": "Visit field: blood sugar, optional."
   },
@@ -1765,11 +1777,11 @@
   "@polioMale": {
     "description": "Male option in the child registration form."
   },
-  "polioCaregiver": "Caregiver name (optional)",
+  "polioCaregiver": "Caregiver name",
   "@polioCaregiver": {
     "description": "Optional caregiver field on the new child form."
   },
-  "polioHouseholdRequired": "Enter a household number, village or address.",
+  "polioHouseholdRequired": "Enter the household number, village and address, and save the GPS location.",
   "@polioHouseholdRequired": {
     "description": "Validation when the household has no identifying details."
   },
