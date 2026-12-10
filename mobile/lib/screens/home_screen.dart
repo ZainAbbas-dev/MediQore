@@ -396,20 +396,19 @@ class _SyncCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
+              Center(
                 child: FilledButton.icon(
                   key: const ValueKey('sync'),
                   onPressed: onSync,
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(48, 48),
-                    backgroundColor: AppColors.primaryDark,
+                    backgroundColor: AppColors.primary,
                     textStyle: theme.textTheme.labelLarge,
                   ),
                   icon: busy
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.sync, size: 20),
-                  label: Text(l10n.syncNowButton),
+                  label: Text(l10n.syncNowButton, textAlign: TextAlign.center),
                 ),
               ),
             ],
