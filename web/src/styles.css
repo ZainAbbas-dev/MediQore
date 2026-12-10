@@ -457,6 +457,12 @@ button.secondary:hover:not(:disabled) {
   background: var(--primary-soft);
 }
 
+button.secondary.sign-out:is(:hover, :focus-visible):not(:disabled) {
+  border-color: var(--error);
+  background: var(--error);
+  color: #fff;
+}
+
 .panel-actions {
   display: flex;
   flex-wrap: wrap;
