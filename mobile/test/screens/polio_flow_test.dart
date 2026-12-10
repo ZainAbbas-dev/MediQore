@@ -184,10 +184,12 @@ void main() {
 
     Rect buttonRect(String label, Color background) {
       final button = find.widgetWithText(FilledButton, label);
-      expect(tester.widget<FilledButton>(button).style?.backgroundColor?.resolve({}), background);
+      final style = tester.widget<FilledButton>(button).style;
+      expect(style?.backgroundColor?.resolve({}), background);
+      expect(style?.minimumSize?.resolve({}), const Size(48, 48));
       final rect = tester.getRect(button);
       expect(rect.height, greaterThanOrEqualTo(48));
-      expect(rect.width, lessThan(288));
+      expect(rect.width, lessThanOrEqualTo(288));
       return rect;
     }
 
