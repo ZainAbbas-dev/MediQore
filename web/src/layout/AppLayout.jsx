@@ -65,7 +65,7 @@ export default function AppLayout() {
             <div>{user?.fullName}</div>
             <div className="role">{user?.role}</div>
           </div>
-          <button type="button" className="secondary" onClick={logout}>
+          <button type="button" className="secondary sign-out" onClick={logout}>
             Sign out
           </button>
         </div>
