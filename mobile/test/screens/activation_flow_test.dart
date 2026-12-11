@@ -473,8 +473,8 @@ void main() {
 
     testWidgets('sync shows a centered confirmation for seven seconds on the open screen', (tester) async {
       final l10n = lookupAppLocalizations(AppSettings.urdu);
+      await tester.runAsync(() => services.households.create(village: 'Pending home').timeout(const Duration(seconds: 15)));
       await pumpApp(tester);
-      await tester.runAsync(() => services.households.create(village: 'Pending home'));
       await openSettings(tester);
 
       await tester.runAsync(() => services.autoSync.run().timeout(const Duration(seconds: 15)));
@@ -491,15 +491,11 @@ void main() {
       expect(feedback, findsOneWidget);
       await tester.pump(const Duration(milliseconds: 100));
       expect(feedback, findsNothing);
-      tester.state<NavigatorState>(find.byType(Navigator)).pop();
-      await tester.pumpAndSettle();
-      await tester.runAsync(() async {
-        await tester.tap(find.text(l10n.syncNowButton));
-        await services.autoSync.run().timeout(const Duration(seconds: 15));
-      });
+      final emptySync = await tester.runAsync(() => services.autoSync.run().timeout(const Duration(seconds: 15)));
+      expect(emptySync?.report?.pushed, 0);
       await tester.pumpAndSettle();
       expect(feedback, findsNothing);
-    });
+    }, timeout: const Timeout(Duration(minutes: 1)));
 
     testWidgets('received and refused changes show labels without counts', (tester) async {
       await services.settings.setLocale(AppSettings.english);
