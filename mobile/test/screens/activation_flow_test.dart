@@ -213,6 +213,8 @@ void main() {
         for (final action in actions) {
           expect(tester.widget<Card>(action).color, AppColors.primaryLight);
         }
+        expect(find.descendant(of: actions[1], matching: find.byIcon(Icons.monitor_heart_outlined)), findsOneWidget);
+        expect(tester.takeException(), isNull);
         final cards = actions.map(tester.getRect).toList();
         for (final card in cards.skip(1)) {
           expect(card.top, closeTo(cards.first.top, 1));

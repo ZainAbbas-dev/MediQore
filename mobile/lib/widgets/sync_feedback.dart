@@ -117,7 +117,7 @@ class _SyncFeedbackState extends State<SyncFeedback> {
                   liveRegion: true,
                   child: Material(
                     key: const ValueKey('sync-feedback'),
-                    color: AppColors.statusSyncedBackground,
+                    color: notice.report == null ? AppColors.statusPendingBackground : AppColors.statusSyncedBackground,
                     elevation: 4,
                     shadowColor: AppColors.shadow,
                     borderRadius: BorderRadius.circular(20),
@@ -127,7 +127,7 @@ class _SyncFeedbackState extends State<SyncFeedback> {
                         _message(l10n, notice),
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: AppColors.statusSynced,
+                          color: notice.report == null ? AppColors.statusPending : AppColors.statusSynced,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

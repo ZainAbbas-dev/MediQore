@@ -49,7 +49,7 @@ class OfflineStatusBar extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, color: foreground, size: 18),
+                Icon(icon, color: isOnline ? foreground : AppColors.statusPending, size: 18),
                 const SizedBox(width: 6),
                 Text(
                   short,
@@ -119,7 +119,7 @@ class _LiveStatusBarState extends State<LiveStatusBar> {
   Future<void> _count() async {
     final data = widget.services.session.data; // closed after a lock
     if (data == null) return;
-    final pending = await data.db.pendingCount();
+    final pending = await data.db.pendingSaveCount();
     if (mounted) setState(() => _pending = pending);
   }
 

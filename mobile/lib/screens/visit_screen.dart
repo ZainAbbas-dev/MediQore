@@ -23,6 +23,7 @@ import '../widgets/app_cards.dart';
 import '../widgets/curved_header.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/offline_status_bar.dart';
+import '../widgets/sync_feedback.dart';
 import '../widgets/step_scaffold.dart';
 import 'pulse_counter_screen.dart';
 import '../theme/app_motion.dart';
@@ -342,7 +343,10 @@ class _VisitScreenState extends State<VisitScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
-    if (mounted) Navigator.of(context).pop(visit);
+    if (mounted) {
+      SyncFeedback.showQueuedSave(context);
+      Navigator.of(context).pop(visit);
+    }
   }
 
   @override

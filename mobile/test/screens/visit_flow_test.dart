@@ -187,7 +187,8 @@ void main() {
     await tapAndWait(tester, find.text(ur.visitSaveButton));
 
     expect(find.byType(PatientFileScreen), findsOneWidget);
-    expect(find.text(ur.visitSaved), findsOneWidget);
+    expect(find.text(ur.syncSavedForLater), findsOneWidget);
+    expect(tester.widget<Material>(find.byKey(const ValueKey('sync-feedback'))).color, AppColors.statusPendingBackground);
     expect(find.text('118/76 ${ur.unitMmHg}'), findsOneWidget);
     expect(find.textContaining(ur.fieldSwelling), findsOneWidget);
     expect(find.textContaining(ur.dangerSevereHeadache), findsOneWidget);
@@ -360,7 +361,7 @@ void main() {
     await recordNormalVisit(tester);
     final feedback = find.byKey(const ValueKey('sync-feedback'));
     expect(find.byType(PatientFileScreen), findsOneWidget);
-    expect(find.text(ur.visitSaved), findsNothing);
+    expect(find.text(ur.syncSavedForLater), findsNothing);
     expect(feedback, findsNothing);
 
     final outcome = await tester.runAsync(services.autoSync.run);
