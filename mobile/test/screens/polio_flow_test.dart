@@ -245,8 +245,8 @@ void main() {
     expect(priority?.map((child) => child.name), ['Amina']);
 
     server.offline = false;
-    final outcome = await tester.runAsync(services.autoSync.run);
-    expect(outcome?.report?.pushed, greaterThan(0));
+    final syncOutcome = await tester.runAsync(services.autoSync.run);
+    expect(syncOutcome?.report?.pushed, greaterThan(0));
     await settle(tester);
     expect(find.text(queuedSave), findsNothing);
     expect(find.text('Sent'), findsOneWidget);
@@ -265,8 +265,8 @@ void main() {
     expect(find.text(queuedSave), findsNothing);
     expect(find.text('Sent'), findsNothing);
 
-    final outcome = await tester.runAsync(services.autoSync.run);
-    expect(outcome?.report?.pushed, greaterThan(0));
+    final syncOutcome = await tester.runAsync(services.autoSync.run);
+    expect(syncOutcome?.report?.pushed, greaterThan(0));
     await settle(tester);
     expect(find.text(queuedSave), findsNothing);
     expect(find.text('Sent'), findsOneWidget);
