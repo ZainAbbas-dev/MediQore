@@ -49,19 +49,41 @@ void main() {
 
   Future<void> settle(WidgetTester tester) async {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pumpAndSettle();
+    try {
+      await tester.pumpAndSettle();
+    } catch (error) {
+      fail('Exception: $error');
+    }
+    expect(tester.takeException(), isNull);
   }
 
   Future<void> open(WidgetTester tester, Finder finder) async {
+    expect(finder, findsOneWidget);
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     expect(finder.hitTestable(), findsOneWidget);
     await tester.runAsync(() async {
-      await tester.tap(finder);
+      try {
+        await tester.tap(finder);
+      } catch (error) {
+        fail('Exception: $error');
+      }
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await tester.pumpAndSettle();
     await settle(tester);
+  }
+
+  Future<SyncOutcome?> runSync(WidgetTester tester) async {
+    final outcome = await tester.runAsync(() async {
+      try {
+        return await services.autoSync.run();
+      } catch (error) {
+        fail('Exception: $error');
+      }
+    });
+    expect(tester.takeException(), isNull);
+    return outcome;
   }
 
   Future<void> expectAfterNavigation(WidgetTester tester, Finder finder) async {
@@ -245,7 +267,7 @@ void main() {
     expect(priority?.map((child) => child.name), ['Amina']);
 
     server.offline = false;
-    final syncOutcome = await tester.runAsync(services.autoSync.run);
+    final syncOutcome = await runSync(tester);
     expect(syncOutcome?.report?.pushed, greaterThan(0));
     await settle(tester);
     expect(find.text(queuedSave), findsNothing);
@@ -265,7 +287,7 @@ void main() {
     expect(find.text(queuedSave), findsNothing);
     expect(find.text('Sent'), findsNothing);
 
-    final syncOutcome = await tester.runAsync(services.autoSync.run);
+    final syncOutcome = await runSync(tester);
     expect(syncOutcome?.report?.pushed, greaterThan(0));
     await settle(tester);
     expect(find.text(queuedSave), findsNothing);
