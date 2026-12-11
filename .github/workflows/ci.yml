@@ -383,7 +383,7 @@ jobs:
             --dart-define=E2E_POLIO_DEMO=true 2>&1 | tee "$log"; then
             exit 0
           fi
-          details="$(grep -E '\[E\]|Expected:|Actual:|Which:|Exception:|Error:' "$log" | tail -c 3500 || true)"
+          details="$(grep -Ei -A 3 '\[E\]|Expected:|Actual:|Which:|Exception|Error|timed out|TestFailure|#[0-4] +.*_test.dart' "$log" | tail -c 3500 || true)"
           details="${details//%/%25}"
           details="${details//$'\r'/%0D}"
           details="${details//$'\n'/%0A}"
