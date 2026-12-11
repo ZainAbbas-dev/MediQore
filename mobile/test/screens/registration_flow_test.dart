@@ -50,13 +50,14 @@ void main() {
     await settle(tester);
   }
 
-  // Signed in on an approved phone, then offline, on the home screen.
-  Future<void> pumpHome(WidgetTester tester) async {
+  // Signed in on an approved phone, then on the home screen.
+  Future<void> pumpHome(WidgetTester tester, {bool online = false}) async {
     tester.view.physicalSize = const Size(1080, 4000);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => activateApp(services, server));
-    server.offline = true;
+    server.offline = !online;
+    await tester.runAsync(services.autoSync.run);
     await tester.pumpWidget(MediQoreApp(services: services));
     await settle(tester);
   }
@@ -145,7 +146,9 @@ void main() {
 
     expect(find.byType(RegistrationSavedScreen), findsOneWidget);
     expect(find.text('LHW-DEMO-001-03-0001'), findsOneWidget, reason: '[LHW code]-[activation number]-[sequence] (M2 FE-1)');
-    expect(find.text(l10n.savedOnPhone), findsOneWidget);
+    final feedback = find.byKey(const ValueKey('sync-feedback'));
+    expect(find.descendant(of: feedback, matching: find.textContaining('اگلی سنک')), findsOneWidget);
+    expect(find.descendant(of: feedback, matching: find.text(l10n.syncSent)), findsNothing);
     expect(await tester.runAsync(services.db.pendingCount), 4);
 
     await tapAndWait(tester, find.text(l10n.savedOpenFile));
@@ -344,11 +347,11 @@ void main() {
     );
   });
 
-  testWidgets('saves an English registration offline with a known EDD, no contact, and GPS after a retry', (tester) async {
+  testWidgets('an online registration shows Sent after server acceptance and can save GPS after a retry', (tester) async {
     final en = lookupAppLocalizations(AppSettings.english);
     await services.settings.setLocale(AppSettings.english);
     gps.result = const LocationResult.failed(LocationProblem.denied);
-    await pumpHome(tester);
+    await pumpHome(tester, online: true);
     await tapAndWait(tester, find.text(en.patientsNewButton));
     await enter(tester, en.regName, 'Synthetic Patient');
     await enter(tester, en.regAge, '29');
@@ -373,12 +376,19 @@ void main() {
     await tapAndWait(tester, find.text(en.stepNext));
     await tapAndWait(tester, find.text(en.regSaveButton));
 
-    expect(find.text(en.savedOnPhone), findsOneWidget);
+    expect(find.byType(RegistrationSavedScreen), findsOneWidget);
+    final feedback = find.byKey(const ValueKey('sync-feedback'));
+    expect(feedback, findsNothing);
+    expect(find.textContaining('next sync'), findsNothing);
     final [saved] = (await tester.runAsync(services.patients.list))!;
     expect(saved.woman.contactNumber, isNull);
     expect(saved.household?.latitude, 33.7);
     expect(saved.pregnancy?.reportedEdd, PatientRepository.calendarDate(date));
     expect(saved.pregnancy?.eddBasis, 'edd');
+    final outcome = await tester.runAsync(services.autoSync.run);
+    expect(outcome?.report?.pushed, 4);
+    await settle(tester);
+    expect(find.descendant(of: feedback, matching: find.text('Sent')), findsOneWidget);
   });
 
   testWidgets('a woman already on the phone is pointed out before a second registration (M2 FE-1)', (tester) async {

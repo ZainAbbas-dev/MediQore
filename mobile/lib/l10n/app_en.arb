@@ -7,6 +7,8 @@
   "@syncDeliveryRefused": {"description": "Sync notification when the server refuses a record."},
   "syncReceived": "Received",
   "@syncReceived": {"description": "Sync notification when changes arrive from the server."},
+  "syncSavedForLater": "Saved on this phone. It will be sent at the next sync.",
+  "@syncSavedForLater": {"description": "Notification after a registration or campaign record is saved without a connection."},
   "requiredFieldAnnouncement": "{label}, required",
   "@requiredFieldAnnouncement": {"description": "Accessible announcement for a required input label.", "placeholders": {"label": {"type": "String"}}},
   "requiredFieldsLegend": "Fields marked with * are required.",
@@ -822,10 +824,6 @@
   "patientIdLabel": "Patient ID",
   "@patientIdLabel": {
     "description": "Label of the patient ID (LHW code + counter, M2 FE-1)."
-  },
-  "savedOnPhone": "Saved on this phone.",
-  "@savedOnPhone": {
-    "description": "Shown after saving a registration."
   },
   "savedOpenFile": "Open her file",
   "@savedOpenFile": {
@@ -1856,10 +1854,6 @@
   "polioSaveHouseholdVisit": "Save household visit",
   "@polioSaveHouseholdVisit": {
     "description": "Saves the household’s campaign visit to the phone."
-  },
-  "polioSavedOffline": "Visit saved on this phone.",
-  "@polioSavedOffline": {
-    "description": "Confirmation after the local campaign visit transaction."
   },
   "polioSaveFailed": "Could not save. Check the details and try again.",
   "@polioSaveFailed": {

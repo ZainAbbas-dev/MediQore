@@ -1,5 +1,4 @@
-// M2 FE-1: after saving a registration, the new patient ID and the reassurance
-// that the record is on the phone and will sync later (P0-7 screen 3).
+// M2 FE-1: show the new patient ID after saving a registration (P0-7 screen 3).
 import 'package:flutter/material.dart';
 
 import '../app_services.dart';
@@ -9,7 +8,6 @@ import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
 import '../widgets/curved_header.dart';
-import '../widgets/app_cards.dart';
 import '../widgets/large_button.dart';
 import 'patient_file_screen.dart';
 import 'register_screen.dart';
@@ -102,8 +100,6 @@ class RegistrationSavedScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          NoticeCard(text: l10n.savedOnPhone, icon: Icons.phone_android, tone: NoticeTone.success),
                         ],
                       ),
                     ),
