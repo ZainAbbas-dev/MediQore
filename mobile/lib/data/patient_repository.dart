@@ -149,6 +149,7 @@ class PatientRepository {
     if (prefix == null) throw StateError('Only an LHW can register a woman');
     final now = _clock();
     final createdOnDevice = now.toUtc();
+    final womanId = _uuid.v4();
 
     return _db.transaction(() async {
       final existingId = input.householdId;
@@ -166,7 +167,7 @@ class PatientRepository {
           createdBy: by.id,
         );
         await _db.into(_db.households).insert(household);
-        await _db.enqueue(HouseholdRepository.payloadOf(household), queuedAt: now);
+        await _db.enqueue(HouseholdRepository.payloadOf(household), queuedAt: now, saveGroup: womanId);
         householdId = household.id;
       } else {
         final home = await (_db.select(_db.households)
@@ -180,7 +181,7 @@ class PatientRepository {
       final code = _patientCode(prefix, number);
       if (expectedCode != null && expectedCode != code) throw PatientCodeChanged(code);
       final woman = LocalWoman(
-        id: _uuid.v4(),
+        id: womanId,
         areaId: by.areaId,
         createdBy: by.id,
         createdOnDevice: createdOnDevice,
@@ -192,9 +193,9 @@ class PatientRepository {
         contactNumber: input.contactNumber,
       );
       await _db.into(_db.women).insert(woman);
-      await _db.enqueue(womanPayload(woman), queuedAt: now);
+      await _db.enqueue(womanPayload(woman), queuedAt: now, saveGroup: womanId);
 
-      await _writePregnancy(woman, input, by, now);
+      await _writePregnancy(woman, input, by, now, saveGroup: womanId);
       return woman;
     });
   }
@@ -218,7 +219,13 @@ class PatientRepository {
     });
   }
 
-  Future<void> _writePregnancy(LocalWoman woman, PregnancyInput input, SessionUser by, DateTime now) async {
+  Future<void> _writePregnancy(
+    LocalWoman woman,
+    PregnancyInput input,
+    SessionUser by,
+    DateTime now, {
+    String? saveGroup,
+  }) async {
     final pregnancy = LocalPregnancy(
       id: _uuid.v4(),
       areaId: by.areaId,
@@ -234,7 +241,7 @@ class PatientRepository {
       reportedEdd: input.reportedEdd == null ? null : calendarDate(input.reportedEdd!),
     );
     await _db.into(_db.pregnancies).insert(pregnancy);
-    await _db.enqueue(pregnancyPayload(pregnancy), queuedAt: now);
+    await _db.enqueue(pregnancyPayload(pregnancy), queuedAt: now, saveGroup: saveGroup ?? pregnancy.id);
 
     final existing = await (_db.select(_db.obstetricHistory)
           ..where((h) => h.womanId.equals(woman.id) & h.deletedAt.isNull()))
@@ -258,7 +265,7 @@ class PatientRepository {
     } else {
       await _db.update(_db.obstetricHistory).replace(history);
     }
-    await _db.enqueue(historyPayload(history), queuedAt: now);
+    await _db.enqueue(historyPayload(history), queuedAt: now, saveGroup: saveGroup ?? pregnancy.id);
   }
 
   /// Women already on this phone with the same name and husband's name (case

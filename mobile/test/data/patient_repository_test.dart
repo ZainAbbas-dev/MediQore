@@ -94,6 +94,26 @@ void main() {
       expect(await db.pendingCount(), 4);
     });
 
+    test('counts registrations separately even when their writes have the same timestamp', () async {
+      final first = await patients.register(input(), by: lhw);
+      await patients.register(input(name: 'Second woman', householdId: first.householdId), by: lhw);
+      expect(await db.pendingSaveCount(), 2);
+
+      // Simulate the first upload accepting the registration but leaving its history pending.
+      await (db.delete(db.outbox)
+            ..where((row) => row.entityTable.isIn(['households', 'women', 'pregnancies'])))
+          .go();
+      expect(await db.pendingSaveCount(), 2);
+    });
+
+    test('groups a registration queued by an older app', () async {
+      final first = await patients.register(input(), by: lhw);
+      await patients.register(input(name: 'Second woman', householdId: first.householdId), by: lhw);
+      await db.customStatement(r"UPDATE outbox SET payload = json_remove(payload, '$._localSaveGroup')");
+      expect(await db.pendingCount(), 7);
+      expect(await db.pendingSaveCount(), 2);
+    });
+
     test('opens a later pregnancy for the same woman and updates her existing history once', () async {
       final woman = await patients.register(input(), by: lhw);
       final before = (await patients.file(woman.id))!;

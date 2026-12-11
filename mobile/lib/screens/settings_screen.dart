@@ -72,7 +72,7 @@ class SettingsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Card(
-                    color: AppColors.primaryLight,
+                    color: AppColors.primarySoft,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Row(

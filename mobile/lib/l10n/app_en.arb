@@ -524,7 +524,7 @@
   "@homeSignInAgainButton": {
     "description": "Button that returns to the login screen to sign in online."
   },
-  "homePatientsButton": "Registered women",
+  "homePatientsButton": "Vitals Collection of Registered Women",
   "@homePatientsButton": {
     "description": "Home screen button that opens the patient list (M2 FE-3)."
   },

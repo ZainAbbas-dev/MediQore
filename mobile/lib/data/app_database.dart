@@ -385,11 +385,17 @@ class AppDatabase extends _$AppDatabase {
     await (delete(syncState)..where((s) => s.key.equals(key))).go();
   }
 
+  /// Stored in the local outbox payload and removed before sending to the API.
+  static const localSaveGroupKey = '_localSaveGroup';
+
   /// Queues [payload] for the next push, replacing an earlier version of the
   /// same record that has not been pushed yet. Call it in the same transaction
   /// as the write (roadmap, Offline sync).
-  Future<void> enqueue(Map<String, Object?> payload, {required DateTime queuedAt}) async {
-    final text = await _operationPayload(payload);
+  Future<void> enqueue(Map<String, Object?> payload, {required DateTime queuedAt, String? saveGroup}) async {
+    final text = await _operationPayload({
+      ...payload,
+      if (saveGroup != null) localSaveGroupKey: saveGroup,
+    });
     await into(outbox).insert(
       OutboxCompanion.insert(
         entityTable: payload['table']! as String,
@@ -561,6 +567,39 @@ class AppDatabase extends _$AppDatabase {
       ..addColumns([count])
       ..where(outbox.lastError.isNull());
     return (await query.getSingle()).read(count) ?? 0;
+  }
+
+  /// Counts the field saves shown to the LHW. One registration can enqueue
+  /// several related records, which may be acknowledged in different batches.
+  Future<int> pendingSaveCount() async {
+    final row = await customSelect(
+      '''
+      WITH queued AS (
+        SELECT record_id, entity_table, payload, last_error,
+               json_extract(payload, '\$.$localSaveGroupKey') AS save_group
+        FROM outbox
+      )
+      SELECT count(DISTINCT coalesce(
+        q.save_group,
+        CASE q.entity_table
+          WHEN 'pregnancies' THEN json_extract(q.payload, '\$.data.womanId')
+          WHEN 'obstetric_history' THEN json_extract(q.payload, '\$.data.womanId')
+          WHEN 'households' THEN (
+            SELECT w.record_id FROM queued w
+            WHERE w.entity_table = 'women' AND w.save_group IS NULL
+              AND json_extract(w.payload, '\$.data.householdId') = q.record_id
+              AND json_extract(w.payload, '\$.createdOnDevice') = json_extract(q.payload, '\$.createdOnDevice')
+            LIMIT 1
+          )
+        END,
+        q.record_id
+      )) AS total
+      FROM queued q
+      WHERE q.last_error IS NULL
+      ''',
+      readsFrom: {outbox},
+    ).getSingle();
+    return row.read<int>('total');
   }
 
   /// Makes sure the next patient number is above [lastUsed], the highest

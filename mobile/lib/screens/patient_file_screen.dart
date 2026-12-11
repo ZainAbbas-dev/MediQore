@@ -103,7 +103,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     return file.pregnancy;
   }
 
-  Future<void> _newVisit(PatientFile file, AppLocalizations l10n, {DateTime? edd}) async {
+  Future<void> _newVisit(PatientFile file, {DateTime? edd}) async {
     final visitDate = DateTime.now();
     final weeks = edd == null ? null : _rules?.gestationalAge.completedWeeksOn(edd, visitDate);
     final from = _rules?.fetalMovementFromWeeks;
@@ -121,9 +121,6 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     );
     if (saved == null || !mounted) return;
     await _load();
-    if (mounted && (widget.services.autoSync.online == false || !widget.services.session.canSync)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.visitSaved)));
-    }
   }
 
   Future<void> _newPregnancy(PatientFile file) async {
@@ -252,7 +249,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                 Align(alignment: AlignmentDirectional.centerStart, child: SyncStatusChip(file.syncStatus)),
                 if (pregnancy != null && pregnancy.status == 'active') ...[
                   gap,
-                  LargeButton(label: l10n.fileNewVisitButton, icon: Icons.add, onPressed: () => _newVisit(file, l10n, edd: edd)),
+                  LargeButton(label: l10n.fileNewVisitButton, icon: Icons.add, onPressed: () => _newVisit(file, edd: edd)),
                 ],
                 if (file.pregnancy?.status != 'active' &&
                     widget.services.session.user?.patientCodePrefix != null &&
