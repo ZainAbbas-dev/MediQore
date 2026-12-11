@@ -98,7 +98,10 @@ class SyncService {
       if (batch.isEmpty) return (pushed, rejected, held);
       sent.addAll(batch.map((entry) => entry.id));
 
-      final records = [for (final entry in batch) jsonDecode(entry.payload) as Map<String, dynamic>];
+      final records = [
+        for (final entry in batch)
+          (jsonDecode(entry.payload) as Map<String, dynamic>)..remove(AppDatabase.localSaveGroupKey),
+      ];
       final List<Map<String, dynamic>> results;
       try {
         results = await _api.push(token, device, records);

@@ -97,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // After a lock the database is closed; the lock screen replaces this one.
     final data = _services.session.data;
     if (data == null) return;
-    final pending = await data.db.pendingCount();
+    final pending = await data.db.pendingSaveCount();
     final refused = await data.db.refusedCount();
     final lastSync = await data.db.lastSyncAt();
     final user = _services.session.user;
@@ -251,7 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Expanded(
                           child: Builder(
                             builder: (card) => _TaskCard(
-                              icon: Icons.groups_outlined,
+                              icon: Icons.monitor_heart_outlined,
                               title: l10n.homePatientsButton,
                               subtitle: _women == null ? '' : l10n.patientsCount(_women!),
                               onTap: () => _open(AppRoutes.fromCard(card, PatientListScreen(services: _services))),
@@ -334,7 +334,7 @@ class _SyncCard extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Card(
-        color: AppColors.primaryLight,
+        color: AppColors.primarySoft,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Column(

@@ -11,6 +11,7 @@ import 'package:mediqore/screens/patient_list_screen.dart';
 import 'package:mediqore/screens/register_screen.dart';
 import 'package:mediqore/screens/registration_saved_screen.dart';
 import 'package:mediqore/settings/app_settings.dart';
+import 'package:mediqore/theme/app_colors.dart';
 import 'package:mediqore/widgets/form_fields.dart';
 import 'package:mediqore/widgets/step_scaffold.dart';
 
@@ -149,7 +150,9 @@ void main() {
     final feedback = find.byKey(const ValueKey('sync-feedback'));
     expect(find.descendant(of: feedback, matching: find.textContaining('اگلی سنک')), findsOneWidget);
     expect(find.descendant(of: feedback, matching: find.text(l10n.syncSent)), findsNothing);
+    expect(tester.widget<Material>(feedback).color, AppColors.statusPendingBackground);
     expect(await tester.runAsync(services.db.pendingCount), 4);
+    expect(await tester.runAsync(services.db.pendingSaveCount), 1);
 
     await tapAndWait(tester, find.text(l10n.savedOpenFile));
     expect(find.byType(PatientFileScreen), findsOneWidget);
@@ -168,6 +171,7 @@ void main() {
 
     tester.state<NavigatorState>(find.byType(Navigator).first).pop(); // the phone's back gesture
     await settle(tester);
+    expect(find.text(l10n.homeWaiting(1)), findsOneWidget);
     await tapAndWait(tester, find.text(l10n.homePatientsButton));
     expect(find.byType(PatientListScreen), findsOneWidget);
     expect(find.text('Dhok Syedan'), findsOneWidget, reason: 'the village heading');
@@ -387,6 +391,8 @@ void main() {
     expect(saved.pregnancy?.eddBasis, 'edd');
     final outcome = await tester.runAsync(services.autoSync.run);
     expect(outcome?.report?.pushed, 4);
+    expect(await tester.runAsync(services.db.pendingSaveCount), 0);
+    expect(server.pushedBatches.expand((batch) => batch).every((record) => !record.containsKey('_localSaveGroup')), isTrue);
     await settle(tester);
     expect(find.descendant(of: feedback, matching: find.text('Sent')), findsOneWidget);
   });
