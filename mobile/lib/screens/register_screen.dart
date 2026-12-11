@@ -17,6 +17,7 @@ import '../l10n/app_localizations.dart';
 import '../location/location_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_cards.dart';
+import '../widgets/field_form_draft.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/gps_capture.dart';
 import '../widgets/offline_status_bar.dart';
@@ -40,6 +41,19 @@ class RegisterScreen extends StatefulWidget {
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
+
+typedef _RegistrationDraft = ({
+  List<String> text,
+  int previous,
+  int cSections,
+  int stillbirths,
+  int? month,
+  EddBasis basis,
+  DateTime? knownDate,
+  bool sameHome,
+  String? homeOf,
+  LocationFix? fix,
+});
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _forms = List.generate(4, (_) => GlobalKey<FormState>());
@@ -70,9 +84,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _previewCode;
   bool _codeChanged = false;
   LocationFix? _fix;
-  bool _gpsMissing = false;
   bool _saving = false;
   bool _monthMissing = false;
+
+  late final _draft = FieldFormDraft<_RegistrationDraft>(
+    widget.services.session,
+    recordKey: widget.existing?.woman.id,
+  );
+  List<TextEditingController> get _textFields => [
+    _name, _age, _husbandName, _contact, _village, _address, _householdNumber, _conditions,
+  ];
 
   @override
   void initState() {
@@ -87,11 +108,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _stillbirths = history.stillbirths;
       _conditions.text = history.knownConditions ?? '';
     }
+    if (_draft.restore() case final draft?) {
+      restoreDraftText(_textFields, draft.text);
+      _previous = draft.previous;
+      _cSections = draft.cSections;
+      _stillbirths = draft.stillbirths;
+      _month = draft.month;
+      _basis = draft.basis;
+      _knownDate = draft.knownDate;
+      _sameHome = draft.sameHome;
+      _homeOf = draft.homeOf;
+      _fix = draft.fix;
+    }
     if (existing == null) {
       widget.services.households.all().then((homes) {
         if (!mounted) return;
         final area = widget.services.session.user!.areaId;
-        setState(() => _households = homes.where((home) => home.areaId == area).toList());
+        setState(() {
+          _households = homes.where((home) => home.areaId == area).toList();
+          if (!_households.any((home) => home.id == _homeOf)) _homeOf = null;
+          if (_households.isEmpty) _sameHome = false;
+        });
       });
     }
     final rules = widget.services.clinicalRules;
@@ -179,18 +216,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return choice ?? false;
   }
 
+  void _saveDraft() {
+    _draft.remember(() => (
+      text: _textFields.map((field) => field.text).toList(),
+      previous: _previous,
+      cSections: _cSections,
+      stillbirths: _stillbirths,
+      month: _month,
+      basis: _basis,
+      knownDate: _knownDate,
+      sameHome: _sameHome,
+      homeOf: _homeOf,
+      fix: _fix,
+    ));
+  }
+
   @override
   void dispose() {
-    for (final c in [
-      _name,
-      _age,
-      _husbandName,
-      _contact,
-      _village,
-      _address,
-      _householdNumber,
-      _conditions,
-    ]) {
+    for (final c in _textFields) {
       c.dispose();
     }
     super.dispose();
@@ -203,13 +246,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final valid = _forms[_step].currentState!.validate();
     final monthMissing = _step == 1 && _basis == EddBasis.month && _month == null;
     final dateMissing = _step == 1 && _basis != EddBasis.month && _knownDate == null;
-    final gpsMissing = _step == 2 && !_sameHome && _fix == null;
     setState(() {
       _monthMissing = monthMissing;
       _dateMissing = dateMissing;
-      _gpsMissing = gpsMissing;
     });
-    if (!valid || monthMissing || dateMissing || gpsMissing || (_step == 1 && _edd == null)) return;
+    if (!valid || monthMissing || dateMissing || (_step == 1 && _edd == null)) return;
     if (_step == 0 && !await _notAlreadyRegistered()) return;
     if (!mounted) return;
     if (_step != _stepOrder.last) {
@@ -256,6 +297,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           by: user,
         );
+        _draft.markSaved();
         if (mounted) {
           SyncFeedback.showQueuedSave(context);
           Navigator.of(context).pop(true);
@@ -304,6 +346,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+    _draft.markSaved();
     if (!mounted) return;
     SyncFeedback.showQueuedSave(context);
     await Navigator.of(context).pushReplacement(
@@ -424,17 +467,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: CheckboxField(
                 label: l10n.regSameHome,
                 value: _sameHome,
-                onChanged: (same) => setState(() {
-                  _sameHome = same;
-                  _gpsMissing = false;
-                }),
+                onChanged: (same) => setState(() => _sameHome = same),
               ),
             ),
           if (_sameHome)
             DropdownField<String>(
               label: l10n.regChooseHousehold,
               isRequired: true,
-              value: _homeOf,
+              value: _households.isEmpty ? null : _homeOf,
               options: [
                 for (final home in _households)
                   DropdownOption(home.id, _householdLabel(home, l10n)),
@@ -455,26 +495,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
               validator: (text) => validateText(text, 500, isRequired: true), icon: Icons.home_outlined,
             ),
             AppTextField(
-              label: l10n.regHouseholdNumber, isRequired: true, controller: _householdNumber, ltr: true,
-              validator: (text) => validateText(text, 50, isRequired: true),
+              label: l10n.regHouseholdNumber, controller: _householdNumber, ltr: true,
+              validator: (text) => validateText(text, 50),
             ),
             SectionCard(
               title: l10n.gpsLabel,
-              isRequired: true,
               icon: Icons.location_on_outlined,
               children: [
                 Text(l10n.gpsHint, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.mutedText)),
                 GpsCapture(
                   location: widget.services.location,
-                  onCaptured: (fix) => setState(() {
-                    _fix = fix;
-                    _gpsMissing = false;
-                  }),
+                  onCaptured: (fix) => _fix = fix,
                   initial: _fix,
                   showLabel: false,
                 ),
-                if (_gpsMissing)
-                  Semantics(liveRegion: true, child: NoticeCard(text: l10n.homeGpsRequired, tone: NoticeTone.problem)),
               ],
             ),
           ],
@@ -537,6 +571,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       stepName: name,
       statusBar: LiveStatusBar(services: widget.services, compact: true),
       busy: _saving,
+      onExit: _saveDraft,
       onBack: _step == _stepOrder.first ? null : _back,
       nextLabel: _step == _stepOrder.last ? l10n.regSaveButton : l10n.stepNext,
       onNext: _next,

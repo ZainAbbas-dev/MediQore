@@ -1,5 +1,4 @@
 {
-  "homeGpsRequired": "آگے بڑھنے کے لیے گھر کا مقام محفوظ کریں۔",
   "syncReviewPending": "جائزے کے لیے روکا گیا",
   "syncDeliveryRefused": "مسترد",
   "syncReceived": "موصول",
@@ -383,7 +382,7 @@
   "polioFemale": "لڑکی",
   "polioMale": "لڑکا",
   "polioCaregiver": "دیکھ بھال کرنے والے کا نام",
-  "polioHouseholdRequired": "گھر کا نمبر، گاؤں اور پتہ درج کریں اور گھر کا مقام محفوظ کریں۔",
+  "polioHouseholdRequired": "گاؤں اور پتہ درج کریں۔",
   "polioChildRequired": "بچے کا نام، تاریخ پیدائش اور جنس درج کریں۔",
   "polioVaccinated": "ویکسین دی",
   "polioRefused": "انکار",
