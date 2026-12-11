@@ -10,6 +10,7 @@ import '../widgets/app_cards.dart';
 import '../widgets/curved_header.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/offline_status_bar.dart';
+import '../widgets/sync_feedback.dart';
 import 'polio_details.dart';
 import 'polio_entry_screens.dart';
 
@@ -126,19 +127,13 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
     }
     if (!mounted) return;
     setState(() => _saving = false);
-    final confirmation = AppLocalizations.of(context).polioSavedOffline;
-    final messenger = ScaffoldMessenger.of(context);
+    SyncFeedback.showQueuedSave(context);
     final refreshRevisits = widget.onSaved;
     if (refreshRevisits == null) {
       Navigator.of(context).pop(true);
     } else {
       refreshRevisits();
       _load();
-    }
-    if (widget.services.autoSync.online == false || !widget.services.session.canSync) {
-      messenger
-        ..removeCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(confirmation)));
     }
   }
 

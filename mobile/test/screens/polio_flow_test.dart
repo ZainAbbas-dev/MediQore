@@ -14,12 +14,14 @@ import 'package:mediqore/theme/app_theme.dart';
 import 'package:mediqore/widgets/app_cards.dart';
 import 'package:mediqore/widgets/curved_header.dart';
 import 'package:mediqore/widgets/form_fields.dart';
+import 'package:mediqore/widgets/sync_feedback.dart';
 
 import '../helpers.dart';
 import '../support/fake_location_service.dart';
 import '../support/fake_sync_server.dart';
 
 void main() {
+  const queuedSave = 'Saved on this phone. It will be sent at the next sync.';
   const roundId = 'c4297b00-f76b-4caf-9f2e-2c6199862821';
   final now = DateTime.now().toUtc().add(const Duration(hours: 5));
   final today = DateTime.utc(now.year, now.month, now.day);
@@ -80,12 +82,14 @@ void main() {
     matching: find.byType(TextFormField),
   );
 
-  Future<void> pumpCampaign(WidgetTester tester, Locale locale, {bool withChildren = true}) async {
+  Future<void> pumpCampaign(WidgetTester tester, Locale locale, {bool withChildren = true, bool online = false}) async {
     tester.view.physicalSize = const Size(780, 3040);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await tester.runAsync(() async {
       await activateApp(services, server);
+      server.offline = !online;
+      await services.autoSync.run();
       final user = services.session.user!;
       await services.db.writeState(SyncService.configKey, jsonEncode({
         'campaigns': [
@@ -108,13 +112,12 @@ void main() {
         );
       }
     });
-    server.offline = true;
-    await tester.runAsync(services.autoSync.run);
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.light(urdu: locale == AppSettings.urdu),
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: (context, child) => SyncFeedback(services: services, child: child!),
       home: PolioScreen(services: services),
     ));
     await settle(tester);
@@ -141,7 +144,7 @@ void main() {
     await open(tester, find.text(l10n.polioMisinformation).last);
     expect(find.text(l10n.polioPartiallyCovered), findsOneWidget);
     await open(tester, find.text(l10n.polioSaveHouseholdVisit));
-    expect(find.text(l10n.polioSavedOffline), findsOneWidget);
+    expect(find.text(queuedSave), findsOneWidget);
     await open(tester, find.text(l10n.polioRevisitListTitle));
     expect(find.text('Fatima'), findsOneWidget);
     expect(find.text('Ali'), findsNothing);
@@ -221,6 +224,7 @@ void main() {
     await open(tester, find.text(l10n.kitSaveButton));
     final homes = await tester.runAsync(services.households.all);
     expect(homes?.any((home) => home.householdNumber == 'HH-99'), isTrue);
+    expect(find.text(queuedSave), findsOneWidget);
     await expectAfterNavigation(tester, find.text(l10n.polioHouseholdNumber('HH-99')));
     await open(tester, find.text(l10n.polioHouseholdNumber('HH-99')));
     await open(tester, find.text(l10n.polioNewChild));
@@ -231,13 +235,41 @@ void main() {
     await open(tester, find.text(l10n.polioFemale).last);
     await open(tester, find.text(l10n.kitSaveButton));
     expect(find.text('Amina'), findsOneWidget);
+    expect(find.text(queuedSave), findsOneWidget);
     await open(tester, outcome('Amina', l10n.polioNotAvailable));
     await open(tester, find.text(l10n.polioSaveHouseholdVisit));
-    expect(find.text(l10n.polioSavedOffline), findsOneWidget);
+    expect(find.text(queuedSave), findsOneWidget);
 
     final user = services.session.user!;
     final priority = await tester.runAsync(() => services.data.polio.noOpvChildren(user.areaId!));
     expect(priority?.map((child) => child.name), ['Amina']);
+
+    server.offline = false;
+    final outcome = await tester.runAsync(services.autoSync.run);
+    expect(outcome?.report?.pushed, greaterThan(0));
+    await settle(tester);
+    expect(find.text(queuedSave), findsNothing);
+    expect(find.text('Sent'), findsOneWidget);
+  });
+
+  testWidgets('an online polio household registration waits for the server confirmation', (tester) async {
+    final l10n = lookupAppLocalizations(AppSettings.english);
+    await pumpCampaign(tester, AppSettings.english, withChildren: false, online: true);
+    await open(tester, find.text('December round'));
+    await open(tester, find.text(l10n.polioNewHousehold));
+    await tester.enterText(field(l10n.regHouseholdNumber), 'HH-99');
+    await tester.enterText(field(l10n.regVillage), 'New village');
+    await tester.enterText(field(l10n.regAddress), 'House 99');
+    await open(tester, find.text(l10n.gpsCaptureButton));
+    await open(tester, find.text(l10n.kitSaveButton));
+    expect(find.text(queuedSave), findsNothing);
+    expect(find.text('Sent'), findsNothing);
+
+    final outcome = await tester.runAsync(services.autoSync.run);
+    expect(outcome?.report?.pushed, greaterThan(0));
+    await settle(tester);
+    expect(find.text(queuedSave), findsNothing);
+    expect(find.text('Sent'), findsOneWidget);
   });
 
   testWidgets('falls back to due dates and retries nearest-first sorting if GPS fails', (tester) async {

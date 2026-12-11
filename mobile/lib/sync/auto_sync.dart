@@ -98,6 +98,10 @@ class AutoSync extends ChangeNotifier {
   bool? get online => _online;
   bool? _online;
 
+  /// The connection state for save feedback. After a reconnect, the latest
+  /// transport event takes precedence over the previous sync failure.
+  bool get isKnownOffline => (_hadNetwork ?? _online) == false;
+
   /// The last attempt's result, automatic or not.
   SyncOutcome? get lastOutcome => _lastOutcome;
   SyncOutcome? _lastOutcome;

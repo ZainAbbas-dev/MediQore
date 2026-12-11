@@ -21,6 +21,7 @@ import '../widgets/form_fields.dart';
 import '../widgets/gps_capture.dart';
 import '../widgets/offline_status_bar.dart';
 import '../widgets/step_scaffold.dart';
+import '../widgets/sync_feedback.dart';
 import 'patient_file_screen.dart';
 import 'registration_saved_screen.dart';
 
@@ -255,7 +256,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           by: user,
         );
-        if (mounted) Navigator.of(context).pop(true);
+        if (mounted) {
+          SyncFeedback.showQueuedSave(context);
+          Navigator.of(context).pop(true);
+        }
         return;
       }
       woman = await services.patients.register(
@@ -301,6 +305,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (mounted) setState(() => _saving = false);
     }
     if (!mounted) return;
+    SyncFeedback.showQueuedSave(context);
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => RegistrationSavedScreen(services: services, woman: woman),
