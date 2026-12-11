@@ -477,7 +477,7 @@ void main() {
       await tester.runAsync(() => services.households.create(village: 'Pending home'));
       await openSettings(tester);
 
-      await tester.runAsync(() => services.autoSync.run());
+      await tester.runAsync(() => services.autoSync.run().timeout(const Duration(seconds: 15)));
       await tester.pumpAndSettle();
       final feedback = find.byKey(const ValueKey('sync-feedback'));
       expect(find.descendant(of: feedback, matching: find.text(l10n.syncSent)), findsOneWidget);
@@ -493,7 +493,11 @@ void main() {
       expect(feedback, findsNothing);
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
-      await tapAndWait(tester, find.text(l10n.syncNowButton));
+      await tester.runAsync(() async {
+        await tester.tap(find.text(l10n.syncNowButton));
+        await services.autoSync.run().timeout(const Duration(seconds: 15));
+      });
+      await tester.pumpAndSettle();
       expect(feedback, findsNothing);
     });
 
