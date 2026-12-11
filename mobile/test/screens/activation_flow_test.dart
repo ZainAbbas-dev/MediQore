@@ -22,6 +22,11 @@ import '../support/fake_sync_server.dart';
 /// The whole app through activation, the PIN, the lock screen, PIN reset and
 /// sign-out (M1 FE-2, FE-3), in Urdu.
 void main() {
+  final originalReporter = reportTestException;
+  reportTestException = (details, description) {
+    debugPrintSynchronously('Error: ${details.exceptionAsString()}');
+    originalReporter(details, description);
+  };
   final l10n = lookupAppLocalizations(AppSettings.urdu);
   late FakeSyncServer server;
   late FakeDialer dialer;
@@ -493,7 +498,7 @@ void main() {
       expect(feedback, findsNothing);
       final emptySync = await tester.runAsync(() => services.autoSync.run().timeout(const Duration(seconds: 15)));
       expect(emptySync?.report?.pushed, 0);
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(feedback, findsNothing);
     }, timeout: const Timeout(Duration(minutes: 1)));
 
