@@ -18,9 +18,6 @@ class LocalData {
         sync = SyncService(db: db, api: api, deviceId: deviceId, clock: clock);
 
   final AppDatabase db;
-
-  /// Unsaved field forms stay in memory for this unlocked session.
-  final fieldFormDrafts = <(Type, String?, Object?), Object>{};
   final HouseholdRepository households;
 
   /// Registered women and their pregnancy files (M2).

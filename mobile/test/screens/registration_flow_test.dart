@@ -178,25 +178,16 @@ void main() {
     expect(find.text('LHW-DEMO-001-03-0001'), findsOneWidget);
   });
 
-  testWidgets('Back restores partially entered registration details without queuing a record', (tester) async {
+  testWidgets('Back leaves the unfinished registration unsaved and the form opens blank', (tester) async {
     await pumpHome(tester);
     await tapAndWait(tester, find.text(l10n.patientsNewButton));
-    await enter(tester, l10n.regName, 'Draft Woman');
-    await enter(tester, l10n.regAge, '27');
-    await next(tester);
-    await chooseMonth(tester, 3);
-    await next(tester);
-    await enter(tester, l10n.regVillage, 'Draft village');
+    await enter(tester, l10n.regName, 'Unfinished registration');
     await tester.binding.handlePopRoute();
     await settle(tester);
 
     expect(await tester.runAsync(services.db.pendingCount), 0);
     await tapAndWait(tester, find.text(l10n.patientsNewButton));
-    expect(find.text('Draft Woman'), findsOneWidget);
-    expect(find.text('27'), findsOneWidget);
-    await next(tester);
-    await next(tester);
-    expect(find.text('Draft village'), findsOneWidget);
+    expect(tester.widget<TextFormField>(field(l10n.regName)).controller?.text, isEmpty);
   });
 
   testWidgets('each step explains what to fix and does not move on; nothing is saved', (tester) async {

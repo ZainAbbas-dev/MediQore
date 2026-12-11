@@ -8,7 +8,6 @@ import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import '../widgets/app_cards.dart';
 import '../widgets/curved_header.dart';
-import '../widgets/field_form_draft.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/offline_status_bar.dart';
 import '../widgets/sync_feedback.dart';
@@ -39,11 +38,6 @@ enum _VisitError { missingOutcome, missingReason, missingOtherReason, saveFailed
 
 class _PolioVisitScreenState extends State<PolioVisitScreen> {
   final _outcomes = <String, PolioOutcome>{};
-  final _editedOutcomes = <String, PolioOutcome>{};
-  late final _draft = FieldFormDraft<Map<String, PolioOutcome>>(
-    widget.services.session,
-    recordKey: (widget.round.id, widget.household.id),
-  );
   final _vaccinatedEarlier = <String>{};
   List<PolioChild>? _children;
   bool _readFailed = false;
@@ -55,7 +49,6 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
   @override
   void initState() {
     super.initState();
-    _editedOutcomes.addAll(_draft.restore() ?? const {});
     _load();
   }
 
@@ -69,15 +62,11 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
       setState(() {
         _children = children;
         _readFailed = false;
-        _outcomes.clear();
-        _vaccinatedEarlier.clear();
         for (final outcome in latest?.outcomes ?? const <PolioOutcome>[]) {
           if (!eligibleIds.contains(outcome.childId)) continue;
           _outcomes[outcome.childId] = outcome;
           if (outcome.status == PolioChildStatus.vaccinated) _vaccinatedEarlier.add(outcome.childId);
         }
-        _editedOutcomes.removeWhere((id, _) => !eligibleIds.contains(id) || _vaccinatedEarlier.contains(id));
-        _outcomes.addAll(_editedOutcomes);
       });
     } catch (_) {
       if (mounted) setState(() => _readFailed = true);
@@ -93,12 +82,10 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
 
   void _select(String childId, PolioChildStatus status, {PolioRefusalReason? reason, String? reasonText}) {
     setState(() {
-      final outcome = PolioOutcome(
+      _outcomes[childId] = PolioOutcome(
         childId: childId, status: status, reason: reason,
         reasonText: reason == PolioRefusalReason.other ? reasonText ?? _outcomes[childId]?.reasonText : null,
       );
-      _outcomes[childId] = outcome;
-      _editedOutcomes[childId] = outcome;
       _error = null;
     });
   }
@@ -138,7 +125,6 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
       }
       return;
     }
-    _editedOutcomes.clear();
     if (!mounted) return;
     setState(() => _saving = false);
     SyncFeedback.showQueuedSave(context);
@@ -177,9 +163,6 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
 
     return PopScope(
       canPop: !_saving,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop && _editedOutcomes.isNotEmpty) _draft.remember(() => Map.of(_editedOutcomes));
-      },
       child: Scaffold(
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

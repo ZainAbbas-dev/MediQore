@@ -220,10 +220,6 @@ void main() {
     await tester.enterText(field(l10n.regVillage), 'New village');
     await open(tester, find.text(l10n.kitSaveButton));
     expect(find.text(l10n.polioHouseholdRequired), findsOneWidget);
-    await tester.binding.handlePopRoute();
-    await settle(tester);
-    await open(tester, find.text(l10n.polioNewHousehold));
-    expect(find.text('New village'), findsOneWidget);
     await tester.enterText(field(l10n.regAddress), 'House near the mosque');
     await open(tester, find.text(l10n.kitSaveButton));
     final homes = await tester.runAsync(services.households.all);
@@ -236,10 +232,6 @@ void main() {
     await open(tester, find.text('House near the mosque'));
     await open(tester, find.text(l10n.polioNewChild));
     await tester.enterText(field(l10n.polioChildName), 'Amina');
-    await tester.binding.handlePopRoute();
-    await settle(tester);
-    await open(tester, find.text(l10n.polioNewChild));
-    expect(find.text('Amina'), findsOneWidget);
     await open(tester, find.text(l10n.polioChooseDate));
     await open(tester, find.text('OK'));
     await open(tester, find.byType(DropdownButtonFormField<ChildSex>));
@@ -248,10 +240,6 @@ void main() {
     expect(find.text('Amina'), findsOneWidget);
     expect(find.text(queuedSave), findsOneWidget);
     await open(tester, outcome('Amina', l10n.polioNotAvailable));
-    await tester.binding.handlePopRoute();
-    await settle(tester);
-    await open(tester, find.text('House near the mosque'));
-    expect(tester.widget<ChoiceChip>(outcome('Amina', l10n.polioNotAvailable)).selected, isTrue);
     await open(tester, find.text(l10n.polioSaveHouseholdVisit));
     expect(find.text(queuedSave), findsOneWidget);
 

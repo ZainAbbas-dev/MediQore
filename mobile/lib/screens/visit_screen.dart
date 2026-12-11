@@ -21,7 +21,6 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_cards.dart';
 import '../widgets/curved_header.dart';
-import '../widgets/field_form_draft.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/offline_status_bar.dart';
 import '../widgets/sync_feedback.dart';
@@ -94,20 +93,6 @@ class VisitScreen extends StatefulWidget {
   State<VisitScreen> createState() => _VisitScreenState();
 }
 
-typedef _VitalsDraft = ({
-  List<String> text,
-  bool sugarInMgDl,
-  String? sugarSource,
-  DateTime sugarDate,
-  String? fetalMovement,
-  String anaemia,
-  bool swelling,
-  bool bleeding,
-  bool fever,
-  bool urine,
-  Map<String, bool?> danger,
-});
-
 class _VisitScreenState extends State<VisitScreen> {
   static const int _steps = 3;
   final _measurements = GlobalKey<FormState>();
@@ -138,9 +123,6 @@ class _VisitScreenState extends State<VisitScreen> {
   bool _saving = false;
   bool _saveFailed = false;
 
-  late final _draft = FieldFormDraft<_VitalsDraft>(widget.services.session, recordKey: widget.pregnancyId);
-  List<TextEditingController> get _textFields => [_systolic, _diastolic, _weight, _temperature, _pulse, _sugar];
-
   AppServices get _services => widget.services;
 
   static DateTime _today() {
@@ -151,19 +133,6 @@ class _VisitScreenState extends State<VisitScreen> {
   @override
   void initState() {
     super.initState();
-    if (_draft.restore() case final draft?) {
-      restoreDraftText(_textFields, draft.text);
-      _sugarInMgDl = draft.sugarInMgDl;
-      _sugarSource = draft.sugarSource;
-      _sugarDate = draft.sugarDate;
-      _fetalMovement = draft.fetalMovement;
-      _anaemia = draft.anaemia;
-      _swelling = draft.swelling;
-      _bleeding = draft.bleeding;
-      _fever = draft.fever;
-      _urine = draft.urine;
-      _danger.addAll(draft.danger);
-    }
     _ranges = widget.ranges ?? _services.visitRanges;
     if (_ranges == null) {
       VisitRanges.load().then((ranges) {
@@ -172,25 +141,9 @@ class _VisitScreenState extends State<VisitScreen> {
     }
   }
 
-  void _saveDraft() {
-    _draft.remember(() => (
-      text: _textFields.map((field) => field.text).toList(),
-      sugarInMgDl: _sugarInMgDl,
-      sugarSource: _sugarSource,
-      sugarDate: _sugarDate,
-      fetalMovement: _fetalMovement,
-      anaemia: _anaemia,
-      swelling: _swelling,
-      bleeding: _bleeding,
-      fever: _fever,
-      urine: _urine,
-      danger: Map.of(_danger),
-    ));
-  }
-
   @override
   void dispose() {
-    for (final c in _textFields) {
+    for (final c in [_systolic, _diastolic, _weight, _temperature, _pulse, _sugar]) {
       c.dispose();
     }
     super.dispose();
@@ -390,7 +343,6 @@ class _VisitScreenState extends State<VisitScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
-    _draft.markSaved();
     if (mounted) {
       SyncFeedback.showQueuedSave(context);
       Navigator.of(context).pop(visit);
@@ -428,7 +380,6 @@ class _VisitScreenState extends State<VisitScreen> {
       stepName: name,
       statusBar: LiveStatusBar(services: _services, compact: true),
       busy: _saving,
-      onExit: _saveDraft,
       footerNotice: _saveFailed && _step == _steps - 1
           ? NoticeCard(text: l10n.visitSaveFailed, tone: NoticeTone.problem)
           : null,
