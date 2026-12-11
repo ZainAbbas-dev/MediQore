@@ -50,7 +50,10 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
   }
 
   void _refresh() {
-    if (mounted) setState(() => _revisits = _load());
+    if (!mounted) return;
+    setState(() {
+      _revisits = _load();
+    });
   }
 
   Future<List<PolioRevisit>> _load() async {
@@ -112,7 +115,7 @@ class _PolioRevisitScreenState extends State<PolioRevisitScreen> {
               future: _revisits,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return _FollowUpError(onRetry: () => setState(() => _revisits = _load()));
+                  return _FollowUpError(onRetry: _refresh);
                 }
                 final revisits = snapshot.data;
                 if (snapshot.connectionState == ConnectionState.waiting || revisits == null) {
@@ -231,7 +234,9 @@ class _PolioNoOpvScreenState extends State<PolioNoOpvScreen> {
               future: _priority,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return _FollowUpError(onRetry: () => setState(() => _priority = _load()));
+                  return _FollowUpError(onRetry: () => setState(() {
+                    _priority = _load();
+                  }));
                 }
                 final data = snapshot.data;
                 if (data == null) return const Center(child: CircularProgressIndicator());

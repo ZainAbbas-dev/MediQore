@@ -45,7 +45,9 @@ class _PolioScreenState extends State<PolioScreen> {
     return data.polio.activeRounds();
   }
 
-  void _refresh() => setState(() => _rounds = _activeRounds());
+  void _refresh() => setState(() {
+    _rounds = _activeRounds();
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +243,9 @@ class _PolioRoundScreenState extends State<_PolioRoundScreen> {
                     children: [
                       EmptyNote(text: l10n.polioReadFailed, icon: Icons.error_outline),
                       OutlinedButton(
-                        onPressed: () => setState(() => _households = _loadHouseholds()),
+                        onPressed: () => setState(() {
+                          _households = _loadHouseholds();
+                        }),
                         child: Text(l10n.gpsRetryButton),
                       ),
                     ],
