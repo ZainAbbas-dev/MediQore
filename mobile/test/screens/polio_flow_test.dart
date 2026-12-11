@@ -109,6 +109,7 @@ void main() {
       }
     });
     server.offline = true;
+    await tester.runAsync(services.autoSync.run);
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.light(urdu: locale == AppSettings.urdu),
       locale: locale,

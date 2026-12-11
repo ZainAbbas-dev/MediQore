@@ -9,9 +9,12 @@ abstract final class AppColors {
   /// Dark plum: text and icons on rose, pressed states.
   static const Color primaryDark = Color(0xFF53294A);
 
+  /// A lighter plum for secondary emphasis with white text.
+  static const Color primaryAccent = Color(0xFF87517C);
+
   /// Shared fill for plum screen headers in both languages.
   static const LinearGradient headerGradient = LinearGradient(
-    colors: [Color(0xFF572B4F), primary, Color(0xFF87517C)],
+    colors: [Color(0xFF572B4F), primary, primaryAccent],
   );
 
   /// Soft Rose: selected controls, chips and village headings.
@@ -61,4 +64,7 @@ abstract final class AppColors {
   static const Color statusSyncedBackground = Color(0xFFE3F4E8);
   static const Color statusProblem = Color(0xFFB3261E);
   static const Color statusProblemBackground = Color(0xFFFCE8E6);
+
+  static const Color syncFeedbackBackground = Color(0xFFE3F0FF);
+  static const Color syncFeedbackText = Color(0xFF214C75);
 }

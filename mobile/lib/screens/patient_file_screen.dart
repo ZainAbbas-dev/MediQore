@@ -104,7 +104,6 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
   }
 
   Future<void> _newVisit(PatientFile file, AppLocalizations l10n, {DateTime? edd}) async {
-    final messenger = ScaffoldMessenger.of(context);
     final visitDate = DateTime.now();
     final weeks = edd == null ? null : _rules?.gestationalAge.completedWeeksOn(edd, visitDate);
     final from = _rules?.fetalMovementFromWeeks;
@@ -122,7 +121,9 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     );
     if (saved == null || !mounted) return;
     await _load();
-    if (mounted) messenger.showSnackBar(SnackBar(content: Text(l10n.visitSaved)));
+    if (mounted && (widget.services.autoSync.online == false || !widget.services.session.canSync)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.visitSaved)));
+    }
   }
 
   Future<void> _newPregnancy(PatientFile file) async {
