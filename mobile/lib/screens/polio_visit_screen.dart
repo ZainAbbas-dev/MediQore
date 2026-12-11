@@ -135,9 +135,11 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
       refreshRevisits();
       _load();
     }
-    messenger
-      ..removeCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(confirmation)));
+    if (widget.services.autoSync.online == false || !widget.services.session.canSync) {
+      messenger
+        ..removeCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(confirmation)));
+    }
   }
 
   @override

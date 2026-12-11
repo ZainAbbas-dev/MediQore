@@ -66,7 +66,6 @@ class _HomeScreenState extends State<HomeScreen> {
   List<RecentVisit> _recent = const [];
   bool _online = false;
   bool _busy = false;
-  SyncOutcome? _seenOutcome;
   bool _needsSignIn = false;
 
   AppServices get _services => widget.services;
@@ -75,7 +74,6 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _online = _services.autoSync.online ?? _services.session.canSync;
-    _seenOutcome = _services.autoSync.lastOutcome;
     _services.autoSync.addListener(_onAutoSync);
     _refresh();
   }
@@ -92,21 +90,6 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     final online = _services.autoSync.online;
     if (online != null) setState(() => _online = online);
-    final outcome = _services.autoSync.lastOutcome;
-    if (outcome != _seenOutcome) {
-      _seenOutcome = outcome;
-      final report = outcome?.report;
-      if (report != null) {
-        final l10n = AppLocalizations.of(context);
-        final counts = [
-          if (report.pushed > 0) l10n.syncSentCount(report.pushed),
-          if (report.pulled > 0) l10n.syncReceivedCount(report.pulled),
-          if (report.rejected > 0) l10n.syncRefusedCount(report.rejected),
-          if (report.held > 0) l10n.syncHeldCount(report.held),
-        ];
-        if (counts.isNotEmpty) _showSyncMessage(counts.join(' · '));
-      }
-    }
     _refresh();
   }
 
@@ -177,6 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final user = session.user;
     if (user == null) return const SizedBox.shrink(); // locked; the app shows the lock screen
     const gap = SizedBox(height: 12);
+    const syncCardOverlap = 24.0;
     final place = [?user.areaName, ?user.lhwCode].join(' · ');
     final isUrdu = _services.settings.isUrdu;
     final greetingStyle = theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9));
@@ -191,7 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
             titleRowDirection: TextDirection.ltr,
             titleLeading: Image.asset('assets/branding/mediqore-mark.png', key: const ValueKey('mediqore-brand-mark'), width: 36, height: 36),
             showBack: false,
-            overlap: 44,
+            overlap: syncCardOverlap + 8,
             actions: [
               HeaderIconButton(
                 icon: const Icon(Icons.settings),
@@ -216,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           Transform.translate(
-            offset: const Offset(0, -36),
+            offset: const Offset(0, -syncCardOverlap),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: _SyncCard(
@@ -352,7 +336,7 @@ class _SyncCard extends StatelessWidget {
       child: Card(
         color: AppColors.primaryLight,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -362,22 +346,22 @@ class _SyncCard extends StatelessWidget {
                   AnimatedContainer(
                     duration: AppMotion.of(context, AppMotion.medium),
                     curve: AppMotion.standard,
-                    width: 44,
-                    height: 44,
+                    width: 36,
+                    height: 36,
                     decoration: BoxDecoration(color: background, shape: BoxShape.circle),
                     child: AnimatedSwitcher(
                       duration: AppMotion.of(context, AppMotion.medium),
-                      child: Icon(icon, key: ValueKey(icon), color: foreground),
+                      child: Icon(icon, key: ValueKey(icon), color: foreground, size: 20),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           online ? l10n.homeOnline : l10n.homeOffline,
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         Text(
                           pending > 0
@@ -385,24 +369,24 @@ class _SyncCard extends StatelessWidget {
                               : refused > 0
                               ? l10n.homeRefusedShort(refused)
                               : l10n.homeAllSent,
-                          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.mutedText),
+                          style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText),
                         ),
                         if (pending > 0 && refused > 0)
-                          Text(l10n.homeRefusedShort(refused), style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.statusProblem)),
+                          Text(l10n.homeRefusedShort(refused), style: theme.textTheme.bodySmall?.copyWith(color: AppColors.statusProblem)),
                         Text(lastSync, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText)),
                       ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
               Center(
                 child: FilledButton.icon(
                   key: const ValueKey('sync'),
                   onPressed: onSync,
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(48, 48),
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.primaryAccent,
                     textStyle: theme.textTheme.labelLarge,
                   ),
                   icon: busy

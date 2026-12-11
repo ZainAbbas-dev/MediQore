@@ -469,21 +469,45 @@ void main() {
       expect(find.text(l10n.loginLockedNotice), findsOneWidget);
     });
 
-    testWidgets('sync shows a four-second notification for changes and stays quiet for an empty sync', (tester) async {
+    testWidgets('sync shows a centered confirmation for seven seconds on the open screen', (tester) async {
       final l10n = lookupAppLocalizations(AppSettings.urdu);
       await pumpApp(tester);
       await tester.runAsync(() => services.households.create(village: 'Pending home'));
+      await openSettings(tester);
 
       await tester.runAsync(() => services.autoSync.run());
       await tester.pumpAndSettle();
-      expect(find.text(l10n.syncSentCount(1)), findsOneWidget);
-      expect(find.text(l10n.syncReceivedCount(1)), findsNothing);
+      final feedback = find.byKey(const ValueKey('sync-feedback'));
+      expect(find.descendant(of: feedback, matching: find.text(l10n.syncSent)), findsOneWidget);
+      final rect = tester.getRect(feedback);
+      final viewport = tester.view.physicalSize / tester.view.devicePixelRatio;
+      expect(rect.center, viewport.center(Offset.zero));
+      expect(rect.width, lessThan(viewport.width / 2));
 
-      await tester.pump(const Duration(seconds: 4));
+      await tester.pump(const Duration(milliseconds: 6900));
+      expect(feedback, findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(feedback, findsNothing);
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
-      expect(find.byType(SnackBar), findsNothing);
       await tapAndWait(tester, find.text(l10n.syncNowButton));
-      expect(find.byType(SnackBar), findsNothing);
+      expect(feedback, findsNothing);
+    });
+
+    testWidgets('received and refused changes show labels without counts', (tester) async {
+      await services.settings.setLocale(AppSettings.english);
+      await pumpApp(tester);
+      await tester.runAsync(() async {
+        final home = await services.households.create(village: 'Refused home');
+        server.rejectIds.add(home.id);
+        server.addFromAnotherDevice('3f2b6c1a-5d4e-4f7a-9b8c-0d1e2f3a4b5c', 'Received home');
+        await services.autoSync.run();
+      });
+      await tester.pumpAndSettle();
+      final feedback = find.byKey(const ValueKey('sync-feedback'));
+      expect(find.descendant(of: feedback, matching: find.text('Received · Refused')), findsOneWidget);
+      await lockApp(tester);
+      expect(feedback, findsNothing);
     });
 
     testWidgets('locking closes every open screen', (tester) async {

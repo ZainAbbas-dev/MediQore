@@ -1,14 +1,12 @@
 {
   "homeGpsRequired": "Save the home’s GPS location to continue.",
   "@homeGpsRequired": {"description": "Field validation, location feedback or sync result displayed to the LHW."},
-  "syncHeldCount": "Held for review {count}",
-  "@syncHeldCount": {"description": "Field validation, location feedback or sync result displayed to the LHW.", "placeholders": {"count": {"type": "int"}}},
-  "syncRefusedCount": "Refused {count}",
-  "@syncRefusedCount": {"description": "Field validation, location feedback or sync result displayed to the LHW.", "placeholders": {"count": {"type": "int"}}},
-  "syncReceivedCount": "Received {count}",
-  "@syncReceivedCount": {"description": "Field validation, location feedback or sync result displayed to the LHW.", "placeholders": {"count": {"type": "int"}}},
-  "syncSentCount": "Sent {count}",
-  "@syncSentCount": {"description": "Field validation, location feedback or sync result displayed to the LHW.", "placeholders": {"count": {"type": "int"}}},
+  "syncReviewPending": "Held for review",
+  "@syncReviewPending": {"description": "Sync notification when the server sends a change for supervisor review."},
+  "syncDeliveryRefused": "Refused",
+  "@syncDeliveryRefused": {"description": "Sync notification when the server refuses a record."},
+  "syncReceived": "Received",
+  "@syncReceived": {"description": "Sync notification when changes arrive from the server."},
   "requiredFieldAnnouncement": "{label}, required",
   "@requiredFieldAnnouncement": {"description": "Accessible announcement for a required input label.", "placeholders": {"label": {"type": "String"}}},
   "requiredFieldsLegend": "Fields marked with * are required.",
@@ -825,7 +823,7 @@
   "@patientIdLabel": {
     "description": "Label of the patient ID (LHW code + counter, M2 FE-1)."
   },
-  "savedOnPhone": "Saved on this phone. It will be sent to the server at the next sync.",
+  "savedOnPhone": "Saved on this phone.",
   "@savedOnPhone": {
     "description": "Shown after saving a registration."
   },
@@ -1062,7 +1060,7 @@
   "@visitSaveButton": {
     "description": "Button that saves the visit."
   },
-  "visitSaved": "Visit saved on this phone. It will be sent to the server at the next sync.",
+  "visitSaved": "Visit saved on this phone.",
   "@visitSaved": {
     "description": "Shown after a visit is saved offline."
   },
