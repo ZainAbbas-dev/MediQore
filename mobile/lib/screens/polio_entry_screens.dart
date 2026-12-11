@@ -9,6 +9,7 @@ import '../widgets/curved_header.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/gps_capture.dart';
 import '../widgets/offline_status_bar.dart';
+import '../widgets/sync_feedback.dart';
 import 'polio_details.dart';
 
 /// The layout shared by the campaign's two short registration forms.
@@ -124,7 +125,10 @@ class _PolioNewHouseholdScreenState extends State<PolioNewHouseholdScreen> {
         areaId: user.areaId!,
         createdBy: user.id,
       );
-      if (mounted) Navigator.of(context).pop(household);
+      if (mounted) {
+        SyncFeedback.showQueuedSave(context);
+        Navigator.of(context).pop(household);
+      }
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     } finally {
@@ -225,7 +229,10 @@ class _PolioNewChildScreenState extends State<PolioNewChildScreen> {
         sex: sex,
         caregiverName: polioText(_caregiver.text),
       );
-      if (mounted) Navigator.of(context).pop(child);
+      if (mounted) {
+        SyncFeedback.showQueuedSave(context);
+        Navigator.of(context).pop(child);
+      }
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     } finally {
