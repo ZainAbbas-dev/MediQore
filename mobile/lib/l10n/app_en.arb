@@ -1,6 +1,4 @@
 {
-  "homeGpsRequired": "Save the home’s GPS location to continue.",
-  "@homeGpsRequired": {"description": "Field validation, location feedback or sync result displayed to the LHW."},
   "syncReviewPending": "Held for review",
   "@syncReviewPending": {"description": "Sync notification when the server sends a change for supervisor review."},
   "syncDeliveryRefused": "Refused",
@@ -1775,7 +1773,7 @@
   "@polioCaregiver": {
     "description": "Optional caregiver field on the new child form."
   },
-  "polioHouseholdRequired": "Enter the household number, village and address, and save the GPS location.",
+  "polioHouseholdRequired": "Enter the village and address.",
   "@polioHouseholdRequired": {
     "description": "Validation when the household has no identifying details."
   },

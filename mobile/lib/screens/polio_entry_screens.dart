@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../location/location_service.dart';
 import '../widgets/app_cards.dart';
 import '../widgets/curved_header.dart';
+import '../widgets/field_form_draft.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/gps_capture.dart';
 import '../widgets/offline_status_bar.dart';
@@ -19,6 +20,7 @@ class _EntryLayout extends StatelessWidget {
     required this.title,
     required this.saving,
     required this.save,
+    required this.onExit,
     required this.children,
     this.error,
   });
@@ -27,6 +29,7 @@ class _EntryLayout extends StatelessWidget {
   final String title;
   final bool saving;
   final VoidCallback save;
+  final VoidCallback onExit;
   final List<Widget> children;
   final String? error;
 
@@ -35,6 +38,9 @@ class _EntryLayout extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return PopScope(
       canPop: !saving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) onExit();
+      },
       child: Scaffold(
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,6 +84,8 @@ class PolioNewHouseholdScreen extends StatefulWidget {
   State<PolioNewHouseholdScreen> createState() => _PolioNewHouseholdScreenState();
 }
 
+typedef _HouseholdDraft = ({String number, String village, String address, LocationFix? fix});
+
 class _PolioNewHouseholdScreenState extends State<PolioNewHouseholdScreen> {
   final _number = TextEditingController();
   final _village = TextEditingController();
@@ -86,6 +94,21 @@ class _PolioNewHouseholdScreenState extends State<PolioNewHouseholdScreen> {
   bool _missingDetails = false;
   bool _failed = false;
   bool _saving = false;
+
+  late final _draft = FieldFormDraft<_HouseholdDraft>(widget.services.session);
+
+  @override
+  void initState() {
+    super.initState();
+    if (_draft.restore() case final draft?) {
+      _number.text = draft.number;
+      _village.text = draft.village;
+      _address.text = draft.address;
+      _fix = draft.fix;
+    }
+  }
+
+  void _saveDraft() => _draft.remember(() => (number: _number.text, village: _village.text, address: _address.text, fix: _fix));
 
   @override
   void dispose() {
@@ -101,7 +124,7 @@ class _PolioNewHouseholdScreenState extends State<PolioNewHouseholdScreen> {
     final village = polioText(_village.text);
     final address = polioText(_address.text);
     final fix = _fix;
-    if (number == null || village == null || address == null || fix == null) {
+    if (village == null || address == null) {
       setState(() {
         _missingDetails = true;
         _failed = false;
@@ -120,11 +143,12 @@ class _PolioNewHouseholdScreenState extends State<PolioNewHouseholdScreen> {
         householdNumber: number,
         village: village,
         address: address,
-        latitude: fix.latitude,
-        longitude: fix.longitude,
+        latitude: fix?.latitude,
+        longitude: fix?.longitude,
         areaId: user.areaId!,
         createdBy: user.id,
       );
+      _draft.markSaved();
       if (mounted) {
         SyncFeedback.showQueuedSave(context);
         Navigator.of(context).pop(household);
@@ -144,18 +168,18 @@ class _PolioNewHouseholdScreenState extends State<PolioNewHouseholdScreen> {
       title: l10n.polioNewHousehold,
       saving: _saving,
       save: _save,
+      onExit: _saveDraft,
       error: _missingDetails ? l10n.polioHouseholdRequired : _failed ? l10n.polioSaveFailed : null,
       children: [
         Text(l10n.requiredFieldsLegend),
-        AppTextField(label: l10n.regHouseholdNumber, controller: _number, isRequired: true, maxLength: 50, ltr: true),
+        AppTextField(label: l10n.regHouseholdNumber, controller: _number, maxLength: 50, ltr: true),
         AppTextField(label: l10n.regVillage, controller: _village, isRequired: true, maxLength: 200),
         AppTextField(label: l10n.regAddress, controller: _address, isRequired: true, maxLength: 500),
         SectionCard(
           title: l10n.gpsLabel,
-          isRequired: true,
           icon: Icons.my_location,
           children: [
-            GpsCapture(location: widget.services.location, onCaptured: (fix) => _fix = fix, showLabel: false),
+            GpsCapture(location: widget.services.location, onCaptured: (fix) => _fix = fix, initial: _fix, showLabel: false),
           ],
         ),
       ],
@@ -173,6 +197,8 @@ class PolioNewChildScreen extends StatefulWidget {
   State<PolioNewChildScreen> createState() => _PolioNewChildScreenState();
 }
 
+typedef _ChildDraft = ({String name, String caregiver, DateTime? birth, ChildSex? sex});
+
 class _PolioNewChildScreenState extends State<PolioNewChildScreen> {
   final _name = TextEditingController();
   final _caregiver = TextEditingController();
@@ -181,6 +207,21 @@ class _PolioNewChildScreenState extends State<PolioNewChildScreen> {
   bool _missingDetails = false;
   bool _failed = false;
   bool _saving = false;
+
+  late final _draft = FieldFormDraft<_ChildDraft>(widget.services.session, recordKey: widget.householdId);
+
+  @override
+  void initState() {
+    super.initState();
+    if (_draft.restore() case final draft?) {
+      _name.text = draft.name;
+      _caregiver.text = draft.caregiver;
+      _birth = draft.birth;
+      _sex = draft.sex;
+    }
+  }
+
+  void _saveDraft() => _draft.remember(() => (name: _name.text, caregiver: _caregiver.text, birth: _birth, sex: _sex));
 
   @override
   void dispose() {
@@ -229,6 +270,7 @@ class _PolioNewChildScreenState extends State<PolioNewChildScreen> {
         sex: sex,
         caregiverName: polioText(_caregiver.text),
       );
+      _draft.markSaved();
       if (mounted) {
         SyncFeedback.showQueuedSave(context);
         Navigator.of(context).pop(child);
@@ -249,6 +291,7 @@ class _PolioNewChildScreenState extends State<PolioNewChildScreen> {
       title: l10n.polioNewChild,
       saving: _saving,
       save: _save,
+      onExit: _saveDraft,
       error: _missingDetails ? l10n.polioChildRequired : _failed ? l10n.polioSaveFailed : null,
       children: [
         Text(l10n.requiredFieldsLegend),

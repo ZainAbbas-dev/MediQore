@@ -21,6 +21,7 @@ class StepScaffold extends StatefulWidget {
     required this.nextLabel,
     required this.onNext,
     this.onBack,
+    this.onExit,
     this.statusBar,
     this.footerNotice,
     this.busy = false,
@@ -44,6 +45,7 @@ class StepScaffold extends StatefulWidget {
   /// The previous step; hidden on the first step (the header's close button
   /// leaves the form).
   final VoidCallback? onBack;
+  final VoidCallback? onExit;
 
   /// The sync state, at the end of the header: a compact [LiveStatusBar].
   final Widget? statusBar;
@@ -75,82 +77,88 @@ class _StepScaffoldState extends State<StepScaffold> {
     final theme = Theme.of(context);
     final StepScaffold(:title, :subtitle, :step, :total, :stepName, :child, :nextLabel, :onNext, :onBack, :statusBar, :busy) =
         widget;
-    return Scaffold(
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CurvedHeader(
-            title: title,
-            subtitle: subtitle,
-            close: true,
-            actions: [?statusBar],
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.stepOf(step, total, stepName),
-                  style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
-                ),
-                const SizedBox(height: 6),
-                Semantics(
-                  label: l10n.stepOf(step, total, stepName),
-                  excludeSemantics: true,
-                  child: Row(
-                    children: [
-                      for (var i = 1; i <= total; i++) ...[
-                        if (i > 1) const SizedBox(width: 6),
-                        Expanded(
-                          // The next segment fills as the step changes.
-                          child: AnimatedContainer(
-                            duration: AppMotion.of(context, AppMotion.medium),
-                            curve: AppMotion.standard,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: i <= step ? Colors.white : Colors.white.withValues(alpha: 0.3),
-                              borderRadius: BorderRadius.circular(3),
+    return PopScope(
+      canPop: !busy,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) widget.onExit?.call();
+      },
+      child: Scaffold(
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CurvedHeader(
+              title: title,
+              subtitle: subtitle,
+              close: true,
+              actions: [?statusBar],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.stepOf(step, total, stepName),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+                  ),
+                  const SizedBox(height: 6),
+                  Semantics(
+                    label: l10n.stepOf(step, total, stepName),
+                    excludeSemantics: true,
+                    child: Row(
+                      children: [
+                        for (var i = 1; i <= total; i++) ...[
+                          if (i > 1) const SizedBox(width: 6),
+                          Expanded(
+                            // The next segment fills as the step changes.
+                            child: AnimatedContainer(
+                              duration: AppMotion.of(context, AppMotion.medium),
+                              curve: AppMotion.standard,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: i <= step ? Colors.white : Colors.white.withValues(alpha: 0.3),
+                                borderRadius: BorderRadius.circular(3),
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: _stepChanged ? EnterTransition(key: ValueKey(step), child: child) : child,
-          ),
-          if (widget.footerNotice case final notice?)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Semantics(liveRegion: true, child: notice),
-            ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Row(
-                children: [
-                  if (onBack != null) ...[
-                    Expanded(
-                      flex: 2,
-                      child: OutlinedButton(onPressed: busy ? null : onBack, child: Text(l10n.stepBack)),
-                    ),
-                    const SizedBox(width: 12),
-                  ],
-                  Expanded(
-                    flex: 3,
-                    child: FilledButton(
-                      onPressed: busy ? null : onNext,
-                      child: Text(nextLabel, textAlign: TextAlign.center),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-        ],
+            Expanded(
+              child: _stepChanged ? EnterTransition(key: ValueKey(step), child: child) : child,
+            ),
+            if (widget.footerNotice case final notice?)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Semantics(liveRegion: true, child: notice),
+              ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: Row(
+                  children: [
+                    if (onBack != null) ...[
+                      Expanded(
+                        flex: 2,
+                        child: OutlinedButton(onPressed: busy ? null : onBack, child: Text(l10n.stepBack)),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(
+                      flex: 3,
+                      child: FilledButton(
+                        onPressed: busy ? null : onNext,
+                        child: Text(nextLabel, textAlign: TextAlign.center),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
