@@ -8,7 +8,6 @@ import 'package:mediqore/l10n/app_localizations.dart';
 import 'package:mediqore/location/location_service.dart';
 import 'package:mediqore/screens/polio_screen.dart';
 import 'package:mediqore/settings/app_settings.dart';
-import 'package:mediqore/sync/auto_sync.dart' show SyncOutcome;
 import 'package:mediqore/sync/sync_service.dart';
 import 'package:mediqore/theme/app_colors.dart';
 import 'package:mediqore/theme/app_theme.dart';
@@ -50,41 +49,19 @@ void main() {
 
   Future<void> settle(WidgetTester tester) async {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    try {
-      await tester.pumpAndSettle();
-    } catch (error) {
-      fail('Exception: $error');
-    }
-    expect(tester.takeException(), isNull);
+    await tester.pumpAndSettle();
   }
 
   Future<void> open(WidgetTester tester, Finder finder) async {
-    expect(finder, findsOneWidget);
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     expect(finder.hitTestable(), findsOneWidget);
     await tester.runAsync(() async {
-      try {
-        await tester.tap(finder);
-      } catch (error) {
-        fail('Exception: $error');
-      }
+      await tester.tap(finder);
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await tester.pumpAndSettle();
     await settle(tester);
-  }
-
-  Future<SyncOutcome?> runSync(WidgetTester tester) async {
-    final outcome = await tester.runAsync(() async {
-      try {
-        return await services.autoSync.run();
-      } catch (error) {
-        fail('Exception: $error');
-      }
-    });
-    expect(tester.takeException(), isNull);
-    return outcome;
   }
 
   Future<void> expectAfterNavigation(WidgetTester tester, Finder finder) async {
@@ -268,7 +245,8 @@ void main() {
     expect(priority?.map((child) => child.name), ['Amina']);
 
     server.offline = false;
-    final syncOutcome = await runSync(tester);
+    final syncOutcome = await tester.runAsync(services.autoSync.run);
+    expect(tester.takeException(), isNull);
     expect(syncOutcome?.report?.pushed, greaterThan(0));
     await settle(tester);
     expect(find.text(queuedSave), findsNothing);
@@ -288,7 +266,8 @@ void main() {
     expect(find.text(queuedSave), findsNothing);
     expect(find.text('Sent'), findsNothing);
 
-    final syncOutcome = await runSync(tester);
+    final syncOutcome = await tester.runAsync(services.autoSync.run);
+    expect(tester.takeException(), isNull);
     expect(syncOutcome?.report?.pushed, greaterThan(0));
     await settle(tester);
     expect(find.text(queuedSave), findsNothing);
