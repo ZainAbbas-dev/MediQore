@@ -385,7 +385,7 @@ void main() {
 
         expect(find.text(l10n.regSameHome), findsOneWidget, reason: 'households are registered, so the option shows');
         await next();
-        expect(find.text(l10n.regErrorRequired), findsNWidgets(3));
+        expect(find.text(l10n.regErrorRequired), findsNWidgets(2), reason: 'village and address');
         await scrollToEnd(tester);
         expect(tester.takeException(), isNull);
         await tester.enterText(find.byType(TextFormField).first, 'ڈھوک سیداں والی بستی نمبر دو');
