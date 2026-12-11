@@ -17,7 +17,6 @@ import '../l10n/app_localizations.dart';
 import '../location/location_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_cards.dart';
-import '../widgets/field_form_draft.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/gps_capture.dart';
 import '../widgets/offline_status_bar.dart';
@@ -41,19 +40,6 @@ class RegisterScreen extends StatefulWidget {
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
-
-typedef _RegistrationDraft = ({
-  List<String> text,
-  int previous,
-  int cSections,
-  int stillbirths,
-  int? month,
-  EddBasis basis,
-  DateTime? knownDate,
-  bool sameHome,
-  String? homeOf,
-  LocationFix? fix,
-});
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _forms = List.generate(4, (_) => GlobalKey<FormState>());
@@ -87,14 +73,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _saving = false;
   bool _monthMissing = false;
 
-  late final _draft = FieldFormDraft<_RegistrationDraft>(
-    widget.services.session,
-    recordKey: widget.existing?.woman.id,
-  );
-  List<TextEditingController> get _textFields => [
-    _name, _age, _husbandName, _contact, _village, _address, _householdNumber, _conditions,
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -108,27 +86,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _stillbirths = history.stillbirths;
       _conditions.text = history.knownConditions ?? '';
     }
-    if (_draft.restore() case final draft?) {
-      restoreDraftText(_textFields, draft.text);
-      _previous = draft.previous;
-      _cSections = draft.cSections;
-      _stillbirths = draft.stillbirths;
-      _month = draft.month;
-      _basis = draft.basis;
-      _knownDate = draft.knownDate;
-      _sameHome = draft.sameHome;
-      _homeOf = draft.homeOf;
-      _fix = draft.fix;
-    }
     if (existing == null) {
       widget.services.households.all().then((homes) {
         if (!mounted) return;
         final area = widget.services.session.user!.areaId;
-        setState(() {
-          _households = homes.where((home) => home.areaId == area).toList();
-          if (!_households.any((home) => home.id == _homeOf)) _homeOf = null;
-          if (_households.isEmpty) _sameHome = false;
-        });
+        setState(() => _households = homes.where((home) => home.areaId == area).toList());
       });
     }
     final rules = widget.services.clinicalRules;
@@ -216,24 +178,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return choice ?? false;
   }
 
-  void _saveDraft() {
-    _draft.remember(() => (
-      text: _textFields.map((field) => field.text).toList(),
-      previous: _previous,
-      cSections: _cSections,
-      stillbirths: _stillbirths,
-      month: _month,
-      basis: _basis,
-      knownDate: _knownDate,
-      sameHome: _sameHome,
-      homeOf: _homeOf,
-      fix: _fix,
-    ));
-  }
-
   @override
   void dispose() {
-    for (final c in _textFields) {
+    for (final c in [
+      _name,
+      _age,
+      _husbandName,
+      _contact,
+      _village,
+      _address,
+      _householdNumber,
+      _conditions,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -297,7 +253,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           by: user,
         );
-        _draft.markSaved();
         if (mounted) {
           SyncFeedback.showQueuedSave(context);
           Navigator.of(context).pop(true);
@@ -346,7 +301,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
-    _draft.markSaved();
     if (!mounted) return;
     SyncFeedback.showQueuedSave(context);
     await Navigator.of(context).pushReplacement(
@@ -474,7 +428,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             DropdownField<String>(
               label: l10n.regChooseHousehold,
               isRequired: true,
-              value: _households.isEmpty ? null : _homeOf,
+              value: _homeOf,
               options: [
                 for (final home in _households)
                   DropdownOption(home.id, _householdLabel(home, l10n)),
@@ -571,7 +525,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       stepName: name,
       statusBar: LiveStatusBar(services: widget.services, compact: true),
       busy: _saving,
-      onExit: _saveDraft,
       onBack: _step == _stepOrder.first ? null : _back,
       nextLabel: _step == _stepOrder.last ? l10n.regSaveButton : l10n.stepNext,
       onNext: _next,
