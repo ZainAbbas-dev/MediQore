@@ -284,7 +284,7 @@ void main() {
         await pumpScreen(tester, HomeScreen(services: services), english: english);
         final sync = find.byKey(const ValueKey('sync'));
         expect(tester.getCenter(sync).dx, closeTo(160, 1));
-        expect(tester.widget<FilledButton>(sync).style?.backgroundColor?.resolve({}), AppColors.primary);
+        expect(tester.widget<FilledButton>(sync).style?.backgroundColor?.resolve({}), AppColors.primaryAccent);
         await scrollToEnd(tester);
         expect(tester.takeException(), isNull);
       });

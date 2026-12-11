@@ -47,7 +47,7 @@ void main() {
 
   // Signed in, a woman registered, offline, on the home screen.
   // Month 8 by default: past the gestational age at which fetal movement is asked.
-  Future<void> pumpHome(WidgetTester tester, {int month = 8, bool atMovementThreshold = false}) async {
+  Future<void> pumpHome(WidgetTester tester, {int month = 8, bool atMovementThreshold = false, bool online = false}) async {
     tester.view.physicalSize = const Size(1080, 4000);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -65,16 +65,17 @@ void main() {
         ),
         by: services.session.user!,
       );
+      server.offline = !online;
+      await services.autoSync.run();
     });
-    server.offline = true;
     await tester.pumpWidget(MediQoreApp(services: services));
     await settle(tester);
   }
 
   // Then her file and the visit form.
-  Future<void> openVisitForm(WidgetTester tester, {AppLocalizations? l10n, int month = 8, bool atMovementThreshold = false}) async {
+  Future<void> openVisitForm(WidgetTester tester, {AppLocalizations? l10n, int month = 8, bool atMovementThreshold = false, bool online = false}) async {
     l10n ??= ur;
-    await pumpHome(tester, month: month, atMovementThreshold: atMovementThreshold);
+    await pumpHome(tester, month: month, atMovementThreshold: atMovementThreshold, online: online);
     await tapAndWait(tester, find.text(l10n.homePatientsButton));
     await tapAndWait(tester, find.text('Synthetic Woman'));
     expect(find.byType(PatientFileScreen), findsOneWidget);
@@ -352,6 +353,20 @@ void main() {
     expect(file, findsOneWidget);
     expect(status(ur.syncSent), findsNWidgets(2), reason: 'the patient and the visit were both sent');
     expect(status(ur.syncWaiting), findsNothing);
+  });
+
+  testWidgets('an online visit shows Sent only after server acceptance', (tester) async {
+    await openVisitForm(tester, online: true);
+    await recordNormalVisit(tester);
+    final feedback = find.byKey(const ValueKey('sync-feedback'));
+    expect(find.byType(PatientFileScreen), findsOneWidget);
+    expect(find.text(ur.visitSaved), findsNothing);
+    expect(feedback, findsNothing);
+
+    final outcome = await tester.runAsync(services.autoSync.run);
+    expect(outcome?.report?.pushed, 1);
+    await settle(tester);
+    expect(find.descendant(of: feedback, matching: find.text(ur.syncSent)), findsOneWidget);
   });
 
   testWidgets('a visit the server holds for the supervisor says so in the file (M3 FE-2)', (tester) async {

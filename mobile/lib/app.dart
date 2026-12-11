@@ -10,6 +10,7 @@ import 'screens/pin_create_screen.dart';
 import 'theme/app_motion.dart';
 import 'theme/app_theme.dart';
 import 'widgets/inactivity_lock.dart';
+import 'widgets/sync_feedback.dart';
 
 /// The app runs in the language chosen in AppSettings: Urdu by default, or
 /// English (M1 FE-4). The locale also sets the layout direction: Urdu right to
@@ -66,7 +67,10 @@ class _MediQoreAppState extends State<MediQoreApp> {
         locale: settings.locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        builder: (context, child) => InactivityLock(session: session, child: child!),
+        builder: (context, child) => InactivityLock(
+          session: session,
+          child: SyncFeedback(services: services, child: child!),
+        ),
         home: ListenableBuilder(
           listenable: session,
           // A new stage fades in (opening the app after the PIN, locking it).
