@@ -8,6 +8,7 @@ import 'package:mediqore/l10n/app_localizations.dart';
 import 'package:mediqore/location/location_service.dart';
 import 'package:mediqore/screens/polio_screen.dart';
 import 'package:mediqore/settings/app_settings.dart';
+import 'package:mediqore/sync/auto_sync.dart' show SyncOutcome;
 import 'package:mediqore/sync/sync_service.dart';
 import 'package:mediqore/theme/app_colors.dart';
 import 'package:mediqore/theme/app_theme.dart';
