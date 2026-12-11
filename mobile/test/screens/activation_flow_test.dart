@@ -479,6 +479,7 @@ void main() {
       await tester.pumpAndSettle();
       final feedback = find.byKey(const ValueKey('sync-feedback'));
       expect(find.descendant(of: feedback, matching: find.text(l10n.syncSent)), findsOneWidget);
+      expect(tester.widget<Material>(feedback).color, AppColors.statusSyncedBackground);
       final rect = tester.getRect(feedback);
       final viewport = tester.view.physicalSize / tester.view.devicePixelRatio;
       expect(rect.center, viewport.center(Offset.zero));
@@ -505,7 +506,10 @@ void main() {
       });
       await tester.pumpAndSettle();
       final feedback = find.byKey(const ValueKey('sync-feedback'));
-      expect(find.descendant(of: feedback, matching: find.text('Received · Refused')), findsOneWidget);
+      final labels = find.descendant(of: feedback, matching: find.text('Received · Refused'));
+      expect(labels, findsOneWidget);
+      expect(tester.widget<Material>(feedback).color, AppColors.statusSyncedBackground);
+      expect(tester.widget<Text>(labels).style?.color, AppColors.statusSynced);
       await lockApp(tester);
       expect(feedback, findsNothing);
     });

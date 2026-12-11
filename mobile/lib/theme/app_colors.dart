@@ -64,7 +64,4 @@ abstract final class AppColors {
   static const Color statusSyncedBackground = Color(0xFFE3F4E8);
   static const Color statusProblem = Color(0xFFB3261E);
   static const Color statusProblemBackground = Color(0xFFFCE8E6);
-
-  static const Color syncFeedbackBackground = Color(0xFFE3F0FF);
-  static const Color syncFeedbackText = Color(0xFF214C75);
 }
