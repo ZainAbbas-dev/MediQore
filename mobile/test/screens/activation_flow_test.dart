@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mediqore/app.dart';
@@ -23,11 +22,6 @@ import '../support/fake_sync_server.dart';
 /// The whole app through activation, the PIN, the lock screen, PIN reset and
 /// sign-out (M1 FE-2, FE-3), in Urdu.
 void main() {
-  final originalReporter = reportTestException;
-  reportTestException = (details, description) {
-    debugPrintSynchronously('Error: ${details.exceptionAsString()}');
-    originalReporter(details, description);
-  };
   final l10n = lookupAppLocalizations(AppSettings.urdu);
   late FakeSyncServer server;
   late FakeDialer dialer;
