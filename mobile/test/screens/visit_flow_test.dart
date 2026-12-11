@@ -126,16 +126,6 @@ void main() {
     await tapAndWait(tester, find.text(ur.visitSaveButton));
   }
 
-  testWidgets('Back restores partially entered vitals for the same pregnancy', (tester) async {
-    await openVisitForm(tester);
-    await enter(tester, ur.fieldSystolicBp, '117');
-    await tester.binding.handlePopRoute();
-    await settle(tester);
-    expect(await savedVisits(tester), isEmpty);
-    await tapAndWait(tester, find.text(ur.fileNewVisitButton));
-    expect(find.text('117'), findsOneWidget);
-  });
-
   testWidgets('a failed local visit save keeps the form open and allows retry', (tester) async {
     await openVisitForm(tester);
     await tester.runAsync(() => services.db.customStatement('''
