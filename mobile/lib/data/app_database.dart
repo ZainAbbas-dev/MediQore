@@ -394,7 +394,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void> enqueue(Map<String, Object?> payload, {required DateTime queuedAt, String? saveGroup}) async {
     final text = await _operationPayload({
       ...payload,
-      if (saveGroup != null) localSaveGroupKey: saveGroup,
+      localSaveGroupKey: ?saveGroup,
     });
     await into(outbox).insert(
       OutboxCompanion.insert(
