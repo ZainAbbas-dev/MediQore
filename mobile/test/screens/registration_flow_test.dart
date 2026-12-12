@@ -178,15 +178,55 @@ void main() {
     expect(find.text('LHW-DEMO-001-03-0001'), findsOneWidget);
   });
 
-  testWidgets('Back leaves the unfinished registration unsaved and the form opens blank', (tester) async {
+  testWidgets('Back keeps the unfinished household step available to resume without saving a record', (tester) async {
+    await pumpHome(tester);
+    await tapAndWait(tester, find.text(l10n.patientsNewButton));
+    await enter(tester, l10n.regName, 'Unfinished registration');
+    await enter(tester, l10n.regAge, '26');
+    await next(tester);
+    await chooseMonth(tester, 6);
+    final edd = services.clinicalRules!.gestationalAge.eddFromMonth(6, today());
+    await next(tester);
+    await enter(tester, l10n.regVillage, 'Dhok Syedan');
+    await tapAndWait(tester, find.text(l10n.gpsCaptureButton));
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    expect(await tester.runAsync(services.db.pendingCount), 0);
+    await tapAndWait(tester, find.text(l10n.patientsNewButton));
+    await tapAndWait(tester, find.text(l10n.regDraftStartNew));
+    await tapAndWait(tester, find.text(l10n.actionCancel));
+    await tapAndWait(tester, find.text(l10n.patientsNewButton));
+    await tapAndWait(tester, find.text(l10n.regDraftResume(3)));
+    expect(find.text(l10n.stepOf(3, 4, l10n.regHomeSection)), findsOneWidget);
+    expect(tester.widget<TextFormField>(field(l10n.regVillage)).controller?.text, 'Dhok Syedan');
+    expect(find.text('33.684412, 73.047912'), findsOneWidget);
+    await tapAndWait(tester, find.text(l10n.stepBack));
+    expect(find.text(eddNotice(edd)), findsOneWidget);
+    await tapAndWait(tester, find.text(l10n.stepBack));
+    expect(tester.widget<TextFormField>(field(l10n.regName)).controller?.text, 'Unfinished registration');
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    await tapAndWait(tester, find.text(l10n.patientsNewButton));
+    await tapAndWait(tester, find.text(l10n.regDraftStartNew));
+    await tapAndWait(tester, find.text(l10n.regDraftDiscard));
+    expect(tester.widget<TextFormField>(field(l10n.regName)).controller?.text, isEmpty);
+  });
+
+  testWidgets('a registration draft is cleared when the app locks', (tester) async {
     await pumpHome(tester);
     await tapAndWait(tester, find.text(l10n.patientsNewButton));
     await enter(tester, l10n.regName, 'Unfinished registration');
     await tester.binding.handlePopRoute();
     await settle(tester);
 
-    expect(await tester.runAsync(services.db.pendingCount), 0);
+    services.session.lock();
+    await settle(tester);
+    await tester.runAsync(() => services.session.unlock(testPin));
+    await settle(tester);
     await tapAndWait(tester, find.text(l10n.patientsNewButton));
+    expect(find.text(l10n.regDraftTitle), findsNothing);
     expect(tester.widget<TextFormField>(field(l10n.regName)).controller?.text, isEmpty);
   });
 

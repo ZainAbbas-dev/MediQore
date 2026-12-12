@@ -146,7 +146,10 @@ class _PatientListScreenState extends State<PatientListScreen> {
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.person_add_alt_1_outlined),
         label: Text(l10n.patientsNewButton),
-        onPressed: () => _open(AppRoutes.form(RegisterScreen(services: widget.services))),
+        onPressed: () async {
+          await RegisterScreen.openNew(context, widget.services);
+          if (mounted && widget.services.session.data != null) await _load();
+        },
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

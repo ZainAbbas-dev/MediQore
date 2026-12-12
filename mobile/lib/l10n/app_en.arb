@@ -594,6 +594,29 @@
   "@regTitle": {
     "description": "Title of the registration form (M2 FE-1)."
   },
+  "regDraftTitle": "Unfinished registration",
+  "@regDraftTitle": {
+    "description": "Prompt shown when reopening new registration with a draft in memory."
+  },
+  "regDraftResume": "Resume registration · Step {step} of 4",
+  "@regDraftResume": {
+    "description": "Action to resume registration at the step where the LHW left off.",
+    "placeholders": {
+      "step": { "type": "int" }
+    }
+  },
+  "regDraftStartNew": "Start new registration",
+  "@regDraftStartNew": {
+    "description": "Action to ask for confirmation before discarding a registration draft."
+  },
+  "regDraftDiscardTitle": "Discard the unfinished registration?",
+  "@regDraftDiscardTitle": {
+    "description": "Confirmation title before discarding an unfinished registration."
+  },
+  "regDraftDiscard": "Discard and start new",
+  "@regDraftDiscard": {
+    "description": "Confirms discarding the draft and opening a blank registration form."
+  },
   "regWomanSection": "Woman",
   "@regWomanSection": {
     "description": "Registration form section: the woman's details."
