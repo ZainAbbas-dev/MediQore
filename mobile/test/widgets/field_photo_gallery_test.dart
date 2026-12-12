@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mediqore/l10n/app_localizations.dart';
+import 'package:mediqore/theme/app_colors.dart';
 import 'package:mediqore/widgets/field_photo_gallery.dart';
 
 void main() {
@@ -25,6 +26,13 @@ void main() {
       final paginator = find.byWidgetPredicate((widget) => widget is Semantics && widget.properties.slider == true);
       expect(tester.getSize(paginator).height, greaterThanOrEqualTo(48));
       expect(tester.getSize(paginator).width, greaterThanOrEqualTo(48));
+      final strip = find.descendant(
+        of: paginator,
+        matching: find.byWidgetPredicate((widget) =>
+          widget is Container && widget.decoration is BoxDecoration &&
+          (widget.decoration as BoxDecoration).color == AppColors.primarySoft),
+      );
+      expect(tester.getSize(strip), Size(media.accessibleNavigation ? 240 : 80, 28));
       final pageView = tester.widget<PageView>(find.byType(PageView));
       final initial = pageView.controller!.page;
       await tester.pump(const Duration(seconds: 6));
