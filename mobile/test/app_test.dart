@@ -356,6 +356,10 @@ void main() {
         await tester.enterText(find.byType(TextFormField).at(0), 'سیدہ فاطمہ بی بی زوجہ محمد اسلم');
         await tester.enterText(find.byType(TextFormField).at(1), '34');
         await next();
+        expect(find.text(l10n.regDuplicateTitle), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text(l10n.regDuplicateContinue));
+        await tester.pumpAndSettle();
 
         await next();
         expect(find.text(l10n.regErrorChooseMonth), findsOneWidget);
