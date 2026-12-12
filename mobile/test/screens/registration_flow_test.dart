@@ -193,11 +193,13 @@ void main() {
     await settle(tester);
 
     expect(await tester.runAsync(services.db.pendingCount), 0);
+    final startNew = find.widgetWithText(FilledButton, l10n.regTitle);
     await tapAndWait(tester, find.text(l10n.patientsNewButton));
-    await tapAndWait(tester, find.text(l10n.regDraftStartNew));
+    expect(find.text(l10n.regDraftStep(3)), findsOneWidget);
+    await tapAndWait(tester, startNew);
     await tapAndWait(tester, find.text(l10n.actionCancel));
     await tapAndWait(tester, find.text(l10n.patientsNewButton));
-    await tapAndWait(tester, find.text(l10n.regDraftResume(3)));
+    await tapAndWait(tester, find.text(l10n.regDraftResume));
     expect(find.text(l10n.stepOf(3, 4, l10n.regHomeSection)), findsOneWidget);
     expect(tester.widget<TextFormField>(field(l10n.regVillage)).controller?.text, 'Dhok Syedan');
     expect(find.text('33.684412, 73.047912'), findsOneWidget);
@@ -209,10 +211,39 @@ void main() {
     await settle(tester);
 
     await tapAndWait(tester, find.text(l10n.patientsNewButton));
-    await tapAndWait(tester, find.text(l10n.regDraftStartNew));
+    await tapAndWait(tester, startNew);
     await tapAndWait(tester, find.text(l10n.regDraftDiscard));
     expect(tester.widget<TextFormField>(field(l10n.regName)).controller?.text, isEmpty);
   });
+
+  for (final locale in [AppSettings.english, AppSettings.urdu]) {
+    testWidgets('draft choices fit in a single plum row on a small phone ($locale)', (tester) async {
+      final strings = lookupAppLocalizations(locale);
+      await services.settings.setLocale(locale);
+      await pumpHome(tester);
+      await tapAndWait(tester, find.text(strings.patientsNewButton));
+      await enter(tester, strings.regName, 'Unfinished registration');
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+
+      tester.view.physicalSize = const Size(640, 1280);
+      await tester.pumpAndSettle();
+      await tapAndWait(tester, find.text(strings.patientsNewButton));
+      final resume = find.widgetWithText(FilledButton, strings.regDraftResume);
+      final startNew = find.widgetWithText(FilledButton, strings.regTitle);
+      final left = tester.getRect(resume);
+      final right = tester.getRect(startNew);
+      expect(left.right, lessThan(right.left));
+      expect(left.top, closeTo(right.top, 1));
+      expect(left.width, closeTo(right.width, 1));
+      expect(left.height, closeTo(right.height, 1));
+      expect(left.height, greaterThanOrEqualTo(48));
+      for (final button in [resume, startNew]) {
+        expect(tester.widget<FilledButton>(button).style?.backgroundColor?.resolve({}), AppColors.primary);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('a registration draft is cleared when the app locks', (tester) async {
     await pumpHome(tester);

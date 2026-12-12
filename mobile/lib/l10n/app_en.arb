@@ -598,16 +598,16 @@
   "@regDraftTitle": {
     "description": "Prompt shown when reopening new registration with a draft in memory."
   },
-  "regDraftResume": "Resume registration · Step {step} of 4",
+  "regDraftResume": "Resume registration",
   "@regDraftResume": {
-    "description": "Action to resume registration at the step where the LHW left off.",
+    "description": "Action to resume an unfinished registration."
+  },
+  "regDraftStep": "Step {step} of 4",
+  "@regDraftStep": {
+    "description": "Draft progress shown above the registration choices.",
     "placeholders": {
       "step": { "type": "int" }
     }
-  },
-  "regDraftStartNew": "Start new registration",
-  "@regDraftStartNew": {
-    "description": "Action to ask for confirmation before discarding a registration draft."
   },
   "regDraftDiscardTitle": "Discard the unfinished registration?",
   "@regDraftDiscardTitle": {
