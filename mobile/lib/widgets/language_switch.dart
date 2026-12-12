@@ -17,9 +17,9 @@ class LanguageDropdown extends StatelessWidget {
       listenable: settings,
       builder: (context, _) => ChoiceDropdown<Locale>(
         label: Text(l10n.languageLabel),
-        choices: const {
-          AppSettings.english: _LanguageName(locale: AppSettings.english),
-          AppSettings.urdu: _LanguageName(locale: AppSettings.urdu),
+        choices: {
+          AppSettings.english: const _LanguageName(locale: AppSettings.english),
+          AppSettings.urdu: const _LanguageName(locale: AppSettings.urdu),
         },
         value: settings.locale,
         onSelected: settings.setLocale,
