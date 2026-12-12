@@ -987,6 +987,17 @@
   "@visitTitle": {
     "description": "Title of the visit form (M3 FE-1)."
   },
+  "visitDraftTitle": "Unfinished visit",
+  "@visitDraftTitle": {"description": "Title shown when there is an unfinished field visit."},
+  "visitDraftStep": "Step {step} of {total}",
+  "@visitDraftStep": {
+    "description": "Progress of the unfinished visit shown above the choices.",
+    "placeholders": {"step": {"type": "int"}, "total": {"type": "int"}}
+  },
+  "visitDraftResume": "Resume visit",
+  "@visitDraftResume": {"description": "Continue an unfinished visit."},
+  "visitDraftDiscardTitle": "Discard the unfinished visit?",
+  "@visitDraftDiscardTitle": {"description": "Ask before clearing a visit draft to start over."},
   "visitVitalsSection": "Measurements",
   "@visitVitalsSection": {
     "description": "Visit form section: vital signs."

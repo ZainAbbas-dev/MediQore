@@ -107,16 +107,15 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     final visitDate = DateTime.now();
     final weeks = edd == null ? null : _rules?.gestationalAge.completedWeeksOn(edd, visitDate);
     final from = _rules?.fetalMovementFromWeeks;
-    final saved = await Navigator.of(context).push<LocalVisit>(
-      AppRoutes.form(
-        VisitScreen(
-          services: widget.services,
-          pregnancyId: file.pregnancy!.id,
-          title: '${file.woman.name} · ${file.woman.patientCode}',
-          visitDate: visitDate,
-          gestationalWeeks: weeks,
-          fetalMovementFromWeeks: from != null && weeks != null && weeks < from ? from : null,
-        ),
+    final saved = await VisitScreen.open(
+      context,
+      VisitScreen(
+        services: widget.services,
+        pregnancyId: file.pregnancy!.id,
+        title: '${file.woman.name} · ${file.woman.patientCode}',
+        visitDate: visitDate,
+        gestationalWeeks: weeks,
+        fetalMovementFromWeeks: from != null && weeks != null && weeks < from ? from : null,
       ),
     );
     if (saved == null || !mounted) return;

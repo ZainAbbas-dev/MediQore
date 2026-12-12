@@ -15,12 +15,15 @@ import 'package:intl/intl.dart' show DateFormat;
 import '../app_services.dart';
 import '../clinical/visit_ranges.dart';
 import '../data/app_database.dart';
+import '../data/local_data.dart';
 import '../data/patient_repository.dart';
+import '../data/visit_draft.dart';
 import '../data/visit_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_cards.dart';
 import '../widgets/curved_header.dart';
+import '../widgets/draft_choice_dialog.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/offline_status_bar.dart';
 import '../widgets/sync_feedback.dart';
@@ -53,7 +56,7 @@ const List<String> dangerSigns = [
 /// The words and the picture of a danger sign.
 (String, IconData) dangerSignLabel(AppLocalizations l10n, String sign) => switch (sign) {
   'convulsions' => (l10n.dangerConvulsions, Icons.flash_on),
-  'severeHeadache' => (l10n.dangerSevereHeadache, Icons.sick_outlined),
+  'severeHeadache' => (l10n.dangerSevereHeadache, Icons.psychology_outlined),
   'blurredVision' => (l10n.dangerBlurredVision, Icons.visibility_off_outlined),
   'severeAbdominalPain' => (l10n.dangerAbdominalPain, Icons.pregnant_woman),
   'fastBreathing' => (l10n.dangerBreathing, Icons.air),
@@ -61,6 +64,8 @@ const List<String> dangerSigns = [
 };
 
 class VisitScreen extends StatefulWidget {
+  static const _steps = 3;
+
   /// Records a visit for [pregnancyId]. The range checks are [ranges], or the
   /// ones the app read at start, or else read now from the config file. Closes
   /// with the saved visit.
@@ -73,7 +78,16 @@ class VisitScreen extends StatefulWidget {
     this.visitDate,
     this.gestationalWeeks,
     this.fetalMovementFromWeeks,
-  });
+  }) : _draft = null;
+
+  VisitScreen._resume(VisitScreen visit, VisitDraft this._draft)
+      : services = visit.services,
+        pregnancyId = visit.pregnancyId,
+        title = visit.title,
+        ranges = visit.ranges,
+        visitDate = _draft.visitDate,
+        gestationalWeeks = _draft.gestationalWeeks,
+        fetalMovementFromWeeks = _draft.fetalMovementFromWeeks;
 
   final AppServices services;
   final String pregnancyId;
@@ -88,13 +102,39 @@ class VisitScreen extends StatefulWidget {
   /// Clinical Rules Table asks about fetal movement (that age in weeks): the
   /// question shows "Not applicable yet" and no answer is recorded (M3 FE-1).
   final int? fetalMovementFromWeeks;
+  final VisitDraft? _draft;
+
+  static Future<LocalVisit?> open(BuildContext context, VisitScreen visit) async {
+    final session = visit.services.session;
+    final data = session.data;
+    if (data == null) return null;
+    final area = session.user?.areaId;
+    final draft = data.visitDrafts[visit.pregnancyId];
+    var screen = visit;
+    if (draft != null) {
+      final l10n = AppLocalizations.of(context);
+      final resume = await showDraftChoice(
+        context,
+        title: l10n.visitDraftTitle,
+        progress: l10n.visitDraftStep(draft.step + 1, _steps),
+        resumeLabel: l10n.visitDraftResume,
+        newLabel: l10n.visitTitle,
+        discardTitle: l10n.visitDraftDiscardTitle,
+        discardLabel: l10n.regDraftDiscard,
+      );
+      if (resume == null) return null;
+      if (resume) screen = VisitScreen._resume(visit, draft);
+    }
+    if (!context.mounted || !identical(session.data, data) || session.user?.areaId != area) return null;
+    data.visitDrafts.remove(visit.pregnancyId);
+    return Navigator.of(context).push(AppRoutes.form<LocalVisit>(screen));
+  }
 
   @override
   State<VisitScreen> createState() => _VisitScreenState();
 }
 
 class _VisitScreenState extends State<VisitScreen> {
-  static const int _steps = 3;
   final _measurements = GlobalKey<FormState>();
   int _step = 0;
 
@@ -123,8 +163,11 @@ class _VisitScreenState extends State<VisitScreen> {
   VisitRanges? _ranges;
   bool _saving = false;
   bool _saveFailed = false;
+  late final LocalData? _sessionData;
+  late final String? _areaId;
 
   AppServices get _services => widget.services;
+  List<TextEditingController> get _textFields => [_systolic, _diastolic, _weight, _temperature, _pulse, _sugar];
 
   static DateTime _today() {
     final now = DateTime.now();
@@ -134,6 +177,26 @@ class _VisitScreenState extends State<VisitScreen> {
   @override
   void initState() {
     super.initState();
+    // Capture the session on entry so lock or area changes cannot retain this form.
+    _sessionData = _services.session.data;
+    _areaId = _services.session.user?.areaId;
+    if (widget._draft case final draft?) {
+      _step = draft.step;
+      for (final (index, controller) in _textFields.indexed) {
+        controller.text = draft.text[index];
+      }
+      _temperatureInFahrenheit = draft.temperatureInFahrenheit;
+      _sugarInMgDl = draft.sugarInMgDl;
+      _sugarSource = draft.sugarSource;
+      _sugarDate = draft.sugarDate;
+      _fetalMovement = draft.fetalMovement;
+      _anaemia = draft.anaemia;
+      _swelling = draft.swelling;
+      _bleeding = draft.bleeding;
+      _fever = draft.fever;
+      _urine = draft.urine;
+      _danger.addAll(draft.danger);
+    }
     _ranges = widget.ranges ?? _services.visitRanges;
     if (_ranges == null) {
       VisitRanges.load().then((ranges) {
@@ -142,9 +205,36 @@ class _VisitScreenState extends State<VisitScreen> {
     }
   }
 
+  void _rememberDraft() {
+    final session = _services.session;
+    final data = _sessionData;
+    if (data == null || !identical(session.data, data) || session.user?.areaId != _areaId) return;
+    final text = _textFields.map((field) => field.text).toList();
+    if (_step == 0 && text.every((value) => value.trim().isEmpty)) return;
+
+    data.visitDrafts[widget.pregnancyId] = (
+      step: _step,
+      visitDate: widget.visitDate,
+      gestationalWeeks: widget.gestationalWeeks,
+      fetalMovementFromWeeks: widget.fetalMovementFromWeeks,
+      text: text,
+      temperatureInFahrenheit: _temperatureInFahrenheit,
+      sugarInMgDl: _sugarInMgDl,
+      sugarSource: _sugarSource,
+      sugarDate: _sugarDate,
+      fetalMovement: _fetalMovement,
+      anaemia: _anaemia,
+      swelling: _swelling,
+      bleeding: _bleeding,
+      fever: _fever,
+      urine: _urine,
+      danger: Map.of(_danger),
+    );
+  }
+
   @override
   void dispose() {
-    for (final c in [_systolic, _diastolic, _weight, _temperature, _pulse, _sugar]) {
+    for (final c in _textFields) {
       c.dispose();
     }
     super.dispose();
@@ -397,7 +487,7 @@ class _VisitScreenState extends State<VisitScreen> {
     final l10n = AppLocalizations.of(context);
     final ranges = _ranges;
     if (ranges == null) {
-      return Scaffold(
+      return _keepDraftOnExit(Scaffold(
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -405,33 +495,41 @@ class _VisitScreenState extends State<VisitScreen> {
             const Expanded(child: Center(child: CircularProgressIndicator())),
           ],
         ),
-      );
+      ));
     }
     final (name, content, nextLabel) = switch (_step) {
       0 => (l10n.visitVitalsSection, _measurementsStep(l10n, ranges), l10n.visitNextSigns),
       1 => (l10n.visitSymptomsSection, _signsStep(l10n), l10n.visitNextDanger),
       _ => (l10n.visitStepDanger, _dangerStep(l10n), l10n.visitSaveButton),
     };
-    return StepScaffold(
+    return _keepDraftOnExit(StepScaffold(
       title: l10n.visitTitle,
       subtitle: switch (widget.gestationalWeeks) {
         final weeks? => '${widget.title}\n${l10n.visitGestationWeeks(weeks)}',
         null => widget.title,
       },
       step: _step + 1,
-      total: _steps,
+      total: VisitScreen._steps,
       stepName: name,
       statusBar: LiveStatusBar(services: _services, compact: true),
       busy: _saving,
-      footerNotice: _saveFailed && _step == _steps - 1
+      footerNotice: _saveFailed && _step == VisitScreen._steps - 1
           ? NoticeCard(text: l10n.visitSaveFailed, tone: NoticeTone.problem)
           : null,
       onBack: _step == 0 ? null : () => setState(() => _step--),
       nextLabel: nextLabel,
       onNext: () => _next(l10n),
       child: SingleChildScrollView(key: ValueKey(_step), padding: const EdgeInsets.all(16), child: content),
-    );
+    ));
   }
+
+  Widget _keepDraftOnExit(Widget child) => PopScope<LocalVisit>(
+    canPop: !_saving,
+    onPopInvokedWithResult: (didPop, saved) {
+      if (didPop && saved == null) _rememberDraft();
+    },
+    child: child,
+  );
 
   Widget _pair(Widget a, Widget b) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -579,35 +677,24 @@ class _VisitScreenState extends State<VisitScreen> {
   }
 
   Widget _signsStep(AppLocalizations l10n) {
-    final theme = Theme.of(context);
-    Widget question(String label, Widget choices) => Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(label, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            choices,
-          ],
-        ),
-      ),
-    );
-    Widget yesNo(String label, bool value, ValueChanged<bool> onChanged) => question(
-      label,
-      ChoiceButtons<bool>(
+    Widget yesNo(String label, IconData icon, bool value, ValueChanged<bool> onChanged) => _VisitQuestionCard(
+      label: label,
+      icon: icon,
+      choices: ChoiceButtons<bool>(
         options: [(true, l10n.answerYes), (false, l10n.answerNo)],
         selected: value,
         onSelected: onChanged,
+        equalHeight: true,
       ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        question(
-          l10n.fieldFetalMovement,
+        _VisitQuestionCard(
+          label: l10n.fieldFetalMovement,
+          icon: Icons.pregnant_woman,
           // Too early in the pregnancy: nothing is asked or recorded (M3 FE-1, M4 FE-4).
-          widget.fetalMovementFromWeeks != null
+          choices: widget.fetalMovementFromWeeks != null
               ? InfoPanel(text: l10n.fetalMovementNotYet(widget.fetalMovementFromWeeks!), icon: Icons.schedule)
               : ChoiceButtons<String>(
                   options: [
@@ -616,38 +703,40 @@ class _VisitScreenState extends State<VisitScreen> {
                     ('absent', l10n.fetalMovementAbsent),
                   ],
                   selected: _fetalMovement,
+                  equalHeight: true,
                   // Pressing the chosen answer again clears it: not assessed.
                   onSelected: (value) => setState(() => _fetalMovement = value == _fetalMovement ? null : value),
                 ),
         ),
-        const SizedBox(height: 8),
-        question(
-          l10n.fieldAnaemia,
-          ChoiceButtons<String>(
+        const SizedBox(height: 12),
+        _VisitQuestionCard(
+          label: l10n.fieldAnaemia,
+          icon: Icons.favorite_border,
+          choices: ChoiceButtons<String>(
             options: [('none', l10n.anaemiaNone), ('present', l10n.anaemiaPresent), ('severe', l10n.anaemiaSevere)],
             selected: _anaemia,
             onSelected: (value) => setState(() => _anaemia = value),
+            equalHeight: true,
           ),
         ),
-        const SizedBox(height: 8),
-        yesNo(l10n.fieldSwelling, _swelling, (v) => setState(() => _swelling = v)),
-        const SizedBox(height: 8),
-        yesNo(l10n.fieldBleeding, _bleeding, (v) => setState(() => _bleeding = v)),
-        const SizedBox(height: 8),
-        yesNo(l10n.fieldFever, _fever, (v) => setState(() => _fever = v)),
-        const SizedBox(height: 8),
-        yesNo(l10n.fieldUrineSymptoms, _urine, (v) => setState(() => _urine = v)),
+        const SizedBox(height: 12),
+        yesNo(l10n.fieldSwelling, Icons.accessibility_new, _swelling, (v) => setState(() => _swelling = v)),
+        const SizedBox(height: 12),
+        yesNo(l10n.fieldBleeding, Icons.bloodtype_outlined, _bleeding, (v) => setState(() => _bleeding = v)),
+        const SizedBox(height: 12),
+        yesNo(l10n.fieldFever, Icons.thermostat, _fever, (v) => setState(() => _fever = v)),
+        const SizedBox(height: 12),
+        yesNo(l10n.fieldUrineSymptoms, Icons.science_outlined, _urine, (v) => setState(() => _urine = v)),
       ],
     );
   }
 
   Widget _dangerStep(AppLocalizations l10n) {
-    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.dangerAnswerAll, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.mutedText)),
-        const SizedBox(height: 8),
+        InfoPanel(text: l10n.dangerAnswerAll, icon: Icons.fact_check_outlined),
+        const SizedBox(height: 12),
         for (final sign in dangerSigns) ...[
           _DangerCard(
             sign: sign,
@@ -655,7 +744,7 @@ class _VisitScreenState extends State<VisitScreen> {
             unanswered: _showUnanswered && _danger[sign] == null,
             onAnswer: (answer) => setState(() => _danger[sign] = answer),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
         ],
         // LI-5: the result is decision support only.
         InfoPanel(text: l10n.decisionSupportNote, icon: Icons.medical_information_outlined),
@@ -676,50 +765,84 @@ class _DangerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final (label, icon) = dangerSignLabel(l10n, sign);
-    final yes = answer == true;
+    return _VisitQuestionCard(
+      label: label,
+      icon: icon,
+      requiredAnswer: true,
+      danger: answer == true,
+      error: unanswered ? l10n.dangerUnanswered : null,
+      choices: ChoiceButtons<bool>(
+        options: [(true, l10n.answerYes), (false, l10n.answerNo)],
+        selected: answer,
+        danger: const {true},
+        onSelected: onAnswer,
+        equalHeight: true,
+      ),
+    );
+  }
+}
+
+class _VisitQuestionCard extends StatelessWidget {
+  const _VisitQuestionCard({
+    required this.label,
+    required this.icon,
+    required this.choices,
+    this.requiredAnswer = false,
+    this.danger = false,
+    this.error,
+  });
+
+  final String label;
+  final IconData icon;
+  final Widget choices;
+  final bool requiredAnswer;
+  final bool danger;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final outlined = danger || error != null;
     return Card(
-      color: yes ? AppColors.statusProblemBackground : AppColors.surface,
+      color: danger ? AppColors.statusProblemBackground : AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: yes || unanswered ? const BorderSide(color: AppColors.statusProblem, width: 2) : BorderSide.none,
+        borderRadius: BorderRadius.circular(18),
+        side: outlined ? const BorderSide(color: AppColors.statusProblem, width: 2) : const BorderSide(color: AppColors.border),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 CircleAvatar(
-                  radius: 24,
-                  backgroundColor: yes ? Colors.white : AppColors.primarySoft,
+                  radius: 19,
+                  backgroundColor: danger ? AppColors.surface : AppColors.primarySoft,
                   child: Icon(
                     icon,
-                    size: 30,
-                    color: yes ? AppColors.statusProblem : AppColors.primary,
-                    semanticLabel: label,
+                    size: 23,
+                    color: danger ? AppColors.statusProblem : AppColors.primary,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: FieldLabelText(label, isRequired: true, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  child: FieldLabelText(
+                    label,
+                    isRequired: requiredAnswer,
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            ChoiceButtons<bool>(
-              options: [(true, l10n.answerYes), (false, l10n.answerNo)],
-              selected: answer,
-              danger: const {true},
-              onSelected: onAnswer,
-            ),
-            if (unanswered)
+            const SizedBox(height: 10),
+            choices,
+            if (error case final message?)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  l10n.dangerUnanswered,
+                  message,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
                 ),
               ),

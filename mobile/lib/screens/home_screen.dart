@@ -266,7 +266,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: _TaskCard(
                             icon: Icons.vaccines_outlined,
                             title: l10n.polioCampaignsTitle,
-                            onTap: () => _open(AppRoutes.screen(PolioScreen(services: _services))),
+                            onTap: () => _open(AppRoutes.form(PolioScreen(services: _services))),
                           ),
                         ),
                       ],
