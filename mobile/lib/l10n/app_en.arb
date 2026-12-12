@@ -691,7 +691,7 @@
   "@regErrorRequired": {
     "description": "Validation message under an empty required field."
   },
-  "regErrorAge": "Enter an age from 10 to 60",
+  "regErrorAge": "Enter an age from 16 to 60",
   "@regErrorAge": {
     "description": "Validation message."
   },
@@ -1625,9 +1625,9 @@
   },
   "regDuplicateTitle": "Already registered?",
   "@regDuplicateTitle": {
-    "description": "Dialog title when a woman with the same name and husband's name is on the phone."
+    "description": "Dialog title when a woman with the same name and age is on the phone."
   },
-  "regDuplicateText": "{name} ({code}) is already registered on this phone with the same husband's name. A woman is registered only once; her pregnancies go in her file.",
+  "regDuplicateText": "{name} ({code}) is already registered on this phone with the same age ({age}). A woman is registered only once. Her pregnancies go in her existing file.",
   "@regDuplicateText": {
     "description": "Dialog text for a possible duplicate registration (M2 FE-1, M3 FE-2).",
     "placeholders": {
@@ -1636,6 +1636,9 @@
       },
       "code": {
         "type": "String"
+      },
+      "age": {
+        "type": "int"
       }
     }
   },

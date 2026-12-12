@@ -190,6 +190,25 @@ void main() {
     expect(tester.widget<TextFormField>(field(l10n.regName)).controller?.text, isEmpty);
   });
 
+  testWidgets('registration accepts the inclusive age range from 16 to 60', (tester) async {
+    await pumpHome(tester);
+    await tapAndWait(tester, find.text(l10n.patientsNewButton));
+    await enter(tester, l10n.regName, 'Synthetic Woman');
+
+    for (final age in ['15', '61']) {
+      await enter(tester, l10n.regAge, age);
+      await next(tester);
+      expect(find.text(l10n.regErrorAge), findsOneWidget);
+    }
+
+    for (final age in ['16', '60']) {
+      await enter(tester, l10n.regAge, age);
+      await next(tester);
+      expect(find.text(l10n.stepOf(2, 4, l10n.regPregnancySection)), findsOneWidget);
+      await tapAndWait(tester, find.text(l10n.stepBack));
+    }
+  });
+
   testWidgets('each step explains what to fix and does not move on; nothing is saved', (tester) async {
     await pumpHome(tester);
     await tapAndWait(tester, find.text(l10n.patientsNewButton));
@@ -406,19 +425,30 @@ void main() {
     expect(find.descendant(of: feedback, matching: find.text('Sent')), findsOneWidget);
   });
 
-  testWidgets('a woman already on the phone is pointed out before a second registration (M2 FE-1)', (tester) async {
+  testWidgets('the duplicate warning matches normalized names and equal ages (M2 FE-1)', (tester) async {
     await pumpHome(tester);
-    await tester.runAsync(() => services.patients.register(
+    final existing = (await tester.runAsync(() => services.patients.register(
           const RegistrationInput(name: 'Amina Bibi', age: 30, husbandName: 'Imran', pregnancyMonth: 5, village: 'Chak Beli'),
           by: services.session.user!,
-        ));
+        )))!;
     await tapAndWait(tester, find.text(l10n.patientsNewButton));
     await enter(tester, l10n.regName, '  amina   BIBI ');
-    await enter(tester, l10n.regAge, '30');
+    await enter(tester, l10n.regAge, '31');
     await enter(tester, l10n.regHusbandName, 'imran');
+    await next(tester);
+    expect(find.text(l10n.regDuplicateTitle), findsNothing);
+    expect(find.text(l10n.stepOf(2, 4, l10n.regPregnancySection)), findsOneWidget);
+
+    await tapAndWait(tester, find.text(l10n.stepBack));
+    await enter(tester, l10n.regAge, '30');
+    await enter(tester, l10n.regHusbandName, '');
     await next(tester);
 
     expect(find.text(l10n.regDuplicateTitle), findsOneWidget);
+    final dialog = find.byType(AlertDialog);
+    for (final part in ['Amina Bibi', existing.patientCode, '30']) {
+      expect(find.descendant(of: dialog, matching: find.textContaining(part)), findsOneWidget);
+    }
     await tapAndWait(tester, find.text(l10n.regDuplicateContinue));
     expect(find.text(l10n.stepOf(2, 4, l10n.regPregnancySection)), findsOneWidget, reason: 'she may be someone else');
 
