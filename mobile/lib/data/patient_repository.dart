@@ -268,15 +268,14 @@ class PatientRepository {
     await _db.enqueue(historyPayload(history), queuedAt: now, saveGroup: saveGroup ?? pregnancy.id);
   }
 
-  /// Women already on this phone with the same name and husband's name (case
-  /// and spaces ignored): a woman is registered only once (M2 FE-1), so the
-  /// form warns before a second registration. The server also flags likely
-  /// duplicates for the supervisor (M3 FE-2).
-  Future<List<PatientSummary>> sameWoman({required String name, String? husbandName, String? areaId}) async {
-    String norm(String? text) => (text ?? '').trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-    final wanted = (norm(name), norm(husbandName));
+  /// Women already on this phone with the same age and name, ignoring case
+  /// and extra spaces in the name. The form warns before registering a
+  /// possible duplicate (M2 FE-1).
+  Future<List<PatientSummary>> sameWoman({required String name, required int age, String? areaId}) async {
+    String normalize(String text) => text.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    final wantedName = normalize(name);
     final all = await list(areaId: areaId);
-    return [for (final p in all) if ((norm(p.woman.name), norm(p.woman.husbandName)) == wanted) p];
+    return [for (final p in all) if (p.woman.age == age && normalize(p.woman.name) == wantedName) p];
   }
 
   /// The women on this phone, sorted by village and then by name (M2 FE-3).
