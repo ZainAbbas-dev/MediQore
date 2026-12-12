@@ -663,7 +663,7 @@
   "@regAddress": {
     "description": "Registration field."
   },
-  "regHistorySection": "Earlier pregnancies",
+  "regHistorySection": "Obstetric History",
   "@regHistorySection": {
     "description": "Registration form section (M2 FE-2), also used on the patient file."
   },
