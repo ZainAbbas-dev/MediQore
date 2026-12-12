@@ -231,6 +231,7 @@
   "fieldUrineSymptoms": "پیشاب کی تکلیف",
   "unitKg": "kg",
   "unitCelsius": "°C",
+  "unitFahrenheit": "°F",
   "unitPerMinute": "/min",
   "unitMmolL": "mmol/L",
   "visitErrorNotPossible": "یہ ممکن نہیں۔ {min} سے {max} کے درمیان لکھیں",
