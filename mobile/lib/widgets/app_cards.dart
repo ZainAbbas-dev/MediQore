@@ -167,9 +167,10 @@ enum NoticeTone { info, attention, problem, success }
 
 /// A notice inside a screen, in the colour of its [tone].
 class NoticeCard extends StatelessWidget {
-  const NoticeCard({super.key, required this.text, this.tone = NoticeTone.info, this.icon});
+  const NoticeCard({super.key, required this.text, this.title, this.tone = NoticeTone.info, this.icon});
 
   final String text;
+  final String? title;
   final NoticeTone tone;
   final IconData? icon;
 
@@ -195,7 +196,20 @@ class NoticeCard extends StatelessWidget {
             Icon(icon ?? defaultIcon, color: foreground, size: 22),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: foreground)),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (title case final heading?) ...[
+                    Text(
+                      heading,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(color: foreground, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 4),
+                  ],
+                  Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: foreground)),
+                ],
+              ),
             ),
           ],
         ),

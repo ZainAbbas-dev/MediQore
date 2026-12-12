@@ -1791,6 +1791,10 @@
   "@polioChildSex": {
     "description": "Sex field in the new child form."
   },
+  "polioChooseSex": "Select",
+  "@polioChooseSex": {
+    "description": "Placeholder before choosing an option in the child sex field."
+  },
   "polioFemale": "Girl",
   "@polioFemale": {
     "description": "Female option in the child registration form."
