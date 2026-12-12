@@ -341,13 +341,16 @@ void main() {
         final stepLabel = find.text(l10n.stepOf(1, 4, l10n.regWomanSection));
         final headerBottom = tester.getBottomLeft(find.byType(CurvedHeader)).dy;
         expect(headerBottom - tester.getBottomLeft(stepLabel).dy, greaterThanOrEqualTo(40));
-        Future<void> next() async {
+        Future<void> tapAndWait(Finder button) async {
+          await tester.ensureVisible(button);
+          await tester.pumpAndSettle();
           await tester.runAsync(() async {
-            await tester.tap(find.text(l10n.stepNext));
+            await tester.tap(button.hitTestable());
             await Future<void>.delayed(const Duration(milliseconds: 100));
           });
           await tester.pumpAndSettle();
         }
+        Future<void> next() => tapAndWait(find.text(l10n.stepNext));
 
         await next();
         expect(find.text(l10n.regErrorAge), findsOneWidget);
@@ -358,8 +361,8 @@ void main() {
         await next();
         expect(find.text(l10n.regDuplicateTitle), findsOneWidget);
         expect(tester.takeException(), isNull);
-        await tester.tap(find.text(l10n.regDuplicateContinue));
-        await tester.pumpAndSettle();
+        await tapAndWait(find.text(l10n.regDuplicateContinue));
+        expect(find.text(l10n.stepOf(2, 4, l10n.regPregnancySection)), findsOneWidget);
 
         await next();
         expect(find.text(l10n.regErrorChooseMonth), findsOneWidget);
