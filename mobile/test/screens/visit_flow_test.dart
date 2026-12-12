@@ -126,6 +126,66 @@ void main() {
     await tapAndWait(tester, find.text(ur.visitSaveButton));
   }
 
+  testWidgets('Back resumes the second and third visit steps and saves the restored answers once', (tester) async {
+    await openVisitForm(tester);
+    await fillVitals(tester, ur);
+    await tapAndWait(tester, find.widgetWithText(OutlinedButton, '°F'));
+    await enter(tester, ur.fieldTemperature, '98.6');
+    await next(tester, ur.visitNextSigns);
+    final swelling = find.ancestor(of: find.text(ur.fieldSwelling), matching: find.byType(Card)).first;
+    await tapAndWait(tester, find.descendant(of: swelling, matching: find.text(ur.answerYes)));
+
+    Future<void> reopen(int step) async {
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(await savedVisits(tester), isEmpty);
+      await tapAndWait(tester, find.text(ur.fileNewVisitButton));
+      expect(find.text(ur.visitDraftStep(step, 3)), findsOneWidget);
+      final resume = find.widgetWithText(FilledButton, ur.visitDraftResume);
+      final startNew = find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton, ur.visitTitle));
+      expect(tester.getCenter(resume).dx, lessThan(tester.getCenter(startNew).dx));
+      expect(tester.getSize(resume), tester.getSize(startNew));
+      await tapAndWait(tester, resume);
+    }
+
+    await reopen(2);
+    expect(find.text(ur.stepOf(2, 3, ur.visitSymptomsSection)), findsOneWidget);
+    await next(tester, ur.visitNextDanger);
+    await answerDangerSigns(tester, yes: {'severeHeadache'});
+    await reopen(3);
+    expect(find.text(ur.stepOf(3, 3, ur.visitStepDanger)), findsOneWidget);
+    await tapAndWait(tester, find.text(ur.visitSaveButton));
+
+    final visit = (await savedVisits(tester)).single;
+    expect(visit.temperatureC, 37);
+    expect(visit.swelling, isTrue);
+    expect(visit.severeHeadache, isTrue);
+    await tapAndWait(tester, find.text(ur.fileNewVisitButton));
+    expect(find.text(ur.visitDraftTitle), findsNothing);
+    expect(find.text(ur.stepOf(1, 3, ur.visitVitalsSection)), findsOneWidget);
+  });
+
+  testWidgets('starting over discards the visit only after confirmation', (tester) async {
+    await openVisitForm(tester);
+    await fillVitals(tester, ur);
+    await next(tester, ur.visitNextSigns);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    final startNew = find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton, ur.visitTitle));
+    await tapAndWait(tester, find.text(ur.fileNewVisitButton));
+    await tapAndWait(tester, startNew);
+    await tapAndWait(tester, find.text(ur.actionCancel));
+    await tapAndWait(tester, find.text(ur.fileNewVisitButton));
+    expect(find.text(ur.visitDraftStep(2, 3)), findsOneWidget);
+    await tapAndWait(tester, startNew);
+    await tapAndWait(tester, find.text(ur.regDraftDiscard));
+
+    expect(find.text(ur.stepOf(1, 3, ur.visitVitalsSection)), findsOneWidget);
+    expect(tester.widget<TextFormField>(vital(ur.fieldSystolicBp)).controller?.text, isEmpty);
+    expect(await savedVisits(tester), isEmpty);
+  });
+
   testWidgets('a failed local visit save keeps the form open and allows retry', (tester) async {
     await openVisitForm(tester);
     await tester.runAsync(() => services.db.customStatement('''

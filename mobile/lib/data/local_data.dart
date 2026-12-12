@@ -8,6 +8,7 @@ import 'household_repository.dart';
 import 'patient_repository.dart';
 import 'polio_repository.dart';
 import 'registration_draft.dart';
+import 'visit_draft.dart';
 import 'visit_repository.dart';
 
 class LocalData {
@@ -32,5 +33,8 @@ class LocalData {
 
   /// Home visits with their vitals (M3 FE-1).
   final VisitRepository visits;
+
+  /// Unfinished visits by pregnancy ID, kept only while this session is open.
+  final visitDrafts = <String, VisitDraft>{};
   final SyncService sync;
 }

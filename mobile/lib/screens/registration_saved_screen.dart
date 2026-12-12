@@ -115,7 +115,9 @@ class RegistrationSavedScreen extends StatelessWidget {
                     label: l10n.savedRegisterAnother,
                     icon: Icons.person_add_alt_1_outlined,
                     secondary: true,
-                    onPressed: () => replaceWith(RegisterScreen(services: services)),
+                    onPressed: () => Navigator.of(context).pushReplacement(
+                      AppRoutes.form<void>(RegisterScreen(services: services)),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   TextButton.icon(
