@@ -19,6 +19,7 @@ import '../location/location_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import '../widgets/app_cards.dart';
+import '../widgets/draft_choice_dialog.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/gps_capture.dart';
 import '../widgets/offline_status_bar.dart';
@@ -53,67 +54,17 @@ class RegisterScreen extends StatefulWidget {
 
     if (draft != null && draft.areaId == areaId) {
       final l10n = AppLocalizations.of(context);
-      final resume = await showDialog<bool>(
-        context: context,
-        builder: (dialog) {
-          final choiceStyle = FilledButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            minimumSize: const Size(0, 48),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            textStyle: Theme.of(dialog).textTheme.labelLarge,
-          );
-          return AlertDialog(
-            scrollable: true,
-            insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-            title: Text(l10n.regDraftTitle),
-            content: Text(l10n.regDraftStep(draft.step + 1)),
-            actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            actions: [
-              IntrinsicHeight(
-                child: Row(
-                  textDirection: TextDirection.ltr,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: () => Navigator.of(dialog).pop(true),
-                        style: choiceStyle,
-                        child: Text(l10n.regDraftResume, textAlign: TextAlign.center),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: () => Navigator.of(dialog).pop(false),
-                        style: choiceStyle,
-                        child: Text(l10n.regTitle, textAlign: TextAlign.center),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          );
-        },
+      final resume = await showDraftChoice(
+        context,
+        title: l10n.regDraftTitle,
+        progress: l10n.regDraftStep(draft.step + 1),
+        resumeLabel: l10n.regDraftResume,
+        newLabel: l10n.regTitle,
+        discardTitle: l10n.regDraftDiscardTitle,
+        discardLabel: l10n.regDraftDiscard,
       );
       if (resume == null || !context.mounted || !sameSession()) return;
-      if (resume) {
-        screen = RegisterScreen._resume(draft, services: services);
-      } else {
-        final discard = await showDialog<bool>(
-          context: context,
-          builder: (dialog) => AlertDialog(
-            scrollable: true,
-            title: Text(l10n.regDraftDiscardTitle),
-            actions: [
-              TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: Text(l10n.actionCancel)),
-              FilledButton(onPressed: () => Navigator.of(dialog).pop(true), child: Text(l10n.regDraftDiscard)),
-            ],
-          ),
-        );
-        if (discard != true) return;
-      }
+      if (resume) screen = RegisterScreen._resume(draft, services: services);
     }
     if (!context.mounted || !sameSession()) return;
     data.registrationDraft = null;

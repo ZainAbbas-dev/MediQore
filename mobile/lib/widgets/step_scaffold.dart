@@ -166,6 +166,7 @@ class ChoiceButtons<T> extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.danger = const {},
+    this.equalHeight = false,
   });
 
   final List<(T, String)> options;
@@ -174,10 +175,12 @@ class ChoiceButtons<T> extends StatelessWidget {
 
   /// Values shown in red when chosen.
   final Set<T> danger;
+  final bool equalHeight;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final choices = Row(
+      crossAxisAlignment: equalHeight ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
       children: [
         for (final (index, (value, label)) in options.indexed) ...[
           if (index > 0) const SizedBox(width: 8),
@@ -216,6 +219,7 @@ class ChoiceButtons<T> extends StatelessWidget {
         ],
       ],
     );
+    return equalHeight ? IntrinsicHeight(child: choices) : choices;
   }
 }
 

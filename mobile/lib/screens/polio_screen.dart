@@ -71,7 +71,7 @@ class _PolioScreenState extends State<PolioScreen> {
                           Center(
                             child: FilledButton.icon(
                               onPressed: () => Navigator.of(context).push(
-                                AppRoutes.screen<void>(PolioNoOpvScreen(services: widget.services)),
+                                AppRoutes.form<void>(PolioNoOpvScreen(services: widget.services)),
                               ),
                               style: FilledButton.styleFrom(
                                 minimumSize: const Size(48, 48),
@@ -103,7 +103,7 @@ class _PolioScreenState extends State<PolioScreen> {
                                   subtitle: Text(polioRoundDetails(l10n, round)),
                                   trailing: const Icon(Icons.chevron_right),
                                   onTap: () => Navigator.of(context).push(
-                                    AppRoutes.screen<void>(_PolioRoundScreen(services: widget.services, round: round)),
+                                    AppRoutes.form<void>(_PolioRoundScreen(services: widget.services, round: round)),
                                   ),
                                 ),
                               ),
@@ -205,7 +205,7 @@ class _PolioRoundScreenState extends State<_PolioRoundScreen> {
                   children: [
                     FilledButton.tonalIcon(
                       onPressed: () => Navigator.of(context).push(
-                        AppRoutes.screen<void>(PolioRevisitScreen(services: widget.services, round: widget.round)),
+                        AppRoutes.form<void>(PolioRevisitScreen(services: widget.services, round: widget.round)),
                       ),
                       style: roundActionStyle,
                       icon: const Icon(Icons.event_repeat, size: 20),
