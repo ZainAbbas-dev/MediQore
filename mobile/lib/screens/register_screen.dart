@@ -36,9 +36,7 @@ String _withoutSpaces(String text) => text.replaceAll(RegExp(r'[\s-]'), '');
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key, required this.services, this.existing}) : _draft = null;
 
-  const RegisterScreen._resume({required this.services, required RegistrationDraft draft})
-      : existing = null,
-        _draft = draft;
+  const RegisterScreen._resume(this._draft, {required this.services}) : existing = null;
 
   final AppServices services;
   final PatientFile? existing;
@@ -68,7 +66,7 @@ class RegisterScreen extends StatefulWidget {
       );
       if (resume == null || !context.mounted || !sameSession()) return;
       if (resume) {
-        screen = RegisterScreen._resume(services: services, draft: draft);
+        screen = RegisterScreen._resume(draft, services: services);
       } else {
         final discard = await showDialog<bool>(
           context: context,
