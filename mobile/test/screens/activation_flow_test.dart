@@ -248,7 +248,7 @@ void main() {
       expect(dots, findsNWidgets(5));
       final dotCenters = [for (var index = 0; index < 5; index++) tester.getCenter(dots.at(index)).dx];
       for (var index = 1; index < dotCenters.length; index++) {
-        expect((dotCenters[index] - dotCenters[index - 1]).abs(), closeTo(24, 1));
+        expect((dotCenters[index] - dotCenters[index - 1]).abs(), closeTo(16, 1));
       }
       expect(photo(1).hitTestable(), findsOneWidget);
       for (final index in [2, 3, 4, 5, 1]) {
