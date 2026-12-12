@@ -7,6 +7,7 @@ import 'app_database.dart';
 import 'household_repository.dart';
 import 'patient_repository.dart';
 import 'polio_repository.dart';
+import 'registration_draft.dart';
 import 'visit_repository.dart';
 
 class LocalData {
@@ -22,6 +23,9 @@ class LocalData {
 
   /// Registered women and their pregnancy files (M2).
   final PatientRepository patients;
+
+  /// Unfinished new registration, kept only for this unlocked session.
+  RegistrationDraft? registrationDraft;
 
   /// Polio field operations over the shared child register (M7).
   final PolioRepository polio;

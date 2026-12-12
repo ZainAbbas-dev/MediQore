@@ -244,7 +244,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             icon: Icons.person_add_alt_1_outlined,
                             title: l10n.patientsNewButton,
                             subtitle: l10n.homeRegisterHint,
-                            onTap: () => _open(AppRoutes.form(RegisterScreen(services: _services))),
+                            onTap: () async {
+                              await RegisterScreen.openNew(context, _services);
+                              if (mounted) await _refresh();
+                            },
                           ),
                         ),
                         const SizedBox(width: 8),

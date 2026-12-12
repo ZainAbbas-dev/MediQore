@@ -112,7 +112,7 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
       l10n.fieldPhotoPolio,
       l10n.fieldPhotoSupervisor,
     ];
-    final slotWidth = MediaQuery.accessibleNavigationOf(context) ? 48.0 : 24.0;
+    final slotWidth = MediaQuery.accessibleNavigationOf(context) ? 48.0 : 16.0;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final previous = (_selected - 1) % _photoCount;
     final next = (_selected + 1) % _photoCount;
@@ -184,39 +184,43 @@ class _FieldPhotoGalleryState extends State<FieldPhotoGallery> {
                     final slot = (details.localPosition.dx / slotWidth).floor().clamp(0, _photoCount - 1).toInt();
                     _select(rtl ? _photoCount - 1 - slot : slot);
                   },
-                  child: Container(
+                  child: SizedBox(
                     height: 48,
                     width: slotWidth * _photoCount,
-                    decoration: _paginationFocused
-                        ? BoxDecoration(
-                            border: Border.all(color: AppColors.primaryDark),
-                            borderRadius: BorderRadius.circular(16),
-                          )
-                        : null,
-                    child: Row(
-                      children: [
-                        for (var index = 0; index < _photoCount; index++)
-                          Expanded(
-                            child: Semantics(
-                              label: captions[index],
-                              selected: index == _selected,
-                              child: Tooltip(
-                                message: captions[index],
-                                child: Center(
-                                  child: AnimatedContainer(
-                                    duration: AppMotion.of(context, AppMotion.short),
-                                    width: index == _selected ? 18 : 7,
-                                    height: 7,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(999),
-                                      color: index == _selected ? AppColors.primaryDark : AppColors.fieldBorder,
+                    child: Center(
+                      child: Container(
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: AppColors.primarySoft,
+                          borderRadius: BorderRadius.circular(14),
+                          border: _paginationFocused ? Border.all(color: AppColors.primaryDark) : null,
+                        ),
+                        child: Row(
+                          children: [
+                            for (var index = 0; index < _photoCount; index++)
+                              Expanded(
+                                child: Semantics(
+                                  label: captions[index],
+                                  selected: index == _selected,
+                                  child: Tooltip(
+                                    message: captions[index],
+                                    child: Center(
+                                      child: AnimatedContainer(
+                                        duration: AppMotion.of(context, AppMotion.short),
+                                        width: index == _selected ? 14 : 7,
+                                        height: 7,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(999),
+                                          color: index == _selected ? AppColors.primaryDark : AppColors.fieldBorder,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
-                      ],
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),

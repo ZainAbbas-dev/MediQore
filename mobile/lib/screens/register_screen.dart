@@ -13,9 +13,11 @@ import '../clinical/clinical_rules.dart';
 import '../clinical/gestational_age.dart';
 import '../data/app_database.dart';
 import '../data/patient_repository.dart';
+import '../data/registration_draft.dart';
 import '../l10n/app_localizations.dart';
 import '../location/location_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_motion.dart';
 import '../widgets/app_cards.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/gps_capture.dart';
@@ -32,10 +34,60 @@ final RegExp _mobileNumber = RegExp(r'^(03\d{9}|\+923\d{9})$');
 String _withoutSpaces(String text) => text.replaceAll(RegExp(r'[\s-]'), '');
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key, required this.services, this.existing});
+  const RegisterScreen({super.key, required this.services, this.existing}) : _draft = null;
+
+  const RegisterScreen._resume({required this.services, required RegistrationDraft draft})
+      : existing = null,
+        _draft = draft;
 
   final AppServices services;
   final PatientFile? existing;
+  final RegistrationDraft? _draft;
+
+  static Future<void> openNew(BuildContext context, AppServices services) async {
+    final session = services.session;
+    final data = session.data;
+    if (data == null) return;
+    final areaId = session.user?.areaId;
+    final draft = data.registrationDraft;
+    var screen = RegisterScreen(services: services);
+    bool sameSession() => identical(session.data, data) && session.user?.areaId == areaId;
+
+    if (draft != null && draft.areaId == areaId) {
+      final l10n = AppLocalizations.of(context);
+      final resume = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          scrollable: true,
+          title: Text(l10n.regDraftTitle),
+          actions: [
+            OutlinedButton(onPressed: () => Navigator.of(dialog).pop(false), child: Text(l10n.regDraftStartNew)),
+            FilledButton(onPressed: () => Navigator.of(dialog).pop(true), child: Text(l10n.regDraftResume(draft.step + 1))),
+          ],
+        ),
+      );
+      if (resume == null || !context.mounted || !sameSession()) return;
+      if (resume) {
+        screen = RegisterScreen._resume(services: services, draft: draft);
+      } else {
+        final discard = await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            scrollable: true,
+            title: Text(l10n.regDraftDiscardTitle),
+            actions: [
+              TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: Text(l10n.actionCancel)),
+              FilledButton(onPressed: () => Navigator.of(dialog).pop(true), child: Text(l10n.regDraftDiscard)),
+            ],
+          ),
+        );
+        if (discard != true) return;
+      }
+    }
+    if (!context.mounted || !sameSession()) return;
+    data.registrationDraft = null;
+    await Navigator.of(context).push(AppRoutes.form<void>(screen));
+  }
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -72,13 +124,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
   LocationFix? _fix;
   bool _saving = false;
   bool _monthMissing = false;
+  bool _completed = false;
+  late final _sessionData = widget.services.session.data;
+  late final _areaId = widget.services.session.user?.areaId;
+
+  List<TextEditingController> get _textFields => [
+    _name, _age, _husbandName, _contact, _village, _address, _householdNumber, _conditions,
+  ];
 
   @override
   void initState() {
     super.initState();
     final existing = widget.existing;
     _stepOrder = existing == null ? const [0, 1, 2, 3] : const [1, 3];
-    _step = _stepOrder.first;
+    final draft = widget._draft;
+    _step = draft?.step ?? _stepOrder.first;
+    if (draft != null) {
+      for (final (index, controller) in _textFields.indexed) {
+        controller.text = draft.text[index];
+      }
+      _previous = draft.previous;
+      _cSections = draft.cSections;
+      _stillbirths = draft.stillbirths;
+      _month = draft.month;
+      _basis = draft.basis;
+      _knownDate = draft.knownDate;
+      _sameHome = draft.sameHome;
+      _homeOf = draft.homeOf;
+      _fix = draft.fix;
+      _previewCode = draft.previewCode;
+    }
     final history = existing?.history;
     if (history != null) {
       _previous = history.previousPregnancies;
@@ -87,10 +162,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _conditions.text = history.knownConditions ?? '';
     }
     if (existing == null) {
+      final data = _sessionData;
+      final areaId = _areaId;
       widget.services.households.all().then((homes) {
-        if (!mounted) return;
-        final area = widget.services.session.user!.areaId;
-        setState(() => _households = homes.where((home) => home.areaId == area).toList());
+        if (!mounted || !identical(widget.services.session.data, data) || widget.services.session.user?.areaId != areaId) return;
+        setState(() {
+          _households = homes.where((home) => home.areaId == areaId).toList();
+          if (!_households.any((home) => home.id == _homeOf)) _homeOf = null;
+          if (_households.isEmpty) _sameHome = false;
+        });
       });
     }
     final rules = widget.services.clinicalRules;
@@ -179,6 +259,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
     );
     if (choice == false && mounted) {
+      _completed = true;
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(builder: (_) => PatientFileScreen(services: widget.services, womanId: woman.id)),
       );
@@ -186,18 +267,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return choice ?? false;
   }
 
+  void _rememberDraft() {
+    final session = widget.services.session;
+    final data = _sessionData;
+    if (_completed || data == null || !identical(session.data, data) || session.user?.areaId != _areaId) return;
+    final text = _textFields.map((controller) => controller.text).toList();
+    if (_step == 0 && text.every((value) => value.trim().isEmpty)) return;
+    data.registrationDraft = (
+      areaId: _areaId,
+      step: _step,
+      text: text,
+      previous: _previous,
+      cSections: _cSections,
+      stillbirths: _stillbirths,
+      month: _month,
+      basis: _basis,
+      knownDate: _knownDate,
+      sameHome: _sameHome,
+      homeOf: _homeOf,
+      fix: _fix,
+      previewCode: _previewCode,
+    );
+  }
+
   @override
   void dispose() {
-    for (final c in [
-      _name,
-      _age,
-      _husbandName,
-      _contact,
-      _village,
-      _address,
-      _householdNumber,
-      _conditions,
-    ]) {
+    for (final c in _textFields) {
       c.dispose();
     }
     super.dispose();
@@ -309,6 +404,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+    _completed = true;
     if (!mounted) return;
     SyncFeedback.showQueuedSave(context);
     await Navigator.of(context).pushReplacement(
@@ -434,9 +530,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
           if (_sameHome)
             DropdownField<String>(
+              key: ValueKey(_households.isEmpty),
               label: l10n.regChooseHousehold,
               isRequired: true,
-              value: _homeOf,
+              value: _households.any((home) => home.id == _homeOf) ? _homeOf : null,
               options: [
                 for (final home in _households)
                   DropdownOption(home.id, _householdLabel(home, l10n)),
@@ -526,7 +623,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
     };
 
-    return StepScaffold(
+    final form = StepScaffold(
       title: widget.existing == null ? l10n.regTitle : l10n.regLaterPregnancy,
       step: _stepOrder.indexOf(_step) + 1,
       total: _stepOrder.length,
@@ -552,6 +649,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         ),
       ),
+    );
+    if (widget.existing != null) return form;
+    return PopScope<Object?>(
+      canPop: !_saving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _rememberDraft();
+      },
+      child: form,
     );
   }
 }

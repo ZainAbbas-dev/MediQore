@@ -454,6 +454,7 @@ class Session extends ChangeNotifier {
     if (!isUnlocked) return;
     _accessToken = tokens.accessToken;
     _refreshToken = tokens.refreshToken;
+    if (_user?.areaId != tokens.user.areaId) _data?.registrationDraft = null;
     _user = tokens.user;
     await _data?.db.raisePatientCounter(tokens.user.lastPatientNumber ?? 0);
   }
