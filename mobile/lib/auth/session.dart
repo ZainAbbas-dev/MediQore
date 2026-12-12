@@ -366,13 +366,14 @@ class Session extends ChangeNotifier {
   /// deactivation to the phone). A sync that starts while another is running
   /// joins it, so the refresh token is never used twice (automatic sync, M3
   /// FE-2, and the Sync button).
-  Future<SyncReport> sync() => _syncing ??= _syncOnce().whenComplete(() => _syncing = null);
+  Future<SyncReport> sync({void Function(SyncReport)? onUploadComplete}) =>
+      _syncing ??= _syncOnce(onUploadComplete).whenComplete(() => _syncing = null);
 
-  Future<SyncReport> _syncOnce() async {
+  Future<SyncReport> _syncOnce(void Function(SyncReport)? onUploadComplete) async {
     if (_data == null) throw NeedsOnlineSignIn();
     try {
       await _refresh();
-      return await _syncWith(_accessToken!);
+      return await _syncWith(_accessToken!, onUploadComplete);
     } on ApiException catch (error) {
       if (error.code == 'ACCOUNT_INACTIVE') {
         await _markDeactivated();
@@ -381,10 +382,10 @@ class Session extends ChangeNotifier {
       if (error.statusCode != 401) rethrow;
     }
     await _refresh();
-    return _syncWith(_accessToken!);
+    return _syncWith(_accessToken!, onUploadComplete);
   }
 
-  Future<SyncReport> _syncWith(String token) async {
+  Future<SyncReport> _syncWith(String token, void Function(SyncReport)? onUploadComplete) async {
     final data = _data;
     final account = _account;
     if (data == null || account == null) throw NeedsOnlineSignIn();
@@ -409,7 +410,7 @@ class Session extends ChangeNotifier {
       sentBeforeReassignment = pushed;
       heldBeforeReassignment = held;
     }
-    final report = await data.sync.syncNow(token);
+    final report = await data.sync.syncNow(token, onUploadComplete: onUploadComplete);
     await _readDownloadedRules(data.db);
     notifyListeners();
     return SyncReport(

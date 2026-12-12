@@ -40,6 +40,7 @@ class FakeSyncServer {
   bool deactivated = false;
   bool offline = false;
   Future<void> Function()? afterPush;
+  Future<void> Function()? beforePull;
   bool rejectNextPushEnvelope = false;
   final Map<(String, String), Map<String, dynamic>> _receipts = {};
 
@@ -189,6 +190,7 @@ class FakeSyncServer {
       return _json({'results': results}, 200);
     }
     if (path.endsWith('/sync/pull')) {
+      if (beforePull case final hook?) await hook();
       final since = int.parse(request.url.queryParameters['since']!);
       final limit = int.parse(request.url.queryParameters['limit']!);
       final newer = records.values.where((r) => r['areaId'] == areaId && (r['serverSeq'] as int) > since).toList()

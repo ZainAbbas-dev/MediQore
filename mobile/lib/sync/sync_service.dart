@@ -62,9 +62,12 @@ class SyncService {
 
   /// Pushes everything waiting, then pulls. Throws [ApiException] or a network
   /// error if the server cannot be reached; nothing is lost, the outbox stays.
-  Future<SyncReport> syncNow(String token) async {
+  Future<SyncReport> syncNow(String token, {void Function(SyncReport)? onUploadComplete}) async {
     final sentSequences = <int>{};
     final (pushed, rejected, held) = await push(token, sentSequences: sentSequences);
+    if (onUploadComplete != null && (pushed > 0 || rejected > 0 || held > 0)) {
+      onUploadComplete(SyncReport(pushed: pushed, rejected: rejected, held: held, pulled: 0, lastServerSeq: await lastServerSeq()));
+    }
     final pulled = await pull(token, sentSequences: sentSequences);
     await pullConfig(token);
     await _db.writeState(AppDatabase.lastSyncKey, _clock().toUtc().toIso8601String());

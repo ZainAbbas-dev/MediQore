@@ -225,13 +225,33 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
                           ),
                           const SizedBox(height: 8),
                         ],
-                        OutlinedButton.icon(
-                          onPressed: _saving ? null : _newChild,
-                          icon: const Icon(Icons.person_add_alt),
-                          label: Text(l10n.polioNewChild),
+                        const SizedBox(height: 8),
+                        Center(
+                          child: FilledButton.tonalIcon(
+                            onPressed: _saving ? null : _newChild,
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              backgroundColor: AppColors.primaryLight,
+                              foregroundColor: AppColors.primaryDark,
+                              textStyle: theme.textTheme.labelLarge,
+                            ),
+                            icon: const Icon(Icons.person_add_alt, size: 20),
+                            label: Text(l10n.polioNewChild, textAlign: TextAlign.center),
+                          ),
                         ),
-                        if (revisitNames.isNotEmpty)
-                          NoticeCard(text: '${l10n.polioRevisitScheduled}\n${revisitNames.join(' · ')}'),
+                        if (revisitNames.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          Semantics(
+                            liveRegion: true,
+                            child: NoticeCard(
+                              title: l10n.polioRevisitScheduled,
+                              text: revisitNames.join('\n'),
+                              tone: NoticeTone.attention,
+                              icon: Icons.event_repeat,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 12),
                       ],
                     ),
             ),

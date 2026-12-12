@@ -1,7 +1,7 @@
 // M3 FE-2: records sync automatically when the phone is online (roadmap,
 // Offline sync: "outbox with retry ... background sync when online"). While the
 // app is unlocked and holds a working refresh token, the phone syncs:
-// - shortly after a record is saved;
+// - when a record is saved locally;
 // - as soon as the network comes back (connectivity_plus);
 // - every few minutes while records wait (the retry after a failed attempt),
 //   and otherwise every [AutoSync.pullEvery] to fetch the area's changes;
@@ -53,7 +53,7 @@ class AutoSync extends ChangeNotifier {
     required this._session,
     this.enabled = true,
     this.every = const Duration(minutes: 2),
-    this.afterSave = const Duration(seconds: 3),
+    this.afterSave = Duration.zero,
     this.pullEvery = const Duration(minutes: 10),
     this._settings,
     this._gate,
@@ -72,7 +72,7 @@ class AutoSync extends ChangeNotifier {
   /// Time between checks while the app is open: the retry interval.
   final Duration every;
 
-  /// Wait after a save, so a burst of saves goes in one push.
+  /// Optional delay before processing new outbox entries.
   final Duration afterSave;
 
   /// With nothing waiting, how often to pull the area's changes (and refresh
@@ -106,6 +106,10 @@ class AutoSync extends ChangeNotifier {
   SyncOutcome? get lastOutcome => _lastOutcome;
   SyncOutcome? _lastOutcome;
 
+  /// Notification for an acknowledged upload, updated if downloads add news.
+  SyncReport? get feedbackReport => _feedbackReport;
+  SyncReport? _feedbackReport;
+
   /// Syncs now, or joins a sync that is already running. Waits for a background
   /// sync to finish first. Network problems are reported in the outcome, never
   /// thrown.
@@ -115,10 +119,23 @@ class AutoSync extends ChangeNotifier {
 
   Future<SyncOutcome> _run() async {
     _soon?.cancel();
+    final data = _session.data;
+    SyncReport? upload;
     SyncOutcome outcome;
     try {
       await _gate?.waitForBackground();
-      outcome = SyncOutcome.done(await _session.sync());
+      final report = await _session.sync(onUploadComplete: (report) {
+        if (!identical(_session.data, data) || !_session.isUnlocked) return;
+        upload = _feedbackReport = report;
+        notifyListeners();
+      });
+      final hasFeedback = report.pushed > 0 || report.pulled > 0 || report.rejected > 0 || report.held > 0;
+      final changed = upload == null || report.pulled > 0 || report.pushed != upload?.pushed ||
+          report.rejected != upload?.rejected || report.held != upload?.held;
+      if (hasFeedback && changed && identical(_session.data, data) && _session.isUnlocked) {
+        _feedbackReport = report;
+      }
+      outcome = SyncOutcome.done(report);
       _online = _hadNetwork != false;
     } on NeedsOnlineSignIn {
       outcome = const SyncOutcome.problem(SyncProblem.needsSignIn);
@@ -230,17 +247,20 @@ class AutoSync extends ChangeNotifier {
     }
   }
 
-  // A record was saved (or a sync removed sent records): sync soon if anything
-  // is waiting.
+  // A record was saved (or sync changed the outbox). If a save arrived during
+  // a pull, check again after the current run so the new upload is not delayed.
   Future<void> _onOutboxChanged() async {
     final data = _session.data;
-    if (!_started || data == null) return;
+    if (!_started || data == null || _hadNetwork == false) return;
     try {
+      final running = _running;
+      if (running != null && (await running).report == null) return;
+      if (!_started || !identical(_session.data, data) || _hadNetwork == false) return;
       if (await data.db.pendingCount() == 0) return;
     } on Object catch (_) {
       return; // the database is closing
     }
-    if (!_started) return;
+    if (!_started || !identical(_session.data, data) || _hadNetwork == false) return;
     _soon?.cancel();
     _soon = Timer(afterSave, _runQuietly);
   }
