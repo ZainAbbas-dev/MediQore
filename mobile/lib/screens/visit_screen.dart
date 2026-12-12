@@ -1,8 +1,8 @@
 // M3 FE-1: the home visit, a three-step form (final design screens 15–19,
 // scope Mockup 2), saved on the phone with no internet needed.
-// 1. Measurements: BP, weight, temperature, the required pulse (from the BP
-//    device, or the 30-second counter) and an optional blood sugar with its
-//    unit (stored in mmol/L), source and date.
+// 1. Measurements: BP, weight, temperature (entered in °C or °F, stored in °C),
+//    pulse (from the BP device or the 30-second counter) and optional blood
+//    sugar with its recorded unit, source and date.
 // 2. Signs: fetal movement, anaemia signs, swelling, bleeding, fever, urine.
 // 3. The yes/no danger-sign checklist with pictures; every question needs an
 //    answer, and a "yes" turns the card red.
@@ -105,6 +105,7 @@ class _VisitScreenState extends State<VisitScreen> {
   final _pulse = TextEditingController();
   final _sugar = TextEditingController();
 
+  bool _temperatureInFahrenheit = false;
   bool _sugarInMgDl = false;
   String? _sugarSource;
   late DateTime _sugarDate = _today();
@@ -155,12 +156,47 @@ class _VisitScreenState extends State<VisitScreen> {
   (num, num) _sugarRange((num, num) mmolL) =>
       _sugarInMgDl ? ((mmolL.$1 * _ranges!.mgDlPerMmolL).ceil(), (mmolL.$2 * _ranges!.mgDlPerMmolL).floor()) : mmolL;
 
+  static double _fahrenheitFromCelsius(num celsius) => celsius * 9 / 5 + 32;
+
+  static double _celsiusFromFahrenheit(num fahrenheit) => (fahrenheit - 32) * 5 / 9;
+
+  VitalRange _entryRange(String field) {
+    final range = _ranges![field];
+    if (field != 'temperatureC' || !_temperatureInFahrenheit) return range;
+
+    // One extra decimal preserves exact Fahrenheit endpoints, including 37.9 °C → 100.22 °F.
+    double convert(num value) => double.parse(_fahrenheitFromCelsius(value).toStringAsFixed(range.decimals + 1));
+    (num, num) convertBounds((num, num) bounds) => (convert(bounds.$1), convert(bounds.$2));
+    return VitalRange(
+      decimals: range.decimals,
+      allowed: convertBounds(range.allowed),
+      plausible: convertBounds(range.plausible),
+      normal: range.normal == null ? null : convertBounds(range.normal!),
+    );
+  }
+
+  void _selectTemperatureUnit(bool fahrenheit) {
+    if (_temperatureInFahrenheit == fahrenheit) return;
+    final value = _double(_temperature);
+    final range = _entryRange('temperatureC');
+    setState(() {
+      _temperatureInFahrenheit = fahrenheit;
+      // Convert a valid measurement. A mistyped value stays available for correction.
+      if (value != null && range.isAllowed(value)) {
+        final converted = fahrenheit ? _fahrenheitFromCelsius(value) : _celsiusFromFahrenheit(value);
+        _temperature.text = converted.toStringAsFixed(range.decimals);
+      }
+    });
+  }
+
+  String _temperatureUnit(AppLocalizations l10n) => _temperatureInFahrenheit ? l10n.unitFahrenheit : l10n.unitCelsius;
+
   // The words for a value outside the normal range of the Clinical Rules Table
   // (SRS FR3.3), shown on the vital's card. Impossible values are left to the validator.
   String? Function(String) _normal(String field, AppLocalizations l10n) => (text) {
     final value = num.tryParse(text);
-    final range = _ranges?.vitals[field];
-    if (value == null || range == null || !range.isAllowed(value)) return null;
+    final range = _entryRange(field);
+    if (value == null || !range.isAllowed(value)) return null;
     if (range.isAboveNormal(value)) return l10n.vitalAboveNormal;
     if (range.isBelowNormal(value)) return l10n.vitalBelowNormal;
     return null;
@@ -170,7 +206,7 @@ class _VisitScreenState extends State<VisitScreen> {
   FormFieldValidator<String> _vital(String field, AppLocalizations l10n, {bool required = true}) => (text) {
     final value = num.tryParse((text ?? '').trim());
     if ((text ?? '').trim().isEmpty) return required ? l10n.regErrorRequired : null;
-    final range = _ranges![field];
+    final range = _entryRange(field);
     final (min, max) = field == 'bloodSugarMmolL' ? _sugarRange(range.allowed) : range.allowed;
     if (value == null || !value.isFinite || value < min || value > max) {
       return l10n.visitErrorNotPossible(_number(min), _number(max));
@@ -180,6 +216,13 @@ class _VisitScreenState extends State<VisitScreen> {
 
   int? _int(TextEditingController c) => int.tryParse(c.text.trim());
   double? _double(TextEditingController c) => double.tryParse(c.text.trim());
+
+  /// The API and local database both store temperature in Celsius at one decimal.
+  double? get _temperatureC {
+    final typed = _double(_temperature);
+    if (typed == null || !_temperatureInFahrenheit) return typed;
+    return double.parse(_celsiusFromFahrenheit(typed).toStringAsFixed(_ranges!['temperatureC'].decimals));
+  }
 
   /// The blood sugar in mmol/L, for the ranges (it is stored as typed), or null.
   double? get _sugarMmolL {
@@ -234,11 +277,11 @@ class _VisitScreenState extends State<VisitScreen> {
         ('systolicBpMmhg', l10n.fieldSystolicBp, _systolic, l10n.unitMmHg),
         ('diastolicBpMmhg', l10n.fieldDiastolicBp, _diastolic, l10n.unitMmHg),
         ('weightKg', l10n.fieldWeight, _weight, l10n.unitKg),
-        ('temperatureC', l10n.fieldTemperature, _temperature, l10n.unitCelsius),
+        ('temperatureC', l10n.fieldTemperature, _temperature, _temperatureUnit(l10n)),
         ('pulseBpm', l10n.fieldPulse, _pulse, l10n.unitPerMinute),
       ])
-        if (num.tryParse(controller.text.trim()) case final value? when !ranges[field].isPlausible(value))
-          _Unusual(label, controller.text.trim(), unit, ranges[field].plausible),
+        if (num.tryParse(controller.text.trim()) case final value? when !_entryRange(field).isPlausible(value))
+          _Unusual(label, controller.text.trim(), unit, _entryRange(field).plausible),
       if (_sugarMmolL case final sugar? when !ranges['bloodSugarMmolL'].isPlausible(sugar))
         _Unusual(l10n.fieldBloodSugar, _sugar.text.trim(), sugarUnit, _sugarRange(ranges['bloodSugarMmolL'].plausible)),
     ];
@@ -315,7 +358,7 @@ class _VisitScreenState extends State<VisitScreen> {
           systolicBpMmhg: _int(_systolic),
           diastolicBpMmhg: _int(_diastolic),
           weightKg: _double(_weight),
-          temperatureC: _double(_temperature),
+          temperatureC: _temperatureC,
           pulseBpm: _int(_pulse),
           bloodSugarValue: sugar,
           bloodSugarUnit: sugar == null ? null : (_sugarInMgDl ? 'mg_dl' : 'mmol_l'),
@@ -445,13 +488,19 @@ class _VisitScreenState extends State<VisitScreen> {
               card: true,
             ),
             VitalField(
+              key: ValueKey(_temperatureUnit(l10n)),
               label: l10n.fieldTemperature,
-              unit: l10n.unitCelsius,
+              unit: _temperatureUnit(l10n),
               controller: _temperature,
               decimals: ranges['temperatureC'].decimals,
               validator: _vital('temperatureC', l10n),
               flag: _normal('temperatureC', l10n),
               card: true,
+              headerTrailing: _UnitToggle(
+                options: [(false, l10n.unitCelsius), (true, l10n.unitFahrenheit)],
+                selected: _temperatureInFahrenheit,
+                onSelected: _selectTemperatureUnit,
+              ),
             ),
           ),
           gap,
