@@ -1049,7 +1049,11 @@
   },
   "unitCelsius": "°C",
   "@unitCelsius": {
-    "description": "Unit of temperature."
+    "description": "Symbol for degrees Celsius."
+  },
+  "unitFahrenheit": "°F",
+  "@unitFahrenheit": {
+    "description": "Symbol for degrees Fahrenheit."
   },
   "unitPerMinute": "/min",
   "@unitPerMinute": {

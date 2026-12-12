@@ -274,6 +274,38 @@ void main() {
     expect(await savedVisits(tester), isEmpty);
   });
 
+  testWidgets('Fahrenheit uses its own ranges and saves and syncs in Celsius', (tester) async {
+    await openVisitForm(tester);
+    await fillVitals(tester, ur);
+    await tapAndWait(tester, find.widgetWithText(OutlinedButton, '°F'));
+    expect(tester.widget<TextFormField>(vital(ur.fieldTemperature)).controller!.text, '98.4');
+
+    await enter(tester, ur.fieldTemperature, '113.1');
+    await next(tester, ur.visitNextSigns);
+    expect(find.text(ur.visitErrorNotPossible('77', '113')), findsOneWidget);
+
+    await enter(tester, ur.fieldTemperature, '107.7');
+    await next(tester, ur.visitNextSigns);
+    expect(find.text(ur.rangeCheckTitle), findsOneWidget);
+    expect(find.text('107.7 °F'), findsOneWidget);
+    expect(find.text('93.2–107.6 °F'), findsOneWidget);
+    await tapAndWait(tester, find.text(ur.rangeCheckCorrect));
+
+    await enter(tester, ur.fieldTemperature, '98.6');
+    await next(tester, ur.visitNextSigns);
+    expect(find.text(ur.rangeCheckTitle), findsNothing);
+    await next(tester, ur.visitNextDanger);
+    await answerDangerSigns(tester);
+    await tapAndWait(tester, find.text(ur.visitSaveButton));
+
+    final visit = (await savedVisits(tester)).single;
+    expect(visit.temperatureC, 37.0);
+    server.offline = false;
+    await tester.runAsync(services.autoSync.run);
+    final payload = server.pushedBatches.expand((batch) => batch).singleWhere((record) => record['id'] == visit.id);
+    expect((payload['data'] as Map)['temperatureC'], 37.0);
+  });
+
   testWidgets('step 3 needs an answer to every danger sign; a yes turns its card red', (tester) async {
     await openVisitForm(tester);
     await fillVitals(tester, ur);
