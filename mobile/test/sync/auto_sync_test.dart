@@ -74,6 +74,71 @@ void main() {
     expect(await services.db.pendingCount(), 0);
   });
 
+  test('reports an acknowledged upload while a download is waiting, then adds received changes', () async {
+    await activateApp(services, server);
+    await register('Existing household');
+    final home = (await services.households.all()).single;
+    start();
+    await auto.run();
+    final previousFeedback = auto.feedbackReport;
+    server.editOnServer(home.id, {'address': 'Updated on server'});
+
+    final acknowledge = Completer<void>();
+    final releasePull = Completer<void>();
+    final pullStarted = Completer<void>();
+    server.afterPush = () => acknowledge.future;
+    server.beforePull = () {
+      pullStarted.complete();
+      return releasePull.future;
+    };
+    late final Future<SyncOutcome> running;
+    try {
+      await register('New registration');
+      running = auto.run();
+      await until(() => pushes() == 2);
+      expect(auto.feedbackReport, same(previousFeedback), reason: 'the server has yet to acknowledge the upload');
+
+      acknowledge.complete();
+      await pullStarted.future.timeout(const Duration(seconds: 5));
+      expect(auto.feedbackReport?.pushed, 4);
+      expect(auto.feedbackReport?.pulled, 0);
+      expect(await services.db.pendingCount(), 0);
+    } finally {
+      if (!acknowledge.isCompleted) acknowledge.complete();
+      server.beforePull = null;
+      releasePull.complete();
+    }
+    await running;
+    expect(auto.feedbackReport?.pushed, 4);
+    expect(auto.feedbackReport?.pulled, 1, reason: 'only the additional server edit counts as received');
+  });
+
+  test('pushes a save made during a download as soon as the current sync finishes', () async {
+    await activateApp(services, server);
+    auto = AutoSync(session: services.session, every: const Duration(hours: 1));
+    await auto.run();
+    final pullStarted = Completer<void>();
+    final releasePull = Completer<void>();
+    server.beforePull = () {
+      pullStarted.complete();
+      return releasePull.future;
+    };
+
+    final running = auto.run();
+    try {
+      await pullStarted.future.timeout(const Duration(seconds: 5));
+      await register('Saved during download');
+      expect(pushes(), 0);
+    } finally {
+      server.beforePull = null;
+      releasePull.complete();
+    }
+    await running;
+    await until(() => auto.feedbackReport?.pushed == 4);
+    expect(pushes(), 1);
+    expect(await services.db.pendingCount(), 0);
+  });
+
   test('offline, nothing is lost and the next attempt sends it (retry)', () async {
     await activateApp(services, server);
     server.offline = true;

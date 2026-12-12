@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../app_services.dart';
 import '../l10n/app_localizations.dart';
-import '../sync/auto_sync.dart';
 import '../sync/sync_service.dart';
 import '../theme/app_colors.dart';
 
@@ -35,14 +34,14 @@ class _SyncNotice {
 }
 
 class _SyncFeedbackState extends State<SyncFeedback> {
-  SyncOutcome? _seenOutcome;
+  SyncReport? _seenReport;
   _SyncNotice? _notice;
   Timer? _dismissal;
 
   @override
   void initState() {
     super.initState();
-    _seenOutcome = widget.services.autoSync.lastOutcome;
+    _seenReport = widget.services.autoSync.feedbackReport;
     widget.services.autoSync.addListener(_onSync);
     widget.services.session.addListener(_onSessionChange);
   }
@@ -60,12 +59,10 @@ class _SyncFeedbackState extends State<SyncFeedback> {
   }
 
   void _onSync() {
-    final outcome = widget.services.autoSync.lastOutcome;
-    if (identical(outcome, _seenOutcome)) return;
-    _seenOutcome = outcome;
-    final report = outcome?.report;
+    final report = widget.services.autoSync.feedbackReport;
+    if (identical(report, _seenReport)) return;
+    _seenReport = report;
     if (!widget.services.session.isUnlocked || report == null) return;
-    if (report.pushed == 0 && report.pulled == 0 && report.rejected == 0 && report.held == 0) return;
     _show(_SyncNotice(report: report));
   }
 

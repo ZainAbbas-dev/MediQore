@@ -5,6 +5,7 @@ import '../data/polio_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../location/location_service.dart';
 import '../widgets/app_cards.dart';
+import '../widgets/choice_dropdown.dart';
 import '../widgets/curved_header.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/gps_capture.dart';
@@ -263,12 +264,15 @@ class _PolioNewChildScreenState extends State<PolioNewChildScreen> {
             ),
           ],
         ),
-        DropdownField<ChildSex>(
-          label: l10n.polioChildSex,
-          isRequired: true,
-          options: [DropdownOption(ChildSex.female, l10n.polioFemale), DropdownOption(ChildSex.male, l10n.polioMale)],
-          value: _sex,
-          onChanged: (value) => setState(() => _sex = value),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: ChoiceDropdown<ChildSex>(
+            label: FieldLabelText(l10n.polioChildSex, isRequired: true),
+            choices: {ChildSex.female: Text(l10n.polioFemale), ChildSex.male: Text(l10n.polioMale)},
+            placeholder: Text(l10n.polioChooseSex),
+            value: _sex,
+            onSelected: _saving ? null : (value) => setState(() => _sex = value),
+          ),
         ),
         AppTextField(label: l10n.polioCaregiver, controller: _caregiver, maxLength: 200),
       ],

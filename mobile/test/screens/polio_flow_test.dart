@@ -133,6 +133,14 @@ void main() {
 
     await open(tester, outcome('Ali', l10n.polioVaccinated));
     await open(tester, outcome('Fatima', l10n.polioRefused));
+    final revisitAlert = find.widgetWithText(NoticeCard, l10n.polioRevisitScheduled);
+    expect(tester.widget<NoticeCard>(revisitAlert).tone, NoticeTone.attention);
+    expect(find.descendant(of: revisitAlert, matching: find.text('Fatima')), findsOneWidget);
+    final addChild = find.widgetWithText(FilledButton, l10n.polioNewChild);
+    await tester.ensureVisible(revisitAlert);
+    await settle(tester);
+    expect(tester.getRect(addChild).center.dx, closeTo(tester.view.physicalSize.width / tester.view.devicePixelRatio / 2, 1));
+    expect(tester.getRect(revisitAlert).top - tester.getRect(addChild).bottom, greaterThanOrEqualTo(12));
     await open(tester, find.text(l10n.polioSaveHouseholdVisit));
     expect(find.text(l10n.polioChooseReason), findsOneWidget);
     expect(
@@ -234,8 +242,14 @@ void main() {
     await tester.enterText(field(l10n.polioChildName), 'Amina');
     await open(tester, find.text(l10n.polioChooseDate));
     await open(tester, find.text('OK'));
-    await open(tester, find.byType(DropdownButtonFormField<ChildSex>));
-    await open(tester, find.text(l10n.polioFemale).last);
+    final sexSelector = find.byType(PopupMenuButton<ChildSex>);
+    final girlOption = find.widgetWithText(PopupMenuItem<ChildSex>, l10n.polioFemale);
+    await open(tester, sexSelector);
+    expect(tester.getRect(girlOption).top, greaterThanOrEqualTo(tester.getRect(sexSelector).bottom));
+    await open(tester, girlOption);
+    await open(tester, sexSelector);
+    expect(find.descendant(of: girlOption, matching: find.byIcon(Icons.check)), findsOneWidget);
+    await open(tester, girlOption);
     await open(tester, find.text(l10n.kitSaveButton));
     expect(find.text('Amina'), findsOneWidget);
     expect(find.text(queuedSave), findsOneWidget);
