@@ -55,14 +55,47 @@ class RegisterScreen extends StatefulWidget {
       final l10n = AppLocalizations.of(context);
       final resume = await showDialog<bool>(
         context: context,
-        builder: (dialog) => AlertDialog(
-          scrollable: true,
-          title: Text(l10n.regDraftTitle),
-          actions: [
-            OutlinedButton(onPressed: () => Navigator.of(dialog).pop(false), child: Text(l10n.regDraftStartNew)),
-            FilledButton(onPressed: () => Navigator.of(dialog).pop(true), child: Text(l10n.regDraftResume(draft.step + 1))),
-          ],
-        ),
+        builder: (dialog) {
+          final choiceStyle = FilledButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            minimumSize: const Size(0, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            textStyle: Theme.of(dialog).textTheme.labelLarge,
+          );
+          return AlertDialog(
+            scrollable: true,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            title: Text(l10n.regDraftTitle),
+            content: Text(l10n.regDraftStep(draft.step + 1)),
+            actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            actions: [
+              IntrinsicHeight(
+                child: Row(
+                  textDirection: TextDirection.ltr,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => Navigator.of(dialog).pop(true),
+                        style: choiceStyle,
+                        child: Text(l10n.regDraftResume, textAlign: TextAlign.center),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => Navigator.of(dialog).pop(false),
+                        style: choiceStyle,
+                        child: Text(l10n.regTitle, textAlign: TextAlign.center),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       );
       if (resume == null || !context.mounted || !sameSession()) return;
       if (resume) {
