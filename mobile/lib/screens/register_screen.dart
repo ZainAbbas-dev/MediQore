@@ -149,11 +149,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   // A woman is registered only once (M2 FE-1): before a second registration of
-  // the same name and husband's name, offer her file. Returns whether to go on.
+  // the same name and age, offer her file. Returns whether to go on.
   Future<bool> _notAlreadyRegistered() async {
+    final age = int.parse(_age.text);
     final same = await widget.services.patients.sameWoman(
       name: _name.text,
-      husbandName: _husbandName.text,
+      age: age,
       areaId: widget.services.session.user?.areaId,
     );
     if (same.isEmpty || !mounted) return true;
@@ -163,9 +164,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.regDuplicateTitle),
-        content: Text(l10n.regDuplicateText(woman.name, '\u2066${woman.patientCode}\u2069')),
+        content: Text(l10n.regDuplicateText(woman.name, '\u2066${woman.patientCode}\u2069', age)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.regDuplicateContinue)),
+          TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.regDuplicateContinue),
+          ),
           FilledButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.regDuplicateOpen)),
         ],
       ),
@@ -341,7 +349,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             icon: Icons.cake_outlined,
             validator: (text) {
               final age = int.tryParse(text ?? '');
-              return age == null || age < 10 || age > 60 ? l10n.regErrorAge : null;
+              return age == null || age < 16 || age > 60 ? l10n.regErrorAge : null;
             },
           ),
           AppTextField(label: l10n.regHusbandName, controller: _husbandName, validator: (text) => validateText(text, 200), icon: Icons.man_outlined),

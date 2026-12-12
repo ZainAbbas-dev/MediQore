@@ -240,7 +240,8 @@ void main() {
       await db.update(db.women).replace(woman.copyWith(areaId: const Value('previous-area')));
 
       expect(await patients.list(search: 'Zainab', areaId: lhw.areaId), isEmpty);
-      expect(await patients.sameWoman(name: 'Zainab', husbandName: 'Imran', areaId: lhw.areaId), isEmpty);
+      expect(await patients.sameWoman(name: 'Zainab', age: 26, areaId: lhw.areaId), isEmpty);
+      expect(await patients.sameWoman(name: 'Zainab', age: 26, areaId: 'previous-area'), hasLength(1));
       expect(await patients.list(search: 'Zainab', areaId: 'previous-area'), hasLength(1));
     });
 
