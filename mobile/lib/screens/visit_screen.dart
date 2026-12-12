@@ -497,6 +497,7 @@ class _VisitScreenState extends State<VisitScreen> {
               flag: _normal('temperatureC', l10n),
               card: true,
               headerTrailing: _UnitToggle(
+                compact: true,
                 options: [(false, l10n.unitCelsius), (true, l10n.unitFahrenheit)],
                 selected: _temperatureInFahrenheit,
                 onSelected: _selectTemperatureUnit,
@@ -732,11 +733,12 @@ class _DangerCard extends StatelessWidget {
 /// A small two-way switch for a unit, in the corner of a vital card (final
 /// design 15: mmol/L or mg/dL). The units read left to right in both languages.
 class _UnitToggle extends StatelessWidget {
-  const _UnitToggle({required this.options, required this.selected, required this.onSelected});
+  const _UnitToggle({required this.options, required this.selected, required this.onSelected, this.compact = false});
 
   final List<(bool, String)> options;
   final bool selected;
   final ValueChanged<bool> onSelected;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -746,8 +748,8 @@ class _UnitToggle extends StatelessWidget {
         decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(14)),
         child: Padding(
           padding: const EdgeInsets.all(3),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          child: Wrap(
+            runSpacing: 2,
             children: [
               for (final (value, label) in options)
                 Semantics(
@@ -756,7 +758,7 @@ class _UnitToggle extends StatelessWidget {
                     onPressed: () => onSelected(value),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
                       side: BorderSide.none,
                       backgroundColor: value == selected ? AppColors.primary : Colors.transparent,
