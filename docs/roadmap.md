@@ -6,7 +6,7 @@
 
 ## Amendments after approval
 
-- **A2, M1 FE-2.** The first three wrong offline PIN attempts have no delay. The fourth waits 15 seconds, and every later wrong attempt waits 30 seconds. A successful unlock resets the count.
+- **A2, M1 FE-2.** The first wrong offline PIN leaves two attempts and the second leaves one. The third and each later wrong PIN start a 30-second wait. A successful unlock resets the count.
 
 Oct 20, 2026 · @Mehdi
 
@@ -132,7 +132,7 @@ By the end of Phase 1 an LHW can activate her phone once, unlock it offline with
 | Admin generates a one-time activation code: random, about 8 characters, valid 48 hours, usable once, stored hashed | API + Web | FE-2 | Zain Ali |
 | First login on a device (online): username, password and activation code; JWT access and refresh tokens over HTTPS; login and activation endpoints rate-limited | Mobile + API | FE-2 | Shared |
 | Random 256-bit database key generated on the phone and stored wrapped by a separate, non-exportable Android Keystore key (flutter_secure_storage); unwrapped in memory when the database opens and passed to SQLite3MultipleCiphers; never derived from password or PIN | Mobile | FE-2, LI-8 | Zain Abbas |
-| Offline unlock with a 6-digit PIN checked against a slow hash; no wait for the first three wrong attempts, 15 s after the fourth and 30 s after each later attempt *(A2)* | Mobile | FE-2 | Zain Abbas |
+| Offline unlock with a 6-digit PIN checked against a slow hash; show two attempts left after the first wrong PIN and one after the second, then wait 30 s after the third and each later wrong PIN *(A2)* | Mobile | FE-2 | Zain Abbas |
 | Offline PIN reset: the phone shows a short code, the supervisor enters it in the portal and reads back a reply code, which the phone checks with the secret received at activation | Mobile + Web + API | FE-2 | Shared |
 | Lock screen "Emergency call supervisor" button | Mobile | FE-2 | Zain Abbas |
 | Local auto-lock after inactivity, separate from server token expiry; tokens refresh at each sync; deactivation takes effect at the next connection | Mobile + API | FE-2, FE-3, LI-8 | Shared |

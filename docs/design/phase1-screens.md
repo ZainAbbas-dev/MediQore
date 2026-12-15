@@ -53,7 +53,7 @@ Roadmap task P0-7 asks for the Phase 1 screens: activation and PIN unlock, LHW h
 - **Activation (1)** happens once per phone, online: LHW ID, password and the one-time activation code the admin generated (about eight characters, valid 48 hours, single use). The note says the internet is needed only this once.
 - **Create a PIN (2):** six digits, typed twice, on a large left-to-right keypad. The note says the PIN can be reset offline with a supervisor reply code.
 - **Unlock (3)** is fully offline: the LHW's name, six dots, the keypad, **Forgot PIN?** and, always at the bottom, **Emergency: call supervisor**, so a lock never blocks an escalation.
-- **Wrong PIN (4):** no countdown after the first three wrong attempts, then a 15-second countdown after the fourth and 30 seconds after each later wrong attempt; the keypad is disabled, but the emergency call and **Forgot PIN?** stay usable. There is never a lockout that needs internet.
+- **Wrong PIN (4):** show two attempts left after the first wrong PIN and one after the second. The third wrong PIN and each later wrong PIN disable the keypad for 30 seconds. During the countdown, the emergency call and **Forgot PIN?** stay usable. There is never a lockout that needs internet.
 - **PIN reset (5):** step 1 shows a short code to read to the supervisor; step 2 takes the reply code the supervisor reads back from the portal. The phone checks it with the secret it received at activation, without internet; the local data is kept.
 
 ### Home, settings and registration (screens 6–14)

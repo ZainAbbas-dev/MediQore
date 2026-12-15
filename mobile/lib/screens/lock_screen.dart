@@ -1,6 +1,6 @@
 // M1 FE-2: the lock screen (final design screens 3 and 4). The six-digit PIN
-// opens the app without the internet. The keypad counts down from 15 seconds
-// after the fourth wrong PIN and from 30 seconds after each later wrong PIN.
+// opens the app without the internet. The keypad counts down from 30 seconds
+// after the third wrong PIN and each later wrong PIN.
 // "Forgot PIN?" and the emergency call stay usable during the countdown.
 import 'dart:async';
 
@@ -86,7 +86,7 @@ class _LockScreenState extends State<LockScreen> {
     setState(() {
       _checking = false;
       if (outcome.result == UnlockResult.wrongPin && outcome.wait == Duration.zero) {
-        _error = l10n.lockWrongPin;
+        _error = l10n.lockAttemptsLeft(outcome.attemptsLeft);
       }
     });
     switch (outcome.result) {

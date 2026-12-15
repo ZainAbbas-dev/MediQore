@@ -361,14 +361,14 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
     });
 
-    testWidgets('after three wrong PINs the keypad stays usable, then counts down 15 and 30 seconds', (tester) async {
+    testWidgets('shows two and one attempts left, then counts down 30 seconds after each wrong PIN', (tester) async {
       await pumpApp(tester);
       await lockApp(tester);
 
       final key = find.widgetWithText(TextButton, '1');
-      for (var i = 0; i < 3; i++) {
+      for (final remaining in [2, 1]) {
         await typePin(tester, '000000');
-        expect(find.text(l10n.lockWrongPin), findsOneWidget);
+        expect(find.text(l10n.lockAttemptsLeft(remaining)), findsOneWidget);
         expect(find.text(l10n.lockWaitNote), findsNothing);
         expect(tester.widget<TextButton>(key).onPressed, isNotNull);
       }
@@ -388,17 +388,17 @@ void main() {
         expect(tester.widget<TextButton>(key).onPressed, isNull);
       }
 
-      await expectCountdown('0:15');
+      await expectCountdown('0:30');
       await tester.pump(const Duration(seconds: 6));
-      expect(find.text('0:09'), findsOneWidget);
+      expect(find.text('0:24'), findsOneWidget);
 
       await tester.tap(find.text(l10n.emergencyCallButton));
       await tester.pumpAndSettle();
       expect(dialer.dialled, ['0000-1112223']);
       expect(tester.widget<TextButton>(find.widgetWithText(TextButton, '1')).onPressed, isNull);
 
-      await tester.pump(const Duration(seconds: 9));
-      now = now.add(const Duration(seconds: 15));
+      await tester.pump(const Duration(seconds: 24));
+      now = now.add(const Duration(seconds: 30));
       expect(find.text(l10n.lockWrongPin), findsNothing);
 
       await expectCountdown('0:30');
