@@ -1,7 +1,7 @@
 // M1 FE-2: the offline six-digit PIN. The phone keeps only a slow hash of it
 // (PBKDF2-HMAC-SHA256 with a random salt, in the Keystore-backed secure
-// store), never the PIN. Wrong PINs make the LHW wait longer each time: 30
-// seconds, 1 minute, 5 minutes, then 15 minutes for every further wrong PIN.
+// store), never the PIN. After three wrong PINs with no wait, the fourth
+// has a 15-second wait and every later wrong PIN has a 30-second wait.
 // There is never a lockout that needs the internet: a forgotten PIN is reset
 // with the supervisor's reply code (pin_reset.dart).
 import 'dart:convert';
@@ -16,13 +16,13 @@ import 'password_key.dart' show pbkdf2Sha256;
 /// Exactly six digits.
 bool isPin(String text) => RegExp(r'^\d{6}$').hasMatch(text);
 
-/// The waits after the 1st, 2nd, 3rd and 4th wrong PIN in a row; every later
-/// wrong PIN waits as long as the last one (M1 FE-2, final design screen 4).
+/// Waits after consecutive wrong PINs. Further attempts use the last wait.
 const List<Duration> pinDelays = [
+  Duration.zero,
+  Duration.zero,
+  Duration.zero,
+  Duration(seconds: 15),
   Duration(seconds: 30),
-  Duration(minutes: 1),
-  Duration(minutes: 5),
-  Duration(minutes: 15),
 ];
 
 /// The salt, iteration count and a verifier (SHA-256 of the derived bytes).
