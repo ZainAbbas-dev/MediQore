@@ -30,7 +30,7 @@ void main() {
   group('wrong-PIN waits (M1 FE-2)', () {
     final start = DateTime.utc(2026, 10, 10, 9);
 
-    test('start on the fourth failure at 15 s and stay at 30 s from the fifth', () {
+    test('start on the third failure and stay at 30 s', () {
       var attempts = PinAttempts.none;
       final delays = <Duration>[];
       for (var i = 0; i < 6; i++) {
@@ -40,19 +40,19 @@ void main() {
       expect(delays, [
         Duration.zero,
         Duration.zero,
-        Duration.zero,
-        const Duration(seconds: 15),
+        const Duration(seconds: 30),
+        const Duration(seconds: 30),
         const Duration(seconds: 30),
         const Duration(seconds: 30),
       ]);
     });
 
     test('count down from the last wrong PIN, and restart if the clock goes back', () {
-      final attempts = PinAttempts(failures: 4, lastFailure: start);
+      final attempts = PinAttempts(failures: 3, lastFailure: start);
       expect(PinAttempts.none.waitAt(start), Duration.zero);
-      expect(attempts.waitAt(start.add(const Duration(seconds: 12))), const Duration(seconds: 3));
-      expect(attempts.waitAt(start.add(const Duration(seconds: 15))), Duration.zero);
-      expect(attempts.waitAt(start.subtract(const Duration(days: 1))), const Duration(seconds: 15));
+      expect(attempts.waitAt(start.add(const Duration(seconds: 12))), const Duration(seconds: 18));
+      expect(attempts.waitAt(start.add(const Duration(seconds: 30))), Duration.zero);
+      expect(attempts.waitAt(start.subtract(const Duration(days: 1))), const Duration(seconds: 30));
     });
 
     test('survive storage', () {

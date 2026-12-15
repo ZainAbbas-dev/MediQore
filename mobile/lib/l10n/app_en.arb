@@ -386,7 +386,14 @@
   "@lockWrongPin": {
     "description": "Shown after a wrong PIN, with or without a countdown."
   },
-  "lockWaitNote": "Wait 15 seconds after the fourth wrong PIN and 30 seconds after each later wrong PIN. You can try again offline when the timer ends.",
+  "lockAttemptsLeft": "{count, plural, =1{Wrong PIN. 1 attempt left.} other{Wrong PIN. {count} attempts left.}}",
+  "@lockAttemptsLeft": {
+    "description": "Wrong PIN feedback before a timed wait starts.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "lockWaitNote": "After the third wrong PIN, wait 30 seconds before trying again. Each further wrong PIN starts another 30-second wait. You can try again offline when the timer ends.",
   "@lockWaitNote": {
     "description": "Explains the progressive delays (M1 FE-2)."
   },

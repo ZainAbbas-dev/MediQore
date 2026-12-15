@@ -71,12 +71,15 @@ enum SignInResult {
 enum UnlockResult { unlocked, wrongPin, mustWait, deactivated, failed }
 
 class UnlockOutcome {
-  const UnlockOutcome(this.result, [this.wait = Duration.zero]);
+  const UnlockOutcome(this.result, [this.wait = Duration.zero, this.attemptsLeft = 0]);
 
   final UnlockResult result;
 
   /// How long the keypad stays disabled (after a wrong PIN, or while waiting).
   final Duration wait;
+
+  /// Attempts remaining before a countdown, reported after an incorrect PIN.
+  final int attemptsLeft;
 }
 
 /// Why the session ended, shown on the lock or activation screen.
@@ -296,7 +299,7 @@ class Session extends ChangeNotifier {
     if (!await PinVerifier.decode(stored).check(pin)) {
       final failed = attempts.failedAt(_now());
       await _secure.write(SecureKeys.pinAttempts, failed.encode());
-      return UnlockOutcome(UnlockResult.wrongPin, failed.delay);
+      return UnlockOutcome(UnlockResult.wrongPin, failed.delay, failed.attemptsLeft);
     }
     await _secure.delete(SecureKeys.pinAttempts);
     return await _open(account) ? const UnlockOutcome(UnlockResult.unlocked) : const UnlockOutcome(UnlockResult.failed);
