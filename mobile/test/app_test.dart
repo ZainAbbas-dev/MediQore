@@ -238,7 +238,9 @@ void main() {
           await activateApp(services, server);
           services.session.lock();
           await services.session.closed;
-          await services.session.unlock('000000');
+          for (var i = 0; i < 4; i++) {
+            await services.session.unlock('000000');
+          }
         });
         await pumpScreen(tester, LockScreen(services: services), english: english);
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));

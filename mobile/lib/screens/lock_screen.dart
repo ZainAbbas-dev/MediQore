@@ -1,8 +1,7 @@
 // M1 FE-2: the lock screen (final design screens 3 and 4). The six-digit PIN
-// opens the app without the internet. After a wrong PIN the keypad waits
-// longer each time (30 seconds, 1 minute, 5 minutes, 15 minutes) with a
-// countdown, but "Forgot PIN?" and the emergency call to the supervisor stay
-// usable: there is never a lockout that needs the internet.
+// opens the app without the internet. The keypad counts down from 15 seconds
+// after the fourth wrong PIN and from 30 seconds after each later wrong PIN.
+// "Forgot PIN?" and the emergency call stay usable during the countdown.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -84,7 +83,12 @@ class _LockScreenState extends State<LockScreen> {
     } else {
       _entry.clear();
     }
-    setState(() => _checking = false);
+    setState(() {
+      _checking = false;
+      if (outcome.result == UnlockResult.wrongPin && outcome.wait == Duration.zero) {
+        _error = l10n.lockWrongPin;
+      }
+    });
     switch (outcome.result) {
       case UnlockResult.unlocked:
         break; // the app shows the home screen

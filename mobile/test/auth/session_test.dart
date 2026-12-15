@@ -141,6 +141,12 @@ void main() {
   });
 
   group('the PIN (M1 FE-2)', () {
+    Future<void> enterFourWrongPins() async {
+      for (var i = 0; i < 4; i++) {
+        expect((await session().unlock('000000')).result, UnlockResult.wrongPin);
+      }
+    }
+
     setUp(() async {
       await activateApp(services, server, pin: '135790');
       await lockAndWait();
@@ -156,9 +162,9 @@ void main() {
       expect(services.households, isNotNull);
     });
 
-    test('makes her wait longer after each wrong PIN: 30 s, 1 min, 5 min, then 15 min', () async {
+    test('allows three immediate retries, then waits 15 s and caps later waits at 30 s', () async {
       final waits = <Duration>[];
-      for (var i = 0; i < 5; i++) {
+      for (var i = 0; i < 6; i++) {
         final outcome = await session().unlock('000000');
         expect(outcome.result, UnlockResult.wrongPin);
         waits.add(outcome.wait);
@@ -166,43 +172,45 @@ void main() {
       }
 
       expect(waits, const [
+        Duration.zero,
+        Duration.zero,
+        Duration.zero,
+        Duration(seconds: 15),
         Duration(seconds: 30),
-        Duration(minutes: 1),
-        Duration(minutes: 5),
-        Duration(minutes: 15),
-        Duration(minutes: 15),
+        Duration(seconds: 30),
       ]);
     });
 
     test('refuses even the right PIN while she must wait, then accepts it and forgets the wrong ones', () async {
-      await session().unlock('000000');
+      await enterFourWrongPins();
       now = now.add(const Duration(seconds: 10));
 
       final early = await session().unlock('135790');
       expect(early.result, UnlockResult.mustWait);
-      expect(early.wait, const Duration(seconds: 20));
-      expect(await session().pinWait(), const Duration(seconds: 20));
+      expect(early.wait, const Duration(seconds: 5));
+      expect(await session().pinWait(), const Duration(seconds: 5));
 
-      now = now.add(const Duration(seconds: 20));
+      now = now.add(const Duration(seconds: 5));
       expect((await session().unlock('135790')).result, UnlockResult.unlocked);
       await lockAndWait();
-      expect((await session().unlock('000000')).wait, const Duration(seconds: 30), reason: 'counting starts again');
+      await enterFourWrongPins();
+      expect(await session().pinWait(), const Duration(seconds: 15), reason: 'counting starts again');
     });
 
     test('keeps the wait if the phone clock is set back', () async {
-      await session().unlock('000000');
+      await enterFourWrongPins();
       now = now.subtract(const Duration(hours: 1));
 
-      expect(await session().pinWait(), const Duration(seconds: 30));
+      expect(await session().pinWait(), const Duration(seconds: 15));
     });
 
     test('the wait survives an app restart', () async {
-      await session().unlock('000000');
+      await enterFourWrongPins();
       final restarted = testServices(server, services.settings, null, null, null, () => now, secure);
       addTearDown(restarted.dispose);
 
       expect(restarted.session.stage, SessionStage.locked);
-      expect(await restarted.session.pinWait(), const Duration(seconds: 30));
+      expect(await restarted.session.pinWait(), const Duration(seconds: 15));
     });
 
     test('can be changed in Settings with the current PIN', () async {
@@ -212,7 +220,6 @@ void main() {
       expect(await session().changePin('135790', '112233'), isTrue);
       await lockAndWait();
       expect((await session().unlock('135790')).result, UnlockResult.wrongPin);
-      now = now.add(const Duration(minutes: 1));
       expect((await session().unlock('112233')).result, UnlockResult.unlocked);
     });
   });
@@ -222,9 +229,8 @@ void main() {
       await activateApp(services, server);
       await services.households.create(village: 'Kept after reset');
       await lockAndWait();
-      for (var i = 0; i < 3; i++) {
+      for (var i = 0; i < 4; i++) {
         await session().unlock('000000');
-        now = now.add(const Duration(minutes: 5));
       }
     });
 

@@ -382,11 +382,11 @@
   "@lockPrompt": {
     "description": "Lock screen instruction."
   },
-  "lockWrongPin": "Wrong PIN. Please wait a little.",
+  "lockWrongPin": "Wrong PIN.",
   "@lockWrongPin": {
-    "description": "Shown with the countdown after a wrong PIN."
+    "description": "Shown after a wrong PIN, with or without a countdown."
   },
-  "lockWaitNote": "Each wrong PIN makes the wait longer: 30 seconds, 1 minute, 5 minutes, 15 minutes. The app never locks you out and needs no internet.",
+  "lockWaitNote": "Wait 15 seconds after the fourth wrong PIN and 30 seconds after each later wrong PIN. You can try again offline when the timer ends.",
   "@lockWaitNote": {
     "description": "Explains the progressive delays (M1 FE-2)."
   },
