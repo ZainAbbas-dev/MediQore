@@ -1,7 +1,7 @@
 // M1 FE-2: the offline six-digit PIN. The phone keeps only a slow hash of it
 // (PBKDF2-HMAC-SHA256 with a random salt, in the Keystore-backed secure
-// store), never the PIN. After three wrong PINs with no wait, the fourth
-// has a 15-second wait and every later wrong PIN has a 30-second wait.
+// store), never the PIN. The third consecutive wrong PIN and every later failure
+// start a 30-second wait.
 // There is never a lockout that needs the internet: a forgotten PIN is reset
 // with the supervisor's reply code (pin_reset.dart).
 import 'dart:convert';
@@ -16,14 +16,7 @@ import 'password_key.dart' show pbkdf2Sha256;
 /// Exactly six digits.
 bool isPin(String text) => RegExp(r'^\d{6}$').hasMatch(text);
 
-/// Waits after consecutive wrong PINs. Further attempts use the last wait.
-const List<Duration> pinDelays = [
-  Duration.zero,
-  Duration.zero,
-  Duration.zero,
-  Duration(seconds: 15),
-  Duration(seconds: 30),
-];
+const int _failuresBeforeWait = 3;
 
 /// The salt, iteration count and a verifier (SHA-256 of the derived bytes).
 /// The derived bytes are not used as a key: the database key is random and
@@ -86,8 +79,10 @@ class PinAttempts {
   final int failures;
   final DateTime? lastFailure;
 
-  /// The wait after these wrong PINs: zero before the first.
-  Duration get delay => failures == 0 ? Duration.zero : pinDelays[min(failures, pinDelays.length) - 1];
+  /// Number of additional wrong attempts needed to start the countdown.
+  int get attemptsLeft => max(0, _failuresBeforeWait - failures);
+
+  Duration get delay => attemptsLeft == 0 ? const Duration(seconds: 30) : Duration.zero;
 
   /// How long the LHW still has to wait at [now]. If the phone's clock was
   /// set back before the last wrong PIN, the whole delay applies again.

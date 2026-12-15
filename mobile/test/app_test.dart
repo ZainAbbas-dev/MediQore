@@ -238,7 +238,7 @@ void main() {
           await activateApp(services, server);
           services.session.lock();
           await services.session.closed;
-          for (var i = 0; i < 4; i++) {
+          for (var i = 0; i < 3; i++) {
             await services.session.unlock('000000');
           }
         });
