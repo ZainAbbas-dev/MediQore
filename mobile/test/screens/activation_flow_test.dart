@@ -361,31 +361,48 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
     });
 
-    testWidgets('a wrong PIN disables the keypad with a countdown; Forgot PIN and the emergency call still work', (tester) async {
+    testWidgets('after three wrong PINs the keypad stays usable, then counts down 15 and 30 seconds', (tester) async {
       await pumpApp(tester);
       await lockApp(tester);
 
-      // Typed on the test clock, so the countdown timer runs on it too.
-      for (final digit in '000000'.split('')) {
-        await tester.tap(find.widgetWithText(TextButton, digit));
-        await tester.pump();
+      final key = find.widgetWithText(TextButton, '1');
+      for (var i = 0; i < 3; i++) {
+        await typePin(tester, '000000');
+        expect(find.text(l10n.lockWrongPin), findsOneWidget);
+        expect(find.text(l10n.lockWaitNote), findsNothing);
+        expect(tester.widget<TextButton>(key).onPressed, isNotNull);
       }
-      for (var i = 0; i < 5 && find.text(l10n.lockWrongPin).evaluate().isEmpty; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
-        await tester.pump();
-      }
-      expect(find.text(l10n.lockWrongPin), findsOneWidget);
-      expect(find.text('0:30'), findsOneWidget);
-      expect(tester.widget<TextButton>(find.widgetWithText(TextButton, '1')).onPressed, isNull);
 
+      Future<void> expectCountdown(String time) async {
+        // Tap on the test clock so the countdown can advance with pump().
+        for (var i = 0; i < 6; i++) {
+          await tester.tap(find.widgetWithText(TextButton, '0'));
+          await tester.pump();
+        }
+        final countdown = find.text(time);
+        for (var i = 0; i < 5 && countdown.evaluate().isEmpty; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+          await tester.pump();
+        }
+        expect(countdown, findsOneWidget);
+        expect(tester.widget<TextButton>(key).onPressed, isNull);
+      }
+
+      await expectCountdown('0:15');
       await tester.pump(const Duration(seconds: 6));
-      expect(find.text('0:24'), findsOneWidget);
+      expect(find.text('0:09'), findsOneWidget);
 
       await tester.tap(find.text(l10n.emergencyCallButton));
       await tester.pumpAndSettle();
       expect(dialer.dialled, ['0000-1112223']);
+      expect(tester.widget<TextButton>(find.widgetWithText(TextButton, '1')).onPressed, isNull);
 
-      await tester.pump(const Duration(seconds: 24));
+      await tester.pump(const Duration(seconds: 9));
+      now = now.add(const Duration(seconds: 15));
+      expect(find.text(l10n.lockWrongPin), findsNothing);
+
+      await expectCountdown('0:30');
+      await tester.pump(const Duration(seconds: 30));
       now = now.add(const Duration(seconds: 30));
       expect(find.text(l10n.lockWrongPin), findsNothing);
       await typePin(tester, testPin);
