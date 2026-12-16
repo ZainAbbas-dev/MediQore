@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RequiredField, RequiredLegend } from '../components/RequiredField';
 import { useAuth } from '../auth/context';
+import { contactPhoneError, normalizePhone } from '../phone-number';
 import Dialog from '../components/Dialog';
 
 const NUTRITION_REHABILITATION_CENTRE = 'Nutrition Rehabilitation Centre';
@@ -53,6 +54,13 @@ function FacilityForm({ kind, districts, facility, onSubmit, onCancel }) {
       setError('Give both latitude and longitude, or neither.');
       return;
     }
+    const phone = facility && values.phone === (facility.phone ?? '')
+      ? undefined
+      : normalizePhone(values.phone, { allowLandline: true });
+    if (phone === null) {
+      setError(contactPhoneError);
+      return;
+    }
     setBusy(true);
     setError(null);
     const number = (text) => (text === '' ? null : Number(text));
@@ -63,7 +71,7 @@ function FacilityForm({ kind, districts, facility, onSubmit, onCancel }) {
         districtId: values.districtId,
         areaId: values.areaId || null,
         address: values.address.trim() || null,
-        phone: values.phone.trim() || null,
+        phone: phone === '' ? null : phone,
         latitude: number(values.latitude),
         longitude: number(values.longitude),
       });
@@ -109,7 +117,7 @@ function FacilityForm({ kind, districts, facility, onSubmit, onCancel }) {
       <label htmlFor="facility-address">Address</label>
       <input id="facility-address" value={values.address} onChange={set('address')} maxLength={300} />
       <label htmlFor="facility-phone">Phone number</label>
-      <input id="facility-phone" value={values.phone} onChange={set('phone')} placeholder="051 xxxxxxx" />
+      <input id="facility-phone" type="tel" maxLength={24} value={values.phone} onChange={set('phone')} placeholder="0511234567" />
       <div className="coordinates">
         <div className="stack">
           <label htmlFor="facility-latitude">Latitude</label>

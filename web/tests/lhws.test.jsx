@@ -133,7 +133,7 @@ describe('LHW accounts (M1 FE-1, FE-3)', () => {
 
   it('warns to sync before an area change and saves the edit', async () => {
     const fetchMock = mockApi({
-      'GET /admin/lhws': [200, { lhws: [lhw()] }],
+      'GET /admin/lhws': [200, { lhws: [lhw({ phone: '0000-1234567' })] }],
       'GET /admin/areas': [200, { areas }],
       'PATCH /admin/lhws/l1': [200, { lhw: lhw({ area: { ...lhw().area, id: 'a2', name: 'Area 0101-2' } }) }],
     });
@@ -148,7 +148,29 @@ describe('LHW accounts (M1 FE-1, FE-3)', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(bodyOf(fetchMock, 'PATCH', '/admin/lhws/l1')).toEqual({ fullName: 'Ayesha Khan', phone: '', areaId: 'a2' });
+    expect(bodyOf(fetchMock, 'PATCH', '/admin/lhws/l1')).toEqual({ fullName: 'Ayesha Khan', areaId: 'a2' });
+  });
+
+  it('rejects an incomplete LHW mobile and saves the corrected number in local format', async () => {
+    const fetchMock = mockApi({
+      'GET /admin/lhws': [200, { lhws: [lhw()] }],
+      'GET /admin/areas': [200, { areas }],
+      'PATCH /admin/lhws/l1': [200, { lhw: lhw({ phone: '03012345678' }) }],
+    });
+    renderApp('/admin/lhws', { session: adminSession });
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit LHW-00001' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Edit LHW-00001' }));
+    await dialog.findByRole('option', { name: /0101-1/ });
+
+    fireEvent.change(dialog.getByLabelText('Phone number'), { target: { value: '0301234567' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Save changes' }));
+    expect(dialog.getByRole('alert')).toHaveTextContent('03012345678');
+    expect(fetchMock.mock.calls.some(([, options]) => options.method === 'PATCH')).toBe(false);
+
+    fireEvent.change(dialog.getByLabelText('Phone number'), { target: { value: '+92 301-2345678' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(bodyOf(fetchMock, 'PATCH', '/admin/lhws/l1').phone).toBe('03012345678');
   });
 
   it('deactivates an LHW after confirmation', async () => {

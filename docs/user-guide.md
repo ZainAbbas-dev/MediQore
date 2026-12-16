@@ -68,3 +68,5 @@ Everything above, and under **Administration**:
 - **LHW accounts:** add an LHW (the LHW ID and a password are shown once); **New activation code** for her phone (shown once, 48 hours); **Edit** to change her name, phone or area, reset her password or deactivate her.
 - **Supervisors and Admin**, **Geography** (districts, tehsils, Union Councils and areas), **Hospitals** (hospitals and referral centres), **Roles** (what each role may do) and **Audit log** (every change, sign-in and sync conflict, with who and when).
 - **Escalation contacts, Campaign rounds and Facilities.** Set contacts and reminder timing by area, assign a polio round to its target areas, and add a Nutrition Rehabilitation Centre under **Referral centres**.
+
+Enter an 11-digit Pakistani mobile number such as `03012345678` for LHWs, staff and the area supervisor. Facilities and secondary escalation contacts can also use a Pakistani landline such as `0511234567`. The portal saves either number in local format, with its leading zero and without spaces or dashes.
