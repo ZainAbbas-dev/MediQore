@@ -118,12 +118,11 @@ class Session extends ChangeNotifier {
     required this._api,
     required this._settings,
     required this._secure,
-    SyncGate? syncGate,
+    this._syncGate,
     this.autoLockAfter = defaultAutoLockAfter,
     this.pinIterations = PinVerifier.defaultIterations,
     DateTime Function()? clock,
-  }) : _syncGate = syncGate,
-       _now = clock ?? DateTime.now,
+  }) : _now = clock ?? DateTime.now,
        _account = LocalAccount.read(_settings.store);
 
   final DatabaseOpener _opener;
