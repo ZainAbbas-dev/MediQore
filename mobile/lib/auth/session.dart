@@ -31,6 +31,7 @@ import '../data/database_opener.dart';
 import '../data/local_data.dart';
 import '../settings/app_settings.dart';
 import '../sync/sync_api.dart';
+import '../sync/sync_gate.dart';
 import '../sync/sync_service.dart';
 import 'local_account.dart';
 import 'pin.dart';
@@ -117,16 +118,19 @@ class Session extends ChangeNotifier {
     required this._api,
     required this._settings,
     required this._secure,
+    SyncGate? syncGate,
     this.autoLockAfter = defaultAutoLockAfter,
     this.pinIterations = PinVerifier.defaultIterations,
     DateTime Function()? clock,
-  }) : _now = clock ?? DateTime.now,
+  }) : _syncGate = syncGate,
+       _now = clock ?? DateTime.now,
        _account = LocalAccount.read(_settings.store);
 
   final DatabaseOpener _opener;
   final SyncApi _api;
   final AppSettings _settings;
   final SecureStore _secure;
+  final SyncGate? _syncGate;
   final DateTime Function() _now;
 
   /// Inactivity before the app locks itself (M1 FE-2).
@@ -148,6 +152,7 @@ class Session extends ChangeNotifier {
   StreamSubscription<void>? _outboxWatch;
   Future<void>? _closing;
   Future<SyncReport>? _syncing;
+  Future<void>? _refreshing;
 
   /// Set when activation could not keep the records of an earlier app version
   /// that were not synced (its password had changed). The home screen says so.
@@ -376,7 +381,7 @@ class Session extends ChangeNotifier {
     if (_data == null) throw NeedsOnlineSignIn();
     try {
       await _refresh();
-      return await _syncWith(_accessToken!, onUploadComplete);
+      return await _syncWith(_accessToken, onUploadComplete);
     } on ApiException catch (error) {
       if (error.code == 'ACCOUNT_INACTIVE') {
         await _markDeactivated();
@@ -385,13 +390,13 @@ class Session extends ChangeNotifier {
       if (error.statusCode != 401) rethrow;
     }
     await _refresh();
-    return _syncWith(_accessToken!, onUploadComplete);
+    return _syncWith(_accessToken, onUploadComplete);
   }
 
-  Future<SyncReport> _syncWith(String token, void Function(SyncReport)? onUploadComplete) async {
+  Future<SyncReport> _syncWith(String? token, void Function(SyncReport)? onUploadComplete) async {
     final data = _data;
     final account = _account;
-    if (data == null || account == null) throw NeedsOnlineSignIn();
+    if (token == null || data == null || account == null) throw NeedsOnlineSignIn();
     // An admin moved the LHW to another area (M1 FE-3): send what is waiting.
     // The old area's records leave the phone only after every upload has
     // succeeded; then the new area's records download.
@@ -425,15 +430,51 @@ class Session extends ChangeNotifier {
     );
   }
 
-  Future<void> _refresh() async {
+  /// Checks the latest supervisor numbers before dialing, even while locked.
+  /// A slow or unreachable server must not hold up the emergency call.
+  Future<List<Supervisor>> emergencySupervisors() async {
+    final account = _account;
+    if (account != null && !account.deactivated) {
+      try {
+        await _refresh().timeout(const Duration(seconds: 2));
+      } on Object catch (error) {
+        // Even an unexpected error must leave the saved numbers available.
+        if (error is! NeedsOnlineSignIn && error is! ApiException && !isNetworkError(error)) {
+          debugPrint('Emergency contact refresh failed: ${error.runtimeType}');
+        }
+      }
+    }
+    return _account?.supervisors ?? const [];
+  }
+
+  Future<void> _refresh() => _refreshing ??= _refreshOnce().whenComplete(() => _refreshing = null);
+
+  Future<void> _refreshOnce() async {
+    // While locked, background sync can use the token too. Claim the same
+    // gate until the replacement has been saved, even if the dialer has opened.
+    final gate = isUnlocked ? null : _syncGate;
+    if (gate != null) {
+      await gate.waitForBackground(timeout: const Duration(seconds: 2));
+      if (!await gate.startBackground()) return;
+    }
+    try {
+      await _rotateRefreshToken();
+    } finally {
+      await gate?.endBackground();
+    }
+  }
+
+  Future<void> _rotateRefreshToken() async {
     // The secure store holds the newest token: background sync (M3 FE-2) may
     // have replaced it while the app was open.
-    final refreshToken = await _secure.read(SecureKeys.refreshToken) ?? _refreshToken;
+    final stored = await _secure.read(SecureKeys.refreshToken);
+    final refreshToken = stored ?? _refreshToken;
     if (refreshToken == null) throw NeedsOnlineSignIn();
     final AuthTokens tokens;
     try {
       tokens = await _api.refresh(refreshToken);
     } on ApiException catch (error) {
+      if (await _secure.read(SecureKeys.refreshToken) != stored) return;
       if (error.code == 'ACCOUNT_INACTIVE') {
         await _markDeactivated();
         rethrow;
@@ -446,6 +487,8 @@ class Session extends ChangeNotifier {
       notifyListeners();
       throw NeedsOnlineSignIn();
     }
+    // A sign-in or sign-out may have changed the session during this request.
+    if (await _secure.read(SecureKeys.refreshToken) != stored) return;
     await _useTokens(tokens);
   }
 

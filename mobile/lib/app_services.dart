@@ -55,6 +55,7 @@ class AppServices {
       api: api,
       settings: this.settings,
       secure: secureStore,
+      syncGate: syncGate,
       autoLockAfter: autoLockAfter ?? Session.defaultAutoLockAfter,
       pinIterations: pinIterations ?? PinVerifier.defaultIterations,
       clock: clock,
