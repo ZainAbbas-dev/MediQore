@@ -6,6 +6,7 @@ const Joi = require('joi');
 const validate = require('../middleware/validate');
 const { authenticate, requirePermission } = require('../middleware/auth');
 const adminController = require('../controllers/admin.controller');
+const pakistanPhone = require('../utils/phone-validation');
 const { LEVELS } = require('../services/geography.service');
 const { ACTIONS } = require('../services/audit.service');
 
@@ -14,8 +15,7 @@ const router = Router();
 const uuid = Joi.string().guid();
 const fullName = Joi.string().trim().min(2).max(100);
 const fullNameUr = fullName.allow('', null);
-// Pakistani mobile numbers, typed with or without spaces and dashes.
-const phone = Joi.string().trim().pattern(/^\+?[0-9][0-9 -]{6,18}[0-9]$/).allow('');
+const phone = pakistanPhone().allow('');
 const status = Joi.string().valid('active', 'inactive', 'all').default('all');
 
 const idParams = Joi.object({ id: uuid.required() });
@@ -74,7 +74,7 @@ const facilityFields = {
   districtId: uuid,
   areaId: uuid.allow(null),
   address: Joi.string().trim().max(300).allow(null, ''),
-  phone: phone.allow(null),
+  phone: pakistanPhone({ allowLandline: true }).allow('', null),
   latitude: Joi.number().min(-90).max(90).precision(6).allow(null),
   longitude: Joi.number().min(-180).max(180).precision(6).allow(null),
 };

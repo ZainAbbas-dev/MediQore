@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RequiredField, RequiredLegend } from '../components/RequiredField';
 import { useAuth } from '../auth/context';
+import { mobilePhoneError, normalizePhone } from '../phone-number';
 import Dialog from '../components/Dialog';
 import { formatWhen } from '../format';
 
@@ -33,12 +34,17 @@ function LhwForm({ areas, lhw, onSubmit, onCancel, children }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    const number = lhw && phone === (lhw.phone ?? '') ? undefined : normalizePhone(phone);
+    if (number === null) {
+      setError(mobilePhoneError);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
       const urduName = fullNameUr.trim();
       await onSubmit({
-        fullName: fullName.trim(), phone: phone.trim(), areaId,
+        fullName: fullName.trim(), phone: number, areaId,
         ...(urduName || lhw?.fullNameUr ? { fullNameUr: urduName || null } : {}),
       });
     } catch (err) {
@@ -55,7 +61,7 @@ function LhwForm({ areas, lhw, onSubmit, onCancel, children }) {
       <label htmlFor="lhw-name-ur">Urdu name</label>
       <input id="lhw-name-ur" lang="ur" dir="rtl" value={fullNameUr} onChange={(e) => setFullNameUr(e.target.value)} minLength={2} maxLength={100} />
       <label htmlFor="lhw-phone">Phone number</label>
-      <input id="lhw-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="03xx xxxxxxx" />
+      <input id="lhw-phone" type="tel" maxLength={24} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="03012345678" />
       <RequiredField htmlFor="lhw-area">Area</RequiredField>
       <select id="lhw-area" value={areaId} onChange={(e) => setAreaId(e.target.value)} required>
         <option value="">Choose an area</option>
