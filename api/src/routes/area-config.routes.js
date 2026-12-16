@@ -3,6 +3,7 @@ const Joi = require('joi');
 const { authenticate, requirePermission } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const controller = require('../controllers/area-config.controller');
+const pakistanPhone = require('../utils/phone-validation');
 
 const router = Router();
 router.use(authenticate);
@@ -10,12 +11,11 @@ router.use(authenticate);
 const uuid = Joi.string().lowercase().pattern(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
 const areaParams = Joi.object({ areaId: uuid.required() });
 const roundParams = Joi.object({ roundId: uuid.required() });
-const phone = Joi.string().trim().max(24).pattern(/^\+?[0-9](?:[ -]?[0-9]){7,14}$/);
 const contactBody = Joi.object({
   supervisorUserId: uuid.allow(null).default(null),
-  supervisorPhone: phone.required(),
+  supervisorPhone: pakistanPhone().required(),
   secondaryName: Joi.string().trim().max(150).allow(null).default(null),
-  secondaryPhone: phone.allow(null).default(null),
+  secondaryPhone: pakistanPhone({ allowLandline: true }).allow(null).default(null),
   escalateAfterMinutes: Joi.number().integer().min(1).max(32767).default(15),
 });
 

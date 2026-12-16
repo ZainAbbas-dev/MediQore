@@ -126,7 +126,9 @@ describeDb('admin panel (M10 FE-3)', () => {
 
       expect(res.status).toBe(201);
       supervisor = res.body.staff;
-      expect(supervisor).toMatchObject({ role: 'supervisor', username: 'sup.rawalpindi', fullName: 'Nadia Supervisor', isActive: true });
+      expect(supervisor).toMatchObject({
+        role: 'supervisor', username: 'sup.rawalpindi', fullName: 'Nadia Supervisor', phone: '03017654321', isActive: true,
+      });
       expect(supervisor.areas.map((a) => a.name).sort()).toEqual(['Area A', 'Area B']);
       expect(res.body.credentials.password).toMatch(/^[A-Za-z0-9]{10}$/);
       const { rows: [row] } = await query('SELECT password_hash FROM users WHERE id = $1', [supervisor.id]);
@@ -154,6 +156,12 @@ describeDb('admin panel (M10 FE-3)', () => {
       expect([noAreas.status, noAreas.body.error.code]).toEqual([400, 'AREAS_REQUIRED']);
       expect([unknown.status, unknown.body.error.code]).toEqual([400, 'UNKNOWN_AREA']);
       expect(badName.status).toBe(400);
+    });
+
+    it('rejects a malformed mobile number when editing staff', async () => {
+      const res = await admin.patch(`/admin/staff/${supervisor.id}`, { phone: '04012345678' });
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
     });
 
     it('changes areas; the supervisor then sees only the new ones', async () => {
@@ -348,7 +356,7 @@ describeDb('admin panel (M10 FE-3)', () => {
 
     it('edits (new server number, so phones get the change) and deletes softly', async () => {
       const edited = await admin.patch(`/admin/hospitals/${hospital.id}`, { phone: '051 7654321', areaId: ids.areaA });
-      expect(edited.body.facility).toMatchObject({ phone: '051 7654321', area: { id: ids.areaA, name: 'Area A' } });
+      expect(edited.body.facility).toMatchObject({ phone: '0517654321', area: { id: ids.areaA, name: 'Area A' } });
       expect(edited.body.facility.serverSeq).toBeGreaterThan(hospital.serverSeq);
 
       expect((await admin.delete(`/admin/hospitals/${hospital.id}`)).status).toBe(204);
