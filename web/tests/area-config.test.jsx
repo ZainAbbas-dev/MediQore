@@ -39,11 +39,16 @@ it('saves an area contact with its supervisor and secondary numbers', async () =
   fireEvent.change(dialog.getByLabelText('Secondary contact name'), { target: { value: 'Synthetic District Hospital' } });
   fireEvent.change(dialog.getByLabelText('Secondary contact phone'), { target: { value: '051 0000002' } });
   fireEvent.click(dialog.getByRole('button', { name: 'Save contact' }));
+  expect(dialog.getByRole('alert')).toHaveTextContent('11-digit');
+  expect(contact).toBeUndefined();
+
+  fireEvent.change(dialog.getByLabelText('Secondary contact phone'), { target: { value: '042 00000002' } });
+  fireEvent.click(dialog.getByRole('button', { name: 'Save contact' }));
 
   expect(await screen.findByText('Synthetic District Hospital')).toBeInTheDocument();
-  expect(screen.getByText('0510000002')).toBeInTheDocument();
+  expect(screen.getByText('04200000002')).toBeInTheDocument();
   expect(contact).toMatchObject({
-    supervisorUserId: 'supervisor-a', supervisorPhone: '03010000001', secondaryPhone: '0510000002', escalateAfterMinutes: 15,
+    supervisorUserId: 'supervisor-a', supervisorPhone: '03010000001', secondaryPhone: '04200000002', escalateAfterMinutes: 15,
   });
 });
 

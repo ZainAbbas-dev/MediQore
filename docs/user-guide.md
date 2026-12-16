@@ -69,4 +69,4 @@ Everything above, and under **Administration**:
 - **Supervisors and Admin**, **Geography** (districts, tehsils, Union Councils and areas), **Hospitals** (hospitals and referral centres), **Roles** (what each role may do) and **Audit log** (every change, sign-in and sync conflict, with who and when).
 - **Escalation contacts, Campaign rounds and Facilities.** Set contacts and reminder timing by area, assign a polio round to its target areas, and add a Nutrition Rehabilitation Centre under **Referral centres**.
 
-Enter an 11-digit Pakistani mobile number such as `03012345678` for LHWs, staff and the area supervisor. Facilities and secondary escalation contacts can also use a Pakistani landline such as `0511234567`. The portal saves either number in local format, with its leading zero and without spaces or dashes.
+Every new or changed phone number needs 11 digits in local format. Enter a Pakistani mobile number such as `03012345678` for LHWs, staff and the area supervisor. Facilities and secondary escalation contacts can also use an 11-digit Pakistani landline such as `04212345678`. The portal saves the leading zero and removes spaces and dashes.

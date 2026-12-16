@@ -117,7 +117,7 @@ function ContactForm({ contact, areas, supervisors, onSave, onCancel }) {
       <label htmlFor="escalation-secondary-name">Secondary contact name</label>
       <input id="escalation-secondary-name" maxLength={150} value={values.secondaryName} onChange={setField('secondaryName')} />
       <label htmlFor="escalation-secondary-phone">Secondary contact phone</label>
-      <input id="escalation-secondary-phone" type="tel" maxLength={24} placeholder="0511234567" value={values.secondaryPhone} onChange={setField('secondaryPhone')} />
+      <input id="escalation-secondary-phone" type="tel" maxLength={24} placeholder="03012345678" value={values.secondaryPhone} onChange={setField('secondaryPhone')} />
       <RequiredField htmlFor="escalation-minutes">Escalate after (minutes)</RequiredField>
       <input id="escalation-minutes" type="number" min="1" max="32767" step="1" required
         value={values.escalateAfterMinutes} onChange={setField('escalateAfterMinutes')} />

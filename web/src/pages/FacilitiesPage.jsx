@@ -117,7 +117,7 @@ function FacilityForm({ kind, districts, facility, onSubmit, onCancel }) {
       <label htmlFor="facility-address">Address</label>
       <input id="facility-address" value={values.address} onChange={set('address')} maxLength={300} />
       <label htmlFor="facility-phone">Phone number</label>
-      <input id="facility-phone" type="tel" maxLength={24} value={values.phone} onChange={set('phone')} placeholder="0511234567" />
+      <input id="facility-phone" type="tel" maxLength={24} value={values.phone} onChange={set('phone')} placeholder="04212345678" />
       <div className="coordinates">
         <div className="stack">
           <label htmlFor="facility-latitude">Latitude</label>
