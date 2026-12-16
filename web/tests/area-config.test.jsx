@@ -14,7 +14,7 @@ it('saves an area contact with its supervisor and secondary numbers', async () =
     [`GET ${contacts}/options`]: [200, {
       areas,
       supervisors: [
-        { userId: 'supervisor-a', areaId: 'area-a', fullName: 'Synthetic Supervisor', phone: '0000-0000001' },
+        { userId: 'supervisor-a', areaId: 'area-a', fullName: 'Synthetic Supervisor', phone: '0301-0000001' },
         { userId: 'supervisor-b', areaId: 'area-a', fullName: 'Synthetic Alternate Supervisor', phone: null },
       ],
     }],
@@ -32,17 +32,24 @@ it('saves an area contact with its supervisor and secondary numbers', async () =
   const dialog = within(screen.getByRole('dialog'));
   fireEvent.change(dialog.getByLabelText('Area *'), { target: { value: 'area-a' } });
   fireEvent.change(dialog.getByLabelText('Assigned supervisor'), { target: { value: 'supervisor-a' } });
-  expect(dialog.getByLabelText('Supervisor phone *')).toHaveValue('0000-0000001');
+  expect(dialog.getByLabelText('Supervisor phone *')).toHaveValue('0301-0000001');
   fireEvent.change(dialog.getByLabelText('Assigned supervisor'), { target: { value: 'supervisor-b' } });
   expect(dialog.getByLabelText('Supervisor phone *')).toHaveValue('');
   fireEvent.change(dialog.getByLabelText('Assigned supervisor'), { target: { value: 'supervisor-a' } });
   fireEvent.change(dialog.getByLabelText('Secondary contact name'), { target: { value: 'Synthetic District Hospital' } });
-  fireEvent.change(dialog.getByLabelText('Secondary contact phone'), { target: { value: '0000-0000002' } });
+  fireEvent.change(dialog.getByLabelText('Secondary contact phone'), { target: { value: '051 0000002' } });
+  fireEvent.click(dialog.getByRole('button', { name: 'Save contact' }));
+  expect(dialog.getByRole('alert')).toHaveTextContent('11-digit');
+  expect(contact).toBeUndefined();
+
+  fireEvent.change(dialog.getByLabelText('Secondary contact phone'), { target: { value: '042 00000002' } });
   fireEvent.click(dialog.getByRole('button', { name: 'Save contact' }));
 
   expect(await screen.findByText('Synthetic District Hospital')).toBeInTheDocument();
-  expect(screen.getByText('0000-0000002')).toBeInTheDocument();
-  expect(contact).toMatchObject({ supervisorUserId: 'supervisor-a', escalateAfterMinutes: 15 });
+  expect(screen.getByText('04200000002')).toBeInTheDocument();
+  expect(contact).toMatchObject({
+    supervisorUserId: 'supervisor-a', supervisorPhone: '03010000001', secondaryPhone: '04200000002', escalateAfterMinutes: 15,
+  });
 });
 
 it('creates a campaign with more than one target area', async () => {

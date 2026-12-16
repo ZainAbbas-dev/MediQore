@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { RequiredField, RequiredLegend } from '../components/RequiredField';
 import { useAuth } from '../auth/context';
+import { contactPhoneError, mobilePhoneError, normalizePhone } from '../phone-number';
 import AreaChecklist from '../components/AreaChecklist';
 import Dialog from '../components/Dialog';
 
@@ -65,14 +66,24 @@ function ContactForm({ contact, areas, supervisors, onSave, onCancel }) {
       setError('Enter both the secondary contact name and phone.');
       return;
     }
+    const supervisorNumber = normalizePhone(supervisorPhone);
+    if (!supervisorNumber) {
+      setError(mobilePhoneError);
+      return;
+    }
+    const secondaryNumber = normalizePhone(secondaryPhone, { allowLandline: true });
+    if (secondaryNumber === null) {
+      setError(contactPhoneError);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
       await onSave(areaId, {
         supervisorUserId: supervisorUserId || null,
-        supervisorPhone: supervisorPhone.trim(),
+        supervisorPhone: supervisorNumber,
         secondaryName: secondaryName.trim() || null,
-        secondaryPhone: secondaryPhone.trim() || null,
+        secondaryPhone: secondaryNumber || null,
         escalateAfterMinutes: Number(escalateAfterMinutes),
       });
     } catch (err) {
@@ -102,11 +113,11 @@ function ContactForm({ contact, areas, supervisors, onSave, onCancel }) {
         {availableSupervisors.map(({ userId, fullName }) => <option key={userId} value={userId}>{fullName}</option>)}
       </select>
       <RequiredField htmlFor="escalation-supervisor-phone">Supervisor phone</RequiredField>
-      <input id="escalation-supervisor-phone" type="tel" required maxLength={24} value={values.supervisorPhone} onChange={setField('supervisorPhone')} />
+      <input id="escalation-supervisor-phone" type="tel" required maxLength={24} placeholder="03012345678" value={values.supervisorPhone} onChange={setField('supervisorPhone')} />
       <label htmlFor="escalation-secondary-name">Secondary contact name</label>
       <input id="escalation-secondary-name" maxLength={150} value={values.secondaryName} onChange={setField('secondaryName')} />
       <label htmlFor="escalation-secondary-phone">Secondary contact phone</label>
-      <input id="escalation-secondary-phone" type="tel" maxLength={24} value={values.secondaryPhone} onChange={setField('secondaryPhone')} />
+      <input id="escalation-secondary-phone" type="tel" maxLength={24} placeholder="03012345678" value={values.secondaryPhone} onChange={setField('secondaryPhone')} />
       <RequiredField htmlFor="escalation-minutes">Escalate after (minutes)</RequiredField>
       <input id="escalation-minutes" type="number" min="1" max="32767" step="1" required
         value={values.escalateAfterMinutes} onChange={setField('escalateAfterMinutes')} />
