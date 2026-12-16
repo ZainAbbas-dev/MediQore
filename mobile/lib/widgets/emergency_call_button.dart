@@ -1,6 +1,6 @@
 // M1 FE-2: "Emergency: call supervisor" on the lock screen and the PIN reset
-// screen, so a lock never blocks an escalation. The numbers are the area
-// supervisors' from the last activation, sign-in or sync.
+// screen, so a lock never blocks an escalation. Check the area's current
+// supervisors first and keep the last saved contacts available offline.
 import 'package:flutter/material.dart';
 
 import '../app_services.dart';
@@ -9,7 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 
-class EmergencyCallButton extends StatelessWidget {
+class EmergencyCallButton extends StatefulWidget {
   const EmergencyCallButton({super.key, required this.services, this.label});
 
   final AppServices services;
@@ -17,10 +17,29 @@ class EmergencyCallButton extends StatelessWidget {
   /// The button text; "Emergency: call supervisor" by default.
   final String? label;
 
-  Future<void> _call(BuildContext context) async {
+  @override
+  State<EmergencyCallButton> createState() => _EmergencyCallButtonState();
+}
+
+class _EmergencyCallButtonState extends State<EmergencyCallButton> {
+  bool _calling = false;
+
+  Future<void> _call() async {
+    if (_calling) return;
+    setState(() => _calling = true);
+    try {
+      await _chooseAndDial();
+    } finally {
+      if (mounted) setState(() => _calling = false);
+    }
+  }
+
+  Future<void> _chooseAndDial() async {
+    final services = widget.services;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final supervisors = services.session.account?.supervisors ?? const <Supervisor>[];
+    final supervisors = await services.session.emergencySupervisors();
+    if (!mounted) return;
     if (supervisors.isEmpty) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.emergencyNoNumber)));
       return;
@@ -50,8 +69,8 @@ class EmergencyCallButton extends StatelessWidget {
               ),
             ),
           );
-    if (chosen == null) return;
-    if (!await services.dialer.dial(chosen.phone)) {
+    if (chosen == null || !mounted) return;
+    if (!await services.dialer.dial(chosen.phone) && messenger.mounted) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.emergencyCallFailed(chosen.phone))));
     }
   }
@@ -61,9 +80,9 @@ class EmergencyCallButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Center(
       child: OutlinedButton.icon(
-        onPressed: () => _call(context),
+        onPressed: _calling ? null : _call,
         icon: const Icon(Icons.call_outlined, size: 20),
-        label: Text(label ?? l10n.emergencyCallButton, textAlign: TextAlign.center),
+        label: Text(widget.label ?? l10n.emergencyCallButton, textAlign: TextAlign.center),
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 48),
           textStyle: Theme.of(context).textTheme.labelLarge,

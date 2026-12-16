@@ -449,7 +449,24 @@ void main() {
       expect((await tester.runAsync(services.households.all))!.single.village, 'Kept');
     });
 
-    testWidgets('the emergency call offers every supervisor, and explains when no number is known', (tester) async {
+    testWidgets('the lock screen dials an updated supervisor number and keeps it for offline calls', (tester) async {
+      await pumpApp(tester);
+      await lockApp(tester);
+      server.supervisors = [
+        {'name': 'Syn Supervisor', 'phone': '0000-4445556'},
+      ];
+
+      final emergencyCall = find.text(l10n.emergencyCallButton);
+      await tapAndWait(tester, emergencyCall);
+      expect(dialer.dialled, ['0000-4445556']);
+      expect(services.session.stage, SessionStage.locked);
+
+      server.offline = true;
+      await tapAndWait(tester, emergencyCall);
+      expect(dialer.dialled, ['0000-4445556', '0000-4445556']);
+    });
+
+    testWidgets('the emergency call offers every supervisor and reports a dial failure', (tester) async {
       server.supervisors = [
         {'name': 'First Supervisor', 'phone': '0000-1000001'},
         {'name': 'Second Supervisor', 'phone': '0000-2000002'},

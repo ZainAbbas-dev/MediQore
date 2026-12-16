@@ -65,6 +65,25 @@ describeDb('sign-in from the app (M1 FE-2)', () => {
     expect(res.body.supervisors).toEqual([]);
   });
 
+  it('returns the edited supervisor phone on the next LHW session refresh', async () => {
+    const first = await login({ username: 'lhw.a', password: PASSWORD, deviceId: ids.deviceA });
+    expect(first.status).toBe(200);
+    expect(first.body.supervisors).toEqual([{ name: 'Test supervisor.a', phone: '0300 0000001' }]);
+
+    const updatedPhone = '0300 0000002';
+    try {
+      await request(app).patch(`/api/v1/admin/staff/${ids.supervisorA}`)
+        .set('Authorization', `Bearer ${tokenFor(ids.admin, 'admin')}`)
+        .send({ phone: updatedPhone }).expect(200);
+
+      const refreshed = await request(app).post('/api/v1/auth/refresh')
+        .send({ refreshToken: first.body.refreshToken }).expect(200);
+      expect(refreshed.body.supervisors).toEqual([{ name: 'Test supervisor.a', phone: updatedPhone }]);
+    } finally {
+      await query('UPDATE users SET phone = $1 WHERE id = $2', ['0300 0000001', ids.supervisorA]);
+    }
+  });
+
   it('keeps the app for LHWs: a supervisor cannot sign in or activate with a phone', async () => {
     const signIn = await login({ username: 'supervisor.a', password: PASSWORD, deviceId: randomUUID() });
     const act = await activate({ username: 'supervisor.a', password: PASSWORD, activationCode: 'ABCD-EFGH', deviceId: randomUUID() });
