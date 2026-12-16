@@ -5,9 +5,9 @@ import { useAuth } from './context';
 // Anyone else is sent to the login page and brought back after signing in.
 export default function RequireAuth() {
   const { token } = useAuth();
-  const location = useLocation();
+  const { pathname, search, hash } = useLocation();
   if (!token) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/login" replace state={{ from: { pathname, search, hash } }} />;
   }
   return <Outlet />;
 }
