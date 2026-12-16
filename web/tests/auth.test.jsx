@@ -1,5 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react';
-import { mockApi, renderApp, supervisorSession } from './helpers';
+import { adminSession, mockApi, renderApp, supervisorSession } from './helpers';
 
 jest.mock('../src/components/AreaMap', () => function AreaMapStub() {
   return <div data-testid="area-map" />;
@@ -44,6 +44,50 @@ describe('login page', () => {
     const [, options] = fetchMock.mock.calls[0];
     expect(JSON.parse(options.body)).toEqual({ username: 'supervisor.demo', password: 'demo-password' });
     expect(JSON.parse(sessionStorage.getItem('mediqore.session'))).toMatchObject({ token: 'token-1', refreshToken: 'refresh-1' });
+  });
+
+  it.each([
+    ['/admin/staff', supervisorSession],
+    ['/pin-reset', adminSession],
+  ])('opens the dashboard after sign-in when %s is restricted for this account', async (path, session) => {
+    const fetchMock = mockApi({
+      'POST /auth/login': [200, { accessToken: session.token, refreshToken: session.refreshToken, user: session.user }],
+    });
+    renderApp(path);
+    await screen.findByRole('button', { name: 'Sign in' });
+    signIn('demo.user', 'demo-password');
+
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Not available' })).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([url]) => url.endsWith(path))).toBe(false);
+  });
+
+  it('returns an admin to a permitted staff deep link after sign-in', async () => {
+    mockApi({
+      'POST /auth/login': [200, { accessToken: adminSession.token, refreshToken: adminSession.refreshToken, user: adminSession.user }],
+      'GET /admin/staff': [200, { staff: [] }],
+      'GET /admin/areas': [200, { areas: [] }],
+    });
+    renderApp('/admin/staff');
+    await screen.findByRole('button', { name: 'Sign in' });
+    signIn('admin.demo', 'demo-password');
+
+    expect(await screen.findByRole('heading', { name: 'Supervisors and Admin' })).toBeInTheDocument();
+  });
+
+  it('opens an available page if the account has no Dashboard permission', async () => {
+    mockApi({
+      'POST /auth/login': [200, {
+        accessToken: 'limited-admin-token',
+        user: { ...adminSession.user, permissions: ['staff.manage'] },
+      }],
+      'GET /admin/lhws': [200, { lhws: [] }],
+      'GET /admin/areas': [200, { areas: [] }],
+    });
+    renderApp('/login');
+    signIn('admin.demo', 'demo-password');
+
+    expect(await screen.findByRole('heading', { name: 'LHW accounts' })).toBeInTheDocument();
   });
 
   it('shows a clear message for wrong credentials', async () => {
