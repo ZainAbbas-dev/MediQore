@@ -58,7 +58,7 @@ describeDb('LHW accounts (admin)', () => {
         username: 'LHW-00001',
         fullName: 'Ayesha Test',
         fullNameUr: 'عائشہ ٹیسٹ',
-        phone: '0300 1234567',
+        phone: '03001234567',
         isActive: true,
         area: { id: ids.areaB, name: 'Area B', district: { name: 'Area B District' } },
         devices: { activated: 0, lastActivatedAt: null },
@@ -100,6 +100,9 @@ describeDb('LHW accounts (admin)', () => {
       ['no name', { areaId: 'AREA' }, 'VALIDATION_ERROR'],
       ['an area that does not exist', { fullName: 'X Y', areaId: randomUUID() }, 'UNKNOWN_AREA'],
       ['a phone number with letters', { fullName: 'X Y', areaId: 'AREA', phone: 'call me' }, 'VALIDATION_ERROR'],
+      ['a short mobile number', { fullName: 'X Y', areaId: 'AREA', phone: '0301234567' }, 'VALIDATION_ERROR'],
+      ['an overlong mobile number', { fullName: 'X Y', areaId: 'AREA', phone: '030123456789' }, 'VALIDATION_ERROR'],
+      ['a landline as an LHW mobile', { fullName: 'X Y', areaId: 'AREA', phone: '0511234567' }, 'VALIDATION_ERROR'],
     ])('refuses %s', async (_, body, code) => {
       const res = await admin.post('/admin/lhws', { ...body, areaId: body.areaId === 'AREA' ? ids.areaA : body.areaId });
 

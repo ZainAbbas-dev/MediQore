@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RequiredField, RequiredLegend } from '../components/RequiredField';
 import { useAuth } from '../auth/context';
+import { mobilePhoneError, normalizePhone } from '../phone-number';
 import AreaChecklist from '../components/AreaChecklist';
 import Dialog from '../components/Dialog';
 import { formatWhen } from '../format';
@@ -23,9 +24,14 @@ function StaffForm({ areas, staff, onSubmit, onCancel, children }) {
       setError('Choose at least one area for a supervisor.');
       return;
     }
+    const number = staff && phone === (staff.phone ?? '') ? undefined : normalizePhone(phone);
+    if (number === null) {
+      setError(mobilePhoneError);
+      return;
+    }
     setBusy(true);
     setError(null);
-    const values = { fullName: fullName.trim(), phone: phone.trim() };
+    const values = { fullName: fullName.trim(), phone: number };
     if (role === 'supervisor') values.areaIds = areaIds;
     if (!staff) {
       values.role = role;
@@ -60,7 +66,7 @@ function StaffForm({ areas, staff, onSubmit, onCancel, children }) {
       <RequiredField htmlFor="staff-name">Full name</RequiredField>
       <input id="staff-name" value={fullName} onChange={(e) => setFullName(e.target.value)} required minLength={2} />
       <label htmlFor="staff-phone">Phone number</label>
-      <input id="staff-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="03xx xxxxxxx" />
+      <input id="staff-phone" type="tel" maxLength={24} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="03012345678" />
       {role === 'supervisor' && <AreaChecklist areas={areas} selected={areaIds} onChange={setAreaIds} />}
       {error && (
         <p className="error" role="alert">

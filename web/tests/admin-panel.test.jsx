@@ -66,12 +66,16 @@ describe('Supervisors and Admin (M10 FE-3)', () => {
     fireEvent.change(within(dialog).getByLabelText('Find an area'), { target: { value: 'rawal' } });
     expect(within(dialog).queryByText(/Attock/)).not.toBeInTheDocument();
     fireEvent.click(within(dialog).getByLabelText(/Area 0101-1/));
+    fireEvent.change(within(dialog).getByLabelText('Phone number'), { target: { value: '0511234567' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create account' }));
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('03012345678');
+    fireEvent.change(within(dialog).getByLabelText('Phone number'), { target: { value: '0301 2345678' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create account' }));
 
     const created = await screen.findByRole('dialog', { name: 'Account created' });
     expect(within(created).getByText('Pa55wordXy')).toBeInTheDocument();
     expect(postBody(fetchMock, '/admin/staff')).toEqual({
-      role: 'supervisor', username: 'sup.rwp', fullName: 'Nadia Supervisor', areaIds: ['a1'],
+      role: 'supervisor', username: 'sup.rwp', fullName: 'Nadia Supervisor', phone: '03012345678', areaIds: ['a1'],
     });
     fireEvent.click(within(created).getByRole('button', { name: 'Done' }));
     expect(screen.queryByText('Pa55wordXy')).not.toBeInTheDocument();
@@ -216,11 +220,17 @@ describe('hospitals and referral centres (M10 FE-3)', () => {
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Give both latitude and longitude');
 
     fireEvent.change(within(dialog).getByLabelText('Longitude'), { target: { value: '73.3' } });
+    fireEvent.change(within(dialog).getByLabelText('Phone number'), { target: { value: '051 1234567' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Add hospital' }));
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('11-digit');
+    expect(fetchMock.mock.calls.some(([, options]) => options.method === 'POST')).toBe(false);
+
+    fireEvent.change(within(dialog).getByLabelText('Phone number'), { target: { value: '042 12345678' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add hospital' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(postBody(fetchMock, '/admin/hospitals')).toEqual({
-      name: 'THQ Gujar Khan', type: null, districtId: 'd1', areaId: 'a1', address: null, phone: null, latitude: 33.25, longitude: 73.3,
+      name: 'THQ Gujar Khan', type: null, districtId: 'd1', areaId: 'a1', address: null, phone: '04212345678', latitude: 33.25, longitude: 73.3,
     });
   });
 });

@@ -7,9 +7,9 @@ const contacts = '/area-config/escalation-contacts';
 const campaigns = '/area-config/campaign-rounds';
 const dates = { startsOn: '2090-03-04', endsOn: '2090-03-08' };
 const contact = {
-  supervisorPhone: '0000-0000001',
+  supervisorPhone: '03010000001',
   secondaryName: 'Synthetic District Hospital',
-  secondaryPhone: '0000-0000002',
+  secondaryPhone: '04200000002',
 };
 
 function as(id, role, deviceId) {
@@ -89,6 +89,10 @@ describeDb('area administration (M10 FE-3)', () => {
     const path = `${contacts}/${ids.areaB}`;
     for (const invalid of [
       { supervisorPhone: '0000-invalid' },
+      { supervisorPhone: '0301234567' },
+      { supervisorPhone: '0511234567' },
+      { secondaryPhone: '0511234567' },
+      { secondaryPhone: '0000000002' },
       { secondaryPhone: null },
       { escalateAfterMinutes: 0 },
       { supervisorUserId: ids.supervisorA },
