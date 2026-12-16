@@ -222,10 +222,15 @@ describe('hospitals and referral centres (M10 FE-3)', () => {
     fireEvent.change(within(dialog).getByLabelText('Longitude'), { target: { value: '73.3' } });
     fireEvent.change(within(dialog).getByLabelText('Phone number'), { target: { value: '051 1234567' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add hospital' }));
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('11-digit');
+    expect(fetchMock.mock.calls.some(([, options]) => options.method === 'POST')).toBe(false);
+
+    fireEvent.change(within(dialog).getByLabelText('Phone number'), { target: { value: '042 12345678' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Add hospital' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(postBody(fetchMock, '/admin/hospitals')).toEqual({
-      name: 'THQ Gujar Khan', type: null, districtId: 'd1', areaId: 'a1', address: null, phone: '0511234567', latitude: 33.25, longitude: 73.3,
+      name: 'THQ Gujar Khan', type: null, districtId: 'd1', areaId: 'a1', address: null, phone: '04212345678', latitude: 33.25, longitude: 73.3,
     });
   });
 });

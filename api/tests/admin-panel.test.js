@@ -334,7 +334,7 @@ describeDb('admin panel (M10 FE-3)', () => {
         name: 'DHQ Hospital Area A', type: 'DHQ', districtId: (await query(
           'SELECT t.district_id FROM areas a JOIN union_councils uc ON uc.id = a.union_council_id JOIN tehsils t ON t.id = uc.tehsil_id WHERE a.id = $1',
           [ids.areaA],
-        )).rows[0].district_id, address: 'Main Road', phone: '051 1234567', latitude: 33.6, longitude: 73.05,
+        )).rows[0].district_id, address: 'Main Road', phone: '042 12345678', latitude: 33.6, longitude: 73.05,
       });
 
       expect(res.status).toBe(201);
@@ -355,8 +355,12 @@ describeDb('admin panel (M10 FE-3)', () => {
     });
 
     it('edits (new server number, so phones get the change) and deletes softly', async () => {
-      const edited = await admin.patch(`/admin/hospitals/${hospital.id}`, { phone: '051 7654321', areaId: ids.areaA });
-      expect(edited.body.facility).toMatchObject({ phone: '0517654321', area: { id: ids.areaA, name: 'Area A' } });
+      const path = `/admin/hospitals/${hospital.id}`;
+      const tooShort = await admin.patch(path, { phone: '051 7654321' });
+      expect([tooShort.status, tooShort.body.error?.code]).toEqual([400, 'VALIDATION_ERROR']);
+
+      const edited = await admin.patch(path, { phone: '042 76543210', areaId: ids.areaA });
+      expect(edited.body.facility).toMatchObject({ phone: '04276543210', area: { id: ids.areaA, name: 'Area A' } });
       expect(edited.body.facility.serverSeq).toBeGreaterThan(hospital.serverSeq);
 
       expect((await admin.delete(`/admin/hospitals/${hospital.id}`)).status).toBe(204);
