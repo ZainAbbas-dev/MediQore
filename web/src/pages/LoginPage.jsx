@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { RequiredField, RequiredLegend } from '../components/RequiredField';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/context';
+import { destinationAfterLogin } from '../portal-navigation';
 
 const MESSAGES = {
   INVALID_CREDENTIALS: 'Username or password is incorrect.',
@@ -10,16 +11,14 @@ const MESSAGES = {
 };
 
 export default function LoginPage() {
-  const { token, login } = useAuth();
-  const navigate = useNavigate();
+  const { token, user, login } = useAuth();
   const location = useLocation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const target = location.state?.from || '/';
-  if (token) return <Navigate to={target} replace />;
+  if (token) return <Navigate to={destinationAfterLogin(user, location.state?.from)} replace />;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -27,7 +26,6 @@ export default function LoginPage() {
     setError(null);
     try {
       await login(username.trim(), password);
-      navigate(target, { replace: true });
     } catch (err) {
       setError(MESSAGES[err.code] || `Sign-in failed (${err.code || 'error'}).`);
     } finally {

@@ -23,8 +23,8 @@ React portal for Module 10: dashboard, map, alerts, reports and admin panel. Fol
   - Use HTTPS outside local development (M1 FE-2).
 - The portal is for supervisors and admins only (`PORTAL_ROLES` in `src/auth/context.js`); an LHW who signs in is turned away.
 - A failed refresh, or 403 `ACCOUNT_INACTIVE`, signs the user out. Sign-out revokes the refresh token.
-- Every page except `/login` sits behind `RequireAuth` and inside `AppLayout`. Add each new Module 10 screen as a route in `src/App.jsx` and as a sidebar link in `src/layout/AppLayout.jsx`.
-  - Wrap each route in `RequirePermission permission="..."` (`src/auth/RequirePermission.jsx`) and show its sidebar link only when `can(user, permission)` (`src/auth/context.js`). The session's `user.permissions` comes from the API (the admin's choices on the Roles page); an older stored session falls back to the role's defaults. The API checks the same permission.
+- Every page except `/login` sits behind `RequireAuth` and inside `AppLayout`. Add each new Module 10 screen as a route in `src/App.jsx` and add its sidebar link to `src/portal-navigation.js`.
+  - Wrap each route in `RequirePermission permission="..."` (`src/auth/RequirePermission.jsx`) and use the same permission in `src/portal-navigation.js` for the sidebar and sign-in redirect. The session's `user.permissions` comes from the API (the admin's choices on the Roles page). Older stored sessions use the role defaults. The API checks the same permission.
 - Show passwords and one-time codes only once, right after the API returns them. Never store them in state that outlives the dialog or notice.
 - The dashboard map auto-refreshes every 5 minutes and can be filtered by district, tehsil, Union Council, LHW and time period (M10 FE-1, Phase 1).
 - Admin actions must show up in the audit log viewer (M10 FE-3); the API writes the audit rows.
