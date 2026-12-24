@@ -2,7 +2,7 @@
 
 Roadmap task P0-7 asks for the Phase 1 screens: activation and PIN unlock, LHW home, registration, the visit form with the danger-sign checklist, Settings with the language switch, the dashboard home and the admin lists (scope Mockups 1, 2 and 6). The team chose the final design in October 2026: the **Option B layout in Clinical Teal, with the Option A settings gear**. This document is the brief for building the screens; the pictures in [`screens/`](screens/) are exported from the design canvas.
 
-- **Design canvas:** "MediQore app design options" on claude.ai, page **Final design (Clinical Teal)**. It is private to the owner, who can share it from its Share menu. The page "Options A–D" keeps the four options the team compared.
+- **Design canvas:** "MediQore app design options", page **Final design (Clinical Teal)**. It is private to the owner, who can share it from its Share menu. The page "Options A–D" keeps the four options the team compared.
 - Everything here follows the updated scope and the roadmap of 10 Oct 2026. Names and numbers in the pictures are made up (LI-10).
 
 ## Design system
