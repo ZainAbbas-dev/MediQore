@@ -12,7 +12,7 @@ The app is in Urdu by default; the Urdu button labels are given with their Engli
 - **Every day:** type your PIN. It works without the internet.
 - **Wrong PIN** — After the first wrong PIN, the screen shows “Wrong PIN. 2 attempts left.” After the second it shows “Wrong PIN. 1 attempt left.” The third and each later wrong PIN start a 30-second countdown. A correct PIN unlocks the app and resets the count. The emergency call still works during the countdown.
 - **Forgot your PIN:** tap **پن بھول گئیں؟**. Tap **سپروائزر کو کال کریں** (Call supervisor) beneath the reset code. Read the 6-digit reset code aloud and enter the 8-digit reply code your supervisor reads back. Choose a new PIN and keep it private. The app checks the reply offline and keeps your records.
-- **Emergency:** the lock screen always has **ایمرجنسی: سپروائزر کو کال** (call the supervisor), even when the app is locked or waiting after a wrong PIN.
+- **Emergency** — Tap **ایمرجنسی: سپروائزر کو کال** (call the supervisor) on the lock screen, including during a PIN countdown. The app checks for the latest number before opening the dialer. If the server is unreachable or slow to respond, the app uses the last saved number.
 - **Auto-lock:** after 10 minutes without a touch the app locks; type the PIN again.
 - **Sign in again:** after your admin resets your password, the app asks for the new password once, at the next sync. Your PIN and records stay.
 - **Deactivated account:** at the next connection the app locks and explains why. Ask your admin.
