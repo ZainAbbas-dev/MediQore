@@ -70,11 +70,12 @@ describeDb('sign-in from the app (M1 FE-2)', () => {
     expect(first.status).toBe(200);
     expect(first.body.supervisors).toEqual([{ name: 'Test supervisor.a', phone: '0300 0000001' }]);
 
-    const updatedPhone = '0300 0000002';
+    // The API stores phone numbers as 11 digits, whatever spacing the admin types.
+    const updatedPhone = '03000000002';
     try {
       await request(app).patch(`/api/v1/admin/staff/${ids.supervisorA}`)
         .set('Authorization', `Bearer ${tokenFor(ids.admin, 'admin')}`)
-        .send({ phone: updatedPhone }).expect(200);
+        .send({ phone: '0300 0000002' }).expect(200);
 
       const refreshed = await request(app).post('/api/v1/auth/refresh')
         .send({ refreshToken: first.body.refreshToken }).expect(200);
