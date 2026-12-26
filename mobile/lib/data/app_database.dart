@@ -148,6 +148,10 @@ class Visits extends Table {
   TextColumn get bloodSugarMeasuredOn => text().nullable()();
   TextColumn get bloodSugarSource => text().nullable()();
 
+  /// Whether the reading was taken fasting; null when not asked or not known.
+  /// The six-feature model reads fasting readings only (M4 FE-1).
+  BoolColumn get bloodSugarFasting => boolean().nullable()();
+
   /// normal, reduced or absent; null when not assessed, or not yet applicable
   /// (before the gestational age in the Clinical Rules Table).
   TextColumn get fetalMovement => text().nullable()();
@@ -171,6 +175,74 @@ class Visits extends Table {
   /// Set when the server holds this visit for supervisor review (M3 FE-2).
   /// Cleared when the supervisor's decision arrives by pull.
   TextColumn get conflictId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The risk result of one visit (M4 FE-1, FE-4), with the input set, model
+/// version and rules version it came from. The model columns are all null when
+/// only the danger-sign rules could run.
+@DataClassName('LocalRiskAssessment')
+class RiskAssessments extends Table {
+  TextColumn get id => text()();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get areaId => text().nullable()();
+  TextColumn get createdBy => text().nullable()();
+  DateTimeColumn get createdOnDevice => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().nullable()();
+  TextColumn get conflictId => text().nullable()();
+  TextColumn get visitId => text()();
+  TextColumn get pregnancyId => text()();
+
+  /// low, mid or high.
+  TextColumn get modelLevel => text().nullable()();
+
+  /// JSON: the probability of low, mid and high.
+  TextColumn get modelProbabilities => text().nullable()();
+  TextColumn get modelVersion => text().nullable()();
+
+  /// five_feature or six_feature.
+  TextColumn get inputSet => text().nullable()();
+
+  /// none, yellow or emergency.
+  TextColumn get ruleResult => text()();
+
+  /// JSON: the IDs of the rules that fired.
+  TextColumn get triggeredRules => text()();
+  TextColumn get rulesVersion => text()();
+
+  /// green, yellow or red: the higher of the model and the rules.
+  TextColumn get finalLevel => text()();
+  BoolColumn get isEmergency => boolean()();
+
+  /// The phrase of the explanation lookup, when the model set the level (M4 FE-2).
+  TextColumn get explanationKey => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A flag shown beside a risk result, which it does not change (SRS FR4.5).
+@DataClassName('LocalRiskFlag')
+class RiskFlags extends Table {
+  TextColumn get id => text()();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get areaId => text().nullable()();
+  TextColumn get createdBy => text().nullable()();
+  DateTimeColumn get createdOnDevice => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().nullable()();
+  TextColumn get conflictId => text().nullable()();
+  TextColumn get riskAssessmentId => text()();
+  TextColumn get visitId => text()();
+  TextColumn get pregnancyId => text()();
+
+  /// obstetric, anaemia or swelling.
+  TextColumn get flagType => text()();
+  TextColumn get flagKey => text()();
+  TextColumn get rulesVersion => text()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -235,7 +307,7 @@ Map<String, Object?> syncPayload({
 /// The phone's local database (Drift + SQLite), encrypted with AES-256 and the
 /// key derived from the LHW's password (M3 FE-2, M1 FE-2, LI-8). The encryption
 /// lives in how it is opened (database_opener.dart), not in the tables.
-@DriftDatabase(tables: [Households, Women, Pregnancies, ObstetricHistory, Visits, Outbox, SyncState])
+@DriftDatabase(tables: [Households, Women, Pregnancies, ObstetricHistory, Visits, RiskAssessments, RiskFlags, Outbox, SyncState])
 class AppDatabase extends _$AppDatabase {
   /// On the phone, open it through EncryptedDatabaseOpener (M3 FE-2), never
   /// directly: the file is only readable with the key from the password.
@@ -248,9 +320,10 @@ class AppDatabase extends _$AppDatabase {
   /// details and the danger-sign checklist. 5: record versions and held
   /// records on every table, the estimated delivery date, and blood sugar in
   /// the unit it was recorded in (roadmap of 22 Oct 2026). 6: the child
-  /// register, polio visits and the separate vaccination histories (M7).
+  /// register, polio visits and the separate vaccination histories (M7). 7: the
+  /// risk results with their flags, and whether a blood sugar was fasting (M4).
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -308,6 +381,7 @@ class AppDatabase extends _$AppDatabase {
           visits.fastBreathing,
           visits.feverWithWeakness,
           visits.version,
+          visits.bloodSugarFasting,
         ], columnTransformer: {
           visits.bloodSugarValue: const CustomExpression<double>('blood_sugar_mmol_l'),
           visits.bloodSugarUnit: const CustomExpression<String>(
@@ -320,6 +394,7 @@ class AppDatabase extends _$AppDatabase {
           visits.bloodSugarValue,
           visits.bloodSugarUnit,
           visits.version,
+          visits.bloodSugarFasting,
         ], columnTransformer: {
           visits.bloodSugarValue: CustomExpression<double>(
             "CASE WHEN blood_sugar_entered_unit = 'mg_dl' THEN round(blood_sugar_mmol_l * $_mgDlPerMmolL) "
@@ -330,11 +405,15 @@ class AppDatabase extends _$AppDatabase {
           ),
         }));
       }
+      if (from >= 5) await m.addColumn(visits, visits.bloodSugarFasting);
       if (from >= 3 && from < 5) await _upgradeQueuedVisits();
-      if (from < 6) {
-        await fieldRecords.create();
-        // Older clients skipped these field records while advancing the pull
-        // cursor. Replay the area's records once without replacing local edits.
+      if (from < 6) await fieldRecords.create();
+      if (from < 7) {
+        await m.createTable(riskAssessments);
+        await m.createTable(riskFlags);
+        // Older clients skipped the field records and risk results while
+        // advancing the pull cursor. Replay the area's records once without
+        // replacing local edits.
         await deleteState(lastServerSeqKey);
       }
     },
@@ -361,7 +440,9 @@ class AppDatabase extends _$AppDatabase {
 
   /// The synced tables by server name, parents before children: the order the
   /// outbox fills when a whole registration is saved at once.
-  static const List<String> _generatedSyncedTables = ['households', 'women', 'pregnancies', 'obstetric_history', 'visits'];
+  static const List<String> _generatedSyncedTables = [
+    'households', 'women', 'pregnancies', 'obstetric_history', 'visits', 'risk_assessments', 'risk_flags', //
+  ];
   static const List<String> syncedTables = [..._generatedSyncedTables, ...FieldRecordStore.tables];
 
   static const String lastServerSeqKey = 'last_server_seq';

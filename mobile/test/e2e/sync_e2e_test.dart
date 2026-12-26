@@ -7,6 +7,7 @@
 // demo password was changed. Each run adds synthetic field records,
 // a campaign round and activated test phones for lhw.demo.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -15,11 +16,15 @@ import 'package:http/http.dart' as http;
 import 'package:mediqore/app_services.dart';
 import 'package:mediqore/auth/secure_store.dart';
 import 'package:mediqore/auth/session.dart';
+import 'package:mediqore/clinical/clinical_rules.dart';
 import 'package:mediqore/data/app_database.dart';
 import 'package:mediqore/data/household_repository.dart';
 import 'package:mediqore/data/patient_repository.dart';
 import 'package:mediqore/data/polio_repository.dart';
+import 'package:mediqore/data/risk_repository.dart';
 import 'package:mediqore/data/visit_repository.dart';
+import 'package:mediqore/risk/risk_assessor.dart';
+import 'package:mediqore/risk/risk_model.dart';
 import 'package:mediqore/sync/background_sync.dart';
 import 'package:mediqore/sync/sync_api.dart';
 import 'package:mediqore/sync/sync_service.dart';
@@ -27,6 +32,7 @@ import 'package:mediqore/sync/sync_gate.dart';
 import 'package:uuid/uuid.dart';
 
 import '../support/memory_database_opener.dart';
+import '../support/risk_models.dart';
 
 const String apiBaseUrl = String.fromEnvironment('E2E_API_BASE_URL');
 const String password = String.fromEnvironment('E2E_PASSWORD', defaultValue: 'demo-password');
@@ -414,6 +420,81 @@ void main() {
     },
     skip: apiBaseUrl.isEmpty ? 'Set --dart-define=E2E_API_BASE_URL to run against a real API' : false,
   );
+
+  test('risk results made on the phone are accepted by the server and reach the next phone (M4)', () async {
+    final rules = ClinicalRules.fromJson(
+      jsonDecode(File(ClinicalRules.asset).readAsStringSync()) as Map<String, dynamic>,
+    );
+    final model = hasOnnxRuntime
+        ? RiskAssessor(loadModel: () => RiskModel.load(bundle: FileBundle()))
+        : fakeRiskAssessor(FakeRunner());
+    final noModel = RiskAssessor(loadModel: () async => null);
+    final phone1 = await signedInNewPhone();
+    final woman = await phone1.patients.register(
+      const RegistrationInput(
+        name: 'E2E Risk Woman',
+        age: 24,
+        pregnancyMonth: 6,
+        village: 'End-to-end village',
+        previousPregnancies: 1,
+        previousCSections: 1,
+      ),
+      by: phone1.session.user!,
+    );
+    final pregnancyId = (await phone1.patients.file(woman.id))!.pregnancy!.id;
+    final profile = (await phone1.patients.riskProfile(pregnancyId))!;
+    final today = PatientRepository.calendarDate(DateTime.now());
+
+    Future<String> record(RiskAssessor assessor, {double? sugar, bool bleeding = false}) async {
+      final input = VisitInput(
+        pregnancyId: pregnancyId,
+        systolicBpMmhg: 124,
+        diastolicBpMmhg: 82,
+        weightKg: 58.5,
+        temperatureC: 37,
+        pulseBpm: 80,
+        bloodSugarValue: sugar,
+        bloodSugarUnit: sugar == null ? null : 'mg_dl',
+        bloodSugarMeasuredOn: sugar == null ? null : today,
+        bloodSugarSource: sugar == null ? null : 'glucometer',
+        bloodSugarFasting: sugar == null ? null : true,
+        bleeding: bleeding,
+        swelling: bleeding,
+      );
+      final now = DateTime.now();
+      final risk = await assessor.assess(
+        input,
+        rules: rules,
+        visitedAt: now,
+        ageAtRegistration: profile.age,
+        registeredAt: profile.registeredAt,
+        history: profile.history,
+      );
+      return (await phone1.visits.record(input, by: phone1.session.user!, visitedAt: now, risk: risk)).id;
+    }
+
+    final visits = [
+      await record(model),
+      await record(model, sugar: 90),
+      await record(noModel),
+      await record(model, bleeding: true),
+    ];
+    final report = await phone1.session.sync();
+    expect((report.rejected, report.held), (0, 0), reason: 'the server takes every result as the app sends it');
+    expect(await phone1.db.pendingCount(), 0);
+
+    final phone2 = await signedInNewPhone();
+    final found = [for (final id in visits) (await phone2.session.data!.risks.forVisit(id))!];
+    expect([for (final r in found) r.assessment.inputSet], ['five_feature', 'six_feature', null, 'five_feature']);
+    expect([for (final r in found) r.assessment.finalLevel], ['green', 'green', 'green', 'red']);
+    expect(found.last.assessment.isEmergency, isTrue);
+    expect(found.last.assessment.triggeredRuleIds, ['vaginal_bleeding']);
+    expect([for (final f in found.last.flags) f.key], ['previous_c_section', 'swelling']);
+    expect(found.last.levels, hasLength(4));
+
+    final dashboard = await send('GET', '/dashboard/maternal', token: await adminToken());
+    expect((dashboard['riskDistribution'] as Map)['red'], greaterThanOrEqualTo(1));
+  });
 
   test(
     'visits from two phones on the same day are both stored; an edit made on an older version waits for the supervisor, whose decision reaches the phone (M3)',

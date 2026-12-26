@@ -13,6 +13,7 @@ import '../app_services.dart';
 import '../clinical/clinical_rules.dart';
 import '../data/app_database.dart';
 import '../data/patient_repository.dart';
+import '../data/risk_repository.dart';
 import '../data/visit_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../location/location_service.dart';
@@ -22,7 +23,9 @@ import '../widgets/curved_header.dart';
 import '../widgets/gps_capture.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/large_button.dart';
+import '../widgets/risk_chip.dart';
 import 'register_screen.dart';
+import 'risk_result_screen.dart';
 import 'visit_screen.dart';
 import '../theme/app_motion.dart';
 
@@ -122,6 +125,17 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     await _load();
   }
 
+  // M4: the stored result of a visit.
+  Future<void> _openRisk(PatientFile file, VisitSummary visit) => Navigator.of(context).push(
+    AppRoutes.form<void>(
+      RiskResultScreen(
+        services: widget.services,
+        visitId: visit.visit.id,
+        title: '${file.woman.name} · ${file.woman.patientCode}',
+      ),
+    ),
+  );
+
   Future<void> _newPregnancy(PatientFile file) async {
     final saved = await Navigator.of(context).push<bool>(
       AppRoutes.form(RegisterScreen(services: widget.services, existing: file)),
@@ -179,13 +193,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
         : rules!.gestationalAge.completedWeeksOn(edd, DateTime.now());
     final flags = rules == null || history == null
         ? const <String>[]
-        : rules.obstetricFlags({
-            'age': woman.age,
-            'previousPregnancies': history.previousPregnancies,
-            'previousCSections': history.previousCSections,
-            'stillbirths': history.stillbirths,
-            'knownConditions': history.knownConditions,
-          });
+        : rules.obstetricFlags(historyFields(woman, history));
     final white = theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9));
 
     return Scaffold(
@@ -284,7 +292,11 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                       if (_visits.isEmpty)
                         EmptyNote(text: l10n.fileNoVisits, icon: Icons.event_busy_outlined)
                       else
-                        for (final visit in _visits) _VisitCard(visit),
+                        for (final visit in _visits)
+                          _VisitCard(
+                            visit,
+                            onRisk: visit.risk == null ? null : () => _openRisk(file, visit),
+                          ),
                     ],
                   ),
                 ],
@@ -425,9 +437,12 @@ class _Stat extends StatelessWidget {
 
 /// One visit: when it was, its readings, the signs recorded and its sync state.
 class _VisitCard extends StatelessWidget {
-  const _VisitCard(this.summary);
+  const _VisitCard(this.summary, {this.onRisk});
 
   final VisitSummary summary;
+
+  /// Opens the risk result; null when the visit has none.
+  final VoidCallback? onRisk;
 
   @override
   Widget build(BuildContext context) {
@@ -525,6 +540,23 @@ class _VisitCard extends StatelessWidget {
               NoticeCard(
                 text: '${l10n.visitStepDanger}: ${danger.join(l10n.listSeparator)}',
                 tone: NoticeTone.problem,
+              ),
+            ],
+            if (summary.risk case final risk?) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  RiskChip(level: risk.level),
+                  TextButton(
+                    onPressed: onRisk,
+                    style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                    child: Text(l10n.riskSeeResult),
+                  ),
+                ],
               ),
             ],
           ],

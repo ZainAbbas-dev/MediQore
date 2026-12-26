@@ -14,6 +14,8 @@ import 'data/patient_repository.dart';
 import 'data/visit_repository.dart';
 import 'location/location_service.dart';
 import 'phone/phone_dialer.dart';
+import 'risk/risk_assessor.dart';
+import 'risk/risk_model.dart';
 import 'settings/app_settings.dart';
 import 'sync/auto_sync.dart';
 import 'sync/background_sync.dart';
@@ -45,10 +47,12 @@ class AppServices {
     this.dialer = const UrlLauncherDialer(),
     bool autoSync = true,
     ClinicalRules? clinicalRules,
+    RiskAssessor? risk,
     this.backgroundScheduler = const NoBackgroundScheduler(),
     SyncGate? syncGate,
     Stream<bool>? connectivity,
   }) : settings = settings ?? AppSettings(),
+       risk = risk ?? RiskAssessor(loadModel: RiskModel.load),
        _bundledRules = clinicalRules {
     session = Session(
       opener: opener,
@@ -112,6 +116,9 @@ class AppServices {
     if (downloaded != null && (bundled == null || downloaded.isNewerThan(bundled))) return downloaded;
     return bundled;
   }
+
+  /// Works out the risk result of a visit on the phone (M4 FE-1, FE-4).
+  final RiskAssessor risk;
 
   /// The visit form's range checks (M3 FE-1).
   VisitRanges? get visitRanges => clinicalRules?.visitRanges;

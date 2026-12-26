@@ -13,6 +13,7 @@ Flutter app with Modules 1–9, fully offline, in Urdu by default with an Englis
 | SQLite3MultipleCiphers via Drift NativeDatabase (`sqlite3` package) | Latest | AES-256 encryption (SQLCipher-compatible cipher) of the local database (M3 FE-2, decision 0006) |
 | flutter_secure_storage (Android Keystore) | Latest (11.x) | Keeps the random database key, the activation secret, the refresh token and the PIN check wrapped by a non-exportable Keystore key; the database key is never derived from the password or PIN (M1 FE-2, M3 FE-2, LI-8) |
 | flutter_localizations + intl | Latest | Urdu and English ARB files, the language switch in Settings, RTL for Urdu and LTR for English, bidirectional text |
+| ONNX Runtime (`onnxruntime_v2`) | 1.23 (pinned) | Runs the bundled risk models on the phone, offline (M4 FE-1) |
 | Jameel Noori Nastaleeq (bundled asset) | N/A | Urdu Nastaliq font for all Urdu text |
 | Flutter Directionality widget | N/A | RTL context for Urdu, with numeric vitals left to right |
 | onnxruntime | Latest | On-device inference of the five- and six-feature risk models |
@@ -72,9 +73,17 @@ Use the [application layout guide](lib/AGENTS.md) for shared Dart code and [the 
 - `android/app/build.gradle.kts` sets the manifest's `usesCleartextTraffic` placeholder: plain HTTP to a development server in debug builds, and in a release build only when `MEDIQORE_ALLOW_HTTP=true` (the test APK). Other release builds are HTTPS-only.
 - `.github/workflows/apk.yml` builds the test APK after each push to `dev` that changes `mobile/`, or on **Run workflow** with a starting server address, and attaches it to the run.
 - `android/app/src/main/AndroidManifest.xml` declares the `tel:` dialer query for the emergency call on Android 11 and later, and turns Android backup off so the encrypted database and the Keystore-wrapped keys never go into a cloud backup.
+- `assets/risk/`: the risk models, their manifest and the explanation phrases (M4 FE-1, FE-2), written by `python -m mediqore_ml.train` in `ml/`. Never edit them by hand: the app refuses a file whose SHA-256 is not the manifest's.
 - `assets/fonts/JameelNooriNastaleeq.ttf`: the bundled Urdu font, declared in `pubspec.yaml` as family `JameelNooriNastaleeq`.
 
 ## Commands
+
+`test/risk/onnx_parity_test.dart` runs the real models and needs the desktop library of the `onnxruntime_v2` package on the library path (Linux only; CI sets it, elsewhere the test is skipped):
+
+```bash
+export LD_LIBRARY_PATH="$HOME/.pub-cache/hosted/pub.dev/onnxruntime_v2-1.23.2+2/linux"
+flutter test test/risk
+```
 
 Run from `mobile/`:
 

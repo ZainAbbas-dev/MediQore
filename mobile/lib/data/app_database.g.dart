@@ -3605,6 +3605,20 @@ class $VisitsTable extends Visits with TableInfo<$VisitsTable, LocalVisit> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _bloodSugarFastingMeta = const VerificationMeta(
+    'bloodSugarFasting',
+  );
+  @override
+  late final GeneratedColumn<bool> bloodSugarFasting = GeneratedColumn<bool>(
+    'blood_sugar_fasting',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("blood_sugar_fasting" IN (0, 1))',
+    ),
+  );
   static const VerificationMeta _fetalMovementMeta = const VerificationMeta(
     'fetalMovement',
   );
@@ -3800,6 +3814,7 @@ class $VisitsTable extends Visits with TableInfo<$VisitsTable, LocalVisit> {
     bloodSugarUnit,
     bloodSugarMeasuredOn,
     bloodSugarSource,
+    bloodSugarFasting,
     fetalMovement,
     swelling,
     bleeding,
@@ -3963,6 +3978,15 @@ class $VisitsTable extends Visits with TableInfo<$VisitsTable, LocalVisit> {
         bloodSugarSource.isAcceptableOrUnknown(
           data['blood_sugar_source']!,
           _bloodSugarSourceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('blood_sugar_fasting')) {
+      context.handle(
+        _bloodSugarFastingMeta,
+        bloodSugarFasting.isAcceptableOrUnknown(
+          data['blood_sugar_fasting']!,
+          _bloodSugarFastingMeta,
         ),
       );
     }
@@ -4152,6 +4176,10 @@ class $VisitsTable extends Visits with TableInfo<$VisitsTable, LocalVisit> {
         DriftSqlType.string,
         data['${effectivePrefix}blood_sugar_source'],
       ),
+      bloodSugarFasting: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}blood_sugar_fasting'],
+      ),
       fetalMovement: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}fetal_movement'],
@@ -4239,6 +4267,10 @@ class LocalVisit extends DataClass implements Insertable<LocalVisit> {
   final String? bloodSugarMeasuredOn;
   final String? bloodSugarSource;
 
+  /// Whether the reading was taken fasting; null when not asked or not known.
+  /// The six-feature model reads fasting readings only (M4 FE-1).
+  final bool? bloodSugarFasting;
+
   /// normal, reduced or absent; null when not assessed, or not yet applicable
   /// (before the gestational age in the Clinical Rules Table).
   final String? fetalMovement;
@@ -4281,6 +4313,7 @@ class LocalVisit extends DataClass implements Insertable<LocalVisit> {
     this.bloodSugarUnit,
     this.bloodSugarMeasuredOn,
     this.bloodSugarSource,
+    this.bloodSugarFasting,
     this.fetalMovement,
     required this.swelling,
     required this.bleeding,
@@ -4343,6 +4376,9 @@ class LocalVisit extends DataClass implements Insertable<LocalVisit> {
     }
     if (!nullToAbsent || bloodSugarSource != null) {
       map['blood_sugar_source'] = Variable<String>(bloodSugarSource);
+    }
+    if (!nullToAbsent || bloodSugarFasting != null) {
+      map['blood_sugar_fasting'] = Variable<bool>(bloodSugarFasting);
     }
     if (!nullToAbsent || fetalMovement != null) {
       map['fetal_movement'] = Variable<String>(fetalMovement);
@@ -4424,6 +4460,9 @@ class LocalVisit extends DataClass implements Insertable<LocalVisit> {
       bloodSugarSource: bloodSugarSource == null && nullToAbsent
           ? const Value.absent()
           : Value(bloodSugarSource),
+      bloodSugarFasting: bloodSugarFasting == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bloodSugarFasting),
       fetalMovement: fetalMovement == null && nullToAbsent
           ? const Value.absent()
           : Value(fetalMovement),
@@ -4482,6 +4521,7 @@ class LocalVisit extends DataClass implements Insertable<LocalVisit> {
         json['bloodSugarMeasuredOn'],
       ),
       bloodSugarSource: serializer.fromJson<String?>(json['bloodSugarSource']),
+      bloodSugarFasting: serializer.fromJson<bool?>(json['bloodSugarFasting']),
       fetalMovement: serializer.fromJson<String?>(json['fetalMovement']),
       swelling: serializer.fromJson<bool>(json['swelling']),
       bleeding: serializer.fromJson<bool>(json['bleeding']),
@@ -4521,6 +4561,7 @@ class LocalVisit extends DataClass implements Insertable<LocalVisit> {
       'bloodSugarUnit': serializer.toJson<String?>(bloodSugarUnit),
       'bloodSugarMeasuredOn': serializer.toJson<String?>(bloodSugarMeasuredOn),
       'bloodSugarSource': serializer.toJson<String?>(bloodSugarSource),
+      'bloodSugarFasting': serializer.toJson<bool?>(bloodSugarFasting),
       'fetalMovement': serializer.toJson<String?>(fetalMovement),
       'swelling': serializer.toJson<bool>(swelling),
       'bleeding': serializer.toJson<bool>(bleeding),
@@ -4556,6 +4597,7 @@ class LocalVisit extends DataClass implements Insertable<LocalVisit> {
     Value<String?> bloodSugarUnit = const Value.absent(),
     Value<String?> bloodSugarMeasuredOn = const Value.absent(),
     Value<String?> bloodSugarSource = const Value.absent(),
+    Value<bool?> bloodSugarFasting = const Value.absent(),
     Value<String?> fetalMovement = const Value.absent(),
     bool? swelling,
     bool? bleeding,
@@ -4600,6 +4642,9 @@ class LocalVisit extends DataClass implements Insertable<LocalVisit> {
     bloodSugarSource: bloodSugarSource.present
         ? bloodSugarSource.value
         : this.bloodSugarSource,
+    bloodSugarFasting: bloodSugarFasting.present
+        ? bloodSugarFasting.value
+        : this.bloodSugarFasting,
     fetalMovement: fetalMovement.present
         ? fetalMovement.value
         : this.fetalMovement,
@@ -4664,6 +4709,9 @@ class LocalVisit extends DataClass implements Insertable<LocalVisit> {
       bloodSugarSource: data.bloodSugarSource.present
           ? data.bloodSugarSource.value
           : this.bloodSugarSource,
+      bloodSugarFasting: data.bloodSugarFasting.present
+          ? data.bloodSugarFasting.value
+          : this.bloodSugarFasting,
       fetalMovement: data.fetalMovement.present
           ? data.fetalMovement.value
           : this.fetalMovement,
@@ -4721,6 +4769,7 @@ class LocalVisit extends DataClass implements Insertable<LocalVisit> {
           ..write('bloodSugarUnit: $bloodSugarUnit, ')
           ..write('bloodSugarMeasuredOn: $bloodSugarMeasuredOn, ')
           ..write('bloodSugarSource: $bloodSugarSource, ')
+          ..write('bloodSugarFasting: $bloodSugarFasting, ')
           ..write('fetalMovement: $fetalMovement, ')
           ..write('swelling: $swelling, ')
           ..write('bleeding: $bleeding, ')
@@ -4758,6 +4807,7 @@ class LocalVisit extends DataClass implements Insertable<LocalVisit> {
     bloodSugarUnit,
     bloodSugarMeasuredOn,
     bloodSugarSource,
+    bloodSugarFasting,
     fetalMovement,
     swelling,
     bleeding,
@@ -4794,6 +4844,7 @@ class LocalVisit extends DataClass implements Insertable<LocalVisit> {
           other.bloodSugarUnit == this.bloodSugarUnit &&
           other.bloodSugarMeasuredOn == this.bloodSugarMeasuredOn &&
           other.bloodSugarSource == this.bloodSugarSource &&
+          other.bloodSugarFasting == this.bloodSugarFasting &&
           other.fetalMovement == this.fetalMovement &&
           other.swelling == this.swelling &&
           other.bleeding == this.bleeding &&
@@ -4828,6 +4879,7 @@ class VisitsCompanion extends UpdateCompanion<LocalVisit> {
   final Value<String?> bloodSugarUnit;
   final Value<String?> bloodSugarMeasuredOn;
   final Value<String?> bloodSugarSource;
+  final Value<bool?> bloodSugarFasting;
   final Value<String?> fetalMovement;
   final Value<bool> swelling;
   final Value<bool> bleeding;
@@ -4861,6 +4913,7 @@ class VisitsCompanion extends UpdateCompanion<LocalVisit> {
     this.bloodSugarUnit = const Value.absent(),
     this.bloodSugarMeasuredOn = const Value.absent(),
     this.bloodSugarSource = const Value.absent(),
+    this.bloodSugarFasting = const Value.absent(),
     this.fetalMovement = const Value.absent(),
     this.swelling = const Value.absent(),
     this.bleeding = const Value.absent(),
@@ -4895,6 +4948,7 @@ class VisitsCompanion extends UpdateCompanion<LocalVisit> {
     this.bloodSugarUnit = const Value.absent(),
     this.bloodSugarMeasuredOn = const Value.absent(),
     this.bloodSugarSource = const Value.absent(),
+    this.bloodSugarFasting = const Value.absent(),
     this.fetalMovement = const Value.absent(),
     this.swelling = const Value.absent(),
     this.bleeding = const Value.absent(),
@@ -4932,6 +4986,7 @@ class VisitsCompanion extends UpdateCompanion<LocalVisit> {
     Expression<String>? bloodSugarUnit,
     Expression<String>? bloodSugarMeasuredOn,
     Expression<String>? bloodSugarSource,
+    Expression<bool>? bloodSugarFasting,
     Expression<String>? fetalMovement,
     Expression<bool>? swelling,
     Expression<bool>? bleeding,
@@ -4967,6 +5022,7 @@ class VisitsCompanion extends UpdateCompanion<LocalVisit> {
       if (bloodSugarMeasuredOn != null)
         'blood_sugar_measured_on': bloodSugarMeasuredOn,
       if (bloodSugarSource != null) 'blood_sugar_source': bloodSugarSource,
+      if (bloodSugarFasting != null) 'blood_sugar_fasting': bloodSugarFasting,
       if (fetalMovement != null) 'fetal_movement': fetalMovement,
       if (swelling != null) 'swelling': swelling,
       if (bleeding != null) 'bleeding': bleeding,
@@ -5004,6 +5060,7 @@ class VisitsCompanion extends UpdateCompanion<LocalVisit> {
     Value<String?>? bloodSugarUnit,
     Value<String?>? bloodSugarMeasuredOn,
     Value<String?>? bloodSugarSource,
+    Value<bool?>? bloodSugarFasting,
     Value<String?>? fetalMovement,
     Value<bool>? swelling,
     Value<bool>? bleeding,
@@ -5038,6 +5095,7 @@ class VisitsCompanion extends UpdateCompanion<LocalVisit> {
       bloodSugarUnit: bloodSugarUnit ?? this.bloodSugarUnit,
       bloodSugarMeasuredOn: bloodSugarMeasuredOn ?? this.bloodSugarMeasuredOn,
       bloodSugarSource: bloodSugarSource ?? this.bloodSugarSource,
+      bloodSugarFasting: bloodSugarFasting ?? this.bloodSugarFasting,
       fetalMovement: fetalMovement ?? this.fetalMovement,
       swelling: swelling ?? this.swelling,
       bleeding: bleeding ?? this.bleeding,
@@ -5114,6 +5172,9 @@ class VisitsCompanion extends UpdateCompanion<LocalVisit> {
     if (bloodSugarSource.present) {
       map['blood_sugar_source'] = Variable<String>(bloodSugarSource.value);
     }
+    if (bloodSugarFasting.present) {
+      map['blood_sugar_fasting'] = Variable<bool>(bloodSugarFasting.value);
+    }
     if (fetalMovement.present) {
       map['fetal_movement'] = Variable<String>(fetalMovement.value);
     }
@@ -5180,6 +5241,7 @@ class VisitsCompanion extends UpdateCompanion<LocalVisit> {
           ..write('bloodSugarUnit: $bloodSugarUnit, ')
           ..write('bloodSugarMeasuredOn: $bloodSugarMeasuredOn, ')
           ..write('bloodSugarSource: $bloodSugarSource, ')
+          ..write('bloodSugarFasting: $bloodSugarFasting, ')
           ..write('fetalMovement: $fetalMovement, ')
           ..write('swelling: $swelling, ')
           ..write('bleeding: $bleeding, ')
@@ -5193,6 +5255,2005 @@ class VisitsCompanion extends UpdateCompanion<LocalVisit> {
           ..write('fastBreathing: $fastBreathing, ')
           ..write('feverWithWeakness: $feverWithWeakness, ')
           ..write('conflictId: $conflictId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RiskAssessmentsTable extends RiskAssessments
+    with TableInfo<$RiskAssessmentsTable, LocalRiskAssessment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RiskAssessmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _areaIdMeta = const VerificationMeta('areaId');
+  @override
+  late final GeneratedColumn<String> areaId = GeneratedColumn<String>(
+    'area_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdOnDeviceMeta = const VerificationMeta(
+    'createdOnDevice',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdOnDevice =
+      GeneratedColumn<DateTime>(
+        'created_on_device',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictIdMeta = const VerificationMeta(
+    'conflictId',
+  );
+  @override
+  late final GeneratedColumn<String> conflictId = GeneratedColumn<String>(
+    'conflict_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _visitIdMeta = const VerificationMeta(
+    'visitId',
+  );
+  @override
+  late final GeneratedColumn<String> visitId = GeneratedColumn<String>(
+    'visit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pregnancyIdMeta = const VerificationMeta(
+    'pregnancyId',
+  );
+  @override
+  late final GeneratedColumn<String> pregnancyId = GeneratedColumn<String>(
+    'pregnancy_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _modelLevelMeta = const VerificationMeta(
+    'modelLevel',
+  );
+  @override
+  late final GeneratedColumn<String> modelLevel = GeneratedColumn<String>(
+    'model_level',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _modelProbabilitiesMeta =
+      const VerificationMeta('modelProbabilities');
+  @override
+  late final GeneratedColumn<String> modelProbabilities =
+      GeneratedColumn<String>(
+        'model_probabilities',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _modelVersionMeta = const VerificationMeta(
+    'modelVersion',
+  );
+  @override
+  late final GeneratedColumn<String> modelVersion = GeneratedColumn<String>(
+    'model_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _inputSetMeta = const VerificationMeta(
+    'inputSet',
+  );
+  @override
+  late final GeneratedColumn<String> inputSet = GeneratedColumn<String>(
+    'input_set',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ruleResultMeta = const VerificationMeta(
+    'ruleResult',
+  );
+  @override
+  late final GeneratedColumn<String> ruleResult = GeneratedColumn<String>(
+    'rule_result',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _triggeredRulesMeta = const VerificationMeta(
+    'triggeredRules',
+  );
+  @override
+  late final GeneratedColumn<String> triggeredRules = GeneratedColumn<String>(
+    'triggered_rules',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rulesVersionMeta = const VerificationMeta(
+    'rulesVersion',
+  );
+  @override
+  late final GeneratedColumn<String> rulesVersion = GeneratedColumn<String>(
+    'rules_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finalLevelMeta = const VerificationMeta(
+    'finalLevel',
+  );
+  @override
+  late final GeneratedColumn<String> finalLevel = GeneratedColumn<String>(
+    'final_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isEmergencyMeta = const VerificationMeta(
+    'isEmergency',
+  );
+  @override
+  late final GeneratedColumn<bool> isEmergency = GeneratedColumn<bool>(
+    'is_emergency',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_emergency" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _explanationKeyMeta = const VerificationMeta(
+    'explanationKey',
+  );
+  @override
+  late final GeneratedColumn<String> explanationKey = GeneratedColumn<String>(
+    'explanation_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    serverSeq,
+    areaId,
+    createdBy,
+    createdOnDevice,
+    deletedAt,
+    version,
+    conflictId,
+    visitId,
+    pregnancyId,
+    modelLevel,
+    modelProbabilities,
+    modelVersion,
+    inputSet,
+    ruleResult,
+    triggeredRules,
+    rulesVersion,
+    finalLevel,
+    isEmergency,
+    explanationKey,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'risk_assessments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalRiskAssessment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('area_id')) {
+      context.handle(
+        _areaIdMeta,
+        areaId.isAcceptableOrUnknown(data['area_id']!, _areaIdMeta),
+      );
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('created_on_device')) {
+      context.handle(
+        _createdOnDeviceMeta,
+        createdOnDevice.isAcceptableOrUnknown(
+          data['created_on_device']!,
+          _createdOnDeviceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdOnDeviceMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('conflict_id')) {
+      context.handle(
+        _conflictIdMeta,
+        conflictId.isAcceptableOrUnknown(data['conflict_id']!, _conflictIdMeta),
+      );
+    }
+    if (data.containsKey('visit_id')) {
+      context.handle(
+        _visitIdMeta,
+        visitId.isAcceptableOrUnknown(data['visit_id']!, _visitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_visitIdMeta);
+    }
+    if (data.containsKey('pregnancy_id')) {
+      context.handle(
+        _pregnancyIdMeta,
+        pregnancyId.isAcceptableOrUnknown(
+          data['pregnancy_id']!,
+          _pregnancyIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pregnancyIdMeta);
+    }
+    if (data.containsKey('model_level')) {
+      context.handle(
+        _modelLevelMeta,
+        modelLevel.isAcceptableOrUnknown(data['model_level']!, _modelLevelMeta),
+      );
+    }
+    if (data.containsKey('model_probabilities')) {
+      context.handle(
+        _modelProbabilitiesMeta,
+        modelProbabilities.isAcceptableOrUnknown(
+          data['model_probabilities']!,
+          _modelProbabilitiesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('model_version')) {
+      context.handle(
+        _modelVersionMeta,
+        modelVersion.isAcceptableOrUnknown(
+          data['model_version']!,
+          _modelVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('input_set')) {
+      context.handle(
+        _inputSetMeta,
+        inputSet.isAcceptableOrUnknown(data['input_set']!, _inputSetMeta),
+      );
+    }
+    if (data.containsKey('rule_result')) {
+      context.handle(
+        _ruleResultMeta,
+        ruleResult.isAcceptableOrUnknown(data['rule_result']!, _ruleResultMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ruleResultMeta);
+    }
+    if (data.containsKey('triggered_rules')) {
+      context.handle(
+        _triggeredRulesMeta,
+        triggeredRules.isAcceptableOrUnknown(
+          data['triggered_rules']!,
+          _triggeredRulesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_triggeredRulesMeta);
+    }
+    if (data.containsKey('rules_version')) {
+      context.handle(
+        _rulesVersionMeta,
+        rulesVersion.isAcceptableOrUnknown(
+          data['rules_version']!,
+          _rulesVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_rulesVersionMeta);
+    }
+    if (data.containsKey('final_level')) {
+      context.handle(
+        _finalLevelMeta,
+        finalLevel.isAcceptableOrUnknown(data['final_level']!, _finalLevelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_finalLevelMeta);
+    }
+    if (data.containsKey('is_emergency')) {
+      context.handle(
+        _isEmergencyMeta,
+        isEmergency.isAcceptableOrUnknown(
+          data['is_emergency']!,
+          _isEmergencyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_isEmergencyMeta);
+    }
+    if (data.containsKey('explanation_key')) {
+      context.handle(
+        _explanationKeyMeta,
+        explanationKey.isAcceptableOrUnknown(
+          data['explanation_key']!,
+          _explanationKeyMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalRiskAssessment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalRiskAssessment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      areaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}area_id'],
+      ),
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      createdOnDevice: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_on_device'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      ),
+      conflictId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_id'],
+      ),
+      visitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}visit_id'],
+      )!,
+      pregnancyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pregnancy_id'],
+      )!,
+      modelLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}model_level'],
+      ),
+      modelProbabilities: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}model_probabilities'],
+      ),
+      modelVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}model_version'],
+      ),
+      inputSet: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}input_set'],
+      ),
+      ruleResult: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rule_result'],
+      )!,
+      triggeredRules: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}triggered_rules'],
+      )!,
+      rulesVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rules_version'],
+      )!,
+      finalLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}final_level'],
+      )!,
+      isEmergency: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_emergency'],
+      )!,
+      explanationKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}explanation_key'],
+      ),
+    );
+  }
+
+  @override
+  $RiskAssessmentsTable createAlias(String alias) {
+    return $RiskAssessmentsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalRiskAssessment extends DataClass
+    implements Insertable<LocalRiskAssessment> {
+  final String id;
+  final int? serverSeq;
+  final String? areaId;
+  final String? createdBy;
+  final DateTime createdOnDevice;
+  final DateTime? deletedAt;
+  final int? version;
+  final String? conflictId;
+  final String visitId;
+  final String pregnancyId;
+
+  /// low, mid or high.
+  final String? modelLevel;
+
+  /// JSON: the probability of low, mid and high.
+  final String? modelProbabilities;
+  final String? modelVersion;
+
+  /// five_feature or six_feature.
+  final String? inputSet;
+
+  /// none, yellow or emergency.
+  final String ruleResult;
+
+  /// JSON: the IDs of the rules that fired.
+  final String triggeredRules;
+  final String rulesVersion;
+
+  /// green, yellow or red: the higher of the model and the rules.
+  final String finalLevel;
+  final bool isEmergency;
+
+  /// The phrase of the explanation lookup, when the model set the level (M4 FE-2).
+  final String? explanationKey;
+  const LocalRiskAssessment({
+    required this.id,
+    this.serverSeq,
+    this.areaId,
+    this.createdBy,
+    required this.createdOnDevice,
+    this.deletedAt,
+    this.version,
+    this.conflictId,
+    required this.visitId,
+    required this.pregnancyId,
+    this.modelLevel,
+    this.modelProbabilities,
+    this.modelVersion,
+    this.inputSet,
+    required this.ruleResult,
+    required this.triggeredRules,
+    required this.rulesVersion,
+    required this.finalLevel,
+    required this.isEmergency,
+    this.explanationKey,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    if (!nullToAbsent || areaId != null) {
+      map['area_id'] = Variable<String>(areaId);
+    }
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    map['created_on_device'] = Variable<DateTime>(createdOnDevice);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || version != null) {
+      map['version'] = Variable<int>(version);
+    }
+    if (!nullToAbsent || conflictId != null) {
+      map['conflict_id'] = Variable<String>(conflictId);
+    }
+    map['visit_id'] = Variable<String>(visitId);
+    map['pregnancy_id'] = Variable<String>(pregnancyId);
+    if (!nullToAbsent || modelLevel != null) {
+      map['model_level'] = Variable<String>(modelLevel);
+    }
+    if (!nullToAbsent || modelProbabilities != null) {
+      map['model_probabilities'] = Variable<String>(modelProbabilities);
+    }
+    if (!nullToAbsent || modelVersion != null) {
+      map['model_version'] = Variable<String>(modelVersion);
+    }
+    if (!nullToAbsent || inputSet != null) {
+      map['input_set'] = Variable<String>(inputSet);
+    }
+    map['rule_result'] = Variable<String>(ruleResult);
+    map['triggered_rules'] = Variable<String>(triggeredRules);
+    map['rules_version'] = Variable<String>(rulesVersion);
+    map['final_level'] = Variable<String>(finalLevel);
+    map['is_emergency'] = Variable<bool>(isEmergency);
+    if (!nullToAbsent || explanationKey != null) {
+      map['explanation_key'] = Variable<String>(explanationKey);
+    }
+    return map;
+  }
+
+  RiskAssessmentsCompanion toCompanion(bool nullToAbsent) {
+    return RiskAssessmentsCompanion(
+      id: Value(id),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
+      areaId: areaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(areaId),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      createdOnDevice: Value(createdOnDevice),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      version: version == null && nullToAbsent
+          ? const Value.absent()
+          : Value(version),
+      conflictId: conflictId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictId),
+      visitId: Value(visitId),
+      pregnancyId: Value(pregnancyId),
+      modelLevel: modelLevel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modelLevel),
+      modelProbabilities: modelProbabilities == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modelProbabilities),
+      modelVersion: modelVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modelVersion),
+      inputSet: inputSet == null && nullToAbsent
+          ? const Value.absent()
+          : Value(inputSet),
+      ruleResult: Value(ruleResult),
+      triggeredRules: Value(triggeredRules),
+      rulesVersion: Value(rulesVersion),
+      finalLevel: Value(finalLevel),
+      isEmergency: Value(isEmergency),
+      explanationKey: explanationKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(explanationKey),
+    );
+  }
+
+  factory LocalRiskAssessment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalRiskAssessment(
+      id: serializer.fromJson<String>(json['id']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      areaId: serializer.fromJson<String?>(json['areaId']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      createdOnDevice: serializer.fromJson<DateTime>(json['createdOnDevice']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int?>(json['version']),
+      conflictId: serializer.fromJson<String?>(json['conflictId']),
+      visitId: serializer.fromJson<String>(json['visitId']),
+      pregnancyId: serializer.fromJson<String>(json['pregnancyId']),
+      modelLevel: serializer.fromJson<String?>(json['modelLevel']),
+      modelProbabilities: serializer.fromJson<String?>(
+        json['modelProbabilities'],
+      ),
+      modelVersion: serializer.fromJson<String?>(json['modelVersion']),
+      inputSet: serializer.fromJson<String?>(json['inputSet']),
+      ruleResult: serializer.fromJson<String>(json['ruleResult']),
+      triggeredRules: serializer.fromJson<String>(json['triggeredRules']),
+      rulesVersion: serializer.fromJson<String>(json['rulesVersion']),
+      finalLevel: serializer.fromJson<String>(json['finalLevel']),
+      isEmergency: serializer.fromJson<bool>(json['isEmergency']),
+      explanationKey: serializer.fromJson<String?>(json['explanationKey']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'areaId': serializer.toJson<String?>(areaId),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'createdOnDevice': serializer.toJson<DateTime>(createdOnDevice),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int?>(version),
+      'conflictId': serializer.toJson<String?>(conflictId),
+      'visitId': serializer.toJson<String>(visitId),
+      'pregnancyId': serializer.toJson<String>(pregnancyId),
+      'modelLevel': serializer.toJson<String?>(modelLevel),
+      'modelProbabilities': serializer.toJson<String?>(modelProbabilities),
+      'modelVersion': serializer.toJson<String?>(modelVersion),
+      'inputSet': serializer.toJson<String?>(inputSet),
+      'ruleResult': serializer.toJson<String>(ruleResult),
+      'triggeredRules': serializer.toJson<String>(triggeredRules),
+      'rulesVersion': serializer.toJson<String>(rulesVersion),
+      'finalLevel': serializer.toJson<String>(finalLevel),
+      'isEmergency': serializer.toJson<bool>(isEmergency),
+      'explanationKey': serializer.toJson<String?>(explanationKey),
+    };
+  }
+
+  LocalRiskAssessment copyWith({
+    String? id,
+    Value<int?> serverSeq = const Value.absent(),
+    Value<String?> areaId = const Value.absent(),
+    Value<String?> createdBy = const Value.absent(),
+    DateTime? createdOnDevice,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    Value<int?> version = const Value.absent(),
+    Value<String?> conflictId = const Value.absent(),
+    String? visitId,
+    String? pregnancyId,
+    Value<String?> modelLevel = const Value.absent(),
+    Value<String?> modelProbabilities = const Value.absent(),
+    Value<String?> modelVersion = const Value.absent(),
+    Value<String?> inputSet = const Value.absent(),
+    String? ruleResult,
+    String? triggeredRules,
+    String? rulesVersion,
+    String? finalLevel,
+    bool? isEmergency,
+    Value<String?> explanationKey = const Value.absent(),
+  }) => LocalRiskAssessment(
+    id: id ?? this.id,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    areaId: areaId.present ? areaId.value : this.areaId,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    createdOnDevice: createdOnDevice ?? this.createdOnDevice,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version.present ? version.value : this.version,
+    conflictId: conflictId.present ? conflictId.value : this.conflictId,
+    visitId: visitId ?? this.visitId,
+    pregnancyId: pregnancyId ?? this.pregnancyId,
+    modelLevel: modelLevel.present ? modelLevel.value : this.modelLevel,
+    modelProbabilities: modelProbabilities.present
+        ? modelProbabilities.value
+        : this.modelProbabilities,
+    modelVersion: modelVersion.present ? modelVersion.value : this.modelVersion,
+    inputSet: inputSet.present ? inputSet.value : this.inputSet,
+    ruleResult: ruleResult ?? this.ruleResult,
+    triggeredRules: triggeredRules ?? this.triggeredRules,
+    rulesVersion: rulesVersion ?? this.rulesVersion,
+    finalLevel: finalLevel ?? this.finalLevel,
+    isEmergency: isEmergency ?? this.isEmergency,
+    explanationKey: explanationKey.present
+        ? explanationKey.value
+        : this.explanationKey,
+  );
+  LocalRiskAssessment copyWithCompanion(RiskAssessmentsCompanion data) {
+    return LocalRiskAssessment(
+      id: data.id.present ? data.id.value : this.id,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      areaId: data.areaId.present ? data.areaId.value : this.areaId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdOnDevice: data.createdOnDevice.present
+          ? data.createdOnDevice.value
+          : this.createdOnDevice,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      conflictId: data.conflictId.present
+          ? data.conflictId.value
+          : this.conflictId,
+      visitId: data.visitId.present ? data.visitId.value : this.visitId,
+      pregnancyId: data.pregnancyId.present
+          ? data.pregnancyId.value
+          : this.pregnancyId,
+      modelLevel: data.modelLevel.present
+          ? data.modelLevel.value
+          : this.modelLevel,
+      modelProbabilities: data.modelProbabilities.present
+          ? data.modelProbabilities.value
+          : this.modelProbabilities,
+      modelVersion: data.modelVersion.present
+          ? data.modelVersion.value
+          : this.modelVersion,
+      inputSet: data.inputSet.present ? data.inputSet.value : this.inputSet,
+      ruleResult: data.ruleResult.present
+          ? data.ruleResult.value
+          : this.ruleResult,
+      triggeredRules: data.triggeredRules.present
+          ? data.triggeredRules.value
+          : this.triggeredRules,
+      rulesVersion: data.rulesVersion.present
+          ? data.rulesVersion.value
+          : this.rulesVersion,
+      finalLevel: data.finalLevel.present
+          ? data.finalLevel.value
+          : this.finalLevel,
+      isEmergency: data.isEmergency.present
+          ? data.isEmergency.value
+          : this.isEmergency,
+      explanationKey: data.explanationKey.present
+          ? data.explanationKey.value
+          : this.explanationKey,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalRiskAssessment(')
+          ..write('id: $id, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('areaId: $areaId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdOnDevice: $createdOnDevice, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('conflictId: $conflictId, ')
+          ..write('visitId: $visitId, ')
+          ..write('pregnancyId: $pregnancyId, ')
+          ..write('modelLevel: $modelLevel, ')
+          ..write('modelProbabilities: $modelProbabilities, ')
+          ..write('modelVersion: $modelVersion, ')
+          ..write('inputSet: $inputSet, ')
+          ..write('ruleResult: $ruleResult, ')
+          ..write('triggeredRules: $triggeredRules, ')
+          ..write('rulesVersion: $rulesVersion, ')
+          ..write('finalLevel: $finalLevel, ')
+          ..write('isEmergency: $isEmergency, ')
+          ..write('explanationKey: $explanationKey')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    serverSeq,
+    areaId,
+    createdBy,
+    createdOnDevice,
+    deletedAt,
+    version,
+    conflictId,
+    visitId,
+    pregnancyId,
+    modelLevel,
+    modelProbabilities,
+    modelVersion,
+    inputSet,
+    ruleResult,
+    triggeredRules,
+    rulesVersion,
+    finalLevel,
+    isEmergency,
+    explanationKey,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalRiskAssessment &&
+          other.id == this.id &&
+          other.serverSeq == this.serverSeq &&
+          other.areaId == this.areaId &&
+          other.createdBy == this.createdBy &&
+          other.createdOnDevice == this.createdOnDevice &&
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.conflictId == this.conflictId &&
+          other.visitId == this.visitId &&
+          other.pregnancyId == this.pregnancyId &&
+          other.modelLevel == this.modelLevel &&
+          other.modelProbabilities == this.modelProbabilities &&
+          other.modelVersion == this.modelVersion &&
+          other.inputSet == this.inputSet &&
+          other.ruleResult == this.ruleResult &&
+          other.triggeredRules == this.triggeredRules &&
+          other.rulesVersion == this.rulesVersion &&
+          other.finalLevel == this.finalLevel &&
+          other.isEmergency == this.isEmergency &&
+          other.explanationKey == this.explanationKey);
+}
+
+class RiskAssessmentsCompanion extends UpdateCompanion<LocalRiskAssessment> {
+  final Value<String> id;
+  final Value<int?> serverSeq;
+  final Value<String?> areaId;
+  final Value<String?> createdBy;
+  final Value<DateTime> createdOnDevice;
+  final Value<DateTime?> deletedAt;
+  final Value<int?> version;
+  final Value<String?> conflictId;
+  final Value<String> visitId;
+  final Value<String> pregnancyId;
+  final Value<String?> modelLevel;
+  final Value<String?> modelProbabilities;
+  final Value<String?> modelVersion;
+  final Value<String?> inputSet;
+  final Value<String> ruleResult;
+  final Value<String> triggeredRules;
+  final Value<String> rulesVersion;
+  final Value<String> finalLevel;
+  final Value<bool> isEmergency;
+  final Value<String?> explanationKey;
+  final Value<int> rowid;
+  const RiskAssessmentsCompanion({
+    this.id = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.areaId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdOnDevice = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.conflictId = const Value.absent(),
+    this.visitId = const Value.absent(),
+    this.pregnancyId = const Value.absent(),
+    this.modelLevel = const Value.absent(),
+    this.modelProbabilities = const Value.absent(),
+    this.modelVersion = const Value.absent(),
+    this.inputSet = const Value.absent(),
+    this.ruleResult = const Value.absent(),
+    this.triggeredRules = const Value.absent(),
+    this.rulesVersion = const Value.absent(),
+    this.finalLevel = const Value.absent(),
+    this.isEmergency = const Value.absent(),
+    this.explanationKey = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RiskAssessmentsCompanion.insert({
+    required String id,
+    this.serverSeq = const Value.absent(),
+    this.areaId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    required DateTime createdOnDevice,
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.conflictId = const Value.absent(),
+    required String visitId,
+    required String pregnancyId,
+    this.modelLevel = const Value.absent(),
+    this.modelProbabilities = const Value.absent(),
+    this.modelVersion = const Value.absent(),
+    this.inputSet = const Value.absent(),
+    required String ruleResult,
+    required String triggeredRules,
+    required String rulesVersion,
+    required String finalLevel,
+    required bool isEmergency,
+    this.explanationKey = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdOnDevice = Value(createdOnDevice),
+       visitId = Value(visitId),
+       pregnancyId = Value(pregnancyId),
+       ruleResult = Value(ruleResult),
+       triggeredRules = Value(triggeredRules),
+       rulesVersion = Value(rulesVersion),
+       finalLevel = Value(finalLevel),
+       isEmergency = Value(isEmergency);
+  static Insertable<LocalRiskAssessment> custom({
+    Expression<String>? id,
+    Expression<int>? serverSeq,
+    Expression<String>? areaId,
+    Expression<String>? createdBy,
+    Expression<DateTime>? createdOnDevice,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<String>? conflictId,
+    Expression<String>? visitId,
+    Expression<String>? pregnancyId,
+    Expression<String>? modelLevel,
+    Expression<String>? modelProbabilities,
+    Expression<String>? modelVersion,
+    Expression<String>? inputSet,
+    Expression<String>? ruleResult,
+    Expression<String>? triggeredRules,
+    Expression<String>? rulesVersion,
+    Expression<String>? finalLevel,
+    Expression<bool>? isEmergency,
+    Expression<String>? explanationKey,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (areaId != null) 'area_id': areaId,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdOnDevice != null) 'created_on_device': createdOnDevice,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (conflictId != null) 'conflict_id': conflictId,
+      if (visitId != null) 'visit_id': visitId,
+      if (pregnancyId != null) 'pregnancy_id': pregnancyId,
+      if (modelLevel != null) 'model_level': modelLevel,
+      if (modelProbabilities != null) 'model_probabilities': modelProbabilities,
+      if (modelVersion != null) 'model_version': modelVersion,
+      if (inputSet != null) 'input_set': inputSet,
+      if (ruleResult != null) 'rule_result': ruleResult,
+      if (triggeredRules != null) 'triggered_rules': triggeredRules,
+      if (rulesVersion != null) 'rules_version': rulesVersion,
+      if (finalLevel != null) 'final_level': finalLevel,
+      if (isEmergency != null) 'is_emergency': isEmergency,
+      if (explanationKey != null) 'explanation_key': explanationKey,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RiskAssessmentsCompanion copyWith({
+    Value<String>? id,
+    Value<int?>? serverSeq,
+    Value<String?>? areaId,
+    Value<String?>? createdBy,
+    Value<DateTime>? createdOnDevice,
+    Value<DateTime?>? deletedAt,
+    Value<int?>? version,
+    Value<String?>? conflictId,
+    Value<String>? visitId,
+    Value<String>? pregnancyId,
+    Value<String?>? modelLevel,
+    Value<String?>? modelProbabilities,
+    Value<String?>? modelVersion,
+    Value<String?>? inputSet,
+    Value<String>? ruleResult,
+    Value<String>? triggeredRules,
+    Value<String>? rulesVersion,
+    Value<String>? finalLevel,
+    Value<bool>? isEmergency,
+    Value<String?>? explanationKey,
+    Value<int>? rowid,
+  }) {
+    return RiskAssessmentsCompanion(
+      id: id ?? this.id,
+      serverSeq: serverSeq ?? this.serverSeq,
+      areaId: areaId ?? this.areaId,
+      createdBy: createdBy ?? this.createdBy,
+      createdOnDevice: createdOnDevice ?? this.createdOnDevice,
+      deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      conflictId: conflictId ?? this.conflictId,
+      visitId: visitId ?? this.visitId,
+      pregnancyId: pregnancyId ?? this.pregnancyId,
+      modelLevel: modelLevel ?? this.modelLevel,
+      modelProbabilities: modelProbabilities ?? this.modelProbabilities,
+      modelVersion: modelVersion ?? this.modelVersion,
+      inputSet: inputSet ?? this.inputSet,
+      ruleResult: ruleResult ?? this.ruleResult,
+      triggeredRules: triggeredRules ?? this.triggeredRules,
+      rulesVersion: rulesVersion ?? this.rulesVersion,
+      finalLevel: finalLevel ?? this.finalLevel,
+      isEmergency: isEmergency ?? this.isEmergency,
+      explanationKey: explanationKey ?? this.explanationKey,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (areaId.present) {
+      map['area_id'] = Variable<String>(areaId.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdOnDevice.present) {
+      map['created_on_device'] = Variable<DateTime>(createdOnDevice.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (conflictId.present) {
+      map['conflict_id'] = Variable<String>(conflictId.value);
+    }
+    if (visitId.present) {
+      map['visit_id'] = Variable<String>(visitId.value);
+    }
+    if (pregnancyId.present) {
+      map['pregnancy_id'] = Variable<String>(pregnancyId.value);
+    }
+    if (modelLevel.present) {
+      map['model_level'] = Variable<String>(modelLevel.value);
+    }
+    if (modelProbabilities.present) {
+      map['model_probabilities'] = Variable<String>(modelProbabilities.value);
+    }
+    if (modelVersion.present) {
+      map['model_version'] = Variable<String>(modelVersion.value);
+    }
+    if (inputSet.present) {
+      map['input_set'] = Variable<String>(inputSet.value);
+    }
+    if (ruleResult.present) {
+      map['rule_result'] = Variable<String>(ruleResult.value);
+    }
+    if (triggeredRules.present) {
+      map['triggered_rules'] = Variable<String>(triggeredRules.value);
+    }
+    if (rulesVersion.present) {
+      map['rules_version'] = Variable<String>(rulesVersion.value);
+    }
+    if (finalLevel.present) {
+      map['final_level'] = Variable<String>(finalLevel.value);
+    }
+    if (isEmergency.present) {
+      map['is_emergency'] = Variable<bool>(isEmergency.value);
+    }
+    if (explanationKey.present) {
+      map['explanation_key'] = Variable<String>(explanationKey.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RiskAssessmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('areaId: $areaId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdOnDevice: $createdOnDevice, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('conflictId: $conflictId, ')
+          ..write('visitId: $visitId, ')
+          ..write('pregnancyId: $pregnancyId, ')
+          ..write('modelLevel: $modelLevel, ')
+          ..write('modelProbabilities: $modelProbabilities, ')
+          ..write('modelVersion: $modelVersion, ')
+          ..write('inputSet: $inputSet, ')
+          ..write('ruleResult: $ruleResult, ')
+          ..write('triggeredRules: $triggeredRules, ')
+          ..write('rulesVersion: $rulesVersion, ')
+          ..write('finalLevel: $finalLevel, ')
+          ..write('isEmergency: $isEmergency, ')
+          ..write('explanationKey: $explanationKey, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RiskFlagsTable extends RiskFlags
+    with TableInfo<$RiskFlagsTable, LocalRiskFlag> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RiskFlagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _areaIdMeta = const VerificationMeta('areaId');
+  @override
+  late final GeneratedColumn<String> areaId = GeneratedColumn<String>(
+    'area_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdOnDeviceMeta = const VerificationMeta(
+    'createdOnDevice',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdOnDevice =
+      GeneratedColumn<DateTime>(
+        'created_on_device',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictIdMeta = const VerificationMeta(
+    'conflictId',
+  );
+  @override
+  late final GeneratedColumn<String> conflictId = GeneratedColumn<String>(
+    'conflict_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _riskAssessmentIdMeta = const VerificationMeta(
+    'riskAssessmentId',
+  );
+  @override
+  late final GeneratedColumn<String> riskAssessmentId = GeneratedColumn<String>(
+    'risk_assessment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _visitIdMeta = const VerificationMeta(
+    'visitId',
+  );
+  @override
+  late final GeneratedColumn<String> visitId = GeneratedColumn<String>(
+    'visit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pregnancyIdMeta = const VerificationMeta(
+    'pregnancyId',
+  );
+  @override
+  late final GeneratedColumn<String> pregnancyId = GeneratedColumn<String>(
+    'pregnancy_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _flagTypeMeta = const VerificationMeta(
+    'flagType',
+  );
+  @override
+  late final GeneratedColumn<String> flagType = GeneratedColumn<String>(
+    'flag_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _flagKeyMeta = const VerificationMeta(
+    'flagKey',
+  );
+  @override
+  late final GeneratedColumn<String> flagKey = GeneratedColumn<String>(
+    'flag_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rulesVersionMeta = const VerificationMeta(
+    'rulesVersion',
+  );
+  @override
+  late final GeneratedColumn<String> rulesVersion = GeneratedColumn<String>(
+    'rules_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    serverSeq,
+    areaId,
+    createdBy,
+    createdOnDevice,
+    deletedAt,
+    version,
+    conflictId,
+    riskAssessmentId,
+    visitId,
+    pregnancyId,
+    flagType,
+    flagKey,
+    rulesVersion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'risk_flags';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalRiskFlag> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('area_id')) {
+      context.handle(
+        _areaIdMeta,
+        areaId.isAcceptableOrUnknown(data['area_id']!, _areaIdMeta),
+      );
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('created_on_device')) {
+      context.handle(
+        _createdOnDeviceMeta,
+        createdOnDevice.isAcceptableOrUnknown(
+          data['created_on_device']!,
+          _createdOnDeviceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdOnDeviceMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('conflict_id')) {
+      context.handle(
+        _conflictIdMeta,
+        conflictId.isAcceptableOrUnknown(data['conflict_id']!, _conflictIdMeta),
+      );
+    }
+    if (data.containsKey('risk_assessment_id')) {
+      context.handle(
+        _riskAssessmentIdMeta,
+        riskAssessmentId.isAcceptableOrUnknown(
+          data['risk_assessment_id']!,
+          _riskAssessmentIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_riskAssessmentIdMeta);
+    }
+    if (data.containsKey('visit_id')) {
+      context.handle(
+        _visitIdMeta,
+        visitId.isAcceptableOrUnknown(data['visit_id']!, _visitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_visitIdMeta);
+    }
+    if (data.containsKey('pregnancy_id')) {
+      context.handle(
+        _pregnancyIdMeta,
+        pregnancyId.isAcceptableOrUnknown(
+          data['pregnancy_id']!,
+          _pregnancyIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pregnancyIdMeta);
+    }
+    if (data.containsKey('flag_type')) {
+      context.handle(
+        _flagTypeMeta,
+        flagType.isAcceptableOrUnknown(data['flag_type']!, _flagTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_flagTypeMeta);
+    }
+    if (data.containsKey('flag_key')) {
+      context.handle(
+        _flagKeyMeta,
+        flagKey.isAcceptableOrUnknown(data['flag_key']!, _flagKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_flagKeyMeta);
+    }
+    if (data.containsKey('rules_version')) {
+      context.handle(
+        _rulesVersionMeta,
+        rulesVersion.isAcceptableOrUnknown(
+          data['rules_version']!,
+          _rulesVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_rulesVersionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalRiskFlag map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalRiskFlag(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      areaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}area_id'],
+      ),
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      createdOnDevice: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_on_device'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      ),
+      conflictId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_id'],
+      ),
+      riskAssessmentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}risk_assessment_id'],
+      )!,
+      visitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}visit_id'],
+      )!,
+      pregnancyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pregnancy_id'],
+      )!,
+      flagType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}flag_type'],
+      )!,
+      flagKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}flag_key'],
+      )!,
+      rulesVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rules_version'],
+      )!,
+    );
+  }
+
+  @override
+  $RiskFlagsTable createAlias(String alias) {
+    return $RiskFlagsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalRiskFlag extends DataClass implements Insertable<LocalRiskFlag> {
+  final String id;
+  final int? serverSeq;
+  final String? areaId;
+  final String? createdBy;
+  final DateTime createdOnDevice;
+  final DateTime? deletedAt;
+  final int? version;
+  final String? conflictId;
+  final String riskAssessmentId;
+  final String visitId;
+  final String pregnancyId;
+
+  /// obstetric, anaemia or swelling.
+  final String flagType;
+  final String flagKey;
+  final String rulesVersion;
+  const LocalRiskFlag({
+    required this.id,
+    this.serverSeq,
+    this.areaId,
+    this.createdBy,
+    required this.createdOnDevice,
+    this.deletedAt,
+    this.version,
+    this.conflictId,
+    required this.riskAssessmentId,
+    required this.visitId,
+    required this.pregnancyId,
+    required this.flagType,
+    required this.flagKey,
+    required this.rulesVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    if (!nullToAbsent || areaId != null) {
+      map['area_id'] = Variable<String>(areaId);
+    }
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    map['created_on_device'] = Variable<DateTime>(createdOnDevice);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || version != null) {
+      map['version'] = Variable<int>(version);
+    }
+    if (!nullToAbsent || conflictId != null) {
+      map['conflict_id'] = Variable<String>(conflictId);
+    }
+    map['risk_assessment_id'] = Variable<String>(riskAssessmentId);
+    map['visit_id'] = Variable<String>(visitId);
+    map['pregnancy_id'] = Variable<String>(pregnancyId);
+    map['flag_type'] = Variable<String>(flagType);
+    map['flag_key'] = Variable<String>(flagKey);
+    map['rules_version'] = Variable<String>(rulesVersion);
+    return map;
+  }
+
+  RiskFlagsCompanion toCompanion(bool nullToAbsent) {
+    return RiskFlagsCompanion(
+      id: Value(id),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
+      areaId: areaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(areaId),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      createdOnDevice: Value(createdOnDevice),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      version: version == null && nullToAbsent
+          ? const Value.absent()
+          : Value(version),
+      conflictId: conflictId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictId),
+      riskAssessmentId: Value(riskAssessmentId),
+      visitId: Value(visitId),
+      pregnancyId: Value(pregnancyId),
+      flagType: Value(flagType),
+      flagKey: Value(flagKey),
+      rulesVersion: Value(rulesVersion),
+    );
+  }
+
+  factory LocalRiskFlag.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalRiskFlag(
+      id: serializer.fromJson<String>(json['id']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      areaId: serializer.fromJson<String?>(json['areaId']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      createdOnDevice: serializer.fromJson<DateTime>(json['createdOnDevice']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int?>(json['version']),
+      conflictId: serializer.fromJson<String?>(json['conflictId']),
+      riskAssessmentId: serializer.fromJson<String>(json['riskAssessmentId']),
+      visitId: serializer.fromJson<String>(json['visitId']),
+      pregnancyId: serializer.fromJson<String>(json['pregnancyId']),
+      flagType: serializer.fromJson<String>(json['flagType']),
+      flagKey: serializer.fromJson<String>(json['flagKey']),
+      rulesVersion: serializer.fromJson<String>(json['rulesVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'areaId': serializer.toJson<String?>(areaId),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'createdOnDevice': serializer.toJson<DateTime>(createdOnDevice),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int?>(version),
+      'conflictId': serializer.toJson<String?>(conflictId),
+      'riskAssessmentId': serializer.toJson<String>(riskAssessmentId),
+      'visitId': serializer.toJson<String>(visitId),
+      'pregnancyId': serializer.toJson<String>(pregnancyId),
+      'flagType': serializer.toJson<String>(flagType),
+      'flagKey': serializer.toJson<String>(flagKey),
+      'rulesVersion': serializer.toJson<String>(rulesVersion),
+    };
+  }
+
+  LocalRiskFlag copyWith({
+    String? id,
+    Value<int?> serverSeq = const Value.absent(),
+    Value<String?> areaId = const Value.absent(),
+    Value<String?> createdBy = const Value.absent(),
+    DateTime? createdOnDevice,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    Value<int?> version = const Value.absent(),
+    Value<String?> conflictId = const Value.absent(),
+    String? riskAssessmentId,
+    String? visitId,
+    String? pregnancyId,
+    String? flagType,
+    String? flagKey,
+    String? rulesVersion,
+  }) => LocalRiskFlag(
+    id: id ?? this.id,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    areaId: areaId.present ? areaId.value : this.areaId,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    createdOnDevice: createdOnDevice ?? this.createdOnDevice,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version.present ? version.value : this.version,
+    conflictId: conflictId.present ? conflictId.value : this.conflictId,
+    riskAssessmentId: riskAssessmentId ?? this.riskAssessmentId,
+    visitId: visitId ?? this.visitId,
+    pregnancyId: pregnancyId ?? this.pregnancyId,
+    flagType: flagType ?? this.flagType,
+    flagKey: flagKey ?? this.flagKey,
+    rulesVersion: rulesVersion ?? this.rulesVersion,
+  );
+  LocalRiskFlag copyWithCompanion(RiskFlagsCompanion data) {
+    return LocalRiskFlag(
+      id: data.id.present ? data.id.value : this.id,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      areaId: data.areaId.present ? data.areaId.value : this.areaId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdOnDevice: data.createdOnDevice.present
+          ? data.createdOnDevice.value
+          : this.createdOnDevice,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      conflictId: data.conflictId.present
+          ? data.conflictId.value
+          : this.conflictId,
+      riskAssessmentId: data.riskAssessmentId.present
+          ? data.riskAssessmentId.value
+          : this.riskAssessmentId,
+      visitId: data.visitId.present ? data.visitId.value : this.visitId,
+      pregnancyId: data.pregnancyId.present
+          ? data.pregnancyId.value
+          : this.pregnancyId,
+      flagType: data.flagType.present ? data.flagType.value : this.flagType,
+      flagKey: data.flagKey.present ? data.flagKey.value : this.flagKey,
+      rulesVersion: data.rulesVersion.present
+          ? data.rulesVersion.value
+          : this.rulesVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalRiskFlag(')
+          ..write('id: $id, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('areaId: $areaId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdOnDevice: $createdOnDevice, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('conflictId: $conflictId, ')
+          ..write('riskAssessmentId: $riskAssessmentId, ')
+          ..write('visitId: $visitId, ')
+          ..write('pregnancyId: $pregnancyId, ')
+          ..write('flagType: $flagType, ')
+          ..write('flagKey: $flagKey, ')
+          ..write('rulesVersion: $rulesVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    serverSeq,
+    areaId,
+    createdBy,
+    createdOnDevice,
+    deletedAt,
+    version,
+    conflictId,
+    riskAssessmentId,
+    visitId,
+    pregnancyId,
+    flagType,
+    flagKey,
+    rulesVersion,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalRiskFlag &&
+          other.id == this.id &&
+          other.serverSeq == this.serverSeq &&
+          other.areaId == this.areaId &&
+          other.createdBy == this.createdBy &&
+          other.createdOnDevice == this.createdOnDevice &&
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.conflictId == this.conflictId &&
+          other.riskAssessmentId == this.riskAssessmentId &&
+          other.visitId == this.visitId &&
+          other.pregnancyId == this.pregnancyId &&
+          other.flagType == this.flagType &&
+          other.flagKey == this.flagKey &&
+          other.rulesVersion == this.rulesVersion);
+}
+
+class RiskFlagsCompanion extends UpdateCompanion<LocalRiskFlag> {
+  final Value<String> id;
+  final Value<int?> serverSeq;
+  final Value<String?> areaId;
+  final Value<String?> createdBy;
+  final Value<DateTime> createdOnDevice;
+  final Value<DateTime?> deletedAt;
+  final Value<int?> version;
+  final Value<String?> conflictId;
+  final Value<String> riskAssessmentId;
+  final Value<String> visitId;
+  final Value<String> pregnancyId;
+  final Value<String> flagType;
+  final Value<String> flagKey;
+  final Value<String> rulesVersion;
+  final Value<int> rowid;
+  const RiskFlagsCompanion({
+    this.id = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.areaId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdOnDevice = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.conflictId = const Value.absent(),
+    this.riskAssessmentId = const Value.absent(),
+    this.visitId = const Value.absent(),
+    this.pregnancyId = const Value.absent(),
+    this.flagType = const Value.absent(),
+    this.flagKey = const Value.absent(),
+    this.rulesVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RiskFlagsCompanion.insert({
+    required String id,
+    this.serverSeq = const Value.absent(),
+    this.areaId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    required DateTime createdOnDevice,
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.conflictId = const Value.absent(),
+    required String riskAssessmentId,
+    required String visitId,
+    required String pregnancyId,
+    required String flagType,
+    required String flagKey,
+    required String rulesVersion,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdOnDevice = Value(createdOnDevice),
+       riskAssessmentId = Value(riskAssessmentId),
+       visitId = Value(visitId),
+       pregnancyId = Value(pregnancyId),
+       flagType = Value(flagType),
+       flagKey = Value(flagKey),
+       rulesVersion = Value(rulesVersion);
+  static Insertable<LocalRiskFlag> custom({
+    Expression<String>? id,
+    Expression<int>? serverSeq,
+    Expression<String>? areaId,
+    Expression<String>? createdBy,
+    Expression<DateTime>? createdOnDevice,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<String>? conflictId,
+    Expression<String>? riskAssessmentId,
+    Expression<String>? visitId,
+    Expression<String>? pregnancyId,
+    Expression<String>? flagType,
+    Expression<String>? flagKey,
+    Expression<String>? rulesVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (areaId != null) 'area_id': areaId,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdOnDevice != null) 'created_on_device': createdOnDevice,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (conflictId != null) 'conflict_id': conflictId,
+      if (riskAssessmentId != null) 'risk_assessment_id': riskAssessmentId,
+      if (visitId != null) 'visit_id': visitId,
+      if (pregnancyId != null) 'pregnancy_id': pregnancyId,
+      if (flagType != null) 'flag_type': flagType,
+      if (flagKey != null) 'flag_key': flagKey,
+      if (rulesVersion != null) 'rules_version': rulesVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RiskFlagsCompanion copyWith({
+    Value<String>? id,
+    Value<int?>? serverSeq,
+    Value<String?>? areaId,
+    Value<String?>? createdBy,
+    Value<DateTime>? createdOnDevice,
+    Value<DateTime?>? deletedAt,
+    Value<int?>? version,
+    Value<String?>? conflictId,
+    Value<String>? riskAssessmentId,
+    Value<String>? visitId,
+    Value<String>? pregnancyId,
+    Value<String>? flagType,
+    Value<String>? flagKey,
+    Value<String>? rulesVersion,
+    Value<int>? rowid,
+  }) {
+    return RiskFlagsCompanion(
+      id: id ?? this.id,
+      serverSeq: serverSeq ?? this.serverSeq,
+      areaId: areaId ?? this.areaId,
+      createdBy: createdBy ?? this.createdBy,
+      createdOnDevice: createdOnDevice ?? this.createdOnDevice,
+      deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      conflictId: conflictId ?? this.conflictId,
+      riskAssessmentId: riskAssessmentId ?? this.riskAssessmentId,
+      visitId: visitId ?? this.visitId,
+      pregnancyId: pregnancyId ?? this.pregnancyId,
+      flagType: flagType ?? this.flagType,
+      flagKey: flagKey ?? this.flagKey,
+      rulesVersion: rulesVersion ?? this.rulesVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (areaId.present) {
+      map['area_id'] = Variable<String>(areaId.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdOnDevice.present) {
+      map['created_on_device'] = Variable<DateTime>(createdOnDevice.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (conflictId.present) {
+      map['conflict_id'] = Variable<String>(conflictId.value);
+    }
+    if (riskAssessmentId.present) {
+      map['risk_assessment_id'] = Variable<String>(riskAssessmentId.value);
+    }
+    if (visitId.present) {
+      map['visit_id'] = Variable<String>(visitId.value);
+    }
+    if (pregnancyId.present) {
+      map['pregnancy_id'] = Variable<String>(pregnancyId.value);
+    }
+    if (flagType.present) {
+      map['flag_type'] = Variable<String>(flagType.value);
+    }
+    if (flagKey.present) {
+      map['flag_key'] = Variable<String>(flagKey.value);
+    }
+    if (rulesVersion.present) {
+      map['rules_version'] = Variable<String>(rulesVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RiskFlagsCompanion(')
+          ..write('id: $id, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('areaId: $areaId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdOnDevice: $createdOnDevice, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('conflictId: $conflictId, ')
+          ..write('riskAssessmentId: $riskAssessmentId, ')
+          ..write('visitId: $visitId, ')
+          ..write('pregnancyId: $pregnancyId, ')
+          ..write('flagType: $flagType, ')
+          ..write('flagKey: $flagKey, ')
+          ..write('rulesVersion: $rulesVersion, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5932,6 +7993,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $VisitsTable visits = $VisitsTable(this);
+  late final $RiskAssessmentsTable riskAssessments = $RiskAssessmentsTable(
+    this,
+  );
+  late final $RiskFlagsTable riskFlags = $RiskFlagsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncStateTable syncState = $SyncStateTable(this);
   @override
@@ -5944,6 +8009,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pregnancies,
     obstetricHistory,
     visits,
+    riskAssessments,
+    riskFlags,
     outbox,
     syncState,
   ];
@@ -7550,6 +9617,7 @@ typedef $$VisitsTableCreateCompanionBuilder = VisitsCompanion Function({
   Value<String?> bloodSugarUnit,
   Value<String?> bloodSugarMeasuredOn,
   Value<String?> bloodSugarSource,
+  Value<bool?> bloodSugarFasting,
   Value<String?> fetalMovement,
   Value<bool> swelling,
   Value<bool> bleeding,
@@ -7584,6 +9652,7 @@ typedef $$VisitsTableUpdateCompanionBuilder = VisitsCompanion Function({
   Value<String?> bloodSugarUnit,
   Value<String?> bloodSugarMeasuredOn,
   Value<String?> bloodSugarSource,
+  Value<bool?> bloodSugarFasting,
   Value<String?> fetalMovement,
   Value<bool> swelling,
   Value<bool> bleeding,
@@ -7696,6 +9765,11 @@ class $$VisitsTableFilterComposer
 
   ColumnFilters<String> get bloodSugarSource => $composableBuilder(
     column: $table.bloodSugarSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get bloodSugarFasting => $composableBuilder(
+    column: $table.bloodSugarFasting,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7864,6 +9938,11 @@ class $$VisitsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get bloodSugarFasting => $composableBuilder(
+    column: $table.bloodSugarFasting,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get fetalMovement => $composableBuilder(
     column: $table.fetalMovement,
     builder: (column) => ColumnOrderings(column),
@@ -8011,6 +10090,11 @@ class $$VisitsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get bloodSugarFasting => $composableBuilder(
+    column: $table.bloodSugarFasting,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get fetalMovement => $composableBuilder(
     column: $table.fetalMovement,
     builder: (column) => column,
@@ -8117,6 +10201,7 @@ class $$VisitsTableTableManager
                 Value<String?> bloodSugarUnit = const Value.absent(),
                 Value<String?> bloodSugarMeasuredOn = const Value.absent(),
                 Value<String?> bloodSugarSource = const Value.absent(),
+                Value<bool?> bloodSugarFasting = const Value.absent(),
                 Value<String?> fetalMovement = const Value.absent(),
                 Value<bool> swelling = const Value.absent(),
                 Value<bool> bleeding = const Value.absent(),
@@ -8150,6 +10235,7 @@ class $$VisitsTableTableManager
                 bloodSugarUnit: bloodSugarUnit,
                 bloodSugarMeasuredOn: bloodSugarMeasuredOn,
                 bloodSugarSource: bloodSugarSource,
+                bloodSugarFasting: bloodSugarFasting,
                 fetalMovement: fetalMovement,
                 swelling: swelling,
                 bleeding: bleeding,
@@ -8185,6 +10271,7 @@ class $$VisitsTableTableManager
                 Value<String?> bloodSugarUnit = const Value.absent(),
                 Value<String?> bloodSugarMeasuredOn = const Value.absent(),
                 Value<String?> bloodSugarSource = const Value.absent(),
+                Value<bool?> bloodSugarFasting = const Value.absent(),
                 Value<String?> fetalMovement = const Value.absent(),
                 Value<bool> swelling = const Value.absent(),
                 Value<bool> bleeding = const Value.absent(),
@@ -8218,6 +10305,7 @@ class $$VisitsTableTableManager
                 bloodSugarUnit: bloodSugarUnit,
                 bloodSugarMeasuredOn: bloodSugarMeasuredOn,
                 bloodSugarSource: bloodSugarSource,
+                bloodSugarFasting: bloodSugarFasting,
                 fetalMovement: fetalMovement,
                 swelling: swelling,
                 bleeding: bleeding,
@@ -8262,6 +10350,924 @@ typedef $$VisitsTableProcessedTableManager =
       $$VisitsTableUpdateCompanionBuilder,
       (LocalVisit, BaseReferences<_$AppDatabase, $VisitsTable, LocalVisit>),
       LocalVisit,
+      PrefetchHooks Function()
+    >;
+typedef $$RiskAssessmentsTableCreateCompanionBuilder =
+    RiskAssessmentsCompanion Function({
+      required String id,
+      Value<int?> serverSeq,
+      Value<String?> areaId,
+      Value<String?> createdBy,
+      required DateTime createdOnDevice,
+      Value<DateTime?> deletedAt,
+      Value<int?> version,
+      Value<String?> conflictId,
+      required String visitId,
+      required String pregnancyId,
+      Value<String?> modelLevel,
+      Value<String?> modelProbabilities,
+      Value<String?> modelVersion,
+      Value<String?> inputSet,
+      required String ruleResult,
+      required String triggeredRules,
+      required String rulesVersion,
+      required String finalLevel,
+      required bool isEmergency,
+      Value<String?> explanationKey,
+      Value<int> rowid,
+    });
+typedef $$RiskAssessmentsTableUpdateCompanionBuilder =
+    RiskAssessmentsCompanion Function({
+      Value<String> id,
+      Value<int?> serverSeq,
+      Value<String?> areaId,
+      Value<String?> createdBy,
+      Value<DateTime> createdOnDevice,
+      Value<DateTime?> deletedAt,
+      Value<int?> version,
+      Value<String?> conflictId,
+      Value<String> visitId,
+      Value<String> pregnancyId,
+      Value<String?> modelLevel,
+      Value<String?> modelProbabilities,
+      Value<String?> modelVersion,
+      Value<String?> inputSet,
+      Value<String> ruleResult,
+      Value<String> triggeredRules,
+      Value<String> rulesVersion,
+      Value<String> finalLevel,
+      Value<bool> isEmergency,
+      Value<String?> explanationKey,
+      Value<int> rowid,
+    });
+
+class $$RiskAssessmentsTableFilterComposer
+    extends Composer<_$AppDatabase, $RiskAssessmentsTable> {
+  $$RiskAssessmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get areaId => $composableBuilder(
+    column: $table.areaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get visitId => $composableBuilder(
+    column: $table.visitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pregnancyId => $composableBuilder(
+    column: $table.pregnancyId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get modelLevel => $composableBuilder(
+    column: $table.modelLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get modelProbabilities => $composableBuilder(
+    column: $table.modelProbabilities,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get modelVersion => $composableBuilder(
+    column: $table.modelVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get inputSet => $composableBuilder(
+    column: $table.inputSet,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ruleResult => $composableBuilder(
+    column: $table.ruleResult,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get triggeredRules => $composableBuilder(
+    column: $table.triggeredRules,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rulesVersion => $composableBuilder(
+    column: $table.rulesVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get finalLevel => $composableBuilder(
+    column: $table.finalLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isEmergency => $composableBuilder(
+    column: $table.isEmergency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get explanationKey => $composableBuilder(
+    column: $table.explanationKey,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RiskAssessmentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RiskAssessmentsTable> {
+  $$RiskAssessmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get areaId => $composableBuilder(
+    column: $table.areaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get visitId => $composableBuilder(
+    column: $table.visitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pregnancyId => $composableBuilder(
+    column: $table.pregnancyId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get modelLevel => $composableBuilder(
+    column: $table.modelLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get modelProbabilities => $composableBuilder(
+    column: $table.modelProbabilities,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get modelVersion => $composableBuilder(
+    column: $table.modelVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get inputSet => $composableBuilder(
+    column: $table.inputSet,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ruleResult => $composableBuilder(
+    column: $table.ruleResult,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get triggeredRules => $composableBuilder(
+    column: $table.triggeredRules,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rulesVersion => $composableBuilder(
+    column: $table.rulesVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get finalLevel => $composableBuilder(
+    column: $table.finalLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isEmergency => $composableBuilder(
+    column: $table.isEmergency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get explanationKey => $composableBuilder(
+    column: $table.explanationKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RiskAssessmentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RiskAssessmentsTable> {
+  $$RiskAssessmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumn<String> get areaId =>
+      $composableBuilder(column: $table.areaId, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get visitId =>
+      $composableBuilder(column: $table.visitId, builder: (column) => column);
+
+  GeneratedColumn<String> get pregnancyId => $composableBuilder(
+    column: $table.pregnancyId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get modelLevel => $composableBuilder(
+    column: $table.modelLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get modelProbabilities => $composableBuilder(
+    column: $table.modelProbabilities,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get modelVersion => $composableBuilder(
+    column: $table.modelVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get inputSet =>
+      $composableBuilder(column: $table.inputSet, builder: (column) => column);
+
+  GeneratedColumn<String> get ruleResult => $composableBuilder(
+    column: $table.ruleResult,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get triggeredRules => $composableBuilder(
+    column: $table.triggeredRules,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rulesVersion => $composableBuilder(
+    column: $table.rulesVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get finalLevel => $composableBuilder(
+    column: $table.finalLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isEmergency => $composableBuilder(
+    column: $table.isEmergency,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get explanationKey => $composableBuilder(
+    column: $table.explanationKey,
+    builder: (column) => column,
+  );
+}
+
+class $$RiskAssessmentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RiskAssessmentsTable,
+          LocalRiskAssessment,
+          $$RiskAssessmentsTableFilterComposer,
+          $$RiskAssessmentsTableOrderingComposer,
+          $$RiskAssessmentsTableAnnotationComposer,
+          $$RiskAssessmentsTableCreateCompanionBuilder,
+          $$RiskAssessmentsTableUpdateCompanionBuilder,
+          (
+            LocalRiskAssessment,
+            BaseReferences<
+              _$AppDatabase,
+              $RiskAssessmentsTable,
+              LocalRiskAssessment
+            >,
+          ),
+          LocalRiskAssessment,
+          PrefetchHooks Function()
+        > {
+  $$RiskAssessmentsTableTableManager(
+    _$AppDatabase db,
+    $RiskAssessmentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RiskAssessmentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RiskAssessmentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RiskAssessmentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<String?> areaId = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<DateTime> createdOnDevice = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> version = const Value.absent(),
+                Value<String?> conflictId = const Value.absent(),
+                Value<String> visitId = const Value.absent(),
+                Value<String> pregnancyId = const Value.absent(),
+                Value<String?> modelLevel = const Value.absent(),
+                Value<String?> modelProbabilities = const Value.absent(),
+                Value<String?> modelVersion = const Value.absent(),
+                Value<String?> inputSet = const Value.absent(),
+                Value<String> ruleResult = const Value.absent(),
+                Value<String> triggeredRules = const Value.absent(),
+                Value<String> rulesVersion = const Value.absent(),
+                Value<String> finalLevel = const Value.absent(),
+                Value<bool> isEmergency = const Value.absent(),
+                Value<String?> explanationKey = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RiskAssessmentsCompanion(
+                id: id,
+                serverSeq: serverSeq,
+                areaId: areaId,
+                createdBy: createdBy,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                version: version,
+                conflictId: conflictId,
+                visitId: visitId,
+                pregnancyId: pregnancyId,
+                modelLevel: modelLevel,
+                modelProbabilities: modelProbabilities,
+                modelVersion: modelVersion,
+                inputSet: inputSet,
+                ruleResult: ruleResult,
+                triggeredRules: triggeredRules,
+                rulesVersion: rulesVersion,
+                finalLevel: finalLevel,
+                isEmergency: isEmergency,
+                explanationKey: explanationKey,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<int?> serverSeq = const Value.absent(),
+                Value<String?> areaId = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                required DateTime createdOnDevice,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> version = const Value.absent(),
+                Value<String?> conflictId = const Value.absent(),
+                required String visitId,
+                required String pregnancyId,
+                Value<String?> modelLevel = const Value.absent(),
+                Value<String?> modelProbabilities = const Value.absent(),
+                Value<String?> modelVersion = const Value.absent(),
+                Value<String?> inputSet = const Value.absent(),
+                required String ruleResult,
+                required String triggeredRules,
+                required String rulesVersion,
+                required String finalLevel,
+                required bool isEmergency,
+                Value<String?> explanationKey = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RiskAssessmentsCompanion.insert(
+                id: id,
+                serverSeq: serverSeq,
+                areaId: areaId,
+                createdBy: createdBy,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                version: version,
+                conflictId: conflictId,
+                visitId: visitId,
+                pregnancyId: pregnancyId,
+                modelLevel: modelLevel,
+                modelProbabilities: modelProbabilities,
+                modelVersion: modelVersion,
+                inputSet: inputSet,
+                ruleResult: ruleResult,
+                triggeredRules: triggeredRules,
+                rulesVersion: rulesVersion,
+                finalLevel: finalLevel,
+                isEmergency: isEmergency,
+                explanationKey: explanationKey,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RiskAssessmentsTable, LocalRiskAssessment>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $RiskAssessmentsTable,
+                    LocalRiskAssessment
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RiskAssessmentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RiskAssessmentsTable,
+      LocalRiskAssessment,
+      $$RiskAssessmentsTableFilterComposer,
+      $$RiskAssessmentsTableOrderingComposer,
+      $$RiskAssessmentsTableAnnotationComposer,
+      $$RiskAssessmentsTableCreateCompanionBuilder,
+      $$RiskAssessmentsTableUpdateCompanionBuilder,
+      (
+        LocalRiskAssessment,
+        BaseReferences<
+          _$AppDatabase,
+          $RiskAssessmentsTable,
+          LocalRiskAssessment
+        >,
+      ),
+      LocalRiskAssessment,
+      PrefetchHooks Function()
+    >;
+typedef $$RiskFlagsTableCreateCompanionBuilder = RiskFlagsCompanion Function({
+  required String id,
+  Value<int?> serverSeq,
+  Value<String?> areaId,
+  Value<String?> createdBy,
+  required DateTime createdOnDevice,
+  Value<DateTime?> deletedAt,
+  Value<int?> version,
+  Value<String?> conflictId,
+  required String riskAssessmentId,
+  required String visitId,
+  required String pregnancyId,
+  required String flagType,
+  required String flagKey,
+  required String rulesVersion,
+  Value<int> rowid,
+});
+typedef $$RiskFlagsTableUpdateCompanionBuilder = RiskFlagsCompanion Function({
+  Value<String> id,
+  Value<int?> serverSeq,
+  Value<String?> areaId,
+  Value<String?> createdBy,
+  Value<DateTime> createdOnDevice,
+  Value<DateTime?> deletedAt,
+  Value<int?> version,
+  Value<String?> conflictId,
+  Value<String> riskAssessmentId,
+  Value<String> visitId,
+  Value<String> pregnancyId,
+  Value<String> flagType,
+  Value<String> flagKey,
+  Value<String> rulesVersion,
+  Value<int> rowid,
+});
+
+class $$RiskFlagsTableFilterComposer
+    extends Composer<_$AppDatabase, $RiskFlagsTable> {
+  $$RiskFlagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get areaId => $composableBuilder(
+    column: $table.areaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get riskAssessmentId => $composableBuilder(
+    column: $table.riskAssessmentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get visitId => $composableBuilder(
+    column: $table.visitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pregnancyId => $composableBuilder(
+    column: $table.pregnancyId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get flagType => $composableBuilder(
+    column: $table.flagType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get flagKey => $composableBuilder(
+    column: $table.flagKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rulesVersion => $composableBuilder(
+    column: $table.rulesVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RiskFlagsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RiskFlagsTable> {
+  $$RiskFlagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get areaId => $composableBuilder(
+    column: $table.areaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get riskAssessmentId => $composableBuilder(
+    column: $table.riskAssessmentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get visitId => $composableBuilder(
+    column: $table.visitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pregnancyId => $composableBuilder(
+    column: $table.pregnancyId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get flagType => $composableBuilder(
+    column: $table.flagType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get flagKey => $composableBuilder(
+    column: $table.flagKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rulesVersion => $composableBuilder(
+    column: $table.rulesVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RiskFlagsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RiskFlagsTable> {
+  $$RiskFlagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumn<String> get areaId =>
+      $composableBuilder(column: $table.areaId, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get riskAssessmentId => $composableBuilder(
+    column: $table.riskAssessmentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get visitId =>
+      $composableBuilder(column: $table.visitId, builder: (column) => column);
+
+  GeneratedColumn<String> get pregnancyId => $composableBuilder(
+    column: $table.pregnancyId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get flagType =>
+      $composableBuilder(column: $table.flagType, builder: (column) => column);
+
+  GeneratedColumn<String> get flagKey =>
+      $composableBuilder(column: $table.flagKey, builder: (column) => column);
+
+  GeneratedColumn<String> get rulesVersion => $composableBuilder(
+    column: $table.rulesVersion,
+    builder: (column) => column,
+  );
+}
+
+class $$RiskFlagsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RiskFlagsTable,
+          LocalRiskFlag,
+          $$RiskFlagsTableFilterComposer,
+          $$RiskFlagsTableOrderingComposer,
+          $$RiskFlagsTableAnnotationComposer,
+          $$RiskFlagsTableCreateCompanionBuilder,
+          $$RiskFlagsTableUpdateCompanionBuilder,
+          (
+            LocalRiskFlag,
+            BaseReferences<_$AppDatabase, $RiskFlagsTable, LocalRiskFlag>,
+          ),
+          LocalRiskFlag,
+          PrefetchHooks Function()
+        > {
+  $$RiskFlagsTableTableManager(_$AppDatabase db, $RiskFlagsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RiskFlagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RiskFlagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RiskFlagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<String?> areaId = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<DateTime> createdOnDevice = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> version = const Value.absent(),
+                Value<String?> conflictId = const Value.absent(),
+                Value<String> riskAssessmentId = const Value.absent(),
+                Value<String> visitId = const Value.absent(),
+                Value<String> pregnancyId = const Value.absent(),
+                Value<String> flagType = const Value.absent(),
+                Value<String> flagKey = const Value.absent(),
+                Value<String> rulesVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RiskFlagsCompanion(
+                id: id,
+                serverSeq: serverSeq,
+                areaId: areaId,
+                createdBy: createdBy,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                version: version,
+                conflictId: conflictId,
+                riskAssessmentId: riskAssessmentId,
+                visitId: visitId,
+                pregnancyId: pregnancyId,
+                flagType: flagType,
+                flagKey: flagKey,
+                rulesVersion: rulesVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<int?> serverSeq = const Value.absent(),
+                Value<String?> areaId = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                required DateTime createdOnDevice,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> version = const Value.absent(),
+                Value<String?> conflictId = const Value.absent(),
+                required String riskAssessmentId,
+                required String visitId,
+                required String pregnancyId,
+                required String flagType,
+                required String flagKey,
+                required String rulesVersion,
+                Value<int> rowid = const Value.absent(),
+              }) => RiskFlagsCompanion.insert(
+                id: id,
+                serverSeq: serverSeq,
+                areaId: areaId,
+                createdBy: createdBy,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                version: version,
+                conflictId: conflictId,
+                riskAssessmentId: riskAssessmentId,
+                visitId: visitId,
+                pregnancyId: pregnancyId,
+                flagType: flagType,
+                flagKey: flagKey,
+                rulesVersion: rulesVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RiskFlagsTable, LocalRiskFlag>(table),
+                  BaseReferences<_$AppDatabase, $RiskFlagsTable, LocalRiskFlag>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RiskFlagsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RiskFlagsTable,
+      LocalRiskFlag,
+      $$RiskFlagsTableFilterComposer,
+      $$RiskFlagsTableOrderingComposer,
+      $$RiskFlagsTableAnnotationComposer,
+      $$RiskFlagsTableCreateCompanionBuilder,
+      $$RiskFlagsTableUpdateCompanionBuilder,
+      (
+        LocalRiskFlag,
+        BaseReferences<_$AppDatabase, $RiskFlagsTable, LocalRiskFlag>,
+      ),
+      LocalRiskFlag,
       PrefetchHooks Function()
     >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
@@ -8675,6 +11681,10 @@ class $AppDatabaseManager {
       $$ObstetricHistoryTableTableManager(_db, _db.obstetricHistory);
   $$VisitsTableTableManager get visits =>
       $$VisitsTableTableManager(_db, _db.visits);
+  $$RiskAssessmentsTableTableManager get riskAssessments =>
+      $$RiskAssessmentsTableTableManager(_db, _db.riskAssessments);
+  $$RiskFlagsTableTableManager get riskFlags =>
+      $$RiskFlagsTableTableManager(_db, _db.riskFlags);
   $$OutboxTableTableManager get outbox =>
       $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncStateTableTableManager get syncState =>

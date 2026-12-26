@@ -7,6 +7,7 @@ import 'package:mediqore/data/patient_repository.dart';
 import 'package:mediqore/l10n/app_localizations.dart';
 import 'package:mediqore/screens/patient_file_screen.dart';
 import 'package:mediqore/screens/pulse_counter_screen.dart';
+import 'package:mediqore/screens/risk_result_screen.dart';
 import 'package:mediqore/screens/visit_screen.dart';
 import 'package:mediqore/theme/app_colors.dart';
 import 'package:mediqore/settings/app_settings.dart';
@@ -117,6 +118,13 @@ void main() {
     }
   }
 
+  // Saving leads to the risk result (M4); from there back to the file.
+  Future<void> backToFile(WidgetTester tester) async {
+    expect(find.byType(RiskResultScreen), findsOneWidget);
+    await tapAndWait(tester, find.text(ur.riskBackToFile));
+    expect(find.byType(RiskResultScreen), findsNothing);
+  }
+
   // A whole visit with normal values: step 1, step 2 as it is, step 3 all "no".
   Future<void> recordNormalVisit(WidgetTester tester) async {
     await fillVitals(tester, ur);
@@ -160,6 +168,7 @@ void main() {
     expect(visit.temperatureC, 37);
     expect(visit.swelling, isTrue);
     expect(visit.severeHeadache, isTrue);
+    await backToFile(tester);
     await tapAndWait(tester, find.text(ur.fileNewVisitButton));
     expect(find.text(ur.visitDraftTitle), findsNothing);
     expect(find.text(ur.stepOf(1, 3, ur.visitVitalsSection)), findsOneWidget);
@@ -205,6 +214,7 @@ void main() {
     expect(retry, findsOneWidget);
     await tapAndWait(tester, retry);
     expect(await savedVisits(tester), hasLength(1));
+    await backToFile(tester);
     expect(find.byType(PatientFileScreen), findsOneWidget);
     expect(find.text(ur.visitSaveFailed), findsNothing);
   });
@@ -246,9 +256,10 @@ void main() {
     await answerDangerSigns(tester, yes: {'severeHeadache'});
     await tapAndWait(tester, find.text(ur.visitSaveButton));
 
-    expect(find.byType(PatientFileScreen), findsOneWidget);
     expect(find.text(ur.syncSavedForLater), findsOneWidget);
     expect(tester.widget<Material>(find.byKey(const ValueKey('sync-feedback'))).color, AppColors.statusPendingBackground);
+    await backToFile(tester);
+    expect(find.byType(PatientFileScreen), findsOneWidget);
     expect(find.text('118/76 ${ur.unitMmHg}'), findsOneWidget);
     expect(find.textContaining(ur.fieldSwelling), findsOneWidget);
     expect(find.textContaining(ur.dangerSevereHeadache), findsOneWidget);
@@ -265,7 +276,7 @@ void main() {
     );
     expect((visit.fetalMovement, visit.swelling, visit.bleeding), ('reduced', true, false));
     expect((visit.convulsions, visit.severeHeadache, visit.feverWithWeakness), (false, true, false));
-    expect(await tester.runAsync(services.db.pendingCount), 5, reason: 'the registration and the visit wait for sync');
+    expect(await tester.runAsync(services.db.pendingCount), 7, reason: 'the registration, the visit, its risk result and the swelling flag wait for sync');
   });
 
   testWidgets('a vital outside its normal range is highlighted, without stopping the form (SRS FR3.3)', (tester) async {
@@ -423,13 +434,14 @@ void main() {
     await next(tester, ur.visitNextDanger);
     await answerDangerSigns(tester);
     await tapAndWait(tester, find.text(ur.visitSaveButton));
-    expect(find.byType(PatientFileScreen), findsOneWidget);
+    expect(find.byType(RiskResultScreen), findsOneWidget);
     expect((await savedVisits(tester)).single.systolicBpMmhg, 255);
   });
 
   testWidgets('a saved visit changes to Sent on the open patient file after sync', (tester) async {
     await openVisitForm(tester);
     await recordNormalVisit(tester);
+    await backToFile(tester);
     final file = find.byType(PatientFileScreen);
     Finder status(String label) => find.descendant(of: file, matching: find.text(label));
     expect(find.text('118/76 ${ur.unitMmHg}'), findsOneWidget);
@@ -452,12 +464,13 @@ void main() {
     await openVisitForm(tester, online: true);
     await recordNormalVisit(tester);
     final feedback = find.byKey(const ValueKey('sync-feedback'));
+    await backToFile(tester);
     expect(find.byType(PatientFileScreen), findsOneWidget);
     expect(find.text(ur.syncSavedForLater), findsNothing);
     expect(feedback, findsNothing);
 
     final outcome = await tester.runAsync(services.autoSync.run);
-    expect(outcome?.report?.pushed, 1);
+    expect(outcome?.report?.pushed, 2, reason: 'the visit and its risk result');
     await settle(tester);
     expect(find.descendant(of: feedback, matching: find.text(ur.syncSent)), findsOneWidget);
   });
@@ -465,6 +478,7 @@ void main() {
   testWidgets('a visit the server holds for the supervisor says so in the file (M3 FE-2)', (tester) async {
     await openVisitForm(tester);
     await recordNormalVisit(tester);
+    await backToFile(tester);
     final [visit] = await savedVisits(tester);
     server
       ..offline = false

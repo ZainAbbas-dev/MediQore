@@ -23,6 +23,8 @@ dependencies:
   geolocator: ^14.1.1
   http: ^1.6.0
   intl: ^0.20.3
+  # ONNX Runtime for the risk models (M4 FE-1); pinned with the runtime it bundles.
+  onnxruntime_v2: 1.23.2+2
   path_provider: ^2.1.5
   shared_preferences: ^2.5.5
   sqlite3: ^3.5.2
@@ -46,6 +48,7 @@ flutter:
   # Versioned clinical config. See the repository's AGENTS.md for the clinical rules policy.
   assets:
     - assets/clinical/
+    - assets/risk/
     - assets/branding/activation-newborn.webp
     - assets/branding/mediqore-mark.png
     - assets/field-photos/

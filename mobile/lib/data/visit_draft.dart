@@ -9,6 +9,7 @@ typedef VisitDraft = ({
   bool sugarInMgDl,
   String? sugarSource,
   DateTime sugarDate,
+  bool? sugarFasting,
   String? fetalMovement,
   String anaemia,
   bool swelling,

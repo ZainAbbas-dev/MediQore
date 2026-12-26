@@ -12,9 +12,17 @@ import 'dart:convert';
 
 import 'package:sqlite3/sqlite3.dart' show Database, sqlite3;
 
+// Version 6 had no risk results and did not ask whether a blood sugar was fasting.
+void _toVersion6(Database raw) {
+  raw.execute('DROP TABLE risk_assessments');
+  raw.execute('DROP TABLE risk_flags');
+  raw.execute('ALTER TABLE visits DROP COLUMN blood_sugar_fasting');
+}
+
 // Turns today's tables back into those of database version 4 (before the
 // record versions, the estimated delivery date and blood sugar in its recorded unit).
 void _toVersion4(Database raw) {
+  _toVersion6(raw);
   for (final table in ['households', 'women', 'pregnancies', 'obstetric_history']) {
     raw.execute('ALTER TABLE $table DROP COLUMN version');
     raw.execute('ALTER TABLE $table DROP COLUMN conflict_id');
@@ -58,7 +66,9 @@ void main() {
       expect(await db.readState('last_server_seq'), isNull, reason: 'older clients skipped child field records');
       expect(await PatientRepository(db).list(), isEmpty, reason: 'the Module 2 tables exist');
       expect(await VisitRepository(db).forPregnancy('any'), isEmpty, reason: 'the Module 3 table exists');
-      expect(db.schemaVersion, 6);
+      expect(db.schemaVersion, 7);
+      expect(await db.select(db.riskAssessments).get(), isEmpty, reason: 'the Module 4 tables exist');
+      expect(await db.select(db.riskFlags).get(), isEmpty);
     },
   );
 
@@ -212,5 +222,34 @@ void main() {
     expect(queued['data'], isNot(contains('bloodSugarMmolL')));
     final file2 = (await PatientRepository(db).file(woman.id))!;
     expect(file2.pregnancy!.estimatedDeliveryDate, isNull, reason: 'estimated from the month until the server sends it');
+  });
+
+  test('a phone with the version 6 database (M7) gets the risk results, keeping its visits and what waits to sync', () async {
+    final folder = await Directory.systemTemp.createTemp('mediqore-migration');
+    addTearDown(() => folder.delete(recursive: true));
+    final file = File('${folder.path}/v6.sqlite');
+    const lhw = SessionUser(id: 'user-1', username: 'lhw.demo', role: 'lhw', fullName: 'Demo LHW', lhwCode: 'LHW-1', areaId: 'area-1');
+
+    final current = AppDatabase(NativeDatabase(file));
+    final woman = await PatientRepository(current).register(
+      const RegistrationInput(name: 'Synthetic Woman', age: 25, pregnancyMonth: 3, village: 'Test village'),
+      by: lhw,
+    );
+    final pregnancy = (await PatientRepository(current).file(woman.id))!.pregnancy!;
+    final visit = await VisitRepository(current).record(VisitInput(pregnancyId: pregnancy.id, pulseBpm: 80), by: lhw);
+    await current.writeState('last_server_seq', '40');
+    final waiting = await current.pendingCount();
+    await current.close();
+    final raw = sqlite3.open(file.path);
+    _toVersion6(raw);
+    raw.execute('PRAGMA user_version = 6');
+    raw.close();
+
+    final db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final [kept] = await VisitRepository(db).forPregnancy(pregnancy.id);
+    expect((kept.visit.id, kept.visit.bloodSugarFasting, kept.risk), (visit.id, null, null));
+    expect(await db.pendingCount(), waiting);
+    expect(await db.readState('last_server_seq'), isNull, reason: 'risk results already on the server are pulled again');
   });
 }

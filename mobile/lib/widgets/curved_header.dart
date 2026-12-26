@@ -10,16 +10,23 @@ const _headerVerticalInset = 12.0;
 
 /// Rounded plum surface used by custom screen headers.
 class PlumHeaderSurface extends StatelessWidget {
-  const PlumHeaderSurface({super.key, required this.child});
+  const PlumHeaderSurface({super.key, required this.child, this.color});
 
   final Widget child;
 
+  /// A plain colour instead of plum, for the risk result (M4).
+  final Color? color;
+
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.primary,
+    color: color ?? AppColors.primary,
     shape: _headerShape,
     child: Ink(
-      decoration: const ShapeDecoration(shape: _headerShape, gradient: AppColors.headerGradient),
+      decoration: ShapeDecoration(
+        shape: _headerShape,
+        color: color,
+        gradient: color == null ? AppColors.headerGradient : null,
+      ),
       child: Padding(padding: const EdgeInsets.symmetric(vertical: _headerVerticalInset), child: child),
     ),
   );
@@ -56,6 +63,7 @@ class CurvedHeader extends StatelessWidget {
     this.overlap = 0,
     this.showBack,
     this.close = false,
+    this.color,
   });
 
   final String title;
@@ -81,6 +89,9 @@ class CurvedHeader extends StatelessWidget {
   /// without saving (the registration and visit wizards).
   final bool close;
 
+  /// A plain colour instead of plum, dark enough for white text.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -90,6 +101,7 @@ class CurvedHeader extends StatelessWidget {
       container: true,
       header: true,
       child: PlumHeaderSurface(
+        color: color,
         child: SafeArea(
           bottom: false,
           child: Padding(

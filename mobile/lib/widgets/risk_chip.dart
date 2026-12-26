@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../clinical/risk_level.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 
-/// Risk levels shown to the LHW (M4): the final level after the model and the
-/// danger-sign rules.
-enum RiskLevel { green, yellow, red }
+export '../clinical/risk_level.dart';
 
 /// Colour-coded risk label. It always shows an icon and text as well as the
 /// colour, so the level never depends on colour alone.

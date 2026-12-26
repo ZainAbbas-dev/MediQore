@@ -5,8 +5,10 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../auth/local_account.dart';
+import '../risk/risk_assessor.dart';
 import 'app_database.dart';
 import 'patient_repository.dart';
+import 'risk_repository.dart';
 
 /// What the visit form collects (M3 FE-1). Units: BP in mmHg, weight in kg,
 /// temperature in °C, pulse in beats per minute, blood sugar in the unit it was
@@ -24,6 +26,7 @@ class VisitInput {
     this.bloodSugarUnit,
     this.bloodSugarMeasuredOn,
     this.bloodSugarSource,
+    this.bloodSugarFasting,
     this.fetalMovement,
     this.swelling = false,
     this.bleeding = false,
@@ -56,6 +59,9 @@ class VisitInput {
   /// glucometer or lab_report.
   final String? bloodSugarSource;
 
+  /// Whether it was taken fasting; null when not known.
+  final bool? bloodSugarFasting;
+
   /// normal, reduced or absent; null when not assessed.
   final String? fetalMovement;
   final bool swelling;
@@ -72,14 +78,35 @@ class VisitInput {
   final bool? severeAbdominalPain;
   final bool? fastBreathing;
   final bool? feverWithWeakness;
+
+  /// The fields the danger-sign rules read, by their names in the Clinical
+  /// Rules Table (M4 FE-4).
+  Map<String, Object?> get signs => {
+    'systolicBpMmhg': systolicBpMmhg,
+    'diastolicBpMmhg': diastolicBpMmhg,
+    'temperatureC': temperatureC,
+    'fetalMovement': fetalMovement,
+    'anaemiaSigns': anaemiaSigns,
+    'bleeding': bleeding,
+    'swelling': swelling,
+    'convulsions': convulsions,
+    'severeHeadache': severeHeadache,
+    'blurredVision': blurredVision,
+    'severeAbdominalPain': severeAbdominalPain,
+    'fastBreathing': fastBreathing,
+    'feverWithWeakness': feverWithWeakness,
+  };
 }
 
 /// A visit with whether it has reached the server.
 class VisitSummary {
-  const VisitSummary({required this.visit, required this.syncStatus});
+  const VisitSummary({required this.visit, required this.syncStatus, this.risk});
 
   final LocalVisit visit;
   final SyncStatus syncStatus;
+
+  /// Its risk result; null for a visit saved before Module 4.
+  final LocalRiskAssessment? risk;
 }
 
 /// A visit with the woman it belongs to (null if her record is not on the phone).
@@ -91,18 +118,21 @@ class RecentVisit {
 }
 
 class VisitRepository {
-  VisitRepository(this._db, {this._uuid = const Uuid(), DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  VisitRepository(this._db, {this._uuid = const Uuid(), DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now,
+      _risks = RiskRepository(_db, uuid: _uuid);
 
   static const String table = 'visits';
 
   final AppDatabase _db;
   final Uuid _uuid;
+  final RiskRepository _risks;
   final DateTime Function() _clock;
 
   /// Saves a visit made by [by] and queues it for the next sync. The visit
   /// time is the phone's clock: shown to people, never used to order or
-  /// resolve records (LI-7).
-  Future<LocalVisit> record(VisitInput input, {required SessionUser by, DateTime? visitedAt}) async {
+  /// resolve records (LI-7). [risk] is its risk result (M4), saved with it.
+  Future<LocalVisit> record(VisitInput input, {required SessionUser by, DateTime? visitedAt, RiskResult? risk}) async {
     // Whole seconds, so the time reads back exactly as it was pushed.
     final now = DateTime.fromMillisecondsSinceEpoch(_clock().millisecondsSinceEpoch ~/ 1000 * 1000);
     final visitTime = DateTime.fromMillisecondsSinceEpoch(
@@ -125,6 +155,7 @@ class VisitRepository {
       bloodSugarUnit: input.bloodSugarValue == null ? null : input.bloodSugarUnit,
       bloodSugarMeasuredOn: input.bloodSugarValue == null ? null : input.bloodSugarMeasuredOn,
       bloodSugarSource: input.bloodSugarValue == null ? null : input.bloodSugarSource,
+      bloodSugarFasting: input.bloodSugarValue == null ? null : input.bloodSugarFasting,
       fetalMovement: input.fetalMovement,
       swelling: input.swelling,
       bleeding: input.bleeding,
@@ -140,7 +171,8 @@ class VisitRepository {
     );
     return _db.transaction(() async {
       await _db.into(_db.visits).insert(visit);
-      await _db.enqueue(payloadOf(visit), queuedAt: now);
+      await _db.enqueue(payloadOf(visit), queuedAt: now, saveGroup: visit.id);
+      if (risk != null) await _risks.save(visit, risk, queuedAt: now, saveGroup: visit.id);
       return visit;
     });
   }
@@ -160,9 +192,10 @@ class VisitRepository {
     final queued = {
       for (final e in await (_db.select(_db.outbox)..where((o) => o.entityTable.equals(table))).get()) e.recordId: e,
     };
+    final risks = await _risks.byVisit(pregnancyId);
     return [
       for (final visit in visits.reversed)
-        VisitSummary(visit: visit, syncStatus: _statusOf(visit, queued[visit.id])),
+        VisitSummary(visit: visit, syncStatus: _statusOf(visit, queued[visit.id]), risk: risks[visit.id]),
     ];
   }
 
@@ -225,6 +258,7 @@ class VisitRepository {
       'bloodSugarUnit': v.bloodSugarUnit,
       'bloodSugarMeasuredOn': v.bloodSugarMeasuredOn,
       'bloodSugarSource': v.bloodSugarSource,
+      'bloodSugarFasting': v.bloodSugarFasting,
       'fetalMovement': v.fetalMovement,
       'swelling': v.swelling,
       'bleeding': v.bleeding,

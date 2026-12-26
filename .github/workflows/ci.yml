@@ -379,6 +379,10 @@ jobs:
           trap 'kill "$api_pid" 2>/dev/null || true; rm -f "$log"' EXIT
           curl --fail --silent --show-error --max-time 2 --retry 15 --retry-delay 1 \
             --retry-connrefused http://127.0.0.1:3000/api/v1/health
+          # The risk models run in ONNX Runtime from Dart too (M4 FE-1): the
+          # package brings a desktop library, which has to be on the path.
+          onnx="$(jq -r '.packages[] | select(.name == "onnxruntime_v2").rootUri' .dart_tool/package_config.json)"
+          export LD_LIBRARY_PATH="${onnx#file://}/linux"
           if flutter test --reporter expanded --dart-define=E2E_API_BASE_URL=http://127.0.0.1:3000/api/v1 \
             --dart-define=E2E_POLIO_DEMO=true 2>&1 | tee "$log"; then
             exit 0

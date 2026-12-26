@@ -121,6 +121,18 @@ class PatientFile {
   final SyncStatus syncStatus;
 }
 
+/// What a risk result needs from a woman's record (M4 FE-1, SRS FR4.5).
+typedef RiskProfile = ({int? age, DateTime registeredAt, Map<String, Object?>? history});
+
+/// The fields the obstetric history flags of the Clinical Rules Table read (M2 FE-2).
+Map<String, Object?> historyFields(LocalWoman woman, LocalObstetricHistory history) => {
+  'age': woman.age,
+  'previousPregnancies': history.previousPregnancies,
+  'previousCSections': history.previousCSections,
+  'stillbirths': history.stillbirths,
+  'knownConditions': history.knownConditions,
+};
+
 class PatientCodeChanged implements Exception {
   const PatientCodeChanged(this.code);
   final String code;
@@ -266,6 +278,25 @@ class PatientRepository {
       await _db.update(_db.obstetricHistory).replace(history);
     }
     await _db.enqueue(historyPayload(history), queuedAt: now, saveGroup: saveGroup ?? pregnancy.id);
+  }
+
+  /// The record behind the risk result of a visit to [pregnancyId], or null
+  /// when the woman's record is not on the phone yet.
+  Future<RiskProfile?> riskProfile(String pregnancyId) async {
+    final pregnancy =
+        await (_db.select(_db.pregnancies)..where((p) => p.id.equals(pregnancyId))).getSingleOrNull();
+    if (pregnancy == null) return null;
+    final woman = await (_db.select(_db.women)..where((w) => w.id.equals(pregnancy.womanId))).getSingleOrNull();
+    if (woman == null) return null;
+    final history = await (_db.select(_db.obstetricHistory)
+          ..where((h) => h.womanId.equals(woman.id) & h.deletedAt.isNull())
+          ..limit(1))
+        .getSingleOrNull();
+    return (
+      age: woman.age,
+      registeredAt: woman.createdOnDevice,
+      history: history == null ? null : historyFields(woman, history),
+    );
   }
 
   /// Women already on this phone with the same age and name, ignoring case

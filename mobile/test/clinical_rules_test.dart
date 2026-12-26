@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mediqore/clinical/maternal_rules.dart';
 import 'package:mediqore/clinical/clinical_rules.dart';
 import 'package:mediqore/clinical/conditions.dart';
 import 'package:mediqore/clinical/visit_ranges.dart';
@@ -79,6 +80,27 @@ void main() {
             if (conditionHolds(Map<String, dynamic>.from(rule['when'] as Map), visit)) rule['id'],
         ];
         expect(fired, c['triggered'], reason: c['name'] as String);
+      }
+    });
+
+    test('the rule engine gives the result, rules and flags of every visit case (M4 FE-4)', () {
+      final fired = <String>{};
+      for (final c in (cases['maternal_visits'] as List).cast<Map<String, dynamic>>()) {
+        final outcome = rules.maternal.evaluate((c['visit'] as Map).cast<String, Object?>());
+        expect(outcome.result.name, c['result'], reason: '${c['name']}');
+        expect(outcome.triggered, unorderedEquals(c['triggered'] as List), reason: '${c['name']}');
+        expect([for (final flag in outcome.flags) flag.key], unorderedEquals(c['flags'] as List? ?? []), reason: '${c['name']}');
+        fired.addAll(outcome.triggered);
+      }
+      final table = jsonDecode(File(ClinicalRules.asset).readAsStringSync()) as Map<String, dynamic>;
+      expect(fired, {for (final rule in (table['maternal_risk'] as Map)['rules'] as List) (rule as Map)['id']});
+    });
+
+    test('the final level is the higher of the model and the rules in every case (M4 FE-4)', () {
+      for (final c in (cases['final_levels'] as List).cast<Map<String, dynamic>>()) {
+        final model = c['model'] == null ? null : ModelLevel.values.byName(c['model'] as String);
+        final level = rules.maternal.finalLevel(model, RuleResult.values.byName(c['rule_result'] as String));
+        expect(level.name, c['level'], reason: '$c');
       }
     });
 

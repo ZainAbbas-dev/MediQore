@@ -9,10 +9,13 @@
 // Impossible values cannot be saved; values outside the usual range are kept
 // only after the LHW confirms them. Every range, the pulse counter and the
 // mg/dL factor come from the Clinical Rules Table (assets/clinical/clinical-rules.json).
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../app_services.dart';
+import '../clinical/clinical_rules.dart';
 import '../clinical/visit_ranges.dart';
 import '../data/app_database.dart';
 import '../data/local_data.dart';
@@ -29,6 +32,7 @@ import '../widgets/offline_status_bar.dart';
 import '../widgets/sync_feedback.dart';
 import '../widgets/step_scaffold.dart';
 import 'pulse_counter_screen.dart';
+import 'risk_result_screen.dart';
 import '../theme/app_motion.dart';
 
 /// A value outside its usual range, for the confirmation dialog.
@@ -149,6 +153,7 @@ class _VisitScreenState extends State<VisitScreen> {
   bool _sugarInMgDl = false;
   String? _sugarSource;
   late DateTime _sugarDate = _today();
+  bool? _sugarFasting;
 
   String? _fetalMovement;
   String _anaemia = 'none';
@@ -189,6 +194,7 @@ class _VisitScreenState extends State<VisitScreen> {
       _sugarInMgDl = draft.sugarInMgDl;
       _sugarSource = draft.sugarSource;
       _sugarDate = draft.sugarDate;
+      _sugarFasting = draft.sugarFasting;
       _fetalMovement = draft.fetalMovement;
       _anaemia = draft.anaemia;
       _swelling = draft.swelling;
@@ -222,6 +228,7 @@ class _VisitScreenState extends State<VisitScreen> {
       sugarInMgDl: _sugarInMgDl,
       sugarSource: _sugarSource,
       sugarDate: _sugarDate,
+      sugarFasting: _sugarFasting,
       fetalMovement: _fetalMovement,
       anaemia: _anaemia,
       swelling: _swelling,
@@ -442,8 +449,7 @@ class _VisitScreenState extends State<VisitScreen> {
     final sugar = _double(_sugar);
     final LocalVisit visit;
     try {
-      visit = await _services.visits.record(
-        VisitInput(
+      final input = VisitInput(
           pregnancyId: widget.pregnancyId,
           systolicBpMmhg: _int(_systolic),
           diastolicBpMmhg: _int(_diastolic),
@@ -454,6 +460,7 @@ class _VisitScreenState extends State<VisitScreen> {
           bloodSugarUnit: sugar == null ? null : (_sugarInMgDl ? 'mg_dl' : 'mmol_l'),
           bloodSugarMeasuredOn: sugar == null ? null : PatientRepository.calendarDate(_sugarDate),
           bloodSugarSource: sugar == null ? null : _sugarSource,
+          bloodSugarFasting: sugar == null ? null : _sugarFasting,
           fetalMovement: widget.fetalMovementFromWeeks == null ? _fetalMovement : null,
           swelling: _swelling,
           bleeding: _bleeding,
@@ -466,10 +473,20 @@ class _VisitScreenState extends State<VisitScreen> {
           severeAbdominalPain: _danger['severeAbdominalPain'],
           fastBreathing: _danger['fastBreathing'],
           feverWithWeakness: _danger['feverWithWeakness'],
-        ),
-        by: _services.session.user!,
-        visitedAt: widget.visitDate,
+        );
+      final visitedAt = widget.visitDate ?? DateTime.now();
+      // M4 FE-1: the risk result is worked out on the phone and saved in the same step.
+      final rules = _services.clinicalRules ?? await ClinicalRules.load();
+      final profile = await _services.patients.riskProfile(widget.pregnancyId);
+      final risk = await _services.risk.assess(
+        input,
+        rules: rules,
+        visitedAt: visitedAt,
+        ageAtRegistration: profile?.age,
+        registeredAt: profile?.registeredAt,
+        history: profile?.history,
       );
+      visit = await _services.visits.record(input, by: _services.session.user!, visitedAt: visitedAt, risk: risk);
     } on Exception {
       if (mounted) setState(() => _saveFailed = true);
       return;
@@ -478,7 +495,11 @@ class _VisitScreenState extends State<VisitScreen> {
     }
     if (mounted) {
       SyncFeedback.showQueuedSave(context);
-      Navigator.of(context).pop(visit);
+      // The result takes the form's place, so Back leads to the woman's file.
+      unawaited(Navigator.of(context).pushReplacement(
+        AppRoutes.form<void>(RiskResultScreen(services: _services, visitId: visit.id, title: widget.title)),
+        result: visit,
+      ));
     }
   }
 
@@ -651,6 +672,13 @@ class _VisitScreenState extends State<VisitScreen> {
                           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
                         )
                       : const SizedBox.shrink(),
+                ),
+                Text(l10n.sugarFastingLabel, style: theme.textTheme.titleMedium),
+                ChoiceButtons<bool>(
+                  options: [(true, l10n.answerYes), (false, l10n.answerNo)],
+                  selected: _sugarFasting,
+                  // Pressing the chosen answer again clears it: not known.
+                  onSelected: (value) => setState(() => _sugarFasting = value == _sugarFasting ? null : value),
                 ),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,

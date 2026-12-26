@@ -375,6 +375,7 @@ class SyncService {
                 bloodSugarUnit: Value(d['bloodSugarUnit'] as String?),
                 bloodSugarMeasuredOn: Value(d['bloodSugarMeasuredOn'] as String?),
                 bloodSugarSource: Value(d['bloodSugarSource'] as String?),
+                bloodSugarFasting: Value(d['bloodSugarFasting'] as bool?),
                 fetalMovement: Value(d['fetalMovement'] as String?),
                 swelling: Value(d['swelling'] as bool? ?? false),
                 bleeding: Value(d['bleeding'] as bool? ?? false),
@@ -388,6 +389,50 @@ class SyncService {
                 fastBreathing: Value(d['fastBreathing'] as bool?),
                 feverWithWeakness: Value(d['feverWithWeakness'] as bool?),
                 conflictId: const Value(null),
+              ),
+            );
+      case 'risk_assessments':
+        await _db.into(_db.riskAssessments).insertOnConflictUpdate(
+              RiskAssessmentsCompanion.insert(
+                id: record.id,
+                serverSeq: Value(record.serverSeq),
+                version: version,
+                conflictId: const Value(null),
+                areaId: areaId,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                visitId: d['visitId'] as String,
+                pregnancyId: d['pregnancyId'] as String,
+                modelLevel: Value(d['modelLevel'] as String?),
+                modelProbabilities: Value(d['modelProbabilities'] == null ? null : jsonEncode(d['modelProbabilities'])),
+                modelVersion: Value(d['modelVersion'] as String?),
+                inputSet: Value(d['inputSet'] as String?),
+                ruleResult: d['ruleResult'] as String,
+                triggeredRules: jsonEncode(d['triggeredRules']),
+                rulesVersion: d['rulesVersion'] as String,
+                finalLevel: d['finalLevel'] as String,
+                isEmergency: d['isEmergency'] as bool,
+                explanationKey: Value(d['explanationKey'] as String?),
+              ),
+            );
+      case 'risk_flags':
+        // A flag from a health document (M6) belongs to no risk result.
+        if (d['riskAssessmentId'] == null || d['visitId'] == null) return false;
+        await _db.into(_db.riskFlags).insertOnConflictUpdate(
+              RiskFlagsCompanion.insert(
+                id: record.id,
+                serverSeq: Value(record.serverSeq),
+                version: version,
+                conflictId: const Value(null),
+                areaId: areaId,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                riskAssessmentId: d['riskAssessmentId'] as String,
+                visitId: d['visitId'] as String,
+                pregnancyId: d['pregnancyId'] as String,
+                flagType: d['flagType'] as String,
+                flagKey: d['flagKey'] as String,
+                rulesVersion: d['rulesVersion'] as String,
               ),
             );
       default:
