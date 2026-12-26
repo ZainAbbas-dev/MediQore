@@ -494,7 +494,7 @@ void main() {
 
     final dashboard = await send('GET', '/dashboard/maternal', token: await adminToken());
     expect((dashboard['riskDistribution'] as Map)['red'], greaterThanOrEqualTo(1));
-  });
+  }, skip: apiBaseUrl.isEmpty ? 'Set --dart-define=E2E_API_BASE_URL to run against a real API' : false);
 
   test(
     'visits from two phones on the same day are both stored; an edit made on an older version waits for the supervisor, whose decision reaches the phone (M3)',

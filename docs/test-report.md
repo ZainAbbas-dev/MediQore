@@ -90,7 +90,7 @@ Field acceptance still requires live Firebase delivery to an installed portal an
 
 | Suite | Result |
 |---|---|
-| Mobile unit and widget tests | 325 passed, 7 skipped (the end-to-end tests, run separately below); `flutter analyze` clean |
+| Mobile unit and widget tests | 325 passed, 8 skipped (the end-to-end tests, run separately below); `flutter analyze` clean |
 | Mobile end to end against the local API | 8 passed, with the new M4 path: results with five features, six features, without the model and from a danger sign reach the server and a second phone |
 | API | 315 passed; lint clean |
 | Portal | 98 passed; lint and production build clean |
