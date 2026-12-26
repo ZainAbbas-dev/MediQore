@@ -7,6 +7,8 @@
 
 > **Update, 2026-10-10 (updated final scope and roadmap of 10 Oct 2026).** The scope now fixes option 3: pulse is required, blood sugar is optional, and two input sets are trained, validated and reported separately: a default five-feature model (SystolicBP, DiastolicBP, BodyTemp, HeartRate, Age) and a six-feature model used only when a same-visit blood sugar reading exists (configurable window). The input set is stored on every result in `risk_assessments.input_set` (`five_feature`, `six_feature`), added by the `final-scope-data-model` migration, so point 2 below no longer relies on the model version name alone. Blood sugar is stored with its unit, date and source (glucometer or verified lab report). Points 4 and "To decide in Phase 2" stay open for Phase 2.
 
+> **Update, 2026-12-26 (amendment A3).** The training data is now the Mendeley dataset and the sixth input is fasting glucose: see [0007](0007-mendeley-dataset.md). The UCI numbers below are history. Point 4 (clip each input to the training range) is built.
+
 ## Context
 
 The risk model is trained on the UCI Maternal Health Risk dataset. It uses six inputs: Age, SystolicBP, DiastolicBP, BS (blood sugar), BodyTemp and HeartRate.

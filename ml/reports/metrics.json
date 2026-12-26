@@ -1,0 +1,322 @@
+{
+  "model_version": "1.0",
+  "dataset": {
+    "doi": "10.17632/ckhgtgdg4f.1",
+    "sha256": "2d5b35af3c401329ce3dfd8ef0fb48057f66570e7bae24f6f40c970cb012ae0b",
+    "raw_rows": 6103,
+    "dropped: age outside 10 to 60": 1,
+    "dropped: temperature outside 90 to 110 °F": 1,
+    "dropped: diastolic BP below 30": 1,
+    "dropped: diastolic BP not below systolic BP": 19,
+    "dropped_implausible": 22,
+    "dropped_duplicates": 1,
+    "clean_rows": 6080
+  },
+  "class_balance": {
+    "low": 1998,
+    "mid": 2043,
+    "high": 2039
+  },
+  "split": {
+    "seed": 42,
+    "training_rows": 4873,
+    "holdout_rows": 1207,
+    "folds": 5
+  },
+  "input_sets": {
+    "five_feature": {
+      "chosen": "random_forest leaf=2",
+      "high_risk_threshold": 0.45,
+      "cross_validation": {
+        "logistic_regression C=0.1": {
+          "threshold": 0.05,
+          "high_recall": 0.9945717732207479,
+          "macro_f1": 0.16855770213635898
+        },
+        "logistic_regression C=1": {
+          "threshold": 0.05,
+          "high_recall": 0.9945717732207479,
+          "macro_f1": 0.16855770213635898
+        },
+        "logistic_regression C=10": {
+          "threshold": 0.05,
+          "high_recall": 0.9939686369119421,
+          "macro_f1": 0.1684813167714563
+        },
+        "random_forest leaf=2": {
+          "threshold": 0.45,
+          "high_recall": 0.9071170084439083,
+          "macro_f1": 0.8863303659438514
+        },
+        "random_forest leaf=5": {
+          "threshold": 0.44,
+          "high_recall": 0.9107358262967431,
+          "macro_f1": 0.8806852074238126
+        },
+        "random_forest leaf=10": {
+          "threshold": 0.43,
+          "high_recall": 0.9077201447527141,
+          "macro_f1": 0.873821559257551
+        },
+        "gradient_boosting depth=2": {
+          "threshold": 0.38,
+          "high_recall": 0.9065138721351025,
+          "macro_f1": 0.8788936549478966
+        },
+        "gradient_boosting depth=3": {
+          "threshold": 0.41,
+          "high_recall": 0.9059107358262968,
+          "macro_f1": 0.88359104883892
+        },
+        "gradient_boosting depth=4": {
+          "threshold": 0.41,
+          "high_recall": 0.9095295536791315,
+          "macro_f1": 0.8848332826872204
+        }
+      },
+      "holdout": {
+        "rows": 1207,
+        "roc_auc_ovr_macro": 0.9825,
+        "macro_f1": 0.897,
+        "accuracy": 0.8981,
+        "per_class": {
+          "low": {
+            "precision": 0.955,
+            "recall": 0.9926,
+            "f1": 0.9734,
+            "rows": 406
+          },
+          "mid": {
+            "precision": 0.9079,
+            "recall": 0.7976,
+            "f1": 0.8492,
+            "rows": 420
+          },
+          "high": {
+            "precision": 0.8317,
+            "recall": 0.9081,
+            "f1": 0.8683,
+            "rows": 381
+          }
+        },
+        "confusion_matrix": {
+          "rows_are_true_columns_are_predicted": [
+            "low",
+            "mid",
+            "high"
+          ],
+          "counts": [
+            [
+              403,
+              2,
+              1
+            ],
+            [
+              16,
+              335,
+              69
+            ],
+            [
+              3,
+              32,
+              346
+            ]
+          ]
+        }
+      },
+      "recall_target": 0.9,
+      "recall_target_reached_on_holdout": true,
+      "recall_shortfall_on_holdout": 0.0,
+      "onnx_largest_difference": 4.84148661161754e-07,
+      "check_on_everyday_readings": [
+        {
+          "blood_pressure": "100/65",
+          "class": "high",
+          "p_high": 0.508
+        },
+        {
+          "blood_pressure": "110/70",
+          "class": "high",
+          "p_high": 0.498
+        },
+        {
+          "blood_pressure": "115/75",
+          "class": "mid",
+          "p_high": 0.094
+        },
+        {
+          "blood_pressure": "120/80",
+          "class": "low",
+          "p_high": 0.029
+        },
+        {
+          "blood_pressure": "130/85",
+          "class": "low",
+          "p_high": 0.207
+        },
+        {
+          "blood_pressure": "140/90",
+          "class": "low",
+          "p_high": 0.013
+        },
+        {
+          "blood_pressure": "150/96",
+          "class": "mid",
+          "p_high": 0.012
+        },
+        {
+          "blood_pressure": "165/105",
+          "class": "high",
+          "p_high": 0.978
+        }
+      ]
+    },
+    "six_feature": {
+      "chosen": "random_forest leaf=2",
+      "high_risk_threshold": 0.45,
+      "cross_validation": {
+        "logistic_regression C=0.1": {
+          "threshold": 0.14,
+          "high_recall": 0.9065138721351025,
+          "macro_f1": 0.22638038262842888
+        },
+        "logistic_regression C=1": {
+          "threshold": 0.14,
+          "high_recall": 0.9059107358262968,
+          "macro_f1": 0.22856586636303552
+        },
+        "logistic_regression C=10": {
+          "threshold": 0.14,
+          "high_recall": 0.9059107358262968,
+          "macro_f1": 0.22855988894169385
+        },
+        "random_forest leaf=2": {
+          "threshold": 0.45,
+          "high_recall": 0.9095295536791315,
+          "macro_f1": 0.9208924352988527
+        },
+        "random_forest leaf=5": {
+          "threshold": 0.44,
+          "high_recall": 0.9131483715319663,
+          "macro_f1": 0.9183530748808195
+        },
+        "random_forest leaf=10": {
+          "threshold": 0.45,
+          "high_recall": 0.902291917973462,
+          "macro_f1": 0.914660011364802
+        },
+        "gradient_boosting depth=2": {
+          "threshold": 0.37,
+          "high_recall": 0.9016887816646562,
+          "macro_f1": 0.9119952173805771
+        },
+        "gradient_boosting depth=3": {
+          "threshold": 0.41,
+          "high_recall": 0.9016887816646562,
+          "macro_f1": 0.9181524102042871
+        },
+        "gradient_boosting depth=4": {
+          "threshold": 0.43,
+          "high_recall": 0.9041013268998793,
+          "macro_f1": 0.9204824313262648
+        }
+      },
+      "holdout": {
+        "rows": 1207,
+        "roc_auc_ovr_macro": 0.9897,
+        "macro_f1": 0.9273,
+        "accuracy": 0.9279,
+        "per_class": {
+          "low": {
+            "precision": 0.9574,
+            "recall": 0.9975,
+            "f1": 0.9771,
+            "rows": 406
+          },
+          "mid": {
+            "precision": 0.9264,
+            "recall": 0.869,
+            "f1": 0.8968,
+            "rows": 420
+          },
+          "high": {
+            "precision": 0.8974,
+            "recall": 0.9186,
+            "f1": 0.9079,
+            "rows": 381
+          }
+        },
+        "confusion_matrix": {
+          "rows_are_true_columns_are_predicted": [
+            "low",
+            "mid",
+            "high"
+          ],
+          "counts": [
+            [
+              405,
+              1,
+              0
+            ],
+            [
+              15,
+              365,
+              40
+            ],
+            [
+              3,
+              28,
+              350
+            ]
+          ]
+        }
+      },
+      "recall_target": 0.9,
+      "recall_target_reached_on_holdout": true,
+      "recall_shortfall_on_holdout": 0.0,
+      "onnx_largest_difference": 4.694802419047406e-07,
+      "check_on_everyday_readings": [
+        {
+          "blood_pressure": "100/65",
+          "class": "high",
+          "p_high": 0.581
+        },
+        {
+          "blood_pressure": "110/70",
+          "class": "high",
+          "p_high": 0.588
+        },
+        {
+          "blood_pressure": "115/75",
+          "class": "mid",
+          "p_high": 0.257
+        },
+        {
+          "blood_pressure": "120/80",
+          "class": "low",
+          "p_high": 0.022
+        },
+        {
+          "blood_pressure": "130/85",
+          "class": "low",
+          "p_high": 0.016
+        },
+        {
+          "blood_pressure": "140/90",
+          "class": "low",
+          "p_high": 0.003
+        },
+        {
+          "blood_pressure": "150/96",
+          "class": "mid",
+          "p_high": 0.001
+        },
+        {
+          "blood_pressure": "165/105",
+          "class": "high",
+          "p_high": 0.997
+        }
+      ]
+    }
+  }
+}

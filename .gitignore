@@ -53,7 +53,7 @@ venv/
 .coverage
 htmlcov/
 
-# Downloaded datasets (UCI Maternal Health Risk): fetched with ml/scripts/download_uci.py,
+# Downloaded datasets (Mendeley Maternal health risk data): fetched with ml/scripts/download_dataset.py,
 # never committed.
 ml/data/
 

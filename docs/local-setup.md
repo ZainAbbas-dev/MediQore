@@ -194,8 +194,8 @@ To build a test APK that starts with another address, open **Actions** → **Tes
 
 ## 8. ML notebook (optional)
 
-- **Read the results without installing anything:** open `ml/notebooks/01_uci_exploration.ipynb` on GitHub (on the `dev` branch). GitHub shows the tables and charts.
-- **Run it yourself:** see [ML commands](../ml/AGENTS.md#commands). It needs Python 3.11 and `python scripts/download_uci.py`.
+- **Read the results without installing anything:** open `ml/notebooks/01_dataset_exploration.ipynb` on GitHub (on the `dev` branch). GitHub shows the tables and charts.
+- **Run it yourself:** see [ML commands](../ml/AGENTS.md#commands). It needs Python 3.11 and `python scripts/download_dataset.py`.
 
 ## After you pull new code
 

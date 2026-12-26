@@ -1,0 +1,471 @@
+{
+  "model_version": "1.0",
+  "input_sets": {
+    "five_feature": {
+      "low": [
+        {
+          "key": "low.systolic_bp_between",
+          "feature": "SystolicBP",
+          "min": 119.5,
+          "max": 121.5,
+          "effect": 0.1751
+        },
+        {
+          "key": "low.systolic_bp_between",
+          "feature": "SystolicBP",
+          "min": 121.5,
+          "max": 140.5,
+          "effect": 0.1206
+        },
+        {
+          "key": "low.diastolic_bp_between",
+          "feature": "DiastolicBP",
+          "min": 77.0,
+          "max": 90.5,
+          "effect": 0.0852
+        },
+        {
+          "key": "low.pulse_between",
+          "feature": "HeartRate",
+          "min": 69.5,
+          "max": 90.0,
+          "effect": 0.0626
+        },
+        {
+          "key": "low.temperature_between",
+          "feature": "BodyTemp",
+          "min": 98.55,
+          "max": 98.75,
+          "effect": 0.0551
+        },
+        {
+          "key": "low.age_below",
+          "feature": "Age",
+          "min": null,
+          "max": 30.5,
+          "effect": 0.0269
+        }
+      ],
+      "mid": [
+        {
+          "key": "mid.systolic_bp_between",
+          "feature": "SystolicBP",
+          "min": 140.5,
+          "max": 159.5,
+          "effect": 0.2775
+        },
+        {
+          "key": "mid.diastolic_bp_between",
+          "feature": "DiastolicBP",
+          "min": 90.5,
+          "max": 99.5,
+          "effect": 0.1743
+        },
+        {
+          "key": "mid.systolic_bp_below",
+          "feature": "SystolicBP",
+          "min": null,
+          "max": 119.5,
+          "effect": 0.1544
+        },
+        {
+          "key": "mid.age_between",
+          "feature": "Age",
+          "min": 30.5,
+          "max": 35.5,
+          "effect": 0.1492
+        },
+        {
+          "key": "mid.temperature_between",
+          "feature": "BodyTemp",
+          "min": 98.65,
+          "max": 99.9,
+          "effect": 0.0904
+        },
+        {
+          "key": "mid.pulse_between",
+          "feature": "HeartRate",
+          "min": 60.0,
+          "max": 140.0,
+          "effect": 0.0504
+        }
+      ],
+      "high": [
+        {
+          "key": "high.systolic_bp_above",
+          "feature": "SystolicBP",
+          "min": 159.5,
+          "max": null,
+          "effect": 0.5278
+        },
+        {
+          "key": "high.pulse_below",
+          "feature": "HeartRate",
+          "min": null,
+          "max": 60.0,
+          "effect": 0.3631
+        },
+        {
+          "key": "high.pulse_above",
+          "feature": "HeartRate",
+          "min": 140.0,
+          "max": null,
+          "effect": 0.3505
+        },
+        {
+          "key": "high.diastolic_bp_above",
+          "feature": "DiastolicBP",
+          "min": 99.5,
+          "max": null,
+          "effect": 0.2447
+        },
+        {
+          "key": "high.temperature_above",
+          "feature": "BodyTemp",
+          "min": 99.75,
+          "max": null,
+          "effect": 0.2224
+        },
+        {
+          "key": "high.diastolic_bp_below",
+          "feature": "DiastolicBP",
+          "min": null,
+          "max": 72.5,
+          "effect": 0.2161
+        },
+        {
+          "key": "high.age_above",
+          "feature": "Age",
+          "min": 35.5,
+          "max": null,
+          "effect": 0.2139
+        },
+        {
+          "key": "high.temperature_below",
+          "feature": "BodyTemp",
+          "min": null,
+          "max": 98.15,
+          "effect": 0.1056
+        },
+        {
+          "key": "high.pulse_between",
+          "feature": "HeartRate",
+          "min": 90.0,
+          "max": 140.0,
+          "effect": 0.052
+        },
+        {
+          "key": "high.temperature_between",
+          "feature": "BodyTemp",
+          "min": 98.65,
+          "max": 99.75,
+          "effect": 0.037
+        }
+      ]
+    },
+    "six_feature": {
+      "low": [
+        {
+          "key": "low.systolic_bp_between",
+          "feature": "SystolicBP",
+          "min": 119.5,
+          "max": 140.5,
+          "effect": 0.118
+        },
+        {
+          "key": "low.diastolic_bp_between",
+          "feature": "DiastolicBP",
+          "min": 79.5,
+          "max": 90.5,
+          "effect": 0.0788
+        },
+        {
+          "key": "low.temperature_between",
+          "feature": "BodyTemp",
+          "min": 98.55,
+          "max": 98.65,
+          "effect": 0.057
+        },
+        {
+          "key": "low.pulse_between",
+          "feature": "HeartRate",
+          "min": 68.5,
+          "max": 90.0,
+          "effect": 0.0522
+        },
+        {
+          "key": "low.fasting_glucose_below",
+          "feature": "FastingGlucose",
+          "min": null,
+          "max": 6.05,
+          "effect": 0.0269
+        },
+        {
+          "key": "low.age_below",
+          "feature": "Age",
+          "min": null,
+          "max": 30.5,
+          "effect": 0.0231
+        }
+      ],
+      "mid": [
+        {
+          "key": "mid.systolic_bp_between",
+          "feature": "SystolicBP",
+          "min": 140.5,
+          "max": 159.5,
+          "effect": 0.2714
+        },
+        {
+          "key": "mid.diastolic_bp_between",
+          "feature": "DiastolicBP",
+          "min": 90.5,
+          "max": 99.5,
+          "effect": 0.1467
+        },
+        {
+          "key": "mid.fasting_glucose_between",
+          "feature": "FastingGlucose",
+          "min": 6.05,
+          "max": 6.85,
+          "effect": 0.1273
+        },
+        {
+          "key": "mid.age_between",
+          "feature": "Age",
+          "min": 30.5,
+          "max": 35.5,
+          "effect": 0.1145
+        },
+        {
+          "key": "mid.temperature_between",
+          "feature": "BodyTemp",
+          "min": 98.65,
+          "max": 99.45,
+          "effect": 0.111
+        },
+        {
+          "key": "mid.systolic_bp_below",
+          "feature": "SystolicBP",
+          "min": null,
+          "max": 119.5,
+          "effect": 0.1091
+        },
+        {
+          "key": "mid.pulse_between",
+          "feature": "HeartRate",
+          "min": 94.5,
+          "max": 140.0,
+          "effect": 0.0983
+        },
+        {
+          "key": "mid.pulse_between",
+          "feature": "HeartRate",
+          "min": 60.0,
+          "max": 94.5,
+          "effect": 0.0414
+        }
+      ],
+      "high": [
+        {
+          "key": "high.systolic_bp_above",
+          "feature": "SystolicBP",
+          "min": 159.5,
+          "max": null,
+          "effect": 0.516
+        },
+        {
+          "key": "high.pulse_below",
+          "feature": "HeartRate",
+          "min": null,
+          "max": 60.0,
+          "effect": 0.3494
+        },
+        {
+          "key": "high.fasting_glucose_above",
+          "feature": "FastingGlucose",
+          "min": 6.85,
+          "max": null,
+          "effect": 0.3389
+        },
+        {
+          "key": "high.pulse_above",
+          "feature": "HeartRate",
+          "min": 138.5,
+          "max": null,
+          "effect": 0.296
+        },
+        {
+          "key": "high.age_above",
+          "feature": "Age",
+          "min": 35.5,
+          "max": null,
+          "effect": 0.2554
+        },
+        {
+          "key": "high.diastolic_bp_above",
+          "feature": "DiastolicBP",
+          "min": 99.5,
+          "max": null,
+          "effect": 0.2529
+        },
+        {
+          "key": "high.temperature_above",
+          "feature": "BodyTemp",
+          "min": 99.65,
+          "max": null,
+          "effect": 0.2205
+        },
+        {
+          "key": "high.diastolic_bp_below",
+          "feature": "DiastolicBP",
+          "min": null,
+          "max": 72.5,
+          "effect": 0.1824
+        },
+        {
+          "key": "high.temperature_below",
+          "feature": "BodyTemp",
+          "min": null,
+          "max": 97.35,
+          "effect": 0.0843
+        },
+        {
+          "key": "high.pulse_between",
+          "feature": "HeartRate",
+          "min": 60.0,
+          "max": 68.5,
+          "effect": 0.0774
+        },
+        {
+          "key": "high.systolic_bp_below",
+          "feature": "SystolicBP",
+          "min": null,
+          "max": 100.5,
+          "effect": 0.062
+        },
+        {
+          "key": "high.temperature_between",
+          "feature": "BodyTemp",
+          "min": 98.65,
+          "max": 99.65,
+          "effect": 0.0329
+        }
+      ]
+    }
+  },
+  "phrases": {
+    "low.general": {
+      "en": "Taken together, the readings of this visit point to low risk.",
+      "ur": "اس وزٹ کی تمام ریڈنگز مل کر کم خطرے کی طرف اشارہ کرتی ہیں۔"
+    },
+    "mid.general": {
+      "en": "Taken together, the readings of this visit point to medium risk.",
+      "ur": "اس وزٹ کی تمام ریڈنگز مل کر درمیانے خطرے کی طرف اشارہ کرتی ہیں۔"
+    },
+    "high.general": {
+      "en": "Taken together, the readings of this visit point to high risk.",
+      "ur": "اس وزٹ کی تمام ریڈنگز مل کر زیادہ خطرے کی طرف اشارہ کرتی ہیں۔"
+    },
+    "low.systolic_bp_between": {
+      "en": "Blood pressure {bp}: the model links this upper value with low risk.",
+      "ur": "بلڈ پریشر {bp}: ماڈل اس اوپر والی ریڈنگ کو کم خطرے سے جوڑتا ہے۔"
+    },
+    "low.diastolic_bp_between": {
+      "en": "Blood pressure {bp}: the model links this lower value with low risk.",
+      "ur": "بلڈ پریشر {bp}: ماڈل اس نیچے والی ریڈنگ کو کم خطرے سے جوڑتا ہے۔"
+    },
+    "low.temperature_between": {
+      "en": "Temperature {temperature}: the model links this value with low risk.",
+      "ur": "درجہ حرارت {temperature}: ماڈل اس ریڈنگ کو کم خطرے سے جوڑتا ہے۔"
+    },
+    "low.pulse_between": {
+      "en": "Pulse {pulse}: the model links this value with low risk.",
+      "ur": "نبض {pulse}: ماڈل اس ریڈنگ کو کم خطرے سے جوڑتا ہے۔"
+    },
+    "low.age_below": {
+      "en": "Age {age}: the model links a younger age with low risk.",
+      "ur": "عمر {age}: ماڈل کم عمر کو کم خطرے سے جوڑتا ہے۔"
+    },
+    "low.fasting_glucose_below": {
+      "en": "Fasting blood sugar {glucose}: the model links a low value with low risk.",
+      "ur": "خالی پیٹ شوگر {glucose}: ماڈل کم ریڈنگ کو کم خطرے سے جوڑتا ہے۔"
+    },
+    "mid.systolic_bp_below": {
+      "en": "Blood pressure {bp}: the model links a low upper value with medium risk.",
+      "ur": "بلڈ پریشر {bp}: ماڈل کم اوپر والی ریڈنگ کو درمیانے خطرے سے جوڑتا ہے۔"
+    },
+    "mid.systolic_bp_between": {
+      "en": "Blood pressure {bp}: the model links this upper value with medium risk.",
+      "ur": "بلڈ پریشر {bp}: ماڈل اس اوپر والی ریڈنگ کو درمیانے خطرے سے جوڑتا ہے۔"
+    },
+    "mid.diastolic_bp_between": {
+      "en": "Blood pressure {bp}: the model links this lower value with medium risk.",
+      "ur": "بلڈ پریشر {bp}: ماڈل اس نیچے والی ریڈنگ کو درمیانے خطرے سے جوڑتا ہے۔"
+    },
+    "mid.temperature_between": {
+      "en": "Temperature {temperature}: the model links this value with medium risk.",
+      "ur": "درجہ حرارت {temperature}: ماڈل اس ریڈنگ کو درمیانے خطرے سے جوڑتا ہے۔"
+    },
+    "mid.pulse_between": {
+      "en": "Pulse {pulse}: the model links this value with medium risk.",
+      "ur": "نبض {pulse}: ماڈل اس ریڈنگ کو درمیانے خطرے سے جوڑتا ہے۔"
+    },
+    "mid.age_between": {
+      "en": "Age {age}: the model links this age with medium risk.",
+      "ur": "عمر {age}: ماڈل اس عمر کو درمیانے خطرے سے جوڑتا ہے۔"
+    },
+    "mid.fasting_glucose_between": {
+      "en": "Fasting blood sugar {glucose}: the model links this value with medium risk.",
+      "ur": "خالی پیٹ شوگر {glucose}: ماڈل اس ریڈنگ کو درمیانے خطرے سے جوڑتا ہے۔"
+    },
+    "high.systolic_bp_above": {
+      "en": "Blood pressure {bp}: the model links a high upper value with high risk.",
+      "ur": "بلڈ پریشر {bp}: ماڈل زیادہ اوپر والی ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
+    "high.systolic_bp_below": {
+      "en": "Blood pressure {bp}: the model links a low upper value with high risk.",
+      "ur": "بلڈ پریشر {bp}: ماڈل کم اوپر والی ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
+    "high.diastolic_bp_above": {
+      "en": "Blood pressure {bp}: the model links a high lower value with high risk.",
+      "ur": "بلڈ پریشر {bp}: ماڈل زیادہ نیچے والی ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
+    "high.diastolic_bp_below": {
+      "en": "Blood pressure {bp}: the model links a low lower value with high risk.",
+      "ur": "بلڈ پریشر {bp}: ماڈل کم نیچے والی ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
+    "high.temperature_above": {
+      "en": "Temperature {temperature}: the model links a high value with high risk.",
+      "ur": "درجہ حرارت {temperature}: ماڈل زیادہ ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
+    "high.temperature_below": {
+      "en": "Temperature {temperature}: the model links a low value with high risk.",
+      "ur": "درجہ حرارت {temperature}: ماڈل کم ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
+    "high.temperature_between": {
+      "en": "Temperature {temperature}: the model links this value with high risk.",
+      "ur": "درجہ حرارت {temperature}: ماڈل اس ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
+    "high.pulse_above": {
+      "en": "Pulse {pulse}: the model links a high value with high risk.",
+      "ur": "نبض {pulse}: ماڈل زیادہ ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
+    "high.pulse_below": {
+      "en": "Pulse {pulse}: the model links a low value with high risk.",
+      "ur": "نبض {pulse}: ماڈل کم ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
+    "high.pulse_between": {
+      "en": "Pulse {pulse}: the model links this value with high risk.",
+      "ur": "نبض {pulse}: ماڈل اس ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
+    "high.age_above": {
+      "en": "Age {age}: the model links an older age with high risk.",
+      "ur": "عمر {age}: ماڈل زیادہ عمر کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
+    "high.fasting_glucose_above": {
+      "en": "Fasting blood sugar {glucose}: the model links a high value with high risk.",
+      "ur": "خالی پیٹ شوگر {glucose}: ماڈل زیادہ ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
+    }
+  }
+}

@@ -1,6 +1,12 @@
 # MediQore ML: runtime packages (Python 3.11). Pinned so every run gives the same numbers.
-# P0-10 exploratory analysis. Phase 2 adds scikit-learn 1.4, imbalanced-learn,
-# SHAP and sklearn2onnx (scope Tools table) when model training starts.
 numpy==1.26.4
-pandas==2.2.3       # data loading and summaries for the exploratory notebook
-matplotlib==3.9.2   # notebook charts
+scipy==1.13.1
+pandas==2.2.3              # data loading, cleaning and summaries
+matplotlib==3.9.2          # notebook charts
+scikit-learn==1.4.2        # Logistic Regression, Random Forest, Gradient Boosting (M4 FE-1)
+imbalanced-learn==0.12.4   # SMOTE inside the training folds
+shap==0.46.0               # explanation lookup, during training only (M4 FE-2)
+skl2onnx==1.17.0           # export for the phone
+onnx==1.16.2
+onnxruntime==1.19.2        # Python/ONNX parity check
+protobuf==4.25.8           # newer versions break onnx 1.16

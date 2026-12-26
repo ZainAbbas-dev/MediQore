@@ -1,0 +1,90 @@
+{
+  "version": "1.0",
+  "dataset": {
+    "doi": "10.17632/ckhgtgdg4f.1",
+    "sha256": "2d5b35af3c401329ce3dfd8ef0fb48057f66570e7bae24f6f40c970cb012ae0b"
+  },
+  "classes": [
+    "low",
+    "mid",
+    "high"
+  ],
+  "glucose_window_days": 0,
+  "input_sets": {
+    "five_feature": {
+      "file": "five_feature.onnx",
+      "sha256": "82d36ed34287ea6b280b9062b83015cfaf1943c03f6c70336b768d98741e4914",
+      "algorithm": "random_forest leaf=2",
+      "features": [
+        "SystolicBP",
+        "DiastolicBP",
+        "BodyTemp",
+        "HeartRate",
+        "Age"
+      ],
+      "clip": {
+        "SystolicBP": [
+          90.0,
+          169.0
+        ],
+        "DiastolicBP": [
+          57.0,
+          142.0
+        ],
+        "BodyTemp": [
+          93.0,
+          104.0
+        ],
+        "HeartRate": [
+          45.0,
+          150.0
+        ],
+        "Age": [
+          15.0,
+          48.0
+        ]
+      },
+      "high_risk_threshold": 0.45
+    },
+    "six_feature": {
+      "file": "six_feature.onnx",
+      "sha256": "49a2579ee44d1f0416d87067ad57ac98a9aa62a12e4686d606e9495fba0ae3b8",
+      "algorithm": "random_forest leaf=2",
+      "features": [
+        "SystolicBP",
+        "DiastolicBP",
+        "BodyTemp",
+        "HeartRate",
+        "Age",
+        "FastingGlucose"
+      ],
+      "clip": {
+        "SystolicBP": [
+          90.0,
+          169.0
+        ],
+        "DiastolicBP": [
+          57.0,
+          142.0
+        ],
+        "BodyTemp": [
+          93.0,
+          104.0
+        ],
+        "HeartRate": [
+          45.0,
+          150.0
+        ],
+        "Age": [
+          15.0,
+          48.0
+        ],
+        "FastingGlucose": [
+          3.6,
+          8.9
+        ]
+      },
+      "high_risk_threshold": 0.45
+    }
+  }
+}

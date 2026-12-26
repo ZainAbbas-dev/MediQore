@@ -52,7 +52,7 @@ We ask for approval for **one activity**: a short usability evaluation in which 
 | Activity | Included? |
 |---|---|
 | Usability sessions with LHWs and supervisors, synthetic data only | **Yes** |
-| Use of the public, de-identified UCI Maternal Health Risk dataset to train the model | Declared for completeness: it is secondary public data with no identifiers (CC BY 4.0) |
+| Use of the public Mendeley "Maternal health risk data" (doi 10.17632/ckhgtgdg4f.1) to train the model | Declared for completeness: it is secondary public data (CC BY 4.0). The published file has a name and a number in every row; the project uses them only to keep rows of one person together, and never puts them in its models, reports or repository |
 | Use of published PDHS 2017–18 summary statistics | Declared for completeness: published aggregate figures |
 | Collecting or processing **real patient data** | **No.** The prototype is developed and demonstrated on synthetic data only (LI-10). Collecting field data for future model retraining (LI-2) would need a separate application or an amendment. |
 

@@ -22,42 +22,40 @@ Supporting tools, not in the scope Tools table (exact versions pinned in `requir
 | nbclient + nbformat | 0.10 / 5.10 | The test that runs each notebook end to end |
 | ruff | 0.6 | Lint and format (CI) |
 
-Phase 2 adds scikit-learn, imbalanced-learn, SHAP and skl2onnx to `requirements.txt` when training starts.
+The pins in `requirements.txt` belong together: scikit-learn 1.4 needs SciPy 1.13, and onnx 1.16 breaks on newer protobuf versions. Never edit `mobile/assets/risk/` by hand: `train.py` writes it.
 
 Data sources:
 
-- UCI Maternal Health Risk Dataset, used for training.
-  - Public and de-identified; CC BY 4.0, so cite it in the report.
-  - `scripts/download_uci.py` saves it to `ml/data/raw/`, which is git-ignored. Never commit the CSV.
-  - Findings so far are in `notebooks/01_uci_exploration.ipynb`.
+- Mendeley "Maternal health risk data" (M. M. Hossain, V1, 2025, doi 10.17632/ckhgtgdg4f.1, CC BY 4.0: cite it), used for training (amendment A3, decision 0007).
+  - `scripts/download_dataset.py` saves it to `ml/data/raw/`, which is git-ignored. Never commit the CSV: it has a name and a patient ID in every row. Never print or save those two columns.
+  - The audit is in `notebooks/01_dataset_exploration.ipynb`.
 - PDHS 2017–18, used for domain validation only (LI-2).
-
-From the roadmap: tests use pytest, including saved metrics.
 
 ## Key rules
 
-- Remove duplicate rows. Keep a stratified 20% hold-out set untouched until the end.
-- Apply SMOTE inside each training fold only, never before the split.
-- Train two input sets and validate and report them separately (M4 FE-1, BO-2): the default five-feature model (SystolicBP, DiastolicBP, BodyTemp, HeartRate, Age) and the six-feature model that adds BloodSugar, used only with a same-visit blood sugar reading.
-- Select each model by high-risk recall of at least 90% first, then by F1-macro (BO-2); if neither reaches the target, report the shortfall.
-- Export to ONNX with plain probability output (no ZipMap). Keep a parity test showing that Python and ONNX agree on every test row.
-- Version every exported model; the app stores the model version and input set on each risk assessment, with the Clinical Rules Table version.
-- Read the dataset only through `mediqore_ml.uci.load_uci()`: it checks the columns, types and labels. UCI body temperature is in °F and blood sugar in mmol/L (`UNITS`).
-- Test notebooks and scripts on `tests/fixtures/uci_sample.csv` (made-up rows), never on the real file, so CI needs no download.
-- Commit notebooks with their outputs, so supervisors can read them on GitHub. Outputs may show summaries of the public UCI data, never MediQore patient data.
+- Read the dataset only through `mediqore_ml.dataset.load()` and `clean()`: they check columns, labels and units and drop impossible and repeated rows.
+- Rows with the same name or identical default readings form one group (`groups()`); a group never crosses the hold-out split or a fold.
+- The stratified 20% hold-out set is scored once, after the model and its threshold are chosen on out-of-fold results of the training rows.
+- SMOTE and scaling are fitted inside each training fold only. Trees get raw readings: a scaler in front of them breaks the ONNX parity at split points.
+- Two input sets, trained and reported separately (M4 FE-1, BO-2): five features (SystolicBP, DiastolicBP, BodyTemp in °F, HeartRate, Age) and six with **fasting** glucose in mmol/L.
+- Selection: at least 90% high-risk recall first, then macro-F1; report a shortfall.
+- The class rule (`classes_from_probabilities`) and the clip ranges are also in the app (`mobile/lib/risk/risk_model.dart`). Change both together.
+- Raise `MODEL_VERSION` in `train.py` with every retrained model that ships; the app stores it on each result. After training, run the mobile tests: they compare Dart with `mobile/test/risk/model-vectors.json`.
+- Tests use the made-up rows of `tests/conftest.py`, never the real file, so CI needs no download.
+- The models know no low-risk woman with a systolic BP below 120. Read decision 0007 before changing anything about that.
 
 ## Layout
 
 - `mediqore_ml/`: the Python package.
-  - `uci.py`: dataset path, loading and validation, duplicate report, conflicting labels, class balance.
-- `scripts/download_uci.py`:
-  - downloads the dataset from UCI, or takes a copy you downloaded with `--from-file`;
-  - validates the file and compares its SHA-256 with the analysed copy.
-- `notebooks/01_uci_exploration.ipynb`: the P0-10 exploratory analysis (duplicates, class balance, data quality).
-- `tests/`: pytest.
-  - `test_uci.py`, `test_download.py`;
-  - `test_notebook.py` runs the notebook on the fixture. Add a test like it for each new notebook.
-- `pyproject.toml`: package, pytest and ruff settings. `requirements-dev.txt` installs the package in editable mode (`-e .`), so notebooks and tests can `import mediqore_ml`.
+  - `dataset.py`: loading, units, cleaning, groups, class balance.
+  - `evaluate.py`: class rule, metrics, threshold and candidate selection.
+  - `explain.py`: SHAP ranges per class and their Urdu and English phrases (M4 FE-2).
+  - `export.py`: ONNX with a plain `probabilities` output, and the parity check.
+  - `train.py`: the whole protocol. Writes `mobile/assets/risk/` (two `.onnx` files, `risk-model.json`, `risk-explanations.json`), `mobile/test/risk/model-vectors.json` and `reports/metrics.json`.
+- `scripts/download_dataset.py`: downloads the dataset, or takes a copy with `--from-file`, and compares its SHA-256 with the published one.
+- `notebooks/01_dataset_exploration.ipynb`: the P0-10 audit, committed with its outputs (summaries only).
+- `tests/`: pytest; `test_notebook.py` runs the notebook on made-up rows. Add a test like it for each new notebook.
+- `pyproject.toml`: package, pytest and ruff settings. `requirements-dev.txt` installs the package in editable mode (`-e .`).
 
 ## Commands
 
@@ -67,7 +65,8 @@ Run from `ml/` with Python 3.11 (Windows PowerShell):
 py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt    # runtime + dev tools + the mediqore_ml package
-python scripts/download_uci.py         # or: python scripts/download_uci.py --from-file <downloaded.csv>
+python scripts/download_dataset.py     # or: python scripts/download_dataset.py --from-file <downloaded.csv>
+python -m mediqore_ml.train            # about 2 minutes; --check writes nothing
 ruff check .                           # lint (CI)
 ruff format .                          # format
 pytest                                 # tests (CI); uses the fixture, no download needed
