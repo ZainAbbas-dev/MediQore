@@ -98,6 +98,9 @@ jobs:
       - name: Analyze and test the app
         run: |
           flutter analyze
+          # The ONNX parity test (M4 FE-1) needs the package's desktop library, as in ci.yml.
+          onnx="$(jq -r '.packages[] | select(.name == "onnxruntime_v2").rootUri' .dart_tool/package_config.json)"
+          export LD_LIBRARY_PATH="${onnx#file://}/linux"
           flutter test --reporter expanded
 
       - name: Build the test APK

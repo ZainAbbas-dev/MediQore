@@ -78,7 +78,7 @@ Use the [application layout guide](lib/AGENTS.md) for shared Dart code and [the 
 
 ## Commands
 
-`test/risk/onnx_parity_test.dart` runs the real models and needs the desktop library of the `onnxruntime_v2` package on the library path (Linux only; CI sets it, elsewhere the test is skipped):
+`test/risk/onnx_parity_test.dart` runs the real models and needs the desktop library of the `onnxruntime_v2` package on the library path (Linux only; both workflows set it, elsewhere the test is skipped):
 
 ```bash
 export LD_LIBRARY_PATH="$HOME/.pub-cache/hosted/pub.dev/onnxruntime_v2-1.23.2+2/linux"
