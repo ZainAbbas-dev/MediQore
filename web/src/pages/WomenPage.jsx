@@ -30,7 +30,8 @@ const SUGAR_UNIT = { mmol_l: 'mmol/L', mg_dl: 'mg/dL' };
 function bloodSugar(v) {
   if (v.bloodSugarValue === null || v.bloodSugarValue === undefined) return 'Not tested';
   const unit = SUGAR_UNIT[v.bloodSugarUnit] ?? v.bloodSugarUnit;
-  return `${v.bloodSugarValue} ${unit} (${SUGAR_SOURCE[v.bloodSugarSource] ?? v.bloodSugarSource}, ${v.bloodSugarMeasuredOn})`;
+  const fasting = v.bloodSugarFasting ? 'fasting, ' : '';
+  return `${v.bloodSugarValue} ${unit} (${fasting}${SUGAR_SOURCE[v.bloodSugarSource] ?? v.bloodSugarSource}, ${v.bloodSugarMeasuredOn})`;
 }
 
 // How the expected delivery date was set (M2 FE-1).

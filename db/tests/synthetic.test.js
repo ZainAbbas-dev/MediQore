@@ -40,6 +40,7 @@ describe('synthetic data (in memory)', () => {
 
   test('builds representative supervisor portal records within each area', () => {
     assert.ok(data.risk_assessments.some((risk) => risk.final_level === 'red'));
+    assert.ok(data.risk_flags.length > 0);
     assert.ok(data.emergency_alerts.every((alert) => alert.owner === 'phone'));
     assert.equal(data.children.length, data.areas.length * 2);
     assert.equal(data.immunisations.length, data.areas.length);
@@ -254,7 +255,7 @@ describe('synthetic data (in PostgreSQL)', () => {
 
       for (const table of [
         'households', 'women', 'pregnancies', 'obstetric_history', 'visits', 'hospitals',
-        'risk_assessments', 'emergency_alerts', 'children', 'immunisations', 'nutrition_screenings', 'campaigns',
+        'risk_assessments', 'risk_flags', 'emergency_alerts', 'children', 'immunisations', 'nutrition_screenings', 'campaigns',
         'campaign_household_status', 'campaign_child_doses',
       ]) {
         const { rows: [row] } = await client.query(

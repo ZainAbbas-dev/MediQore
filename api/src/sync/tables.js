@@ -1,9 +1,12 @@
 const Joi = require('joi');
 
+const CLINICAL_RULES = require('../../../clinical-rules/clinical-rules.json');
+const { finalLevel } = require('../../../clinical-rules/conditions');
+
 const {
   visit_entry_checks: { vitals: VISIT_ENTRY_CHECKS, blood_sugar_conversion: { mg_dl_per_mmol_l: MG_DL_PER_MMOL_L } },
   gestational_age: GESTATION,
-} = require('../../../clinical-rules/clinical-rules.json');
+} = CLINICAL_RULES;
 
 // Tables that devices may push and pull through /sync, with the fields the
 // device sends (camelCase) and the column each maps to. Only tables listed here
@@ -20,6 +23,9 @@ const {
 // before its parent (an edited parent gets a higher server_seq), so devices
 // must not require the parent when they apply a pulled row.
 //
+// `sameAs` names fields that must hold the parent's value too, for example a
+// risk result's pregnancy, which is its visit's pregnancy.
+//
 // Every listed table has the sync base columns (id, server_seq, version, area_id,
 // created_by, created_on_device, synced_at, deleted_at); see docs/schema-v1.md.
 
@@ -32,6 +38,10 @@ const flag = () => Joi.boolean().default(false);
 // A danger-sign checklist answer (M3 FE-1, M4 FE-4): yes or no; null means the
 // question was not asked (visits recorded before the checklist existed).
 const answer = () => Joi.boolean().allow(null).default(null);
+
+// An ID from the Clinical Rules Table or the explanation lookup, for example raised_bp.
+const key = () => Joi.string().pattern(/^[a-z0-9_.]{1,80}$/);
+const probability = () => Joi.number().min(0).max(1).required();
 
 // A vital sign in its stored unit. Its bounds are the "allowed" range in the
 // Clinical Rules Table (clinical-rules/, P0-11), the same table the app reads, so
@@ -203,6 +213,9 @@ const TABLES = {
         column: 'blood_sugar_source',
         schema: Joi.string().valid('glucometer', 'lab_report').allow(null).default(null),
       },
+      // Whether the reading was taken fasting; null when not asked or not known.
+      // The six-feature model reads fasting readings only (M4 FE-1).
+      bloodSugarFasting: { column: 'blood_sugar_fasting', addedLater: true, schema: answer() },
       fetalMovement: {
         column: 'fetal_movement',
         schema: Joi.string().valid('normal', 'reduced', 'absent').allow(null).default(null),
@@ -222,13 +235,66 @@ const TABLES = {
     check(data) {
       const details = [data.bloodSugarUnit, data.bloodSugarMeasuredOn, data.bloodSugarSource];
       if (data.bloodSugarValue === null) {
-        return details.every((d) => d === null) ? null : 'blood sugar details need a blood sugar value';
+        return [...details, data.bloodSugarFasting].every((d) => d === null) ? null : 'blood sugar details need a blood sugar value';
       }
       if (!details.every((d) => d !== null)) return 'a blood sugar value needs its unit, date and source';
       // The allowed range is in mmol/L; a mg/dL reading is compared after converting it.
       const mmol = data.bloodSugarUnit === 'mg_dl' ? data.bloodSugarValue / MG_DL_PER_MMOL_L : data.bloodSugarValue;
       const [min, max] = VISIT_ENTRY_CHECKS.bloodSugarMmolL.allowed;
       return mmol < min || mmol > max ? 'blood sugar is outside the allowed range' : null;
+    },
+  },
+
+  // M4 FE-1, FE-2, FE-4: the risk result the phone worked out for a visit, with
+  // everything needed to trace it: input set, model version and rules version.
+  // The model fields are all null when only the danger-sign rules could run.
+  risk_assessments: {
+    parent: { field: 'visitId', table: 'visits', sameAs: { pregnancyId: 'pregnancy_id' } },
+    fields: {
+      visitId: { column: 'visit_id', schema: reference() },
+      pregnancyId: { column: 'pregnancy_id', schema: reference() },
+      modelLevel: { column: 'model_level', schema: Joi.string().valid('low', 'mid', 'high').allow(null).default(null) },
+      modelProbabilities: {
+        column: 'model_probabilities',
+        type: 'json',
+        schema: Joi.object({ low: probability(), mid: probability(), high: probability() }).allow(null).default(null),
+      },
+      modelVersion: { column: 'model_version', schema: Joi.string().trim().max(60).allow(null).default(null) },
+      inputSet: {
+        column: 'input_set',
+        schema: Joi.string().valid('five_feature', 'six_feature').allow(null).default(null),
+      },
+      ruleResult: { column: 'rule_result', schema: Joi.string().valid('none', 'yellow', 'emergency').required() },
+      triggeredRules: { column: 'triggered_rules', type: 'json', schema: Joi.array().items(key()).unique().max(50).required() },
+      rulesVersion: { column: 'rules_version', schema: Joi.string().trim().max(40).required() },
+      finalLevel: { column: 'final_level', schema: Joi.string().valid('green', 'yellow', 'red').required() },
+      isEmergency: { column: 'is_emergency', schema: Joi.boolean().required() },
+      explanationKey: { column: 'explanation_key', schema: key().allow(null).default(null) },
+    },
+    check(data) {
+      const model = [data.modelLevel, data.modelVersion, data.inputSet];
+      if (!model.every((value) => value === null) && !model.every((value) => value !== null)) {
+        return 'modelLevel, modelVersion and inputSet go together';
+      }
+      if (data.modelLevel === null && data.modelProbabilities !== null) return 'modelProbabilities need a model result';
+      if ((data.ruleResult === 'none') !== (data.triggeredRules.length === 0)) return 'triggeredRules must match ruleResult';
+      if (data.isEmergency !== (data.ruleResult === 'emergency')) return 'only a danger-sign rule makes an Emergency';
+      // The higher of the model and the rules is final; without a model the rules decide alone.
+      const expected = finalLevel(CLINICAL_RULES, data.modelLevel ?? 'low', data.ruleResult);
+      return data.finalLevel === expected ? null : 'finalLevel must be the higher of the model and rule results';
+    },
+  },
+
+  // M4 FE-4, M2 FE-2: the flags shown beside a result. They never change its colour.
+  risk_flags: {
+    parent: { field: 'riskAssessmentId', table: 'risk_assessments', sameAs: { visitId: 'visit_id', pregnancyId: 'pregnancy_id' } },
+    fields: {
+      riskAssessmentId: { column: 'risk_assessment_id', schema: reference() },
+      visitId: { column: 'visit_id', schema: reference() },
+      pregnancyId: { column: 'pregnancy_id', schema: reference() },
+      flagType: { column: 'flag_type', schema: Joi.string().valid('obstetric', 'anaemia', 'swelling').required() },
+      flagKey: { column: 'flag_key', schema: key().required() },
+      rulesVersion: { column: 'rules_version', schema: Joi.string().trim().max(40).required() },
     },
   },
 
@@ -316,4 +382,10 @@ function normalise(field, value) {
   return value;
 }
 
-module.exports = { TABLES, dataSchema, normalise, eddFromMonth, weeksOn };
+// A value as the database driver takes it: JSON columns as text, because the
+// driver would send a JavaScript array as a PostgreSQL array.
+function toColumn(field, value) {
+  return field.type === 'json' && value !== null && value !== undefined ? JSON.stringify(value) : value;
+}
+
+module.exports = { TABLES, dataSchema, normalise, toColumn, eddFromMonth, weeksOn };

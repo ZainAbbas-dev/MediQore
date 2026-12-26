@@ -5,6 +5,9 @@ const PAKISTAN_OFFSET_MS = 5 * 3_600_000;
 
 function build({ options, random, now }, geo, people, homes, pregnant) {
   const risks = [];
+  const flags = [];
+  const womanOf = new Map(pregnant.pregnancies.map((pregnancy) => [pregnancy.id, pregnancy.woman_id]));
+  const historyOf = new Map(pregnant.obstetricHistory.map((history) => [history.woman_id, history]));
   const alerts = [];
   const children = [];
   const doses = [];
@@ -31,6 +34,14 @@ function build({ options, random, now }, geo, people, homes, pregnant) {
         triggered_rules: JSON.stringify(emergency ? ['vaginal_bleeding'] : []),
       };
       risks.push(assessment);
+      // The flags shown beside the colour (M4, SRS FR4.5).
+      const flag = (type, key) => flags.push({
+        ...base, id: random.uuid(), risk_assessment_id: assessment.id, visit_id: visit.id,
+        pregnancy_id: visit.pregnancy_id, flag_type: type, flag_key: key, rules_version: rules.version,
+      });
+      if (historyOf.get(womanOf.get(visit.pregnancy_id))?.previous_c_sections > 0) flag('obstetric', 'previous_c_section');
+      if (visit.anaemia_signs !== 'none') flag('anaemia', `anaemia_signs_${visit.anaemia_signs}`);
+      if (visit.swelling) flag('swelling', 'swelling');
       if (emergency) {
         visit.bleeding = true;
         // Historical phone-owned alerts let reviewers try acknowledgement without sending a notification.
@@ -79,7 +90,7 @@ function build({ options, random, now }, geo, people, homes, pregnant) {
   }
 
   return [
-    ['risk_assessments', risks], ['emergency_alerts', alerts], ['children', children], ['immunisations', doses],
+    ['risk_assessments', risks], ['risk_flags', flags], ['emergency_alerts', alerts], ['children', children], ['immunisations', doses],
     ['nutrition_screenings', screenings], ['campaigns', campaigns], ['campaign_household_status', campaignVisits],
     ['campaign_child_doses', campaignDoses],
   ];

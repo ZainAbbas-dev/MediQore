@@ -3452,6 +3452,11 @@ components:
         bloodSugarSource:
           type: [string, 'null']
           enum: [glucometer, lab_report, null]
+        bloodSugarFasting:
+          type: [boolean, 'null']
+          description: |
+            Whether the reading was taken fasting; null when not known, and always null without a reading.
+            The six-feature risk model reads fasting readings only (M4 FE-1).
         fetalMovement:
           type: [string, 'null']
           enum: [normal, reduced, absent, null]
@@ -3578,10 +3583,54 @@ components:
         - $ref: '#/components/schemas/PregnancyData'
         - $ref: '#/components/schemas/ObstetricHistoryData'
         - $ref: '#/components/schemas/VisitData'
+        - $ref: '#/components/schemas/RiskAssessmentData'
+        - $ref: '#/components/schemas/RiskFlagData'
         - $ref: '#/components/schemas/ChildData'
         - $ref: '#/components/schemas/PolioVisitData'
         - $ref: '#/components/schemas/CampaignDoseData'
         - $ref: '#/components/schemas/RoutineImmunisationData'
+
+    RiskAssessmentData:
+      type: object
+      description: |
+        The risk result of one visit, worked out on the phone (M4 FE-1 to FE-4). The four model fields
+        are all present, or all null when only the danger-sign rules could run. `finalLevel` is the
+        higher of the model and the rules; the server refuses a result where it is not.
+      required: [visitId, pregnancyId, ruleResult, triggeredRules, rulesVersion, finalLevel, isEmergency]
+      properties:
+        visitId: { type: string, format: uuid }
+        pregnancyId: { type: string, format: uuid, description: The pregnancy of the visit. }
+        modelLevel: { type: [string, 'null'], enum: [low, mid, high, null] }
+        modelProbabilities:
+          type: [object, 'null']
+          required: [low, mid, high]
+          properties:
+            low: { type: number, minimum: 0, maximum: 1 }
+            mid: { type: number, minimum: 0, maximum: 1 }
+            high: { type: number, minimum: 0, maximum: 1 }
+        modelVersion: { type: [string, 'null'], maxLength: 60 }
+        inputSet: { type: [string, 'null'], enum: [five_feature, six_feature, null] }
+        ruleResult: { type: string, enum: [none, yellow, emergency] }
+        triggeredRules:
+          type: array
+          items: { type: string }
+          description: IDs of the danger-sign rules of the Clinical Rules Table that fired.
+        rulesVersion: { type: string, maxLength: 40 }
+        finalLevel: { type: string, enum: [green, yellow, red] }
+        isEmergency: { type: boolean, description: True only when a danger-sign rule made it one. }
+        explanationKey: { type: [string, 'null'], description: The phrase of the app's explanation lookup (M4 FE-2). }
+
+    RiskFlagData:
+      type: object
+      description: A flag shown beside a risk result, which it does not change (M4, SRS FR4.5).
+      required: [riskAssessmentId, visitId, pregnancyId, flagType, flagKey, rulesVersion]
+      properties:
+        riskAssessmentId: { type: string, format: uuid }
+        visitId: { type: string, format: uuid }
+        pregnancyId: { type: string, format: uuid }
+        flagType: { type: string, enum: [obstetric, anaemia, swelling] }
+        flagKey: { type: string }
+        rulesVersion: { type: string, maxLength: 40 }
 
     ChildData:
       type: object
@@ -3676,7 +3725,7 @@ components:
             properties:
               table:
                 type: string
-                enum: [households, women, pregnancies, obstetric_history, visits, children, campaign_household_status]
+                enum: [households, women, pregnancies, obstetric_history, visits, risk_assessments, risk_flags, children, campaign_household_status]
                 description: Tables are added as their modules are built.
               id:
                 type: string
@@ -3740,7 +3789,7 @@ components:
       properties:
         table:
           type: string
-          enum: [households, women, pregnancies, obstetric_history, visits, children, campaign_household_status, campaign_child_doses, immunisations]
+          enum: [households, women, pregnancies, obstetric_history, visits, risk_assessments, risk_flags, children, campaign_household_status, campaign_child_doses, immunisations]
         id:
           type: string
           format: uuid

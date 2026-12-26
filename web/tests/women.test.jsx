@@ -63,7 +63,7 @@ describe('registered women (M2, M10 FE-1)', () => {
     const visit = {
       id: 'v2', pregnancyId: 'p1', visitedAt: '2026-10-03T06:30:00.000Z',
       systolicBpMmhg: 150, diastolicBpMmhg: 96, weightKg: 58.5, temperatureC: 37.9, pulseBpm: 104,
-      bloodSugarValue: 140, bloodSugarUnit: 'mg_dl', bloodSugarMeasuredOn: '2026-10-02', bloodSugarSource: 'glucometer',
+      bloodSugarValue: 140, bloodSugarUnit: 'mg_dl', bloodSugarMeasuredOn: '2026-10-02', bloodSugarSource: 'glucometer', bloodSugarFasting: true,
       fetalMovement: 'reduced', swelling: true, bleeding: false, fever: true, anaemiaSigns: 'severe', urineSymptoms: false,
       convulsions: false, severeHeadache: true, blurredVision: true, severeAbdominalPain: false, fastBreathing: false, feverWithWeakness: false,
       recordedBy: { lhwCode: 'LHW-00007', fullName: 'Sana Iqbal' }, serverSeq: 40, syncedAt: '2026-10-03T07:00:00.000Z',
@@ -85,7 +85,7 @@ describe('registered women (M2, M10 FE-1)', () => {
     const [latest, first] = await within(dialog).findAllByRole('article');
     expect(latest).toHaveTextContent('150/96 mmHg');
     expect(latest).toHaveTextContent('104 /min');
-    expect(latest).toHaveTextContent('140 mg/dL (glucometer, 2026-10-02)');
+    expect(latest).toHaveTextContent('140 mg/dL (fasting, glucometer, 2026-10-02)');
     expect(latest).toHaveTextContent('Markedly reduced');
     expect(within(latest).getByText('Danger signs: Severe headache, Blurred vision')).toBeInTheDocument();
     expect(first).toHaveTextContent('Not tested');

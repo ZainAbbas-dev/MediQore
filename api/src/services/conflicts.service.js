@@ -3,7 +3,7 @@ const AppError = require('../utils/app-error');
 const { writeAudit } = require('./audit.service');
 const { supervisorAreaIds } = require('./scope.service');
 const { insertRecord } = require('./sync.service');
-const { TABLES, normalise } = require('../sync/tables');
+const { TABLES, normalise, toColumn } = require('../sync/tables');
 
 // M3 FE-2, M10 FE-3: the supervisor's Conflict Review page. A supervisor of the
 // record's area, or an admin, decides; nothing is overwritten without that
@@ -156,6 +156,9 @@ async function mergeWomen(client, viewer, incomingId, existingId, details) {
   for (const pregnancy of pregnancies) {
     if (active && pregnancy.status === 'active') {
       await moveRows(client, viewer, 'visits', 'pregnancy_id', pregnancy.id, active.id, details);
+      // Their risk results and flags go with the visits (M4 FE-3: the trend is per pregnancy).
+      await moveRows(client, viewer, 'risk_assessments', 'pregnancy_id', pregnancy.id, active.id, details);
+      await moveRows(client, viewer, 'risk_flags', 'pregnancy_id', pregnancy.id, active.id, details);
       await softDelete(client, viewer, 'pregnancies', pregnancy.id, details);
     } else {
       await client.query('UPDATE pregnancies SET woman_id = $2 WHERE id = $1', [pregnancy.id, existingId]);
@@ -188,7 +191,7 @@ async function applyEdit(client, viewer, table, record, details) {
   const { rows: [updated] } = await client.query(
     `UPDATE ${table} SET ${assignments}, deleted_at = CASE WHEN $2::boolean THEN coalesce(deleted_at, now()) END
      WHERE id = $1 RETURNING server_seq, version`,
-    [record.id, Boolean(record.deleted), ...names.map((name) => record.data[name])],
+    [record.id, Boolean(record.deleted), ...names.map((name) => toColumn(def.fields[name], record.data[name]))],
   );
   await writeAudit(client, {
     userId: viewer.id, action: 'edit', entityType: table, entityId: record.id,

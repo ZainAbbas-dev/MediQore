@@ -26,7 +26,7 @@ function visit(pregnancyId, visitedAt = '2026-10-04T05:00:00.000Z', data = {}) {
     data: {
       pregnancyId, visitedAt, systolicBpMmhg: 118, diastolicBpMmhg: 76, weightKg: 58.4, temperatureC: 37.1,
       pulseBpm: 84, bloodSugarValue: 94, bloodSugarUnit: 'mg_dl', bloodSugarMeasuredOn: '2026-10-03',
-      bloodSugarSource: 'glucometer', fetalMovement: 'normal', swelling: false, bleeding: false, fever: false,
+      bloodSugarSource: 'glucometer', bloodSugarFasting: true, fetalMovement: 'normal', swelling: false, bleeding: false, fever: false,
       anaemiaSigns: 'none', urineSymptoms: false, convulsions: false, severeHeadache: true, blurredVision: false,
       severeAbdominalPain: false, fastBreathing: false, feverWithWeakness: false, ...data,
     },
@@ -77,7 +77,7 @@ describeDb('Module 3: visits through sync', () => {
       expect(row).toMatchObject({
         area_id: ids.areaA, systolic_bp_mmhg: 118, weight_kg: '58.40', temperature_c: '37.1', pulse_bpm: 84,
         blood_sugar_value: '94.0', blood_sugar_unit: 'mg_dl', blood_sugar_measured_on: '2026-10-03',
-        blood_sugar_source: 'glucometer', convulsions: false, severe_headache: true,
+        blood_sugar_source: 'glucometer', blood_sugar_fasting: true, convulsions: false, severe_headache: true,
       });
       const pulled = await get(lhwA, '/sync/pull');
       expect(pulled.body.records.find((r) => r.id === v.id).data).toEqual(v.data);
@@ -95,6 +95,7 @@ describeDb('Module 3: visits through sync', () => {
     it('stores no blood sugar details without a value, and unanswered checklist questions as null', async () => {
       const v = visit(pregnancyA, undefined, {
         bloodSugarValue: null, bloodSugarUnit: null, bloodSugarMeasuredOn: null, bloodSugarSource: null,
+        bloodSugarFasting: null,
       });
       for (const question of ['convulsions', 'severeHeadache', 'blurredVision', 'severeAbdominalPain', 'fastBreathing', 'feverWithWeakness']) {
         delete v.data[question];
@@ -120,6 +121,9 @@ describeDb('Module 3: visits through sync', () => {
       ['a blood sugar without its date', { bloodSugarMeasuredOn: null }],
       ['blood sugar details without a value', { bloodSugarValue: null }],
       ['a blood sugar value without its unit', { bloodSugarUnit: null }],
+      ['a fasting answer without a blood sugar value', {
+        bloodSugarValue: null, bloodSugarUnit: null, bloodSugarMeasuredOn: null, bloodSugarSource: null,
+      }],
       ['an unknown blood sugar unit', { bloodSugarUnit: 'mg' }],
       ['a mg/dL blood sugar beyond the allowed range', { bloodSugarValue: 901 }],
       ['a mmol/L blood sugar beyond the allowed range', { bloodSugarValue: 50.1, bloodSugarUnit: 'mmol_l' }],

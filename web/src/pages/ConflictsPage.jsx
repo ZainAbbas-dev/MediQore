@@ -40,6 +40,7 @@ const FIELDS = {
     ['bloodSugarValue', 'Blood sugar', bloodSugar],
     ['bloodSugarMeasuredOn', 'Blood sugar measured on', orDash({})],
     ['bloodSugarSource', 'Blood sugar source', orDash({ glucometer: 'Glucometer', lab_report: 'Lab report' })],
+    ['bloodSugarFasting', 'Fasting reading', (value) => (value === null || value === undefined ? '–' : yesNo(value))],
     ['fetalMovement', 'Fetal movement', (value) => value ?? 'Not assessed'],
     ['swelling', 'Swelling', yesNo],
     ['bleeding', 'Bleeding', yesNo],

@@ -1,10 +1,11 @@
 const { publishRecordUpdate } = require('./record-updates');
 const crypto = require('node:crypto');
+const { isDeepStrictEqual } = require('node:util');
 const db = require('../db/pool');
 const AppError = require('../utils/app-error');
 const { writeAudit } = require('./audit.service');
 const { lhwAreaId, lhwAreas } = require('./scope.service');
-const { TABLES, normalise } = require('../sync/tables');
+const { TABLES, normalise, toColumn } = require('../sync/tables');
 const polioSync = require('./polio-sync.service');
 
 // M3 FE-2: offline sync skeleton (P0-6), following the roadmap's Offline sync
@@ -29,7 +30,7 @@ async function requireActivatedDevice(client, deviceId, user, { touch = false } 
 function sameAsStored(def, row, record) {
   if ((row.deleted_at !== null) !== record.deleted) return false;
   return Object.entries(def.fields).every(
-    ([name, field]) => normalise(field, row[field.column]) === normalise(field, record.data[name]),
+    ([name, field]) => isDeepStrictEqual(normalise(field, row[field.column]), normalise(field, record.data[name])),
   );
 }
 
@@ -43,16 +44,20 @@ function areaForNewRecord(ctx, record) {
 
 // A record that belongs to another (its household, its woman) is accepted only
 // when that parent is on the server, not deleted, and in the record's area.
+// Fields copied from the parent (`sameAs`) must match it.
 // Returns the reason to refuse the record, or null. A deletion needs no parent.
 async function parentProblem(client, def, record, areaId) {
   if (!def.parent || record.deleted) return null;
   // def.parent.table comes from TABLES, never from input.
   const { rows: [parent] } = await client.query(
-    `SELECT area_id FROM ${def.parent.table} WHERE id = $1 AND deleted_at IS NULL`,
+    `SELECT * FROM ${def.parent.table} WHERE id = $1 AND deleted_at IS NULL`,
     [record.data[def.parent.field]],
   );
   if (!parent) return 'MISSING_PARENT';
   if (parent.area_id !== areaId) return 'OUT_OF_AREA';
+  for (const [field, column] of Object.entries(def.parent.sameAs ?? {})) {
+    if (String(record.data[field]).toLowerCase() !== parent[column]) return 'INVALID_VALUE';
+  }
   return record.table === 'children' ? polioSync.registryProblem(client, record.data, areaId) : null;
 }
 
@@ -71,7 +76,7 @@ async function insertRecord(client, record, { areaId, userId, deviceId, details 
   const def = TABLES[record.table];
   const names = Object.keys(def.fields);
   const columns = names.map((name) => def.fields[name].column);
-  const values = names.map((name) => record.data[name]);
+  const values = names.map((name) => toColumn(def.fields[name], record.data[name]));
   const placeholders = columns.map((_, i) => `$${i + 6}`).join(', ');
   // record.table was validated against TABLES, so it is safe to place in SQL.
   const { rows: [inserted] } = await client.query(
@@ -151,7 +156,7 @@ async function applyRecord(client, ctx, record) {
   const def = TABLES[record.table];
   const names = Object.keys(def.fields);
   const columns = names.map((name) => def.fields[name].column);
-  const values = names.map((name) => record.data[name]);
+  const values = names.map((name) => toColumn(def.fields[name], record.data[name]));
   const result = { table: record.table, id: record.id };
 
   // record.table was validated against TABLES, so it is safe to place in SQL.
@@ -226,9 +231,12 @@ async function applyRecord(client, ctx, record) {
 async function applyOperation(client, ctx, record) {
   if (!record.operationId) return applyRecord(client, ctx, record);
   const fields = TABLES[record.table].fields;
+  // A field added after phones were in use counts only when it is set, so an
+  // operation first sent before the server knew the field is still recognised.
+  const hashed = Object.keys(fields).filter((key) => !fields[key].addedLater || (record.data[key] ?? null) !== null);
   const requestHash = crypto.createHash('sha256').update(JSON.stringify([
     record.table, record.id, record.areaId ?? null, record.createdOnDevice,
-    record.deleted, record.baseVersion ?? null, ...Object.keys(fields).map((key) => record.data[key]),
+    record.deleted, record.baseVersion ?? null, ...hashed.map((key) => record.data[key]),
   ])).digest('hex');
   const { rows: [receipt] } = await client.query(
     'SELECT request_hash, result FROM sync_operation_receipts WHERE device_id = $1 AND operation_id = $2',

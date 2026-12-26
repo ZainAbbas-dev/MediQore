@@ -144,6 +144,7 @@ function build({ random, now }, homes) {
         blood_sugar_unit: sugarUnit,
         blood_sugar_measured_on: sugar === null ? null : dateOnly(visitedAt),
         blood_sugar_source: sugar === null ? null : random.weighted({ glucometer: 85, lab_report: 15 }),
+        blood_sugar_fasting: sugar === null ? null : random.pick([true, false, null]),
         // Not asked before the gestational age set in the Clinical Rules Table (M3 FE-1).
         fetal_movement: weeksOn(dates.edd, visitedAt) < FETAL_MOVEMENT_FROM_WEEKS ? null : random.weighted(profile.fetal),
         swelling: random.chance(profile.swelling),
