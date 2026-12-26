@@ -23,7 +23,7 @@ The app syncs with a central server whenever a connection is available. Supervis
 > - the Phase 1 screens in the final design (P0-7, [docs/design/phase1-screens.md](docs/design/phase1-screens.md));
 > - the synthetic data generator (P0-8);
 > - the IEC application draft, ready for the team to submit (P0-9);
-> - the start of the ML track: UCI dataset download and exploratory notebook (P0-10);
+> - the start of the ML track: dataset download and exploratory notebook (P0-10);
 > - the Clinical Rules Table v0 with WHO-referenced defaults, marked "pending clinical review" ([clinical-rules/](clinical-rules/README.md), P0-11);
 > - the Urdu PDF check: pdfkit runs Urdu lines left to right, so reports use HTML printed to PDF with Puppeteer, which the updated scope's Tools table now names ([decision 0003](docs/decisions/0003-urdu-pdf-method.md), P0-12).
 >
@@ -31,17 +31,19 @@ The app syncs with a central server whenever a connection is available. Supervis
 >
 > **Phase 1 (Modules 1, 2, 3 and the Module 10 base)** was built on `dev` against the earlier scope and is being revised to the updated one. Module 1 is revised: the admin's one-time activation code, the offline six-digit PIN with progressive delays, PIN reset with the supervisor's reply code, the lock-screen emergency call and the Keystore-wrapped database key; voice guidance is removed (LI-6). Module 2 is revised: the four-step registration wizard, obstetric risk-factor flags from the Clinical Rules Table and nearest-first sorting. Module 3 is revised: the three-step visit with the 30-second pulse counter, blood sugar unit, source and date, and the danger-sign checklist, with automatic sync (also in the background with the app locked or closed, and as soon as the network returns) and the supervisor conflict queue. The Module 10 base is revised: the dashboard (registered women, visits this week, LHWs synced today, conflicts to review, the household map and LHW activity, all filtered by district, Union Council and LHW), a woman's visits on **Registered women**, LHW accounts with activation codes, the admin panel and audit log, all in the final design and usable at phone width.
 >
+> **Module 4 (risk result on the phone)** is built on `dev`: five- and six-feature models trained on the Mendeley dataset, run offline with ONNX Runtime after every visit, with the danger-sign rules, the reason in Urdu or English, the trend and separate flags. Its real-phone checks, the referral form and the emergency screen (M5) are open, and [decision 0007](docs/decisions/0007-mendeley-dataset.md) describes a known limitation of the training data. Scores and tests: [test report](docs/test-report.md).
+>
 > **Data notice:** MediQore is developed and demonstrated on synthetic data only. No real patient data is used before IEC approval (LI-10). AI results are decision support, not a clinical diagnosis (LI-5).
 
 ## Components
 
 | Part | Folder | Stack | Status |
 |---|---|---|---|
-| LHW Android app (Modules 1–9) | [`mobile/`](mobile/) | Flutter 3.x, Drift + SQLite3MultipleCiphers, ONNX Runtime | Urdu and English shell, widget kit in the final design (P0-2); local database, outbox and sync (P0-6); activation code, offline PIN with progressive delays, PIN reset, emergency call, Keystore-wrapped database key and auto-lock (M1); registration, patient list and pregnancy file (M2); encrypted database, three-step visit with pulse counter, blood sugar details and danger-sign checklist, automatic sync (M3) |
+| LHW Android app (Modules 1–9) | [`mobile/`](mobile/) | Flutter 3.x, Drift + SQLite3MultipleCiphers, ONNX Runtime | Urdu and English shell, widget kit in the final design (P0-2); local database, outbox and sync (P0-6); activation code, offline PIN with progressive delays, PIN reset, emergency call, Keystore-wrapped database key and auto-lock (M1); registration, patient list and pregnancy file (M2); encrypted database, three-step visit with pulse counter, blood sugar details and danger-sign checklist, automatic sync (M3); risk result on the phone with the model, danger-sign rules, explanation and trend (M4) |
 | REST API | [`api/`](api/) | Node.js 24 LTS + Express 5, JWT, Joi | Skeleton (P0-3); `/sync` push/pull (P0-6); activation codes, re-sign-in, refresh tokens, LHW accounts, PIN-reset reply codes (M1); registrations through `/sync` and `GET /women` (M2); visits through `/sync`, the same-day conflict queue and the dashboard summary (M3); role permissions, admin panel, audit log, LHW activity and map filters (M10 base) |
 | Database | [`db/`](db/) | PostgreSQL 15 migrations and synthetic seed scripts | Schema v1 for all ten modules, brought up to the final scope (P0-4); Clinical Rules Table loader (P0-11); demo seed; synthetic data generator (P0-8); LHW ID numbering and the previous area after a reassignment (M1); held conflicts and hospitals in the synthetic data (M3, M10) |
 | Supervisor and admin portal (Module 10) | [`web/`](web/) | React 18 + Leaflet.js, installable web app | Login, auth guard, sidebar layout, map dashboard, manifest and service worker ready for web push (P0-5); LHW accounts with activation codes, PIN reset codes (M1); registered women (M2); sync conflict review queue and a woman's visits (M3); final-design dashboard with LHWs synced today, LHW activity, filters and auto-refresh, admin panel and audit log (M10 base) |
-| ML training | [`ml/`](ml/) | Python 3.11, scikit-learn, imbalanced-learn, SHAP, skl2onnx | Dataset download and exploratory notebook (P0-10); training of the five- and six-feature models in Phase 2 |
+| ML training | [`ml/`](ml/) | Python 3.11, scikit-learn, imbalanced-learn, SHAP, skl2onnx | Dataset audit (P0-10); the five- and six-feature risk models with their explanation lookup and ONNX files for the app (M4 FE-1, FE-2) |
 | Clinical Rules Table | [`clinical-rules/`](clinical-rules/) | Versioned JSON, read by the app and the API | v0 with WHO-referenced defaults, pending clinical review (P0-11) |
 
 ## Repository layout
@@ -135,10 +137,10 @@ The [component guides](AGENTS.md#project) list the full commands for each part.
   ```powershell
   cd ml; py -3.11 -m venv .venv; .venv\Scripts\Activate.ps1
   pip install -r requirements-dev.txt
-  python scripts/download_uci.py                      # UCI dataset into ml/data/raw/ (git-ignored)
+  python scripts/download_dataset.py                  # Mendeley dataset into ml/data/raw/ (git-ignored)
   pytest
   ```
-  Findings so far: [notebooks/01_uci_exploration.ipynb](ml/notebooks/01_uci_exploration.ipynb).
+  Data audit: [notebooks/01_dataset_exploration.ipynb](ml/notebooks/01_dataset_exploration.ipynb). Scores: [reports/metrics.json](ml/reports/metrics.json).
 
 ### Phase 0 end-to-end check
 

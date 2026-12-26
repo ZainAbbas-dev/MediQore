@@ -86,7 +86,7 @@ Every feature references its scope ID:
 - Never commit secrets: no `.env` files, keys, keystores, signing configs or Firebase service-account files. Each part commits only a `.env.example` with placeholder values. This repository is public.
 - Never use real patient data. Use synthetic data only (LI-10): no real data until IEC approval, and real patient data never goes into this repository. Seeds, test fixtures, screenshots and demo scripts all use the synthetic data generator (P0-8).
 - Nothing collected from usability-study participants goes into this repository either: no consent forms, names, notes, answers or recordings (`docs/iec/`).
-- The UCI training dataset is public, but it stays out of git too: `ml/scripts/download_uci.py` fetches it into the git-ignored `ml/data/`.
+- The Mendeley training dataset is public, but its file has names, so it stays out of git too: `ml/scripts/download_dataset.py` fetches it into the git-ignored `ml/data/`. Never print or commit its names or patient IDs.
 
 ## Definition of done
 
@@ -116,5 +116,5 @@ Run each command from its component directory. The component guides above give t
 | `clinical-rules/` | — | — | — | `node --test` |
 | `api/` | `npm install` | `npm run dev` | `npm run lint` | `npm test` (database tests need `TEST_DATABASE_URL`, a migrated `*_test` database) |
 | `web/` | `npm install` | `npm run dev` (needs the API) | `npm run lint` | `npm test`; `npm run build` |
-| `ml/` | `pip install -r requirements-dev.txt` (Python 3.11 venv) | `python scripts/download_uci.py`; notebooks in `notebooks/` | `ruff check .` | `pytest` |
+| `ml/` | `pip install -r requirements-dev.txt` (Python 3.11 venv) | `python scripts/download_dataset.py`; `python -m mediqore_ml.train`; notebooks in `notebooks/` | `ruff check .` | `pytest` |
 | `mobile/` | `flutter pub get` | `flutter run --dart-define=API_BASE_URL=...` | `flutter analyze` | `flutter test`; `dart run build_runner build` after changing Drift tables |

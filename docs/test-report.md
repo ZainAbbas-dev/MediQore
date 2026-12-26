@@ -86,6 +86,47 @@ What the new tests cover:
 
 Field acceptance still requires live Firebase delivery to an installed portal and the offline mobile-to-portal flows for Modules 4–9, including acknowledgement reaching the LHW's phone. The checks above used synthetic data.
 
+## Module 4 run, 26 December 2026 (`dev`)
+
+| Suite | Result |
+|---|---|
+| Mobile unit and widget tests | 325 passed, 7 skipped (the end-to-end tests, run separately below); `flutter analyze` clean |
+| Mobile end to end against the local API | 8 passed, with the new M4 path: results with five features, six features, without the model and from a danger sign reach the server and a second phone |
+| API | 315 passed; lint clean |
+| Portal | 98 passed; lint and production build clean |
+| Database | 39 passed; the new migration up, down and up again |
+| Clinical Rules Table | 90 passed |
+| Model training | 30 passed; ruff clean |
+
+Run locally on Node.js 22 and PostgreSQL 16; CI uses Node.js 24 and PostgreSQL 15.
+
+### Model scores (BO-2)
+
+Data: Mendeley Maternal health risk data, 6,103 raw rows, 22 impossible and 1 repeated row dropped, 6,080 left; 4,873 for training and 1,207 held out. Chosen on five validation folds: Random Forest with a high-risk threshold of 0.45 for both input sets. Hold-out scores:
+
+| Input set | High-risk recall (target 0.90) | High-risk precision | Macro-F1 | ROC-AUC |
+|---|---|---|---|---|
+| Five features | 0.908 | 0.832 | 0.897 | 0.983 |
+| Six features | 0.919 | 0.897 | 0.927 | 0.990 |
+
+All scores, every candidate and the confusion matrices are in [`ml/reports/metrics.json`](../ml/reports/metrics.json). Python and ONNX differ by less than 0.000001 on every hold-out row, also after the app's unit conversion. The Dart app gives the same answers on fixed made-up inputs.
+
+**Known limitation.** The dataset has no low-risk woman with a systolic BP below 120 mmHg, so both models call a normal 110/70 high risk. The scores above do not show this. The danger-sign rules are not affected. See [decision 0007](decisions/0007-mendeley-dataset.md). The scores describe this dataset only and say nothing about patients in Pakistan (LI-2).
+
+### What the tests cover
+
+- every danger-sign rule and the final level, against the shared cases of the Clinical Rules Table;
+- °C to °F and mg/dL to mmol/L; the six-feature model only with a fasting reading of the same day; no result from the model when an input is missing or a model file is missing, damaged or failing;
+- the visit, its result and its flags saved together or not at all, and synced parents first;
+- the trend, the flags beside the colour, the reason, the decision-support note and the versions on the result screen, in Urdu and English on a small phone without overflow;
+- upgrading a phone from database version 6 without losing visits or waiting records.
+
+### Not done yet
+
+- Speed on the lowest-spec test phone (target under 1 second) and the whole flow in airplane mode on a real phone.
+- SRS FR4.8 and the emergency screen: the referral form (M5 FE-1) and the emergency screen (M5 FE-2) do not exist yet. Until then a Red result shows a notice, and an Emergency shows the emergency call button.
+- Review of the Urdu and English explanation phrases by the Clinical Advisor, and the signature on the Clinical Rules Table.
+
 ## Open items
 
 - Real-phone checks in airplane mode for every Phase 1 FE, in both languages, before Phase 1 is signed off (Definition of done).

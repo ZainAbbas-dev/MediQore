@@ -36,6 +36,7 @@ The app is in Urdu by default; the Urdu button labels are given with their Engli
   2. **Signs:** fetal movement, anaemia signs, swelling, bleeding, fever and urine symptoms.
   3. **Danger signs:** answer yes or no for each of the six pictures. A yes turns the card red. The result is decision support only; follow the emergency protocol and your supervisor's advice.
 - An unusual value (for example a very high BP) asks you to check it: **درست کریں** (correct it) or **جی ہاں، محفوظ کریں** (yes, save).
+- With a blood sugar reading, say if she was fasting (**کیا یہ خالی پیٹ کی شوگر ہے؟**). Leave it empty if you do not know.
 - **وزٹ محفوظ کریں** (save visit). It works without the internet.
 
 ### Sync: sending records to the server
@@ -45,6 +46,18 @@ The app is in Urdu by default; the Urdu button labels are given with their Engli
 - If records have waited for a day, the home screen reminds you to sync today. Records only on the phone are lost if the phone is lost, so sync every day (LI-8).
 - A visit marked "waiting for the supervisor" was held because the woman already had a visit that day; your supervisor decides, and the phone shows the decision after the next sync.
 - If the server refused a record, the home screen says so. The record stays on the phone and is sent again at every sync; tell your supervisor.
+
+### Module 4: the risk result
+
+- After you save a visit, the phone shows the risk result at once, without the internet: **سبز** (Green), **پیلا** (Yellow) or **سرخ** (Red).
+- **وجہ** (reason) says why: the danger sign you recorded, or what the AI model saw in her readings.
+- **An Emergency** always comes from a danger sign. Call your supervisor with the button on the screen and arrange for her to reach a hospital.
+- **Red without an Emergency** comes from the AI model: a health facility should see her soon. Your supervisor sees the case after the next sync.
+- **حالیہ وزٹ میں خطرہ** shows her last three visits and whether the risk is going up, staying the same or going down. A warning appears when it has gone up slowly.
+- **الگ نشانیاں** (separate flags), such as a previous C-section or swelling, do not change the colour.
+- "AI جائزہ دستیاب نہیں" means that only the danger signs were checked, for example because her age was not recorded.
+- To see a result again, tap **خطرے کا نتیجہ دیکھیں** on the visit in her file.
+- The result only supports your decision. The final decision rests with a doctor or your supervisor.
 
 ## Supervisor and admin portal
 
