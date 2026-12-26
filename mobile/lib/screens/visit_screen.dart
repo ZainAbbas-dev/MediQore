@@ -182,6 +182,8 @@ class _VisitScreenState extends State<VisitScreen> {
   @override
   void initState() {
     super.initState();
+    // M4 FE-1: read the risk models now, so saving the visit does not wait for them.
+    unawaited(_services.risk.model);
     // Capture the session on entry so lock or area changes cannot retain this form.
     _sessionData = _services.session.data;
     _areaId = _services.session.user?.areaId;
