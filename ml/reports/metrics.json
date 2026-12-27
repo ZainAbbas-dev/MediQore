@@ -1,5 +1,5 @@
 {
-  "model_version": "1.1",
+  "model_version": "1.2",
   "dataset": {
     "doi": "10.17632/ckhgtgdg4f.1",
     "sha256": "2d5b35af3c401329ce3dfd8ef0fb48057f66570e7bae24f6f40c970cb012ae0b",
@@ -27,8 +27,11 @@
     "note": "Added to training only; never part of a validation fold or the hold-out set (amendment A4).",
     "per_scenario": {
       "healthy": 800,
+      "healthy_under_18": 100,
+      "healthy_35_or_older": 100,
       "low_bp": 200,
       "raised_bp": 200,
+      "just_raised_bp": 200,
       "fever": 200,
       "fast_pulse": 200
     },
@@ -42,22 +45,27 @@
       "fast_pulse_bpm": [
         111,
         150
-      ]
+      ],
+      "youngest_age": 15,
+      "oldest_age": 45
     }
   },
   "input_sets": {
     "five_feature": {
       "chosen": "random_forest leaf=2",
-      "high_risk_threshold": 0.42,
+      "high_risk_threshold": 0.45,
       "cross_validation": {
         "logistic_regression C=0.1": {
           "threshold": 0.05,
-          "high_recall": 0.9987937273823885,
-          "macro_f1": 0.16909174452442946,
+          "high_recall": 1.0,
+          "macro_f1": 0.16924411779717244,
           "scenarios": {
             "healthy": 0.0,
+            "healthy_under_18": 0.0,
+            "healthy_35_or_older": 0.0,
             "low_bp": 1.0,
             "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0
@@ -65,12 +73,15 @@
         },
         "logistic_regression C=1": {
           "threshold": 0.05,
-          "high_recall": 0.9987937273823885,
-          "macro_f1": 0.16909174452442946,
+          "high_recall": 1.0,
+          "macro_f1": 0.16924411779717244,
           "scenarios": {
             "healthy": 0.0,
+            "healthy_under_18": 0.0,
+            "healthy_35_or_older": 0.0,
             "low_bp": 1.0,
             "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0
@@ -78,25 +89,31 @@
         },
         "logistic_regression C=10": {
           "threshold": 0.05,
-          "high_recall": 0.9987937273823885,
-          "macro_f1": 0.16909174452442946,
+          "high_recall": 1.0,
+          "macro_f1": 0.16924411779717244,
           "scenarios": {
             "healthy": 0.0,
+            "healthy_under_18": 0.0,
+            "healthy_35_or_older": 0.0,
             "low_bp": 1.0,
             "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0
           }
         },
         "random_forest leaf=2": {
-          "threshold": 0.42,
-          "high_recall": 0.9034981905910736,
-          "macro_f1": 0.8759976765019992,
+          "threshold": 0.45,
+          "high_recall": 0.902291917973462,
+          "macro_f1": 0.8746866415644289,
           "scenarios": {
             "healthy": 0.975,
+            "healthy_under_18": 0.99,
+            "healthy_35_or_older": 0.98,
             "low_bp": 1.0,
-            "raised_bp": 0.9975,
+            "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0
@@ -104,64 +121,79 @@
         },
         "random_forest leaf=5": {
           "threshold": 0.41,
-          "high_recall": 0.9028950542822678,
-          "macro_f1": 0.8666101864525507,
+          "high_recall": 0.9071170084439083,
+          "macro_f1": 0.8661899156117281,
           "scenarios": {
-            "healthy": 0.975,
+            "healthy": 0.9725,
+            "healthy_under_18": 0.98,
+            "healthy_35_or_older": 0.9725,
             "low_bp": 1.0,
-            "raised_bp": 0.9975,
+            "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0
           }
         },
         "random_forest leaf=10": {
-          "threshold": 0.34,
-          "high_recall": 0.9155609167671894,
-          "macro_f1": 0.8604225387359544,
+          "threshold": 0.28,
+          "high_recall": 0.9288299155609168,
+          "macro_f1": 0.8578741056483613,
           "scenarios": {
-            "healthy": 0.965,
+            "healthy": 0.9725,
+            "healthy_under_18": 0.955,
+            "healthy_35_or_older": 0.9425,
             "low_bp": 1.0,
-            "raised_bp": 0.9975,
+            "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0
           }
         },
         "gradient_boosting depth=2": {
-          "threshold": 0.31,
-          "high_recall": 0.902291917973462,
-          "macro_f1": 0.8532995869932837,
+          "threshold": 0.3,
+          "high_recall": 0.9059107358262968,
+          "macro_f1": 0.8449175107992349,
           "scenarios": {
             "healthy": 0.9775,
+            "healthy_under_18": 0.9725,
+            "healthy_35_or_older": 0.955,
             "low_bp": 1.0,
-            "raised_bp": 0.9975,
+            "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0
           }
         },
         "gradient_boosting depth=3": {
-          "threshold": 0.36,
-          "high_recall": 0.9034981905910736,
-          "macro_f1": 0.8680445908460861,
+          "threshold": 0.3,
+          "high_recall": 0.9149577804583836,
+          "macro_f1": 0.8647305374131996,
           "scenarios": {
-            "healthy": 0.975,
+            "healthy": 0.9775,
+            "healthy_under_18": 0.9675,
+            "healthy_35_or_older": 0.965,
             "low_bp": 1.0,
-            "raised_bp": 0.9975,
+            "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0
           }
         },
         "gradient_boosting depth=4": {
-          "threshold": 0.38,
-          "high_recall": 0.9028950542822678,
-          "macro_f1": 0.8728870320279686,
+          "threshold": 0.37,
+          "high_recall": 0.9016887816646562,
+          "macro_f1": 0.8713412454818791,
           "scenarios": {
-            "healthy": 0.9725,
+            "healthy": 0.9825,
+            "healthy_under_18": 0.9775,
+            "healthy_35_or_older": 0.965,
             "low_bp": 1.0,
-            "raised_bp": 0.9975,
+            "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0
@@ -170,26 +202,26 @@
       },
       "holdout": {
         "rows": 1207,
-        "roc_auc_ovr_macro": 0.9788,
-        "macro_f1": 0.8846,
-        "accuracy": 0.8865,
+        "roc_auc_ovr_macro": 0.9787,
+        "macro_f1": 0.8835,
+        "accuracy": 0.8857,
         "per_class": {
           "low": {
-            "precision": 0.9371,
-            "recall": 0.9901,
-            "f1": 0.9629,
+            "precision": 0.9307,
+            "recall": 0.9926,
+            "f1": 0.9607,
             "rows": 406
           },
           "mid": {
-            "precision": 0.9318,
-            "recall": 0.7476,
-            "f1": 0.8296,
+            "precision": 0.9396,
+            "recall": 0.7405,
+            "f1": 0.8282,
             "rows": 420
           },
           "high": {
-            "precision": 0.8027,
-            "recall": 0.9291,
-            "f1": 0.8613,
+            "precision": 0.8014,
+            "recall": 0.9318,
+            "f1": 0.8617,
             "rows": 381
           }
         },
@@ -201,19 +233,19 @@
           ],
           "counts": [
             [
-              402,
-              3,
+              403,
+              2,
               1
             ],
             [
-              20,
-              314,
-              86
+              22,
+              311,
+              87
             ],
             [
-              7,
-              20,
-              354
+              8,
+              18,
+              355
             ]
           ]
         }
@@ -223,14 +255,17 @@
       "recall_shortfall_on_holdout": 0.0,
       "scenario_target": 0.95,
       "scenarios_right_on_fresh_made_up_rows": {
-        "healthy": 0.98,
-        "low_bp": 0.9975,
-        "raised_bp": 0.9975,
+        "healthy": 0.985,
+        "healthy_under_18": 0.98,
+        "healthy_35_or_older": 0.99,
+        "low_bp": 1.0,
+        "raised_bp": 1.0,
+        "just_raised_bp": 1.0,
         "severe_bp": 1.0,
         "fever": 1.0,
         "fast_pulse": 1.0
       },
-      "onnx_largest_difference": 4.768068826432881e-07,
+      "onnx_largest_difference": 4.662915222830577e-07,
       "check_on_made_up_visits": [
         {
           "visit": {
@@ -243,7 +278,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.154
+          "p_high": 0.128
         },
         {
           "visit": {
@@ -256,7 +291,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.087
+          "p_high": 0.132
         },
         {
           "visit": {
@@ -269,7 +304,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.015
+          "p_high": 0.003
         },
         {
           "visit": {
@@ -282,7 +317,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.003
+          "p_high": 0.026
         },
         {
           "visit": {
@@ -295,7 +330,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.011
+          "p_high": 0.038
         },
         {
           "visit": {
@@ -308,7 +343,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.249
+          "p_high": 0.239
         },
         {
           "visit": {
@@ -319,8 +354,8 @@
             "Age": 25
           },
           "expected": "mid or high",
-          "class": "low",
-          "right": false,
+          "class": "mid",
+          "right": true,
           "p_high": 0.005
         },
         {
@@ -334,7 +369,7 @@
           "expected": "mid or high",
           "class": "mid",
           "right": true,
-          "p_high": 0.0
+          "p_high": 0.002
         },
         {
           "visit": {
@@ -347,7 +382,7 @@
           "expected": "mid or high",
           "class": "mid",
           "right": true,
-          "p_high": 0.072
+          "p_high": 0.057
         },
         {
           "visit": {
@@ -360,7 +395,7 @@
           "expected": "mid or high",
           "class": "mid",
           "right": true,
-          "p_high": 0.005
+          "p_high": 0.0
         },
         {
           "visit": {
@@ -373,7 +408,7 @@
           "expected": "high",
           "class": "high",
           "right": true,
-          "p_high": 0.973
+          "p_high": 0.977
         },
         {
           "visit": {
@@ -386,7 +421,7 @@
           "expected": "high",
           "class": "high",
           "right": true,
-          "p_high": 0.804
+          "p_high": 0.858
         },
         {
           "visit": {
@@ -438,7 +473,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.091
+          "p_high": 0.108
         },
         {
           "visit": {
@@ -451,7 +486,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.148
+          "p_high": 0.1
         },
         {
           "visit": {
@@ -464,7 +499,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.003
+          "p_high": 0.0
         },
         {
           "visit": {
@@ -477,7 +512,59 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.009
+          "p_high": 0.002
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 16
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.003
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 38
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.039
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 42
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.037
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 100.4,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "mid or high",
+          "class": "mid",
+          "right": true,
+          "p_high": 0.075
         },
         {
           "visit": {
@@ -490,7 +577,7 @@
           "expected": "mid or high",
           "class": "mid",
           "right": true,
-          "p_high": 0.005
+          "p_high": 0.007
         },
         {
           "visit": {
@@ -516,64 +603,76 @@
           "expected": "mid or high",
           "class": "mid",
           "right": true,
-          "p_high": 0.0
+          "p_high": 0.027
         }
       ]
     },
     "six_feature": {
       "chosen": "random_forest leaf=2",
-      "high_risk_threshold": 0.45,
+      "high_risk_threshold": 0.49,
       "cross_validation": {
         "logistic_regression C=0.1": {
           "threshold": 0.14,
-          "high_recall": 0.9059107358262968,
-          "macro_f1": 0.23673439620925138,
+          "high_recall": 0.9034981905910736,
+          "macro_f1": 0.24392868526229208,
           "scenarios": {
-            "healthy": 0.185,
-            "low_bp": 0.83,
-            "raised_bp": 0.79,
-            "severe_bp": 0.6325,
-            "fever": 0.99,
+            "healthy": 0.1825,
+            "healthy_under_18": 0.61,
+            "healthy_35_or_older": 0.0075,
+            "low_bp": 0.8225,
+            "raised_bp": 0.8575,
+            "just_raised_bp": 0.805,
+            "severe_bp": 0.5175,
+            "fever": 0.9925,
             "fast_pulse": 1.0,
             "high_fasting_sugar": 1.0
           }
         },
         "logistic_regression C=1": {
           "threshold": 0.14,
-          "high_recall": 0.9041013268998793,
-          "macro_f1": 0.23767560869290474,
+          "high_recall": 0.902291917973462,
+          "macro_f1": 0.24540947054570728,
           "scenarios": {
-            "healthy": 0.195,
-            "low_bp": 0.825,
-            "raised_bp": 0.7875,
-            "severe_bp": 0.625,
-            "fever": 0.99,
+            "healthy": 0.1925,
+            "healthy_under_18": 0.615,
+            "healthy_35_or_older": 0.0075,
+            "low_bp": 0.82,
+            "raised_bp": 0.8525,
+            "just_raised_bp": 0.7925,
+            "severe_bp": 0.515,
+            "fever": 0.9925,
             "fast_pulse": 1.0,
             "high_fasting_sugar": 1.0
           }
         },
         "logistic_regression C=10": {
           "threshold": 0.14,
-          "high_recall": 0.9041013268998793,
-          "macro_f1": 0.23766756031453964,
+          "high_recall": 0.9016887816646562,
+          "macro_f1": 0.24590647385827966,
           "scenarios": {
-            "healthy": 0.195,
-            "low_bp": 0.825,
-            "raised_bp": 0.7825,
-            "severe_bp": 0.625,
-            "fever": 0.99,
+            "healthy": 0.1925,
+            "healthy_under_18": 0.615,
+            "healthy_35_or_older": 0.0075,
+            "low_bp": 0.82,
+            "raised_bp": 0.8525,
+            "just_raised_bp": 0.7925,
+            "severe_bp": 0.5125,
+            "fever": 0.9925,
             "fast_pulse": 1.0,
             "high_fasting_sugar": 1.0
           }
         },
         "random_forest leaf=2": {
-          "threshold": 0.45,
-          "high_recall": 0.9179734620024126,
-          "macro_f1": 0.9143592923211904,
+          "threshold": 0.49,
+          "high_recall": 0.9034981905910736,
+          "macro_f1": 0.9130812552468514,
           "scenarios": {
             "healthy": 0.9925,
+            "healthy_under_18": 0.9975,
+            "healthy_35_or_older": 1.0,
             "low_bp": 1.0,
-            "raised_bp": 0.9975,
+            "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0,
@@ -581,13 +680,16 @@
           }
         },
         "random_forest leaf=5": {
-          "threshold": 0.47,
-          "high_recall": 0.9016887816646562,
-          "macro_f1": 0.9104984416877461,
+          "threshold": 0.48,
+          "high_recall": 0.9034981905910736,
+          "macro_f1": 0.907965112310872,
           "scenarios": {
-            "healthy": 0.9925,
-            "low_bp": 0.9925,
-            "raised_bp": 0.9975,
+            "healthy": 0.99,
+            "healthy_under_18": 0.9925,
+            "healthy_35_or_older": 1.0,
+            "low_bp": 1.0,
+            "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0,
@@ -595,13 +697,16 @@
           }
         },
         "random_forest leaf=10": {
-          "threshold": 0.46,
-          "high_recall": 0.9059107358262968,
-          "macro_f1": 0.9038765759687877,
+          "threshold": 0.47,
+          "high_recall": 0.9034981905910736,
+          "macro_f1": 0.9011988780213662,
           "scenarios": {
             "healthy": 0.99,
-            "low_bp": 0.9975,
-            "raised_bp": 0.9975,
+            "healthy_under_18": 0.9925,
+            "healthy_35_or_older": 1.0,
+            "low_bp": 1.0,
+            "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0,
@@ -609,13 +714,16 @@
           }
         },
         "gradient_boosting depth=2": {
-          "threshold": 0.35,
-          "high_recall": 0.9083232810615199,
-          "macro_f1": 0.8930280624496088,
+          "threshold": 0.36,
+          "high_recall": 0.902291917973462,
+          "macro_f1": 0.8905423452830988,
           "scenarios": {
-            "healthy": 0.99,
+            "healthy": 0.9925,
+            "healthy_under_18": 1.0,
+            "healthy_35_or_older": 0.9925,
             "low_bp": 1.0,
-            "raised_bp": 0.9975,
+            "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0,
@@ -623,13 +731,16 @@
           }
         },
         "gradient_boosting depth=3": {
-          "threshold": 0.4,
-          "high_recall": 0.9089264173703256,
-          "macro_f1": 0.906064912011613,
+          "threshold": 0.41,
+          "high_recall": 0.9004825090470446,
+          "macro_f1": 0.9048901999877236,
           "scenarios": {
-            "healthy": 0.99,
+            "healthy": 0.9975,
+            "healthy_under_18": 0.995,
+            "healthy_35_or_older": 0.995,
             "low_bp": 1.0,
-            "raised_bp": 0.9975,
+            "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0,
@@ -637,13 +748,16 @@
           }
         },
         "gradient_boosting depth=4": {
-          "threshold": 0.41,
-          "high_recall": 0.9004825090470446,
-          "macro_f1": 0.9132556638950394,
+          "threshold": 0.4,
+          "high_recall": 0.9101326899879373,
+          "macro_f1": 0.9112713446912948,
           "scenarios": {
-            "healthy": 0.985,
+            "healthy": 0.9925,
+            "healthy_under_18": 0.9975,
+            "healthy_35_or_older": 0.99,
             "low_bp": 1.0,
-            "raised_bp": 0.9975,
+            "raised_bp": 1.0,
+            "just_raised_bp": 1.0,
             "severe_bp": 1.0,
             "fever": 1.0,
             "fast_pulse": 1.0,
@@ -653,26 +767,26 @@
       },
       "holdout": {
         "rows": 1207,
-        "roc_auc_ovr_macro": 0.9882,
-        "macro_f1": 0.9204,
-        "accuracy": 0.9213,
+        "roc_auc_ovr_macro": 0.9872,
+        "macro_f1": 0.9213,
+        "accuracy": 0.9221,
         "per_class": {
           "low": {
-            "precision": 0.9441,
-            "recall": 0.9975,
-            "f1": 0.9701,
+            "precision": 0.9439,
+            "recall": 0.9951,
+            "f1": 0.9688,
             "rows": 406
           },
           "mid": {
-            "precision": 0.9464,
-            "recall": 0.8405,
-            "f1": 0.8903,
+            "precision": 0.9372,
+            "recall": 0.8524,
+            "f1": 0.8928,
             "rows": 420
           },
           "high": {
-            "precision": 0.8741,
-            "recall": 0.9291,
-            "f1": 0.9008,
+            "precision": 0.8841,
+            "recall": 0.9213,
+            "f1": 0.9023,
             "rows": 381
           }
         },
@@ -684,19 +798,19 @@
           ],
           "counts": [
             [
-              405,
-              1,
+              404,
+              2,
               0
             ],
             [
               16,
-              353,
-              51
+              358,
+              46
             ],
             [
               8,
-              19,
-              354
+              22,
+              351
             ]
           ]
         }
@@ -707,14 +821,17 @@
       "scenario_target": 0.95,
       "scenarios_right_on_fresh_made_up_rows": {
         "healthy": 0.9975,
-        "low_bp": 0.9975,
-        "raised_bp": 0.9975,
+        "healthy_under_18": 0.9975,
+        "healthy_35_or_older": 0.995,
+        "low_bp": 1.0,
+        "raised_bp": 1.0,
+        "just_raised_bp": 1.0,
         "severe_bp": 1.0,
         "fever": 1.0,
         "fast_pulse": 1.0,
         "high_fasting_sugar": 1.0
       },
-      "onnx_largest_difference": 4.769431218853981e-07,
+      "onnx_largest_difference": 4.6751234261677155e-07,
       "check_on_made_up_visits": [
         {
           "visit": {
@@ -728,7 +845,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.169
+          "p_high": 0.117
         },
         {
           "visit": {
@@ -742,7 +859,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.058
+          "p_high": 0.032
         },
         {
           "visit": {
@@ -756,7 +873,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.002
+          "p_high": 0.0
         },
         {
           "visit": {
@@ -770,7 +887,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.002
+          "p_high": 0.0
         },
         {
           "visit": {
@@ -784,7 +901,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.013
+          "p_high": 0.015
         },
         {
           "visit": {
@@ -798,7 +915,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.015
+          "p_high": 0.031
         },
         {
           "visit": {
@@ -810,8 +927,8 @@
             "FastingGlucose": 4.6
           },
           "expected": "mid or high",
-          "class": "low",
-          "right": false,
+          "class": "mid",
+          "right": true,
           "p_high": 0.0
         },
         {
@@ -840,7 +957,7 @@
           "expected": "mid or high",
           "class": "mid",
           "right": true,
-          "p_high": 0.013
+          "p_high": 0.015
         },
         {
           "visit": {
@@ -854,7 +971,7 @@
           "expected": "mid or high",
           "class": "mid",
           "right": true,
-          "p_high": 0.0
+          "p_high": 0.002
         },
         {
           "visit": {
@@ -868,7 +985,7 @@
           "expected": "high",
           "class": "high",
           "right": true,
-          "p_high": 0.865
+          "p_high": 0.895
         },
         {
           "visit": {
@@ -882,7 +999,7 @@
           "expected": "high",
           "class": "high",
           "right": true,
-          "p_high": 0.772
+          "p_high": 0.704
         },
         {
           "visit": {
@@ -896,7 +1013,7 @@
           "expected": "high",
           "class": "high",
           "right": true,
-          "p_high": 0.987
+          "p_high": 1.0
         },
         {
           "visit": {
@@ -910,7 +1027,7 @@
           "expected": "high",
           "class": "high",
           "right": true,
-          "p_high": 0.993
+          "p_high": 1.0
         },
         {
           "visit": {
@@ -938,7 +1055,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.058
+          "p_high": 0.07
         },
         {
           "visit": {
@@ -952,7 +1069,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.035
+          "p_high": 0.017
         },
         {
           "visit": {
@@ -966,7 +1083,7 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.0
+          "p_high": 0.003
         },
         {
           "visit": {
@@ -980,7 +1097,63 @@
           "expected": "low",
           "class": "low",
           "right": true,
-          "p_high": 0.0
+          "p_high": 0.004
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 16,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.003
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 38,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.012
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 42,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.026
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 100.4,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "mid or high",
+          "class": "mid",
+          "right": true,
+          "p_high": 0.037
         },
         {
           "visit": {
@@ -1022,7 +1195,7 @@
           "expected": "mid or high",
           "class": "mid",
           "right": true,
-          "p_high": 0.002
+          "p_high": 0.006
         },
         {
           "visit": {
@@ -1036,7 +1209,7 @@
           "expected": "mid or high",
           "class": "high",
           "right": true,
-          "p_high": 0.731
+          "p_high": 0.758
         },
         {
           "visit": {
@@ -1050,7 +1223,7 @@
           "expected": "mid or high",
           "class": "high",
           "right": true,
-          "p_high": 0.731
+          "p_high": 0.758
         }
       ]
     }

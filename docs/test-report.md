@@ -111,7 +111,7 @@ Data: Mendeley Maternal health risk data, 6,103 raw rows, 22 impossible and 1 re
 
 All scores, every candidate and the confusion matrices are in [`ml/reports/metrics.json`](../ml/reports/metrics.json). Python and ONNX differ by less than 0.000001 on every hold-out row, also after the app's unit conversion. The Dart app gives the same answers on fixed made-up inputs.
 
-These are the scores of model version 1.0, which called a normal 110/70 high risk. Version 1.1 below replaces it.
+These are the scores of model version 1.0, which called a normal 110/70 high risk. Version 1.2 below replaces it.
 
 ### What the tests cover
 
@@ -127,21 +127,24 @@ These are the scores of model version 1.0, which called a normal 110/70 high ris
 - SRS FR4.8 and the emergency screen: the referral form (M5 FE-1) and the emergency screen (M5 FE-2) do not exist yet. Until then a Red result shows a notice, and an Emergency shows the emergency call button.
 - Review of the Urdu and English explanation phrases by the Clinical Advisor, and the signature on the Clinical Rules Table.
 
-## Module 4 models 1.1, 27 December 2026 (`dev`)
+## Module 4 models 1.2, 27 December 2026 (`dev`)
 
-Trained again with 1,600 made-up rows for readings the dataset lacks (amendment A4, [decision 0007](decisions/0007-mendeley-dataset.md)). Same split; Random Forest chosen for both sets, with thresholds 0.42 and 0.45. Scores on the 1,207 real hold-out rows, which hold no made-up row:
+Trained again with 2,000 made-up rows for readings the dataset lacks (amendment A4, [decision 0007](decisions/0007-mendeley-dataset.md)). Same split; Random Forest chosen for both sets, with thresholds 0.45 and 0.49. Scores on the 1,207 real hold-out rows, which hold no made-up row. The hold-out set was also read for versions 1.0 and 1.1, so this is not a first look:
 
 | Input set | High-risk recall (target 0.90) | High-risk precision | Macro-F1 | ROC-AUC |
 |---|---|---|---|---|
-| Five features | 0.929 | 0.803 | 0.885 | 0.979 |
-| Six features | 0.929 | 0.874 | 0.920 | 0.988 |
+| Five features | 0.932 | 0.801 | 0.884 | 0.979 |
+| Six features | 0.921 | 0.884 | 0.921 | 0.987 |
 
-Scenario checks on fresh made-up rows, which test our ranges and not clinical truth: healthy visits are low in 98% (five) and 99.8% (six); low BP, raised BP, severe BP, fever, fast pulse and high fasting sugar reach at least their level in 99.8% to 100%. Of 24 fixed visits, only exactly 140/90 is missed by the model, and the raised BP rule makes it Yellow. CI repeats these checks on the shipped files, and the app's tests check the final colour with the real models and the rules together.
+Scenario checks on fresh made-up rows, which test our ranges and not clinical truth: healthy visits are low in 98% to 99.8%; low, raised, just raised and severe BP, fever, fast pulse and high fasting sugar always reach at least their level. All 28 fixed visits are right, 140/90 included. CI repeats these checks on the shipped files, and the app's tests check the final colour with the real models and the rules together.
 
 | Suite | Result |
 |---|---|
-| Model training | 36 passed; ruff clean |
+| Model training | 37 passed; ruff clean |
 | Mobile unit and widget tests | 326 passed, 8 skipped (the end-to-end tests need an API; not run again, no sync code changed); `flutter analyze` clean |
+| API | 316 passed; lint clean |
+
+**Staging.** Every deployment from the first Module 4 push failed: the API loads `clinical-rules/conditions.js`, which the Docker image did not have. The file is now copied, the deployment succeeds, and `api/tests/docker-image.test.js` fails in CI when the image misses a file the server loads. The upgrade of a database with data from the earlier version was run locally.
 
 The scores describe this dataset only and say nothing about patients in Pakistan (LI-2).
 

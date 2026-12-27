@@ -8,7 +8,7 @@
 
 - **A2, M1 FE-2.** The first wrong offline PIN leaves two attempts and the second leaves one. The third and each later wrong PIN start a 30-second wait. A successful unlock resets the count.
 - **A3, BO-2, M4 FE-1, LI-2.** The risk model is trained on the Mendeley "Maternal health risk data" (M. M. Hossain, V1, 2025, doi 10.17632/ckhgtgdg4f.1) in place of the UCI dataset, as the finalized SRS and the roadmap revision of 27 November 2026 say. The six-feature model reads **fasting** blood sugar, so the visit form asks whether a reading was fasting. See [decision 0007](decisions/0007-mendeley-dataset.md).
-- **A4, BO-2, M4 FE-1, LI-2.** The Mendeley data has no low-risk woman with a systolic BP below 120 mmHg, so a model trained on it alone calls a healthy 110/70 high risk. Made-up rows for such readings, and for low BP, raised BP, fever and a fast pulse, are added to the training rows. Their ranges come from the Clinical Rules Table; the few it does not have wait for the Clinical Advisor. No made-up row is in a validation fold or the hold-out set, so every reported score is on real rows. See [decision 0007](decisions/0007-mendeley-dataset.md).
+- **A4, BO-2, M4 FE-1, LI-2.** The Mendeley data has no low-risk woman with a systolic BP below 120 mmHg, so a model trained on it alone calls a healthy 110/70 high risk. Made-up rows for such readings, for age under 18 and from 35, and for low BP, raised BP, fever and a fast pulse, are added to the training rows. Their ranges come from the Clinical Rules Table; the few it does not have wait for the Clinical Advisor. No made-up row is in a validation fold or the hold-out set, so every reported score is on real rows. See [decision 0007](decisions/0007-mendeley-dataset.md).
 
 Oct 20, 2026 · @Mehdi
 

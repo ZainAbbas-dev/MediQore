@@ -1,20 +1,20 @@
 {
-  "model_version": "1.1",
+  "model_version": "1.2",
   "vectors": [
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 35.6,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.032222,
-        0.327849,
-        0.639928
+        0.091333,
+        0.332873,
+        0.575794
       ],
       "level": "high",
       "explanation": "high.age_above"
@@ -23,15 +23,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 35.6
       },
       "probabilities": [
-        0.098333,
-        0.188444,
-        0.713222
+        0.32873,
+        0.217651,
+        0.453619
       ],
       "level": "high",
       "explanation": "high.age_above"
@@ -40,15 +40,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 154.8,
-        "DiastolicBP": 115.4,
+        "DiastolicBP": 115.0,
         "BodyTemp": 100.9,
         "HeartRate": 90.4,
         "Age": 35.7
       },
       "probabilities": [
         0.0,
-        0.283111,
-        0.716889
+        0.28573,
+        0.71427
       ],
       "level": "high",
       "explanation": "high.age_above"
@@ -57,15 +57,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 92.5,
-        "DiastolicBP": 93.0,
+        "DiastolicBP": 92.1,
         "BodyTemp": 93.7,
         "HeartRate": 131.9,
         "Age": 35.8
       },
       "probabilities": [
-        0.002667,
-        0.123889,
-        0.873444
+        0.026778,
+        0.16323,
+        0.809992
       ],
       "level": "high",
       "explanation": "high.age_above"
@@ -74,32 +74,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 136.2,
-        "DiastolicBP": 83.8,
+        "DiastolicBP": 82.8,
         "BodyTemp": 99.2,
         "HeartRate": 125.3,
         "Age": 35.9
       },
       "probabilities": [
-        0.0,
-        0.156302,
-        0.843698
-      ],
-      "level": "high",
-      "explanation": "high.age_above"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 145.1,
-        "DiastolicBP": 71.0,
-        "BodyTemp": 103.7,
-        "HeartRate": 138.8,
-        "Age": 40.7
-      },
-      "probabilities": [
-        0.0,
-        0.262778,
-        0.737222
+        0.032222,
+        0.124381,
+        0.843397
       ],
       "level": "high",
       "explanation": "high.age_above"
@@ -108,33 +91,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 97.9,
-        "DiastolicBP": 64.3,
+        "DiastolicBP": 62.9,
         "BodyTemp": 100.3,
         "HeartRate": 103.5,
         "Age": 40.9
       },
       "probabilities": [
-        0.029968,
-        0.314286,
-        0.655746
-      ],
-      "level": "high",
-      "explanation": "high.age_above"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 114.9,
-        "DiastolicBP": 59.3,
-        "BodyTemp": 95.6,
-        "HeartRate": 123.3,
-        "Age": 41.9,
-        "FastingGlucose": 4.2
-      },
-      "probabilities": [
-        0.01,
-        0.126667,
-        0.863333
+        0.190556,
+        0.136556,
+        0.672889
       ],
       "level": "high",
       "explanation": "high.age_above"
@@ -143,15 +108,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 113.3,
-        "DiastolicBP": 123.6,
+        "DiastolicBP": 123.3,
         "BodyTemp": 100.7,
         "HeartRate": 77.8,
         "Age": 42.5
       },
       "probabilities": [
-        0.0,
-        0.17163,
-        0.82837
+        0.013333,
+        0.126889,
+        0.859778
       ],
       "level": "high",
       "explanation": "high.age_above"
@@ -159,51 +124,33 @@
     {
       "input_set": "five_feature",
       "features": {
-        "SystolicBP": 147.3,
-        "DiastolicBP": 82.5,
-        "BodyTemp": 99.3,
-        "HeartRate": 59.7,
-        "Age": 18.8
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 17.95
       },
       "probabilities": [
-        0.013333,
-        0.502936,
-        0.48373
+        0.241746,
+        0.237968,
+        0.520286
       ],
       "level": "high",
       "explanation": "high.age_below"
     },
     {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 135.6,
-        "DiastolicBP": 137.1,
-        "BodyTemp": 96.2,
-        "HeartRate": 142.1,
-        "Age": 15.8,
-        "FastingGlucose": 6.5
-      },
-      "probabilities": [
-        0.0,
-        0.032222,
-        0.967777
-      ],
-      "level": "high",
-      "explanation": "high.diastolic_bp_above"
-    },
-    {
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 127.8,
-        "DiastolicBP": 103.5,
+        "DiastolicBP": 102.8,
         "BodyTemp": 93.9,
         "HeartRate": 88.7,
         "Age": 16.4
       },
       "probabilities": [
-        0.0,
-        0.205556,
-        0.794444
+        0.004444,
+        0.131778,
+        0.863778
       ],
       "level": "high",
       "explanation": "high.diastolic_bp_above"
@@ -212,16 +159,16 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 99.4,
-        "DiastolicBP": 136.4,
+        "DiastolicBP": 136.3,
         "BodyTemp": 103.1,
         "HeartRate": 95.5,
         "Age": 25.8,
         "FastingGlucose": 6.4
       },
       "probabilities": [
-        0.0,
-        0.097746,
-        0.902254
+        0.005,
+        0.123286,
+        0.871714
       ],
       "level": "high",
       "explanation": "high.diastolic_bp_above"
@@ -230,15 +177,51 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 106.7,
-        "DiastolicBP": 133.9,
+        "DiastolicBP": 133.8,
         "BodyTemp": 100.1,
         "HeartRate": 131.4,
         "Age": 29.6
       },
       "probabilities": [
         0.0,
-        0.263143,
-        0.736857
+        0.253452,
+        0.746547
+      ],
+      "level": "high",
+      "explanation": "high.diastolic_bp_above"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 108.1,
+        "DiastolicBP": 101.6,
+        "BodyTemp": 95.9,
+        "HeartRate": 59.7,
+        "Age": 30.8,
+        "FastingGlucose": 5.8
+      },
+      "probabilities": [
+        0.0,
+        0.086,
+        0.914
+      ],
+      "level": "high",
+      "explanation": "high.diastolic_bp_above"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 100.5,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5,
+        "FastingGlucose": 6.2
+      },
+      "probabilities": [
+        0.0,
+        0.270222,
+        0.729778
       ],
       "level": "high",
       "explanation": "high.diastolic_bp_above"
@@ -254,9 +237,9 @@
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.016667,
-        0.219722,
-        0.763611
+        0.0,
+        0.242222,
+        0.757778
       ],
       "level": "high",
       "explanation": "high.diastolic_bp_above"
@@ -265,15 +248,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 100.6,
+        "DiastolicBP": 99.6,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5
       },
       "probabilities": [
-        0.034167,
-        0.228071,
-        0.737762
+        0.024444,
+        0.413608,
+        0.561947
       ],
       "level": "high",
       "explanation": "high.diastolic_bp_above"
@@ -282,51 +265,69 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 154.0,
-        "DiastolicBP": 103.8,
+        "DiastolicBP": 103.1,
         "BodyTemp": 101.8,
         "HeartRate": 100.9,
         "Age": 35.9,
         "FastingGlucose": 5.1
       },
       "probabilities": [
-        0.0,
-        0.21427,
-        0.78573
+        0.007778,
+        0.282762,
+        0.70946
       ],
       "level": "high",
       "explanation": "high.diastolic_bp_above"
     },
     {
-      "input_set": "five_feature",
+      "input_set": "six_feature",
       "features": {
-        "SystolicBP": 115.1,
-        "DiastolicBP": 54.3,
-        "BodyTemp": 96.4,
-        "HeartRate": 105.8,
-        "Age": 20.8
+        "SystolicBP": 153.5,
+        "DiastolicBP": 131.1,
+        "BodyTemp": 103.8,
+        "HeartRate": 129.2,
+        "Age": 40.7,
+        "FastingGlucose": 7.0
       },
       "probabilities": [
-        0.052778,
-        0.15027,
-        0.796952
+        0.0,
+        0.038333,
+        0.961666
+      ],
+      "level": "high",
+      "explanation": "high.diastolic_bp_above"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 93.4,
+        "DiastolicBP": 57.9,
+        "BodyTemp": 99.3,
+        "HeartRate": 88.7,
+        "Age": 16.6,
+        "FastingGlucose": 5.6
+      },
+      "probabilities": [
+        0.093889,
+        0.053667,
+        0.852444
       ],
       "level": "high",
       "explanation": "high.diastolic_bp_below"
     },
     {
-      "input_set": "six_feature",
+      "input_set": "five_feature",
       "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 59.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 6.2
+        "SystolicBP": 115.1,
+        "DiastolicBP": 52.7,
+        "BodyTemp": 96.4,
+        "HeartRate": 105.8,
+        "Age": 20.8
       },
       "probabilities": [
-        0.097778,
-        0.317426,
-        0.584796
+        0.025508,
+        0.133103,
+        0.841389
       ],
       "level": "high",
       "explanation": "high.diastolic_bp_below"
@@ -341,9 +342,44 @@
         "Age": 31.5
       },
       "probabilities": [
-        0.486111,
-        0.035,
-        0.478889
+        0.454444,
+        0.054444,
+        0.491111
+      ],
+      "level": "high",
+      "explanation": "high.diastolic_bp_below"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 89.8,
+        "DiastolicBP": 30.8,
+        "BodyTemp": 101.7,
+        "HeartRate": 114.8,
+        "Age": 38.3
+      },
+      "probabilities": [
+        0.055,
+        0.115444,
+        0.829555
+      ],
+      "level": "high",
+      "explanation": "high.diastolic_bp_below"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 114.9,
+        "DiastolicBP": 57.8,
+        "BodyTemp": 95.6,
+        "HeartRate": 123.3,
+        "Age": 41.9,
+        "FastingGlucose": 4.2
+      },
+      "probabilities": [
+        0.04,
+        0.124444,
+        0.835555
       ],
       "level": "high",
       "explanation": "high.diastolic_bp_below"
@@ -352,34 +388,16 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 147.1,
-        "DiastolicBP": 46.8,
+        "DiastolicBP": 45.1,
         "BodyTemp": 98.9,
         "HeartRate": 99.0,
         "Age": 43.3,
         "FastingGlucose": 6.1
       },
       "probabilities": [
-        0.008,
-        0.295815,
-        0.696185
-      ],
-      "level": "high",
-      "explanation": "high.diastolic_bp_below"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 107.0,
-        "DiastolicBP": 42.4,
-        "BodyTemp": 101.2,
-        "HeartRate": 72.6,
-        "Age": 45.9,
-        "FastingGlucose": 4.9
-      },
-      "probabilities": [
-        0.026825,
-        0.476175,
-        0.497
+        0.108444,
+        0.314222,
+        0.577333
       ],
       "level": "high",
       "explanation": "high.diastolic_bp_below"
@@ -388,144 +406,25 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 132.8,
-        "DiastolicBP": 43.6,
+        "DiastolicBP": 41.9,
         "BodyTemp": 94.5,
         "HeartRate": 89.0,
         "Age": 46.9,
         "FastingGlucose": 6.8
       },
       "probabilities": [
-        0.055556,
-        0.275889,
-        0.668555
+        0.044167,
+        0.319944,
+        0.635889
       ],
       "level": "high",
       "explanation": "high.diastolic_bp_below"
     },
     {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 97.1,
-        "HeartRate": 97.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.048413,
-        0.407778,
-        0.54381
-      ],
-      "level": "high",
-      "explanation": "high.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 100.5,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.034167,
-        0.298349,
-        0.667484
-      ],
-      "level": "high",
-      "explanation": "high.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 159.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.0,
-        0.180556,
-        0.819444
-      ],
-      "level": "high",
-      "explanation": "high.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 99.6,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.197183,
-        0.376183,
-        0.426635
-      ],
-      "level": "high",
-      "explanation": "high.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.75,
-        "HeartRate": 97.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.086556,
-        0.478746,
-        0.434698
-      ],
-      "level": "high",
-      "explanation": "high.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.85,
-        "HeartRate": 97.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.077222,
-        0.493246,
-        0.429532
-      ],
-      "level": "high",
-      "explanation": "high.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 35.5
-      },
-      "probabilities": [
-        0.108333,
-        0.277452,
-        0.614214
-      ],
-      "level": "high",
-      "explanation": "high.diastolic_bp_between"
-    },
-    {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 97.8,
-        "DiastolicBP": 104.5,
+        "DiastolicBP": 103.9,
         "BodyTemp": 101.0,
         "HeartRate": 125.7,
         "Age": 18.6,
@@ -533,8 +432,8 @@
       },
       "probabilities": [
         0.0,
-        0.046889,
-        0.953111
+        0.065556,
+        0.934444
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -543,7 +442,7 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 151.8,
-        "DiastolicBP": 130.6,
+        "DiastolicBP": 130.4,
         "BodyTemp": 94.5,
         "HeartRate": 103.2,
         "Age": 18.6,
@@ -551,8 +450,8 @@
       },
       "probabilities": [
         0.0,
-        0.036222,
-        0.963777
+        0.058333,
+        0.941666
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -561,7 +460,7 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 101.4,
-        "DiastolicBP": 136.8,
+        "DiastolicBP": 136.7,
         "BodyTemp": 96.2,
         "HeartRate": 99.1,
         "Age": 23.4,
@@ -569,8 +468,8 @@
       },
       "probabilities": [
         0.0,
-        0.024524,
-        0.975476
+        0.063111,
+        0.936889
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -586,9 +485,9 @@
         "FastingGlucose": 11.0
       },
       "probabilities": [
-        0.025556,
-        0.243444,
-        0.731
+        0.01,
+        0.232333,
+        0.757666
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -604,9 +503,9 @@
         "FastingGlucose": 7.5
       },
       "probabilities": [
-        0.025556,
-        0.243444,
-        0.731
+        0.01,
+        0.232333,
+        0.757666
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -615,16 +514,16 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 93.0,
-        "DiastolicBP": 72.4,
+        "DiastolicBP": 71.2,
         "BodyTemp": 97.0,
         "HeartRate": 79.4,
         "Age": 27.5,
         "FastingGlucose": 7.2
       },
       "probabilities": [
-        0.04,
-        0.130778,
-        0.829222
+        0.040222,
+        0.114556,
+        0.845222
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -633,16 +532,16 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5,
-        "FastingGlucose": 7.05
+        "FastingGlucose": 7.1
       },
       "probabilities": [
-        0.027778,
-        0.089444,
-        0.882778
+        0.017111,
+        0.084333,
+        0.898555
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -651,7 +550,7 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 82.2,
-        "DiastolicBP": 123.4,
+        "DiastolicBP": 123.1,
         "BodyTemp": 94.7,
         "HeartRate": 63.8,
         "Age": 34.8,
@@ -659,8 +558,8 @@
       },
       "probabilities": [
         0.0,
-        0.086397,
-        0.913603
+        0.09519,
+        0.904809
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -669,7 +568,7 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 152.1,
-        "DiastolicBP": 119.6,
+        "DiastolicBP": 119.2,
         "BodyTemp": 95.6,
         "HeartRate": 100.7,
         "Age": 35.0,
@@ -677,8 +576,8 @@
       },
       "probabilities": [
         0.0,
-        0.057222,
-        0.942777
+        0.083778,
+        0.916222
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -687,16 +586,16 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 129.7,
-        "DiastolicBP": 77.4,
+        "DiastolicBP": 76.2,
         "BodyTemp": 97.1,
         "HeartRate": 89.7,
         "Age": 36.5,
         "FastingGlucose": 8.2
       },
       "probabilities": [
-        0.051111,
-        0.168386,
-        0.780503
+        0.076111,
+        0.143719,
+        0.78017
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -705,7 +604,7 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 138.7,
-        "DiastolicBP": 95.9,
+        "DiastolicBP": 95.1,
         "BodyTemp": 95.2,
         "HeartRate": 129.4,
         "Age": 38.6,
@@ -713,8 +612,8 @@
       },
       "probabilities": [
         0.0,
-        0.014444,
-        0.985555
+        0.023333,
+        0.976666
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -723,7 +622,7 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 158.2,
-        "DiastolicBP": 130.3,
+        "DiastolicBP": 130.1,
         "BodyTemp": 98.7,
         "HeartRate": 78.2,
         "Age": 40.5,
@@ -731,26 +630,8 @@
       },
       "probabilities": [
         0.0,
-        0.081111,
-        0.918889
-      ],
-      "level": "high",
-      "explanation": "high.fasting_glucose_above"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 153.5,
-        "DiastolicBP": 131.3,
-        "BodyTemp": 103.8,
-        "HeartRate": 129.2,
-        "Age": 40.7,
-        "FastingGlucose": 7.0
-      },
-      "probabilities": [
-        0.0,
-        0.035556,
-        0.964444
+        0.129394,
+        0.870606
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -759,16 +640,16 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 92.8,
-        "DiastolicBP": 36.1,
+        "DiastolicBP": 34.2,
         "BodyTemp": 99.1,
         "HeartRate": 83.9,
         "Age": 42.4,
         "FastingGlucose": 7.9
       },
       "probabilities": [
-        0.03,
-        0.069519,
-        0.900481
+        0.064444,
+        0.064084,
+        0.871471
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -777,16 +658,16 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 86.3,
-        "DiastolicBP": 36.9,
+        "DiastolicBP": 35.0,
         "BodyTemp": 97.8,
         "HeartRate": 149.2,
         "Age": 44.4,
         "FastingGlucose": 7.6
       },
       "probabilities": [
-        0.0,
-        0.026667,
-        0.973333
+        0.012222,
+        0.031944,
+        0.955833
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -803,8 +684,8 @@
       },
       "probabilities": [
         0.0,
-        0.003571,
-        0.996428
+        0.001667,
+        0.998333
       ],
       "level": "high",
       "explanation": "high.fasting_glucose_above"
@@ -813,15 +694,67 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 18.05
+      },
+      "probabilities": [
+        0.241746,
+        0.241302,
+        0.516952
+      ],
+      "level": "high",
+      "explanation": "high.general"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 96.85,
+        "HeartRate": 97.5,
+        "Age": 31.5,
+        "FastingGlucose": 6.2
+      },
+      "probabilities": [
+        0.006667,
+        0.457413,
+        0.535921
+      ],
+      "level": "high",
+      "explanation": "high.general"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 96.85,
+        "HeartRate": 97.5,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.050222,
+        0.362333,
+        0.587444
+      ],
+      "level": "high",
+      "explanation": "high.general"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 119.5,
         "DiastolicBP": 59.1,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5
       },
       "probabilities": [
-        0.486111,
-        0.035,
-        0.478889
+        0.477778,
+        0.057778,
+        0.464444
       ],
       "level": "high",
       "explanation": "high.general"
@@ -830,16 +763,16 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
-        "HeartRate": 60.6,
+        "HeartRate": 58.6,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.037778,
-        0.337,
-        0.625222
+        0.002222,
+        0.218667,
+        0.779111
       ],
       "level": "high",
       "explanation": "high.general"
@@ -847,51 +780,140 @@
     {
       "input_set": "six_feature",
       "features": {
-        "SystolicBP": 101.5,
-        "DiastolicBP": 87.5,
-        "BodyTemp": 102.6,
-        "HeartRate": 134.4,
-        "Age": 16.4,
-        "FastingGlucose": 4.6
-      },
-      "probabilities": [
-        0.013704,
-        0.336333,
-        0.649963
-      ],
-      "level": "high",
-      "explanation": "high.pulse_above"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 146.6,
-        "DiastolicBP": 80.3,
-        "BodyTemp": 102.4,
-        "HeartRate": 118.2,
-        "Age": 18.1
-      },
-      "probabilities": [
-        0.001111,
-        0.461574,
-        0.537315
-      ],
-      "level": "high",
-      "explanation": "high.pulse_above"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 118.2,
+        "SystolicBP": 159.5,
         "DiastolicBP": 86.0,
-        "BodyTemp": 103.3,
-        "HeartRate": 105.0,
-        "Age": 30.6
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5,
+        "FastingGlucose": 6.2
       },
       "probabilities": [
         0.0,
-        0.352809,
-        0.64719
+        0.504492,
+        0.495508
+      ],
+      "level": "high",
+      "explanation": "high.general"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 90.05,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5,
+        "FastingGlucose": 6.2
+      },
+      "probabilities": [
+        0.027111,
+        0.400222,
+        0.572667
+      ],
+      "level": "high",
+      "explanation": "high.general"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5,
+        "FastingGlucose": 7.0
+      },
+      "probabilities": [
+        0.017111,
+        0.105667,
+        0.877222
+      ],
+      "level": "high",
+      "explanation": "high.general"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 60.050000000000004,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.044683,
+        0.136302,
+        0.819016
+      ],
+      "level": "high",
+      "explanation": "high.general"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 159.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.014444,
+        0.198429,
+        0.787127
+      ],
+      "level": "high",
+      "explanation": "high.general"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 90.05,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.219571,
+        0.178381,
+        0.602048
+      ],
+      "level": "high",
+      "explanation": "high.general"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 35.5,
+        "FastingGlucose": 6.2
+      },
+      "probabilities": [
+        0.066889,
+        0.421206,
+        0.511905
+      ],
+      "level": "high",
+      "explanation": "high.general"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 135.6,
+        "DiastolicBP": 137.0,
+        "BodyTemp": 96.2,
+        "HeartRate": 142.1,
+        "Age": 15.8,
+        "FastingGlucose": 6.5
+      },
+      "probabilities": [
+        0.002222,
+        0.063889,
+        0.933889
       ],
       "level": "high",
       "explanation": "high.pulse_above"
@@ -899,17 +921,35 @@
     {
       "input_set": "six_feature",
       "features": {
-        "SystolicBP": 89.4,
-        "DiastolicBP": 66.1,
-        "BodyTemp": 101.6,
-        "HeartRate": 147.0,
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 140.0,
         "Age": 31.5,
-        "FastingGlucose": 4.4
+        "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.011111,
-        0.443444,
-        0.545444
+        0.003333,
+        0.490794,
+        0.505873
+      ],
+      "level": "high",
+      "explanation": "high.pulse_above"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 140.1,
+        "Age": 31.5,
+        "FastingGlucose": 6.2
+      },
+      "probabilities": [
+        0.003333,
+        0.40746,
+        0.589206
       ],
       "level": "high",
       "explanation": "high.pulse_above"
@@ -918,15 +958,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
-        "HeartRate": 133.5,
+        "HeartRate": 136.5,
         "Age": 31.5
       },
       "probabilities": [
         0.0,
-        0.427437,
-        0.572563
+        0.480574,
+        0.519426
       ],
       "level": "high",
       "explanation": "high.pulse_above"
@@ -935,15 +975,66 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
-        "HeartRate": 133.6,
+        "HeartRate": 136.6,
         "Age": 31.5
       },
       "probabilities": [
         0.0,
-        0.427881,
-        0.572119
+        0.459574,
+        0.540426
+      ],
+      "level": "high",
+      "explanation": "high.pulse_above"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 138.0,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.0,
+        0.498241,
+        0.501759
+      ],
+      "level": "high",
+      "explanation": "high.pulse_above"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 138.1,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.0,
+        0.454019,
+        0.545981
+      ],
+      "level": "high",
+      "explanation": "high.pulse_above"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 145.1,
+        "DiastolicBP": 69.7,
+        "BodyTemp": 103.7,
+        "HeartRate": 138.8,
+        "Age": 40.7
+      },
+      "probabilities": [
+        0.043889,
+        0.298333,
+        0.657778
       ],
       "level": "high",
       "explanation": "high.pulse_above"
@@ -952,7 +1043,7 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 65.0,
-        "DiastolicBP": 27.0,
+        "DiastolicBP": 25.0,
         "BodyTemp": 88.0,
         "HeartRate": 40.0,
         "Age": 10.0,
@@ -960,8 +1051,8 @@
       },
       "probabilities": [
         0.0,
-        0.002222,
-        0.997777
+        0.002667,
+        0.997333
       ],
       "level": "high",
       "explanation": "high.pulse_below"
@@ -970,15 +1061,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 65.0,
-        "DiastolicBP": 27.0,
+        "DiastolicBP": 25.0,
         "BodyTemp": 88.0,
         "HeartRate": 40.0,
         "Age": 10.0
       },
       "probabilities": [
         0.0,
-        0.0,
-        1.0
+        0.003333,
+        0.996666
       ],
       "level": "high",
       "explanation": "high.pulse_below"
@@ -987,33 +1078,32 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 124.8,
-        "DiastolicBP": 93.5,
+        "DiastolicBP": 92.6,
         "BodyTemp": 96.3,
         "HeartRate": 48.2,
         "Age": 29.4
       },
       "probabilities": [
-        0.0,
-        0.065,
-        0.935
+        0.004,
+        0.059778,
+        0.936222
       ],
       "level": "high",
       "explanation": "high.pulse_below"
     },
     {
-      "input_set": "six_feature",
+      "input_set": "five_feature",
       "features": {
-        "SystolicBP": 108.1,
-        "DiastolicBP": 102.4,
-        "BodyTemp": 95.9,
-        "HeartRate": 59.7,
-        "Age": 30.8,
-        "FastingGlucose": 5.8
+        "SystolicBP": 166.6,
+        "DiastolicBP": 115.2,
+        "BodyTemp": 101.6,
+        "HeartRate": 58.5,
+        "Age": 29.9
       },
       "probabilities": [
-        0.004444,
-        0.05246,
-        0.943095
+        0.0,
+        0.003333,
+        0.996666
       ],
       "level": "high",
       "explanation": "high.pulse_below"
@@ -1022,16 +1112,16 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
-        "HeartRate": 60.5,
+        "HeartRate": 58.5,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.031111,
-        0.265333,
-        0.703555
+        0.002222,
+        0.218667,
+        0.779111
       ],
       "level": "high",
       "explanation": "high.pulse_below"
@@ -1040,15 +1130,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
-        "HeartRate": 59.5,
+        "HeartRate": 59.95,
         "Age": 31.5
       },
       "probabilities": [
-        0.036667,
-        0.040635,
-        0.922698
+        0.026111,
+        0.084222,
+        0.889666
       ],
       "level": "high",
       "explanation": "high.pulse_below"
@@ -1057,15 +1147,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 118.9,
-        "DiastolicBP": 68.3,
+        "DiastolicBP": 66.9,
         "BodyTemp": 94.6,
         "HeartRate": 55.9,
         "Age": 34.4
       },
       "probabilities": [
-        0.072222,
-        0.013556,
-        0.914222
+        0.071167,
+        0.025167,
+        0.903666
       ],
       "level": "high",
       "explanation": "high.pulse_below"
@@ -1074,15 +1164,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 141.0,
-        "DiastolicBP": 81.4,
+        "DiastolicBP": 80.3,
         "BodyTemp": 96.0,
         "HeartRate": 55.1,
         "Age": 44.8
       },
       "probabilities": [
-        0.0,
-        0.327968,
-        0.672032
+        0.003333,
+        0.422828,
+        0.573839
       ],
       "level": "high",
       "explanation": "high.pulse_below"
@@ -1091,16 +1181,16 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 121.9,
-        "DiastolicBP": 43.2,
+        "DiastolicBP": 41.4,
         "BodyTemp": 102.2,
         "HeartRate": 50.5,
         "Age": 45.5,
         "FastingGlucose": 4.1
       },
       "probabilities": [
-        0.058889,
-        0.153667,
-        0.787444
+        0.030556,
+        0.16,
+        0.809444
       ],
       "level": "high",
       "explanation": "high.pulse_below"
@@ -1109,15 +1199,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 132.4,
-        "DiastolicBP": 71.8,
+        "DiastolicBP": 70.5,
         "BodyTemp": 94.0,
         "HeartRate": 57.4,
         "Age": 46.7
       },
       "probabilities": [
-        0.125333,
-        0.036444,
-        0.838222
+        0.161833,
+        0.0405,
+        0.797666
       ],
       "level": "high",
       "explanation": "high.pulse_below"
@@ -1125,133 +1215,8 @@
     {
       "input_set": "six_feature",
       "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 100.15,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.0,
-        0.476087,
-        0.523913
-      ],
-      "level": "high",
-      "explanation": "high.pulse_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 100.5,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.016667,
-        0.268611,
-        0.714722
-      ],
-      "level": "high",
-      "explanation": "high.pulse_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 59.1,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.097778,
-        0.319648,
-        0.582574
-      ],
-      "level": "high",
-      "explanation": "high.pulse_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 159.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.003333,
-        0.289667,
-        0.707
-      ],
-      "level": "high",
-      "explanation": "high.pulse_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 6.95
-      },
-      "probabilities": [
-        0.042222,
-        0.454159,
-        0.503619
-      ],
-      "level": "high",
-      "explanation": "high.pulse_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 59.6,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.054444,
-        0.09719,
-        0.848365
-      ],
-      "level": "high",
-      "explanation": "high.pulse_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 35.5,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.035556,
-        0.481238,
-        0.483206
-      ],
-      "level": "high",
-      "explanation": "high.pulse_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
         "SystolicBP": 162.4,
-        "DiastolicBP": 120.5,
+        "DiastolicBP": 120.1,
         "BodyTemp": 98.1,
         "HeartRate": 127.4,
         "Age": 15.6,
@@ -1259,8 +1224,8 @@
       },
       "probabilities": [
         0.0,
-        0.021333,
-        0.978666
+        0.028889,
+        0.971111
       ],
       "level": "high",
       "explanation": "high.systolic_bp_above"
@@ -1269,16 +1234,16 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 161.2,
-        "DiastolicBP": 50.2,
+        "DiastolicBP": 48.5,
         "BodyTemp": 96.1,
         "HeartRate": 61.1,
         "Age": 18.8,
         "FastingGlucose": 3.7
       },
       "probabilities": [
-        0.031778,
-        0.211159,
-        0.757063
+        0.036333,
+        0.147222,
+        0.816444
       ],
       "level": "high",
       "explanation": "high.systolic_bp_above"
@@ -1295,8 +1260,8 @@
       },
       "probabilities": [
         0.0,
-        0.135,
-        0.865
+        0.104889,
+        0.895111
       ],
       "level": "high",
       "explanation": "high.systolic_bp_above"
@@ -1312,8 +1277,8 @@
       },
       "probabilities": [
         0.0,
-        0.027333,
-        0.972666
+        0.023333,
+        0.976666
       ],
       "level": "high",
       "explanation": "high.systolic_bp_above"
@@ -1330,8 +1295,8 @@
       },
       "probabilities": [
         0.0,
-        0.227778,
-        0.772222
+        0.296,
+        0.704
       ],
       "level": "high",
       "explanation": "high.systolic_bp_above"
@@ -1347,25 +1312,8 @@
       },
       "probabilities": [
         0.0,
-        0.195714,
-        0.804285
-      ],
-      "level": "high",
-      "explanation": "high.systolic_bp_above"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 166.6,
-        "DiastolicBP": 115.7,
-        "BodyTemp": 101.6,
-        "HeartRate": 58.5,
-        "Age": 29.9
-      },
-      "probabilities": [
-        0.0,
-        0.004444,
-        0.995555
+        0.142,
+        0.858
       ],
       "level": "high",
       "explanation": "high.systolic_bp_above"
@@ -1374,16 +1322,16 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 159.6,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.003333,
-        0.176333,
-        0.820333
+        0.0,
+        0.225667,
+        0.774333
       ],
       "level": "high",
       "explanation": "high.systolic_bp_above"
@@ -1392,15 +1340,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 159.6,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5
       },
       "probabilities": [
-        0.0,
-        0.029667,
-        0.970333
+        0.014444,
+        0.090556,
+        0.895
       ],
       "level": "high",
       "explanation": "high.systolic_bp_above"
@@ -1409,15 +1357,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 159.9,
-        "DiastolicBP": 109.0,
+        "DiastolicBP": 108.4,
         "BodyTemp": 95.9,
         "HeartRate": 146.8,
         "Age": 40.7
       },
       "probabilities": [
         0.0,
-        0.014444,
-        0.985555
+        0.015,
+        0.985
       ],
       "level": "high",
       "explanation": "high.systolic_bp_above"
@@ -1433,8 +1381,8 @@
       },
       "probabilities": [
         0.0,
-        0.012407,
-        0.987592
+        0.004444,
+        0.995555
       ],
       "level": "high",
       "explanation": "high.systolic_bp_above"
@@ -1449,9 +1397,9 @@
         "Age": 17.7
       },
       "probabilities": [
-        0.004444,
-        0.118556,
-        0.877
+        0.0,
+        0.155389,
+        0.844611
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
@@ -1460,16 +1408,16 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 71.4,
-        "DiastolicBP": 57.3,
+        "DiastolicBP": 55.7,
         "BodyTemp": 94.5,
         "HeartRate": 116.2,
         "Age": 19.0,
         "FastingGlucose": 6.3
       },
       "probabilities": [
-        0.0,
-        0.067841,
-        0.932158
+        0.002222,
+        0.113484,
+        0.884293
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
@@ -1478,7 +1426,7 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 83.0,
-        "DiastolicBP": 45.6,
+        "DiastolicBP": 43.9,
         "BodyTemp": 103.2,
         "HeartRate": 86.7,
         "Age": 24.9,
@@ -1486,8 +1434,8 @@
       },
       "probabilities": [
         0.0,
-        0.204222,
-        0.795778
+        0.226857,
+        0.773143
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
@@ -1496,15 +1444,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 85.1,
-        "DiastolicBP": 108.6,
+        "DiastolicBP": 108.0,
         "BodyTemp": 97.9,
         "HeartRate": 85.0,
         "Age": 24.9
       },
       "probabilities": [
-        0.028889,
-        0.207778,
-        0.763333
+        0.0,
+        0.143889,
+        0.856111
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
@@ -1520,9 +1468,9 @@
         "FastingGlucose": 4.6
       },
       "probabilities": [
-        0.006667,
         0.0,
-        0.993333
+        0.0,
+        1.0
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
@@ -1555,9 +1503,9 @@
         "FastingGlucose": 4.6
       },
       "probabilities": [
-        0.013333,
         0.0,
-        0.986666
+        0.0,
+        1.0
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
@@ -1583,16 +1531,34 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 76.6,
-        "DiastolicBP": 97.4,
+        "DiastolicBP": 96.6,
         "BodyTemp": 94.6,
         "HeartRate": 131.6,
         "Age": 25.2,
         "FastingGlucose": 4.4
       },
       "probabilities": [
-        0.013333,
-        0.275413,
-        0.711254
+        0.0,
+        0.295479,
+        0.704521
+      ],
+      "level": "high",
+      "explanation": "high.systolic_bp_below"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 89.4,
+        "DiastolicBP": 64.8,
+        "BodyTemp": 101.6,
+        "HeartRate": 147.0,
+        "Age": 31.5,
+        "FastingGlucose": 4.4
+      },
+      "probabilities": [
+        0.01,
+        0.389222,
+        0.600778
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
@@ -1601,15 +1567,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 78.9,
-        "DiastolicBP": 111.5,
+        "DiastolicBP": 110.9,
         "BodyTemp": 98.1,
         "HeartRate": 61.9,
         "Age": 31.5
       },
       "probabilities": [
-        0.013056,
-        0.075135,
-        0.911809
+        0.0,
+        0.108894,
+        0.891105
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
@@ -1617,17 +1583,53 @@
     {
       "input_set": "six_feature",
       "features": {
-        "SystolicBP": 87.5,
-        "DiastolicBP": 87.0,
+        "SystolicBP": 89.5,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.040444,
-        0.342762,
-        0.616794
+        0.024889,
+        0.280778,
+        0.694333
+      ],
+      "level": "high",
+      "explanation": "high.systolic_bp_below"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 89.6,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5,
+        "FastingGlucose": 6.2
+      },
+      "probabilities": [
+        0.024889,
+        0.360778,
+        0.614333
+      ],
+      "level": "high",
+      "explanation": "high.systolic_bp_below"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 89.95,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5,
+        "FastingGlucose": 6.2
+      },
+      "probabilities": [
+        0.024889,
+        0.360778,
+        0.614333
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
@@ -1635,16 +1637,50 @@
     {
       "input_set": "five_feature",
       "features": {
-        "SystolicBP": 90.5,
-        "DiastolicBP": 87.0,
+        "SystolicBP": 89.5,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5
       },
       "probabilities": [
-        0.157016,
-        0.193651,
-        0.649333
+        0.154571,
+        0.125603,
+        0.719825
+      ],
+      "level": "high",
+      "explanation": "high.systolic_bp_below"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 89.6,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.212905,
+        0.15227,
+        0.634825
+      ],
+      "level": "high",
+      "explanation": "high.systolic_bp_below"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 89.95,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.212905,
+        0.15227,
+        0.634825
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
@@ -1653,15 +1689,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 86.9,
-        "DiastolicBP": 133.8,
+        "DiastolicBP": 133.6,
         "BodyTemp": 99.4,
         "HeartRate": 81.4,
         "Age": 34.5
       },
       "probabilities": [
-        0.02,
-        0.14881,
-        0.83119
+        0.028254,
+        0.128032,
+        0.843714
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
@@ -1670,15 +1706,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 88.8,
-        "DiastolicBP": 46.3,
+        "DiastolicBP": 44.6,
         "BodyTemp": 98.2,
         "HeartRate": 68.8,
         "Age": 37.1
       },
       "probabilities": [
-        0.09,
+        0.097778,
         0.004444,
-        0.905555
+        0.897777
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
@@ -1687,15 +1723,15 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 89.3,
-        "DiastolicBP": 83.3,
+        "DiastolicBP": 82.3,
         "BodyTemp": 93.5,
         "HeartRate": 61.2,
         "Age": 37.5
       },
       "probabilities": [
-        0.060722,
-        0.173198,
-        0.766079
+        0.095889,
+        0.204402,
+        0.699709
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
@@ -1704,156 +1740,69 @@
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 75.5,
-        "DiastolicBP": 51.2,
+        "DiastolicBP": 49.6,
         "BodyTemp": 93.6,
         "HeartRate": 107.1,
         "Age": 37.5,
         "FastingGlucose": 5.7
       },
       "probabilities": [
-        0.0,
-        0.015556,
-        0.984444
+        0.021111,
+        0.002222,
+        0.976666
       ],
       "level": "high",
       "explanation": "high.systolic_bp_below"
     },
     {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 101.5,
+        "DiastolicBP": 86.5,
+        "BodyTemp": 102.6,
+        "HeartRate": 134.4,
+        "Age": 16.4,
+        "FastingGlucose": 4.6
+      },
+      "probabilities": [
+        0.017778,
+        0.430984,
+        0.551238
+      ],
+      "level": "high",
+      "explanation": "high.temperature_above"
+    },
+    {
       "input_set": "five_feature",
       "features": {
-        "SystolicBP": 89.8,
-        "DiastolicBP": 32.8,
-        "BodyTemp": 101.7,
-        "HeartRate": 114.8,
-        "Age": 38.3
+        "SystolicBP": 118.2,
+        "DiastolicBP": 85.0,
+        "BodyTemp": 103.3,
+        "HeartRate": 105.0,
+        "Age": 30.6
       },
       "probabilities": [
         0.0,
-        0.143222,
-        0.856777
+        0.337458,
+        0.662542
       ],
       "level": "high",
-      "explanation": "high.systolic_bp_below"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 96.4,
-        "DiastolicBP": 68.5,
-        "BodyTemp": 98.7,
-        "HeartRate": 91.1,
-        "Age": 15.7
-      },
-      "probabilities": [
-        0.499587,
-        0.034889,
-        0.465524
-      ],
-      "level": "high",
-      "explanation": "high.systolic_bp_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 93.4,
-        "DiastolicBP": 59.4,
-        "BodyTemp": 99.3,
-        "HeartRate": 88.7,
-        "Age": 16.6,
-        "FastingGlucose": 5.6
-      },
-      "probabilities": [
-        0.076667,
-        0.047222,
-        0.876111
-      ],
-      "level": "high",
-      "explanation": "high.systolic_bp_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 87.6,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.040444,
-        0.342762,
-        0.616794
-      ],
-      "level": "high",
-      "explanation": "high.systolic_bp_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 99.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.056,
-        0.455206,
-        0.488794
-      ],
-      "level": "high",
-      "explanation": "high.systolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 90.6,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.157016,
-        0.193651,
-        0.649333
-      ],
-      "level": "high",
-      "explanation": "high.systolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 99.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.153127,
-        0.186984,
-        0.659889
-      ],
-      "level": "high",
-      "explanation": "high.systolic_bp_between"
+      "explanation": "high.temperature_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 100.25,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 100.45,
         "HeartRate": 97.5,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
         0.0,
-        0.471087,
-        0.528913
+        0.438481,
+        0.561518
       ],
       "level": "high",
       "explanation": "high.temperature_above"
@@ -1862,15 +1811,104 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 97.0,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 100.45,
         "HeartRate": 97.5,
         "Age": 31.5
       },
       "probabilities": [
-        0.035079,
-        0.393889,
-        0.571032
+        0.01,
+        0.338497,
+        0.651503
+      ],
+      "level": "high",
+      "explanation": "high.temperature_above"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 100.55,
+        "HeartRate": 97.5,
+        "Age": 31.5,
+        "FastingGlucose": 6.2
+      },
+      "probabilities": [
+        0.0,
+        0.442839,
+        0.557161
+      ],
+      "level": "high",
+      "explanation": "high.temperature_above"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 100.55,
+        "HeartRate": 97.5,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.01,
+        0.329889,
+        0.660111
+      ],
+      "level": "high",
+      "explanation": "high.temperature_above"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 102.1,
+        "HeartRate": 97.5,
+        "Age": 31.5,
+        "FastingGlucose": 6.2
+      },
+      "probabilities": [
+        0.0,
+        0.309937,
+        0.690063
+      ],
+      "level": "high",
+      "explanation": "high.temperature_above"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 102.19999999999999,
+        "HeartRate": 97.5,
+        "Age": 31.5,
+        "FastingGlucose": 6.2
+      },
+      "probabilities": [
+        0.0,
+        0.30827,
+        0.69173
+      ],
+      "level": "high",
+      "explanation": "high.temperature_above"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 96.75,
+        "HeartRate": 97.5,
+        "Age": 31.5,
+        "FastingGlucose": 6.2
+      },
+      "probabilities": [
+        0.006667,
+        0.461143,
+        0.532191
       ],
       "level": "high",
       "explanation": "high.temperature_below"
@@ -1878,186 +1916,51 @@
     {
       "input_set": "five_feature",
       "features": {
-        "SystolicBP": 110.0,
-        "DiastolicBP": 70.0,
-        "BodyTemp": 98.6,
-        "HeartRate": 80.0,
-        "Age": 19.0
-      },
-      "probabilities": [
-        0.967444,
-        0.029222,
-        0.003333
-      ],
-      "level": "low",
-      "explanation": "low.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 110.0,
-        "DiastolicBP": 70.0,
-        "BodyTemp": 97.7,
-        "HeartRate": 80.0,
-        "Age": 25.0
-      },
-      "probabilities": [
-        1.0,
-        0.0,
-        0.0
-      ],
-      "level": "low",
-      "explanation": "low.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 95.0,
-        "DiastolicBP": 62.0,
-        "BodyTemp": 98.6,
-        "HeartRate": 80.0,
-        "Age": 25.0
-      },
-      "probabilities": [
-        0.834,
-        0.011778,
-        0.154222
-      ],
-      "level": "low",
-      "explanation": "low.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 100.0,
-        "DiastolicBP": 65.0,
-        "BodyTemp": 98.6,
-        "HeartRate": 80.0,
-        "Age": 25.0
-      },
-      "probabilities": [
-        0.71823,
-        0.194611,
-        0.087159
-      ],
-      "level": "low",
-      "explanation": "low.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 110.0,
-        "DiastolicBP": 70.0,
-        "BodyTemp": 98.6,
-        "HeartRate": 65.0,
-        "Age": 25.0
-      },
-      "probabilities": [
-        0.85046,
-        0.058095,
-        0.091444
-      ],
-      "level": "low",
-      "explanation": "low.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 110.0,
-        "DiastolicBP": 70.0,
-        "BodyTemp": 98.6,
-        "HeartRate": 80.0,
-        "Age": 25.0
-      },
-      "probabilities": [
-        0.958777,
-        0.026333,
-        0.014889
-      ],
-      "level": "low",
-      "explanation": "low.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 110.0,
-        "DiastolicBP": 70.0,
-        "BodyTemp": 98.6,
-        "HeartRate": 80.0,
-        "Age": 25.0
-      },
-      "probabilities": [
-        0.958777,
-        0.026333,
-        0.014889
-      ],
-      "level": "low",
-      "explanation": "low.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 110.0,
-        "DiastolicBP": 70.0,
-        "BodyTemp": 98.6,
-        "HeartRate": 80.0,
-        "Age": 25.0
-      },
-      "probabilities": [
-        0.958777,
-        0.026333,
-        0.014889
-      ],
-      "level": "low",
-      "explanation": "low.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 110.0,
-        "DiastolicBP": 70.0,
-        "BodyTemp": 98.6,
-        "HeartRate": 95.0,
-        "Age": 25.0
-      },
-      "probabilities": [
-        0.795428,
-        0.056667,
-        0.147905
-      ],
-      "level": "low",
-      "explanation": "low.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 115.0,
-        "DiastolicBP": 75.0,
-        "BodyTemp": 98.6,
-        "HeartRate": 80.0,
-        "Age": 25.0
-      },
-      "probabilities": [
-        0.870555,
-        0.126111,
-        0.003333
-      ],
-      "level": "low",
-      "explanation": "low.diastolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 79.5,
-        "BodyTemp": 98.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 96.75,
         "HeartRate": 97.5,
         "Age": 31.5
       },
       "probabilities": [
-        0.681333,
-        0.230833,
-        0.087833
+        0.050222,
+        0.359302,
+        0.590476
+      ],
+      "level": "high",
+      "explanation": "high.temperature_below"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 96.4,
+        "DiastolicBP": 67.1,
+        "BodyTemp": 98.7,
+        "HeartRate": 91.1,
+        "Age": 15.7
+      },
+      "probabilities": [
+        0.742667,
+        0.019,
+        0.238333
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 16.0,
+        "FastingGlucose": 4.6
+      },
+      "probabilities": [
+        0.996666,
+        0.0,
+        0.003333
       ],
       "level": "low",
       "explanation": "low.diastolic_bp_between"
@@ -2069,12 +1972,12 @@
         "DiastolicBP": 70.0,
         "BodyTemp": 98.6,
         "HeartRate": 80.0,
-        "Age": 33.0
+        "Age": 16.0
       },
       "probabilities": [
-        0.966714,
-        0.023841,
-        0.009444
+        0.988333,
+        0.008333,
+        0.003333
       ],
       "level": "low",
       "explanation": "low.diastolic_bp_between"
@@ -2090,12 +1993,29 @@
         "FastingGlucose": 4.6
       },
       "probabilities": [
-        1.0,
+        0.996666,
         0.0,
+        0.003333
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 19.0
+      },
+      "probabilities": [
+        0.980555,
+        0.019444,
         0.0
       ],
       "level": "low",
-      "explanation": "low.fasting_glucose_below"
+      "explanation": "low.diastolic_bp_between"
     },
     {
       "input_set": "six_feature",
@@ -2113,7 +2033,24 @@
         0.0
       ],
       "level": "low",
-      "explanation": "low.fasting_glucose_below"
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 97.7,
+        "HeartRate": 80.0,
+        "Age": 25.0
+      },
+      "probabilities": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
     },
     {
       "input_set": "six_feature",
@@ -2126,12 +2063,29 @@
         "FastingGlucose": 4.6
       },
       "probabilities": [
-        0.831,
+        0.882777,
         0.0,
-        0.169
+        0.117222
       ],
       "level": "low",
-      "explanation": "low.fasting_glucose_below"
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 95.0,
+        "DiastolicBP": 62.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 25.0
+      },
+      "probabilities": [
+        0.867926,
+        0.004444,
+        0.12763
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
     },
     {
       "input_set": "six_feature",
@@ -2144,12 +2098,29 @@
         "FastingGlucose": 4.6
       },
       "probabilities": [
-        0.844206,
-        0.097619,
-        0.058175
+        0.928889,
+        0.039444,
+        0.031667
       ],
       "level": "low",
-      "explanation": "low.fasting_glucose_below"
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 100.0,
+        "DiastolicBP": 65.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 25.0
+      },
+      "probabilities": [
+        0.717995,
+        0.150413,
+        0.131593
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
     },
     {
       "input_set": "six_feature",
@@ -2162,12 +2133,12 @@
         "FastingGlucose": 4.6
       },
       "probabilities": [
-        0.896,
-        0.046111,
-        0.057889
+        0.912166,
+        0.017667,
+        0.070167
       ],
       "level": "low",
-      "explanation": "low.fasting_glucose_below"
+      "explanation": "low.diastolic_bp_between"
     },
     {
       "input_set": "six_feature",
@@ -2180,12 +2151,12 @@
         "FastingGlucose": 4.6
       },
       "probabilities": [
-        0.995238,
-        0.002857,
-        0.001905
+        1.0,
+        0.0,
+        0.0
       ],
       "level": "low",
-      "explanation": "low.fasting_glucose_below"
+      "explanation": "low.diastolic_bp_between"
     },
     {
       "input_set": "six_feature",
@@ -2198,12 +2169,97 @@
         "FastingGlucose": 4.6
       },
       "probabilities": [
-        0.900889,
-        0.064444,
-        0.034667
+        0.966111,
+        0.017222,
+        0.016667
       ],
       "level": "low",
-      "explanation": "low.fasting_glucose_below"
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 65.0,
+        "Age": 25.0
+      },
+      "probabilities": [
+        0.826317,
+        0.065683,
+        0.108
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 25.0
+      },
+      "probabilities": [
+        0.951889,
+        0.044778,
+        0.003333
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 25.0
+      },
+      "probabilities": [
+        0.951889,
+        0.044778,
+        0.003333
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 25.0
+      },
+      "probabilities": [
+        0.951889,
+        0.044778,
+        0.003333
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 95.0,
+        "Age": 25.0
+      },
+      "probabilities": [
+        0.870222,
+        0.029444,
+        0.100333
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
     },
     {
       "input_set": "six_feature",
@@ -2216,66 +2272,46 @@
         "FastingGlucose": 4.6
       },
       "probabilities": [
-        0.995238,
-        0.002857,
-        0.001905
-      ],
-      "level": "low",
-      "explanation": "low.fasting_glucose_below"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 120.0,
-        "DiastolicBP": 80.0,
-        "BodyTemp": 98.6,
-        "HeartRate": 80.0,
-        "Age": 25.0,
-        "FastingGlucose": 4.6
-      },
-      "probabilities": [
-        0.964127,
-        0.022857,
-        0.013016
-      ],
-      "level": "low",
-      "explanation": "low.fasting_glucose_below"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 130.0,
-        "DiastolicBP": 84.0,
-        "BodyTemp": 98.6,
-        "HeartRate": 80.0,
-        "Age": 25.0,
-        "FastingGlucose": 4.6
-      },
-      "probabilities": [
-        0.884926,
-        0.099852,
-        0.015222
-      ],
-      "level": "low",
-      "explanation": "low.fasting_glucose_below"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 140.0,
-        "DiastolicBP": 90.0,
-        "BodyTemp": 98.6,
-        "HeartRate": 80.0,
-        "Age": 25.0,
-        "FastingGlucose": 4.6
-      },
-      "probabilities": [
-        0.857172,
-        0.142827,
+        0.99,
+        0.01,
         0.0
       ],
       "level": "low",
-      "explanation": "low.fasting_glucose_below"
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 115.0,
+        "DiastolicBP": 75.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 25.0
+      },
+      "probabilities": [
+        0.823788,
+        0.150656,
+        0.025556
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 78.5,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.776524,
+        0.193032,
+        0.030444
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
     },
     {
       "input_set": "six_feature",
@@ -2288,12 +2324,134 @@
         "FastingGlucose": 4.6
       },
       "probabilities": [
-        0.993333,
-        0.006667,
-        0.0
+        0.996,
+        0.0,
+        0.004
       ],
       "level": "low",
-      "explanation": "low.fasting_glucose_below"
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 33.0
+      },
+      "probabilities": [
+        0.996666,
+        0.001667,
+        0.001667
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 38.0,
+        "FastingGlucose": 4.6
+      },
+      "probabilities": [
+        0.987666,
+        0.0,
+        0.012333
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 38.0
+      },
+      "probabilities": [
+        0.959777,
+        0.001667,
+        0.038556
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 42.0,
+        "FastingGlucose": 4.6
+      },
+      "probabilities": [
+        0.974333,
+        0.0,
+        0.025667
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 42.0
+      },
+      "probabilities": [
+        0.960889,
+        0.001667,
+        0.037444
+      ],
+      "level": "low",
+      "explanation": "low.diastolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 91.5,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.423032,
+        0.249206,
+        0.327762
+      ],
+      "level": "low",
+      "explanation": "low.pulse_between"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 120.0,
+        "DiastolicBP": 80.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 25.0,
+        "FastingGlucose": 4.6
+      },
+      "probabilities": [
+        0.957555,
+        0.027889,
+        0.014556
+      ],
+      "level": "low",
+      "explanation": "low.systolic_bp_between"
     },
     {
       "input_set": "five_feature",
@@ -2305,9 +2463,27 @@
         "Age": 25.0
       },
       "probabilities": [
-        0.982,
-        0.006667,
-        0.011333
+        0.93731,
+        0.024575,
+        0.038114
+      ],
+      "level": "low",
+      "explanation": "low.systolic_bp_between"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 130.0,
+        "DiastolicBP": 84.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 25.0,
+        "FastingGlucose": 4.6
+      },
+      "probabilities": [
+        0.890804,
+        0.077841,
+        0.031354
       ],
       "level": "low",
       "explanation": "low.systolic_bp_between"
@@ -2322,12 +2498,81 @@
         "Age": 25.0
       },
       "probabilities": [
-        0.704594,
-        0.046803,
-        0.248603
+        0.692491,
+        0.068311,
+        0.239198
       ],
       "level": "low",
       "explanation": "low.systolic_bp_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 78.6,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.770413,
+        0.203587,
+        0.026
+      ],
+      "level": "low",
+      "explanation": "low.temperature_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 91.6,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.420175,
+        0.24873,
+        0.331095
+      ],
+      "level": "low",
+      "explanation": "low.temperature_between"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 35.5
+      },
+      "probabilities": [
+        0.328175,
+        0.302873,
+        0.368952
+      ],
+      "level": "low",
+      "explanation": "low.temperature_between"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 140.0,
+        "DiastolicBP": 90.0,
+        "BodyTemp": 98.6,
+        "HeartRate": 80.0,
+        "Age": 25.0,
+        "FastingGlucose": 4.6
+      },
+      "probabilities": [
+        0.157444,
+        0.842555,
+        0.0
+      ],
+      "level": "mid",
+      "explanation": "mid.diastolic_bp_above"
     },
     {
       "input_set": "five_feature",
@@ -2339,182 +2584,12 @@
         "Age": 25.0
       },
       "probabilities": [
-        0.94284,
-        0.052373,
-        0.004786
-      ],
-      "level": "low",
-      "explanation": "low.systolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 79.6,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.554381,
-        0.31223,
-        0.133389
-      ],
-      "level": "low",
-      "explanation": "low.systolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 69.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.554333,
-        0.283587,
-        0.162079
-      ],
-      "level": "low",
-      "explanation": "low.systolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 69.6,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.567111,
-        0.292143,
-        0.140746
-      ],
-      "level": "low",
-      "explanation": "low.systolic_bp_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 30.6
-      },
-      "probabilities": [
-        0.17969,
-        0.486294,
-        0.334016
+        0.260407,
+        0.734592,
+        0.005
       ],
       "level": "mid",
-      "explanation": "mid.age_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 95.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.205246,
-        0.392563,
-        0.40219
-      ],
-      "level": "mid",
-      "explanation": "mid.age_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 95.6,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.200802,
-        0.405897,
-        0.393302
-      ],
-      "level": "mid",
-      "explanation": "mid.age_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 118.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.181,
-        0.429667,
-        0.389333
-      ],
-      "level": "mid",
-      "explanation": "mid.age_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 118.6,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.17719,
-        0.43681,
-        0.386
-      ],
-      "level": "mid",
-      "explanation": "mid.age_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.179413,
-        0.448365,
-        0.372222
-      ],
-      "level": "mid",
-      "explanation": "mid.age_between"
-    },
-    {
-      "input_set": "five_feature",
-      "features": {
-        "SystolicBP": 140.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5
-      },
-      "probabilities": [
-        0.013333,
-        0.683936,
-        0.30273
-      ],
-      "level": "mid",
-      "explanation": "mid.age_between"
+      "explanation": "mid.diastolic_bp_above"
     },
     {
       "input_set": "six_feature",
@@ -2528,11 +2603,11 @@
       },
       "probabilities": [
         0.0,
-        1.0,
-        0.0
+        0.997777,
+        0.002222
       ],
       "level": "mid",
-      "explanation": "mid.diastolic_bp_between"
+      "explanation": "mid.diastolic_bp_above"
     },
     {
       "input_set": "five_feature",
@@ -2544,138 +2619,65 @@
         "Age": 25.0
       },
       "probabilities": [
-        0.0,
-        0.994889,
-        0.005111
+        0.006667,
+        0.993333,
+        0.0
       ],
       "level": "mid",
-      "explanation": "mid.diastolic_bp_between"
+      "explanation": "mid.diastolic_bp_above"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 99.5,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.024444,
+        0.603386,
+        0.372169
+      ],
+      "level": "mid",
+      "explanation": "mid.diastolic_bp_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 90.6,
+        "DiastolicBP": 59.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.016667,
-        0.693659,
-        0.289675
+        0.098,
+        0.459,
+        0.443
       ],
       "level": "mid",
-      "explanation": "mid.diastolic_bp_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 59.1,
         "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 19.5,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.059667,
-        0.600198,
-        0.340135
-      ],
-      "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 19.6,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.066333,
-        0.679944,
-        0.253722
-      ],
-      "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 30.5,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.047778,
-        0.733087,
-        0.219135
-      ],
-      "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 30.6,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.051111,
-        0.72642,
-        0.222468
-      ],
-      "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 97.15,
         "HeartRate": 97.5,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.012222,
-        0.579468,
-        0.40831
+        0.098,
+        0.459,
+        0.443
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 97.25,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.012222,
-        0.586135,
-        0.401643
-      ],
-      "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
@@ -2688,12 +2690,12 @@
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.135444,
-        0.666055,
-        0.1985
+        0.105556,
+        0.682222,
+        0.212222
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
@@ -2706,297 +2708,261 @@
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.132111,
-        0.672722,
-        0.195167
+        0.105556,
+        0.682222,
+        0.212222
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5,
+        "FastingGlucose": 6.05
+      },
+      "probabilities": [
+        0.029333,
+        0.655532,
+        0.315135
+      ],
+      "level": "mid",
+      "explanation": "mid.fasting_glucose_above"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5,
         "FastingGlucose": 6.1499999999999995
       },
       "probabilities": [
-        0.051111,
-        0.69596,
-        0.252929
+        0.029333,
+        0.613587,
+        0.357079
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
-        "HeartRate": 132.5,
+        "HeartRate": 138.0,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
         0.003333,
-        0.82242,
-        0.174246
+        0.657333,
+        0.339333
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
-        "HeartRate": 132.6,
+        "HeartRate": 138.1,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
         0.003333,
-        0.82642,
-        0.170246
+        0.626222,
+        0.370444
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 133.5,
-        "Age": 31.5,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.003333,
-        0.824754,
-        0.171913
-      ],
-      "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 133.6,
-        "Age": 31.5,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.003333,
-        0.824754,
-        0.171913
-      ],
-      "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 90.5,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.080556,
-        0.619759,
-        0.299685
+        0.061556,
+        0.572222,
+        0.366222
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 90.6,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.080556,
-        0.616426,
-        0.303019
+        0.061556,
+        0.565556,
+        0.372889
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.051111,
-        0.698182,
-        0.250706
+        0.029333,
+        0.627587,
+        0.343079
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 140.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.008333,
-        0.773582,
-        0.218084
+        0.006,
+        0.740667,
+        0.253333
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 99.6,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 6.2
-      },
-      "probabilities": [
-        0.056,
-        0.595429,
-        0.348571
-      ],
-      "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 90.5,
+        "DiastolicBP": 89.5,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.016667,
-        0.694103,
-        0.28923
+        0.044074,
+        0.634434,
+        0.321492
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 89.6,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5,
+        "FastingGlucose": 6.2
+      },
+      "probabilities": [
+        0.044074,
+        0.631767,
+        0.324159
+      ],
+      "level": "mid",
+      "explanation": "mid.fasting_glucose_above"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.75,
         "HeartRate": 97.5,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.022778,
-        0.591516,
-        0.385706
+        0.005556,
+        0.578492,
+        0.415952
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.85,
         "HeartRate": 97.5,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.019444,
-        0.628405,
-        0.352151
+        0.003333,
+        0.565603,
+        0.431064
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.fasting_glucose_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.95,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5,
-        "FastingGlucose": 6.2
+        "FastingGlucose": 4.95
       },
       "probabilities": [
-        0.011111,
-        0.633627,
-        0.355262
+        0.321111,
+        0.500881,
+        0.178008
       ],
       "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
+      "explanation": "mid.general"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 99.05,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5,
-        "FastingGlucose": 6.2
+        "FastingGlucose": 5.05
       },
       "probabilities": [
-        0.011111,
-        0.590516,
-        0.398373
-      ],
-      "level": "mid",
-      "explanation": "mid.fasting_glucose_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 110.0,
-        "DiastolicBP": 70.0,
-        "BodyTemp": 100.6,
-        "HeartRate": 80.0,
-        "Age": 25.0,
-        "FastingGlucose": 4.6
-      },
-      "probabilities": [
-        0.0,
-        1.0,
-        0.0
+        0.17873,
+        0.629548,
+        0.191722
       ],
       "level": "mid",
       "explanation": "mid.general"
@@ -3005,35 +2971,69 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
-        "Age": 19.5
+        "Age": 31.5
       },
       "probabilities": [
-        0.23984,
-        0.35564,
-        0.40452
+        0.247064,
+        0.434571,
+        0.318365
       ],
       "level": "mid",
-      "explanation": "mid.pulse_between"
+      "explanation": "mid.general"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 140.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.5,
+        "HeartRate": 97.5,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.06873,
+        0.690402,
+        0.240868
+      ],
+      "level": "mid",
+      "explanation": "mid.general"
     },
     {
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.75,
         "HeartRate": 97.5,
-        "Age": 19.6
+        "Age": 31.5
       },
       "probabilities": [
-        0.253056,
-        0.439307,
-        0.307638
+        0.089079,
+        0.531595,
+        0.379325
       ],
       "level": "mid",
-      "explanation": "mid.pulse_between"
+      "explanation": "mid.general"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 119.5,
+        "DiastolicBP": 86.0,
+        "BodyTemp": 98.85,
+        "HeartRate": 97.5,
+        "Age": 31.5
+      },
+      "probabilities": [
+        0.088524,
+        0.507706,
+        0.40377
+      ],
+      "level": "mid",
+      "explanation": "mid.general"
     },
     {
       "input_set": "six_feature",
@@ -3046,12 +3046,12 @@
         "FastingGlucose": 4.6
       },
       "probabilities": [
-        0.0,
-        0.998333,
-        0.001667
+        0.006667,
+        0.987222,
+        0.006111
       ],
       "level": "mid",
-      "explanation": "mid.pulse_between"
+      "explanation": "mid.pulse_above"
     },
     {
       "input_set": "five_feature",
@@ -3063,153 +3063,63 @@
         "Age": 25.0
       },
       "probabilities": [
-        0.0,
-        1.0,
-        0.0
+        0.011111,
+        0.962222,
+        0.026667
       ],
       "level": "mid",
-      "explanation": "mid.pulse_between"
+      "explanation": "mid.pulse_above"
     },
     {
       "input_set": "five_feature",
       "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 30.5
+        "SystolicBP": 146.6,
+        "DiastolicBP": 79.2,
+        "BodyTemp": 102.4,
+        "HeartRate": 118.2,
+        "Age": 18.1
       },
       "probabilities": [
-        0.173024,
-        0.486294,
-        0.340683
+        0.009444,
+        0.673675,
+        0.316881
       ],
       "level": "mid",
-      "explanation": "mid.pulse_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 4.95
-      },
-      "probabilities": [
-        0.288889,
-        0.550492,
-        0.160619
-      ],
-      "level": "mid",
-      "explanation": "mid.pulse_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 5.05
-      },
-      "probabilities": [
-        0.155556,
-        0.691825,
-        0.152619
-      ],
-      "level": "mid",
-      "explanation": "mid.pulse_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 5.45
-      },
-      "probabilities": [
-        0.112889,
-        0.738936,
-        0.148175
-      ],
-      "level": "mid",
-      "explanation": "mid.pulse_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 5.55
-      },
-      "probabilities": [
-        0.112889,
-        0.729492,
-        0.157619
-      ],
-      "level": "mid",
-      "explanation": "mid.pulse_between"
-    },
-    {
-      "input_set": "six_feature",
-      "features": {
-        "SystolicBP": 119.5,
-        "DiastolicBP": 87.0,
-        "BodyTemp": 98.5,
-        "HeartRate": 97.5,
-        "Age": 31.5,
-        "FastingGlucose": 6.05
-      },
-      "probabilities": [
-        0.051111,
-        0.711198,
-        0.23769
-      ],
-      "level": "mid",
-      "explanation": "mid.pulse_between"
+      "explanation": "mid.systolic_bp_above"
     },
     {
       "input_set": "five_feature",
       "features": {
-        "SystolicBP": 110.0,
-        "DiastolicBP": 70.0,
-        "BodyTemp": 100.6,
-        "HeartRate": 80.0,
-        "Age": 25.0
+        "SystolicBP": 147.3,
+        "DiastolicBP": 81.4,
+        "BodyTemp": 99.3,
+        "HeartRate": 59.7,
+        "Age": 18.8
       },
       "probabilities": [
-        0.006667,
-        0.988,
-        0.005333
+        0.0225,
+        0.541833,
+        0.435667
       ],
       "level": "mid",
-      "explanation": "mid.systolic_bp_below"
+      "explanation": "mid.systolic_bp_above"
     },
     {
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 149.7,
-        "DiastolicBP": 74.6,
+        "DiastolicBP": 73.4,
         "BodyTemp": 96.2,
         "HeartRate": 116.7,
         "Age": 19.6
       },
       "probabilities": [
-        0.004,
-        0.711246,
-        0.284754
+        0.000952,
+        0.667754,
+        0.331294
       ],
       "level": "mid",
-      "explanation": "mid.systolic_bp_between"
+      "explanation": "mid.systolic_bp_above"
     },
     {
       "input_set": "six_feature",
@@ -3222,12 +3132,12 @@
         "FastingGlucose": 4.6
       },
       "probabilities": [
-        0.0,
-        0.986666,
-        0.013333
+        0.011667,
+        0.973666,
+        0.014667
       ],
       "level": "mid",
-      "explanation": "mid.systolic_bp_between"
+      "explanation": "mid.systolic_bp_above"
     },
     {
       "input_set": "five_feature",
@@ -3239,12 +3149,12 @@
         "Age": 25.0
       },
       "probabilities": [
-        0.001667,
-        0.926386,
-        0.071947
+        0.0,
+        0.94333,
+        0.05667
       ],
       "level": "mid",
-      "explanation": "mid.systolic_bp_between"
+      "explanation": "mid.systolic_bp_above"
     },
     {
       "input_set": "six_feature",
@@ -3262,7 +3172,7 @@
         0.0
       ],
       "level": "mid",
-      "explanation": "mid.systolic_bp_between"
+      "explanation": "mid.systolic_bp_above"
     },
     {
       "input_set": "five_feature",
@@ -3275,11 +3185,11 @@
       },
       "probabilities": [
         0.0,
-        1.0,
-        0.0
+        0.997777,
+        0.002222
       ],
       "level": "mid",
-      "explanation": "mid.systolic_bp_between"
+      "explanation": "mid.systolic_bp_above"
     },
     {
       "input_set": "five_feature",
@@ -3292,60 +3202,60 @@
       },
       "probabilities": [
         0.0,
-        0.634722,
-        0.365278
+        0.728095,
+        0.271905
       ],
       "level": "mid",
-      "explanation": "mid.systolic_bp_between"
+      "explanation": "mid.systolic_bp_above"
     },
     {
       "input_set": "six_feature",
       "features": {
         "SystolicBP": 140.6,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5,
         "FastingGlucose": 6.2
       },
       "probabilities": [
-        0.008333,
-        0.773582,
-        0.218084
+        0.006,
+        0.87727,
+        0.11673
       ],
       "level": "mid",
-      "explanation": "mid.systolic_bp_between"
+      "explanation": "mid.systolic_bp_above"
     },
     {
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 140.6,
-        "DiastolicBP": 87.0,
+        "DiastolicBP": 86.0,
         "BodyTemp": 98.5,
         "HeartRate": 97.5,
         "Age": 31.5
       },
       "probabilities": [
-        0.013333,
-        0.693936,
-        0.29273
+        0.017778,
+        0.856539,
+        0.125683
       ],
       "level": "mid",
-      "explanation": "mid.systolic_bp_between"
+      "explanation": "mid.systolic_bp_above"
     },
     {
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 135.8,
-        "DiastolicBP": 76.7,
+        "DiastolicBP": 75.5,
         "BodyTemp": 102.0,
         "HeartRate": 62.5,
         "Age": 15.7
       },
       "probabilities": [
-        0.035556,
-        0.687111,
-        0.277333
+        0.041444,
+        0.616032,
+        0.342524
       ],
       "level": "mid",
       "explanation": "mid.temperature_above"
@@ -3354,15 +3264,85 @@
       "input_set": "five_feature",
       "features": {
         "SystolicBP": 91.2,
-        "DiastolicBP": 76.9,
+        "DiastolicBP": 75.8,
         "BodyTemp": 102.4,
         "HeartRate": 69.6,
         "Age": 16.9
       },
       "probabilities": [
-        0.079667,
-        0.815889,
-        0.104444
+        0.090556,
+        0.798555,
+        0.110889
+      ],
+      "level": "mid",
+      "explanation": "mid.temperature_above"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 100.4,
+        "HeartRate": 80.0,
+        "Age": 25.0,
+        "FastingGlucose": 4.6
+      },
+      "probabilities": [
+        0.049,
+        0.913555,
+        0.037444
+      ],
+      "level": "mid",
+      "explanation": "mid.temperature_above"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 100.4,
+        "HeartRate": 80.0,
+        "Age": 25.0
+      },
+      "probabilities": [
+        0.088556,
+        0.836555,
+        0.074889
+      ],
+      "level": "mid",
+      "explanation": "mid.temperature_above"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 100.6,
+        "HeartRate": 80.0,
+        "Age": 25.0,
+        "FastingGlucose": 4.6
+      },
+      "probabilities": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "level": "mid",
+      "explanation": "mid.temperature_above"
+    },
+    {
+      "input_set": "five_feature",
+      "features": {
+        "SystolicBP": 110.0,
+        "DiastolicBP": 70.0,
+        "BodyTemp": 100.6,
+        "HeartRate": 80.0,
+        "Age": 25.0
+      },
+      "probabilities": [
+        0.002222,
+        0.991111,
+        0.006667
       ],
       "level": "mid",
       "explanation": "mid.temperature_above"
@@ -3395,9 +3375,27 @@
         "Age": 25.0
       },
       "probabilities": [
-        0.006667,
-        0.993333,
+        0.0,
+        1.0,
         0.0
+      ],
+      "level": "mid",
+      "explanation": "mid.temperature_above"
+    },
+    {
+      "input_set": "six_feature",
+      "features": {
+        "SystolicBP": 107.0,
+        "DiastolicBP": 40.6,
+        "BodyTemp": 101.2,
+        "HeartRate": 72.6,
+        "Age": 45.9,
+        "FastingGlucose": 4.9
+      },
+      "probabilities": [
+        0.067778,
+        0.559111,
+        0.373111
       ],
       "level": "mid",
       "explanation": "mid.temperature_above"

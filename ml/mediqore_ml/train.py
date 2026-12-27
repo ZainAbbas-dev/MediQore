@@ -36,7 +36,7 @@ from . import dataset, evaluate, explain, export, synthetic
 
 SEED = 42
 FOLDS = 5
-MODEL_VERSION = "1.1"
+MODEL_VERSION = "1.2"
 HEALTHY_ROWS = 800  # made-up healthy rows; synthetic.SCENARIOS adds the danger rows in proportion
 SCENARIO_SEEDS = {"training": 7, "selection": 1001, "report": 2002}
 SCENARIO_TARGET = 0.95  # share of each scenario's fresh rows that must come out right
@@ -63,6 +63,10 @@ VISITS = [
         ({"HeartRate": 95}, "low"),
         ({"Age": 19}, "low"),
         ({"Age": 33}, "low"),
+        ({"Age": 16}, "low"),
+        ({"Age": 38}, "low"),
+        ({"Age": 42}, "low"),
+        ({"BodyTemp": 100.4}, "mid"),
         ({"BodyTemp": 100.6}, "mid"),
         ({"BodyTemp": 103.1}, "mid"),
         ({"HeartRate": 125}, "mid"),
@@ -195,7 +199,7 @@ def train_input_set(
         clip={f: [float(fit_x[f].min()), float(fit_x[f].max())] for f in features},
         onnx=onnx,
         parity=difference,
-        reasons=explain.reasons(explained, values, SEED),
+        reasons=explain.outside_normal(explain.reasons(explained, values, SEED), synthetic.normal_ranges()),
         report={
             "chosen": name,
             "high_risk_threshold": threshold,

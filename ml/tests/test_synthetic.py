@@ -29,6 +29,10 @@ def test_danger_rows_are_where_their_rule_starts():
     raised = rows["raised_bp"]
     assert (raised["SystolicBP"].between(at.raised[0], at.severe[0] - 1)).all()
     assert (raised["DiastolicBP"].between(at.raised[1], at.severe[1] - 1)).all()
+    edge = rows["just_raised_bp"]
+    assert (edge["SystolicBP"].min(), edge["DiastolicBP"].min()) == at.raised
+    assert (rows["healthy_under_18"]["Age"] < at.age[0]).all()
+    assert (rows["healthy_35_or_older"]["Age"] > at.age[1]).all()
     assert (rows["severe_bp"]["SystolicBP"] >= at.severe[0]).all()
     assert (rows["fever"]["BodyTemp"] >= at.fever_f).all()
     assert (rows["fast_pulse"]["HeartRate"] > at.pulse[1]).all()
@@ -40,7 +44,7 @@ def test_danger_rows_are_where_their_rule_starts():
 def test_training_rows_are_repeatable_and_differ_from_the_check_rows():
     first, again = synthetic.training_rows(80, 1), synthetic.training_rows(80, 1)
     assert first.equals(again)
-    assert first[dataset.TARGET].value_counts().to_dict() == {"low": 80, "mid": 60, "high": 20}
+    assert first[dataset.TARGET].value_counts().to_dict() == {"low": 100, "mid": 80, "high": 20}
     assert not first["SystolicBP"].head(80).equals(synthetic.check_rows(2)["healthy"]["SystolicBP"].head(80))
 
 

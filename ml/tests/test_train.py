@@ -123,6 +123,25 @@ def test_an_explanation_range_is_open_below_and_closed_above():
     assert explain.matching(lookup, "high", {"SystolicBP": 150.1}) == ["high.systolic_bp_above"]
 
 
+def test_a_normal_reading_never_explains_a_raised_risk():
+    def reason(low, high, feature="SystolicBP"):
+        return {"key": "k", "feature": feature, "min": low, "max": high, "effect": 0.1}
+
+    found = {
+        "low": [reason(100, 130)],
+        "mid": [reason(None, 118.5), reason(95, 130), reason(120, 150)],
+        "high": [reason(100.6, None, "BodyTemp"), reason(103.0, None, "BodyTemp")],
+    }
+    kept = explain.outside_normal(found, synthetic.normal_ranges())
+    assert kept["low"] == found["low"]
+    assert [(r["key"], r["min"], r["max"]) for r in kept["mid"]] == [
+        ("mid.systolic_bp_below", None, 89.95),
+        ("mid.systolic_bp_above", 139.05, 150),
+    ]
+    assert [r["min"] for r in kept["high"]] == [100.27, 103.0]
+    assert explain.matching(kept["mid"], "mid", {"SystolicBP": 110}) == ["mid.general"]
+
+
 def test_shap_finds_the_input_that_raises_the_risk(rows):
     class ByPressure:
         def predict_proba(self, x: pd.DataFrame) -> np.ndarray:
@@ -164,10 +183,7 @@ def test_the_shipped_models_get_every_scenario_right():
             return export.onnx_probabilities(model, x.to_numpy())
 
         rest = entry["features"], entry["clip"], entry["high_risk_threshold"]
-        wrong = [v["visit"] for v in train.visit_checks(*rest, predict) if not v["right"]]
-        # The dataset itself labels 140/90 low in many rows; the raised_bp rule makes that visit Yellow
-        # in the app (mobile/test/risk/onnx_parity_test.dart). No other miss is allowed.
-        assert {(v["SystolicBP"], v["DiastolicBP"]) for v in wrong} <= {(140, 90)}, set_id
+        assert not [v for v in train.visit_checks(*rest, predict) if not v["right"]], set_id
         for name, rows in synthetic.check_rows(train.SCENARIO_SEEDS["report"]).items():
             if synthetic.SCENARIOS[name].needs not in (None, *entry["features"]):
                 continue

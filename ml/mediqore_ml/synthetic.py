@@ -27,6 +27,8 @@ PROPOSED = {
     "fasting_glucose_diabetes_mmol_l": 7.0,  # WHO 2013: diabetes in pregnancy
     "low_systolic_bp_floor_mmhg": 70,
     "fast_pulse_bpm": [111, 150],
+    "youngest_age": 15,
+    "oldest_age": 45,
 }
 
 
@@ -70,6 +72,19 @@ def limits() -> Limits:
         severe=pressure("severe_hypertension"),
         fever_f=_fahrenheit(_values(rules["high_fever_with_danger_sign"], "temperatureC")[0]),
     )
+
+
+def normal_ranges() -> dict[str, tuple[float, float]]:
+    """The normal range of each model input."""
+    at = limits()
+    return {
+        "SystolicBP": at.systolic,
+        "DiastolicBP": at.diastolic,
+        "BodyTemp": at.temperature_f,
+        "HeartRate": at.pulse,
+        "Age": at.age,
+        "FastingGlucose": tuple(PROPOSED["fasting_glucose_normal_mmol_l"]),
+    }
 
 
 def _fahrenheit(celsius: float) -> float:
@@ -118,6 +133,24 @@ def raised_bp(rng, n: int, at: Limits) -> pd.DataFrame:
     )
 
 
+def just_raised_bp(rng, n: int, at: Limits) -> pd.DataFrame:
+    """The first readings that count as raised. The dataset labels many rows at exactly 140/90 low."""
+    return healthy(rng, n, at).assign(
+        SystolicBP=at.raised[0] + rng.integers(0, 4, n),
+        DiastolicBP=at.raised[1] + rng.integers(0, 4, n),
+    )
+
+
+def under_age(rng, n: int, at: Limits) -> pd.DataFrame:
+    """Healthy readings below the usual age. The table shows a flag for it and leaves the level alone."""
+    return healthy(rng, n, at).assign(Age=rng.integers(PROPOSED["youngest_age"], at.age[0], n))
+
+
+def older(rng, n: int, at: Limits) -> pd.DataFrame:
+    """Healthy readings from the age that the table flags; the flag does not change the level."""
+    return healthy(rng, n, at).assign(Age=rng.integers(at.age[1] + 1, PROPOSED["oldest_age"] + 1, n))
+
+
 def severe_bp(rng, n: int, at: Limits) -> pd.DataFrame:
     return healthy(rng, n, at).assign(
         SystolicBP=rng.integers(at.severe[0], at.severe[0] + 30, n),
@@ -150,8 +183,11 @@ class Scenario:
 
 SCENARIOS = {
     "healthy": Scenario(healthy, "low", 1.0),
+    "healthy_under_18": Scenario(under_age, "low", 0.125),
+    "healthy_35_or_older": Scenario(older, "low", 0.125),
     "low_bp": Scenario(low_bp, "high", 0.25),
     "raised_bp": Scenario(raised_bp, "mid", 0.25),
+    "just_raised_bp": Scenario(just_raised_bp, "mid", 0.25),
     "severe_bp": Scenario(severe_bp, "high"),
     "fever": Scenario(fever, "mid", 0.25),
     "fast_pulse": Scenario(fast_pulse, "mid", 0.25),

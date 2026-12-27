@@ -118,6 +118,36 @@ def reasons(explained: pd.DataFrame, values: np.ndarray, seed: int) -> dict[str,
     return found
 
 
+NORMAL_MARGIN = 0.05  # half of the smallest step a reading is recorded in
+NEAR_NORMAL = {"BodyTemp": 0.5}  # a split this close above the normal range starts at the range's end
+
+
+def outside_normal(found: dict[str, list[dict]], normal: dict[str, tuple[float, float]]) -> dict[str, list[dict]]:
+    """Medium- and high-risk reasons only for readings outside the normal range.
+
+    Otherwise a fever visit could be explained by its normal blood pressure. A
+    visit with no reason left gets the general phrase.
+    """
+    result = {"low": found["low"]}
+    for level in ("mid", "high"):
+        kept = []
+        for r in found[level]:
+            low, high = normal[r["feature"]]
+            start = -np.inf if r["min"] is None else r["min"]
+            end = np.inf if r["max"] is None else r["max"]
+            name = _NAMES[r["feature"]]
+            if start < low - NORMAL_MARGIN:
+                stop = round(min(end, low - NORMAL_MARGIN), 4)
+                kept.append(r | {"key": f"{level}.{name}_below", "max": stop})
+            if end > high + NORMAL_MARGIN:
+                begin = max(start, high + NORMAL_MARGIN)
+                if begin - high <= NEAR_NORMAL.get(r["feature"], 0):
+                    begin = high + NORMAL_MARGIN
+                kept.append(r | {"key": f"{level}.{name}_above", "min": round(begin, 4)})
+        result[level] = kept
+    return result
+
+
 def matching(lookup: list[dict], level: str, features: dict[str, float]) -> list[str]:
     """The phrase keys for one visit, like RiskExplanations.matching in the app."""
     keys = [

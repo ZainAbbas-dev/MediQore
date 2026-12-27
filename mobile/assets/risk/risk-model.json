@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "dataset": {
     "doi": "10.17632/ckhgtgdg4f.1",
     "sha256": "2d5b35af3c401329ce3dfd8ef0fb48057f66570e7bae24f6f40c970cb012ae0b"
@@ -13,7 +13,7 @@
   "input_sets": {
     "five_feature": {
       "file": "five_feature.onnx",
-      "sha256": "d355f18575d22acd3c29cb9a3c7aad0cb4d7a120b19920b4df147454732b1686",
+      "sha256": "5d8bb2754fbe7c6c351aa9310178ff3cd56b7df87cd80dc31130b98692f0f3ee",
       "algorithm": "random_forest leaf=2",
       "features": [
         "SystolicBP",
@@ -28,7 +28,7 @@
           169.0
         ],
         "DiastolicBP": [
-          32.0,
+          30.0,
           142.0
         ],
         "BodyTemp": [
@@ -44,11 +44,11 @@
           48.0
         ]
       },
-      "high_risk_threshold": 0.42
+      "high_risk_threshold": 0.45
     },
     "six_feature": {
       "file": "six_feature.onnx",
-      "sha256": "cbd8a2ab00b581597cc5303f9e45fcb854b9ca7a02b52bbb8f4912e14fd551cb",
+      "sha256": "31116742d933381706ce1e55f9aa2b72012f754a4878c6427caa2e729228f018",
       "algorithm": "random_forest leaf=2",
       "features": [
         "SystolicBP",
@@ -64,7 +64,7 @@
           169.0
         ],
         "DiastolicBP": [
-          32.0,
+          30.0,
           142.0
         ],
         "BodyTemp": [
@@ -84,7 +84,7 @@
           8.9
         ]
       },
-      "high_risk_threshold": 0.45
+      "high_risk_threshold": 0.49
     }
   }
 }

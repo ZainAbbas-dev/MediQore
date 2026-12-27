@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mediqore/clinical/maternal_rules.dart';
 import 'package:mediqore/clinical/risk_level.dart';
 import 'package:mediqore/data/visit_repository.dart';
 import 'package:mediqore/risk/risk_assessor.dart';
@@ -49,7 +50,15 @@ void main() {
   test('the real models and the rules give the right colour on everyday and danger readings (A4)', () async {
     final assessor = RiskAssessor(loadModel: () => RiskModel.load(bundle: FileBundle()));
     final day = DateTime(2026, 12, 20, 10);
-    Future<RiskLevel> level(int systolic, int diastolic, {int pulse = 80, double celsius = 37, double? sugar}) async {
+    Future<RiskLevel> level(
+      int systolic,
+      int diastolic, {
+      int pulse = 80,
+      double celsius = 37,
+      double? sugar,
+      int age = 25,
+      ModelLevel? model,
+    }) async {
       final result = await assessor.assess(
         VisitInput(
           pregnancyId: 'p',
@@ -65,11 +74,12 @@ void main() {
         ),
         rules: clinicalRules,
         visitedAt: day,
-        ageAtRegistration: 25,
+        ageAtRegistration: age,
         registeredAt: DateTime(2026, 6),
         history: null,
       );
       expect(result.model!.inputSet.id, sugar == null ? 'five_feature' : 'six_feature');
+      if (model != null) expect(result.model!.level, model, reason: '$systolic/$diastolic $sugar');
       return result.finalLevel;
     }
 
@@ -77,7 +87,15 @@ void main() {
       for (final (systolic, diastolic) in [(95, 62), (100, 65), (110, 70), (120, 80), (130, 84)]) {
         expect(await level(systolic, diastolic, sugar: sugar), RiskLevel.green, reason: '$systolic/$diastolic $sugar');
       }
-      expect(await level(140, 90, sugar: sugar), RiskLevel.yellow, reason: 'the raised BP rule');
+      expect(await level(140, 90, sugar: sugar, model: ModelLevel.mid), RiskLevel.yellow);
+      for (final age in [16, 38, 42]) {
+        expect(
+          await level(110, 70, age: age, sugar: sugar),
+          RiskLevel.green,
+          reason: 'age $age is a flag, not a level',
+        );
+      }
+      expect(await level(110, 70, celsius: 38, sugar: sugar), isNot(RiskLevel.green));
       expect(await level(165, 105, sugar: sugar), RiskLevel.red);
       expect(await level(85, 55, sugar: sugar), RiskLevel.red, reason: 'low BP');
       expect(await level(110, 70, celsius: 39, sugar: sugar), isNot(RiskLevel.green));
