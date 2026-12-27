@@ -1,7 +1,7 @@
 const db = require('../db/pool');
 const AppError = require('../utils/app-error');
 const { writeAudit } = require('./audit.service');
-const { managedAreaIds } = require('./scope.service');
+const { managedAreaIds, lhwAreas } = require('./scope.service');
 const { and, placeConditions } = require('./dashboard.service');
 const { fcmSettings, escalationMinutes } = require('./alerts-fcm.service');
 
@@ -11,13 +11,14 @@ const ALERT_ROWS = `
   SELECT e.id, e.area_id, e.pregnancy_id, e.server_seq, e.created_by, e.visit_id, e.risk_assessment_id,
          e.raised_at AS occurred_at,
          e.visit_recorded_at, e.status, e.owner, e.escalation_seconds, e.escalated_at,
+         e.closed_at, e.close_reason,
          'emergency' AS type
   FROM emergency_alerts e
   WHERE e.deleted_at IS NULL
   UNION ALL
   SELECT r.id, r.area_id, r.pregnancy_id, r.server_seq, r.created_by, r.visit_id, NULL,
          coalesce(v.visited_at, r.synced_at),
-         v.visited_at, NULL, NULL, NULL, NULL, 'model_red'
+         v.visited_at, NULL, NULL, NULL, NULL, NULL, NULL, 'model_red'
   FROM risk_assessments r
   JOIN visits v ON v.id = r.visit_id AND v.area_id = r.area_id AND v.pregnancy_id = r.pregnancy_id
   WHERE r.deleted_at IS NULL AND v.deleted_at IS NULL AND ${MODEL_RED}`;
@@ -48,7 +49,8 @@ const SELECT_PAGE = `
   ) ack ON true
   LEFT JOIN LATERAL (
     SELECT jsonb_agg(jsonb_build_object(
-      'channel', t.channel, 'recipient', t.recipient, 'status', t.status, 'attemptedAt', t.attempted_at
+      'channel', t.channel, 'recipient', t.recipient, 'status', t.status,
+      'confirmation', t.confirmation, 'attemptedAt', t.attempted_at
     ) ORDER BY t.attempted_at, t.server_seq) AS entries
     FROM alert_attempts t
     WHERE p.type = 'emergency' AND t.alert_id = p.id AND t.area_id = p.area_id AND t.deleted_at IS NULL
@@ -61,7 +63,6 @@ const SELECT_PAGE = `
 function toAlert(row) {
   const acknowledged = Boolean(row.acknowledged_at || row.status === 'acknowledged');
   const reminder = row.reminder_at ? { status: row.reminder_status, attemptedAt: row.reminder_at } : null;
-  const escalationAt = row.escalated_at ?? row.reminder_at;
   return {
     id: row.id,
     type: row.type,
@@ -77,9 +78,9 @@ function toAlert(row) {
     status: acknowledged ? 'acknowledged' : row.status,
     overdue: Boolean(row.overdue && !acknowledged),
     escalatedAt: row.escalated_at,
-    escalationSeconds: row.escalation_seconds ?? (escalationAt
-      ? Math.max(0, Math.floor((escalationAt - row.occurred_at) / 1000))
-      : null),
+    escalationSeconds: row.escalation_seconds,
+    closedAt: row.closed_at,
+    closeReason: row.close_reason,
     attempts: row.attempts ?? [],
     acknowledgement: row.acknowledged_at ? {
       acknowledgedAt: row.acknowledged_at, method: row.method, acknowledgedBy: row.acknowledged_by,
@@ -151,6 +152,67 @@ async function acknowledge(viewer, id) {
   });
 }
 
+// The LHW's own alert: only from her activated phone, in an area she works in.
+async function ownAlert(client, user, id, lock = '') {
+  // Checked without touching the sync time: a status check is not a sync.
+  const { rowCount: activated } = await client.query(
+    'SELECT 1 FROM devices WHERE id = $1 AND user_id = $2 AND activated_at IS NOT NULL AND revoked_at IS NULL',
+    [user.deviceId ?? null, user.id],
+  );
+  if (!activated) throw new AppError(403, 'DEVICE_NOT_ALLOWED', 'This phone is not activated for this account');
+  const { areaId, previousAreaId } = await lhwAreas(client, user.id);
+  const { rows: [alert] } = await client.query(
+    `SELECT id, area_id, owner, server_owned_at FROM emergency_alerts
+     WHERE id = $1 AND deleted_at IS NULL AND area_id = ANY($2)${lock}`,
+    [id, [areaId, previousAreaId].filter(Boolean)],
+  );
+  if (!alert) throw new AppError(404, 'NOT_FOUND', 'The server does not have this alert yet');
+  return alert;
+}
+
+async function statusOf(client, alert) {
+  const { rows: [ack] } = await client.query(
+    `SELECT id, method, acknowledged_at FROM alert_acknowledgements
+     WHERE alert_id = $1 AND area_id = $2 AND deleted_at IS NULL
+     ORDER BY acknowledged_at, server_seq LIMIT 1`,
+    [alert.id, alert.area_id],
+  );
+  return {
+    alertId: alert.id,
+    // When the Internet option reached the server; null for an alert that only synced.
+    receivedAt: alert.server_owned_at,
+    acknowledgement: ack ? { id: ack.id, method: ack.method, acknowledgedAt: ack.acknowledged_at } : null,
+  };
+}
+
+// M5 FE-2: the Internet option. The phone has pushed the alert; this makes the
+// server its owner, which sends the web push and the reminder at the time
+// limit, and the answer is the receipt that confirms the option. Repeating it
+// is harmless.
+async function raise(user, id) {
+  return db.withTransaction(async (client) => {
+    const alert = await ownAlert(client, user, id, ' FOR NO KEY UPDATE');
+    if (alert.owner !== 'server') {
+      const { rows: [updated] } = await client.query(
+        `UPDATE emergency_alerts SET owner = 'server', server_owned_at = clock_timestamp()
+         WHERE id = $1 RETURNING server_owned_at`,
+        [id],
+      );
+      alert.server_owned_at = updated.server_owned_at;
+      await writeAudit(client, {
+        userId: user.id, deviceId: user.deviceId, action: 'alert', entityType: 'emergency_alerts', entityId: id,
+        details: { event: 'received', channel: 'internet' },
+      });
+    }
+    return { areaId: alert.area_id, ...(await statusOf(client, alert)) };
+  });
+}
+
+// M5 FE-5: the phone's status check, every 30 seconds while the alert is open.
+async function status(user, id) {
+  return statusOf(db, await ownAlert(db, user, id));
+}
+
 async function subscribe(viewer, token) {
   if (!fcmSettings()) throw new AppError(503, 'PUSH_NOT_CONFIGURED', 'Web push is unavailable');
   const { rows: [subscription] } = await db.query(
@@ -166,4 +228,4 @@ async function unsubscribe(viewer, id) {
   await db.query('DELETE FROM alert_push_subscriptions WHERE id = $1 AND user_id = $2', [id, viewer.id]);
 }
 
-module.exports = { list, acknowledge, subscribe, unsubscribe, MODEL_RED };
+module.exports = { list, acknowledge, raise, status, subscribe, unsubscribe, MODEL_RED };

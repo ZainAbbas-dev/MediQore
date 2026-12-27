@@ -23,6 +23,9 @@ const subscriptionBody = Joi.object({
 
 const viewAlerts = requirePermission('alerts.view');
 router.use(authenticate);
+// M5 FE-2, FE-5: the phone's Internet option and its 30-second status check.
+router.post('/:id/raise', requirePermission('sync'), validate({ params: idParams }), controller.raise);
+router.get('/:id/status', requirePermission('sync'), validate({ params: idParams }), controller.status);
 router.get('/', viewAlerts, validate({ query: listQuery }), controller.list);
 router.post('/:id/acknowledge', viewAlerts, requirePermission('alerts.acknowledge'), validate({ params: idParams }), controller.acknowledge);
 router.post('/push/subscriptions', viewAlerts, requireRole('supervisor'), validate({ body: subscriptionBody }), controller.subscribe);

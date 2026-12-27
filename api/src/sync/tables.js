@@ -26,6 +26,13 @@ const {
 // `sameAs` names fields that must hold the parent's value too, for example a
 // risk result's pregnancy, which is its visit's pregnancy.
 //
+// `phoneFields` marks a table that the server also writes (an alert's owner and
+// status) while its phone keeps working on it. The two never write the same
+// column, so an edit from the phone is never outdated: only these fields are
+// taken from it.
+//
+// `audit` gives the audit row of a table its own action and details.
+//
 // Every listed table has the sync base columns (id, server_seq, version, area_id,
 // created_by, created_on_device, synced_at, deleted_at); see docs/schema-v1.md.
 
@@ -38,6 +45,8 @@ const flag = () => Joi.boolean().default(false);
 // A danger-sign checklist answer (M3 FE-1, M4 FE-4): yes or no; null means the
 // question was not asked (visits recorded before the checklist existed).
 const answer = () => Joi.boolean().allow(null).default(null);
+
+const moment = () => Joi.date().iso();
 
 // An ID from the Clinical Rules Table or the explanation lookup, for example raised_bp.
 const key = () => Joi.string().pattern(/^[a-z0-9_.]{1,80}$/);
@@ -295,6 +304,94 @@ const TABLES = {
       flagType: { column: 'flag_type', schema: Joi.string().valid('obstetric', 'anaemia', 'swelling').required() },
       flagKey: { column: 'flag_key', schema: key().required() },
       rulesVersion: { column: 'rules_version', schema: Joi.string().trim().max(40).required() },
+    },
+  },
+
+  // M5 FE-1, FE-3: the one-tap referral of a Red result, and later its outcome.
+  referrals: {
+    parent: { field: 'riskAssessmentId', table: 'risk_assessments', sameAs: { visitId: 'visit_id', pregnancyId: 'pregnancy_id' } },
+    audit: (data) => ({ action: 'referral', details: { attended: data.attended, outcome: data.outcome } }),
+    fields: {
+      pregnancyId: { column: 'pregnancy_id', schema: reference() },
+      visitId: { column: 'visit_id', schema: reference() },
+      riskAssessmentId: { column: 'risk_assessment_id', schema: reference() },
+      // Null when the phone has no registered facility for the area.
+      hospitalId: { column: 'hospital_id', schema: Joi.string().guid().allow(null).default(null) },
+      // IDs of the danger-sign rules, model phrase and flags behind the result.
+      riskFactors: { column: 'risk_factors', type: 'json', schema: Joi.array().items(key()).unique().max(50).required() },
+      referredAt: { column: 'referred_at', type: 'timestamp', schema: moment().required() },
+      followUpDueOn: { column: 'follow_up_due_on', schema: calendarDate().allow(null).default(null) },
+      attended: { column: 'attended', schema: answer() },
+      outcome: {
+        column: 'outcome',
+        schema: Joi.string().valid('treated_sent_home', 'admitted', 'referred_onward', 'other').allow(null).default(null),
+      },
+      outcomeNote: { column: 'outcome_note', schema: text(500) },
+      outcomeRecordedAt: { column: 'outcome_recorded_at', type: 'timestamp', schema: moment().allow(null).default(null) },
+    },
+    check(data) {
+      if ((data.attended === null) !== (data.outcomeRecordedAt === null)) return 'attended and outcomeRecordedAt go together';
+      if ((data.attended === true) !== (data.outcome !== null)) return 'outcome is given exactly when she attended';
+      if (data.attended === null && data.outcomeNote !== null) return 'outcomeNote needs an outcome';
+      return null;
+    },
+  },
+
+  // M5 FE-2, FE-4, FE-5: one alert per rule-based Emergency, made with the
+  // visit on the phone, whether or not anything is sent.
+  emergency_alerts: {
+    parent: { field: 'riskAssessmentId', table: 'risk_assessments', sameAs: { visitId: 'visit_id', pregnancyId: 'pregnancy_id' } },
+    phoneFields: ['escalationSeconds', 'escalationPromptedAt', 'closedAt', 'closeReason'],
+    audit: (data) => ({ action: 'alert', details: { closeReason: data.closeReason, escalationSeconds: data.escalationSeconds } }),
+    fields: {
+      pregnancyId: { column: 'pregnancy_id', schema: reference() },
+      visitId: { column: 'visit_id', schema: reference() },
+      riskAssessmentId: { column: 'risk_assessment_id', schema: reference() },
+      visitRecordedAt: { column: 'visit_recorded_at', type: 'timestamp', schema: moment().required() },
+      raisedAt: { column: 'raised_at', type: 'timestamp', schema: moment().required() },
+      escalationSeconds: {
+        column: 'escalation_seconds', type: 'number', schema: Joi.number().integer().min(0).max(2147483647).allow(null).default(null),
+      },
+      escalationPromptedAt: { column: 'escalated_at', type: 'timestamp', schema: moment().allow(null).default(null) },
+      closedAt: { column: 'closed_at', type: 'timestamp', schema: moment().allow(null).default(null) },
+      closeReason: {
+        column: 'close_reason',
+        schema: Joi.string().valid('referral_done', 'supervisor_reached', 'false_alarm', 'value_corrected').allow(null).default(null),
+      },
+    },
+    check(data) {
+      return (data.closedAt === null) === (data.closeReason === null) ? null : 'an alert closes only with a reason';
+    },
+  },
+
+  // M5 FE-2, FE-4 d: every attempt on each option, with its delivery status.
+  alert_attempts: {
+    parent: { field: 'alertId', table: 'emergency_alerts' },
+    audit: ({ alertId, channel, recipient, status, confirmation, attemptedAt }) =>
+      ({ action: 'alert', details: { alertId, channel, recipient, status, confirmation, attemptedAt } }),
+    fields: {
+      alertId: { column: 'alert_id', schema: reference() },
+      channel: { column: 'channel', schema: Joi.string().valid('internet', 'sms', 'call').required() },
+      recipient: { column: 'recipient', schema: Joi.string().valid('supervisor', 'secondary').required() },
+      status: { column: 'status', schema: Joi.string().valid('sent', 'delivered', 'failed', 'not_available').required() },
+      confirmation: { column: 'confirmation', schema: Joi.string().valid('automatic', 'manual').allow(null).default(null) },
+      attemptedAt: { column: 'attempted_at', type: 'timestamp', schema: moment().required() },
+    },
+    check(data) {
+      if (data.confirmation !== null && !['sent', 'delivered'].includes(data.status)) return 'only a sent attempt can be confirmed';
+      return data.channel === 'internet' && data.recipient !== 'supervisor' ? 'the internet option reaches the supervisor only' : null;
+    },
+  },
+
+  // M5 FE-5: "supervisor reached" from the phone; the portal's acknowledgements
+  // come back by pull with method dashboard.
+  alert_acknowledgements: {
+    parent: { field: 'alertId', table: 'emergency_alerts' },
+    audit: ({ alertId, method }) => ({ action: 'alert', details: { alertId, method, event: 'acknowledged' } }),
+    fields: {
+      alertId: { column: 'alert_id', schema: reference() },
+      method: { column: 'method', schema: Joi.string().valid('supervisor_reached').required() },
+      acknowledgedAt: { column: 'acknowledged_at', type: 'timestamp', schema: moment().required() },
     },
   },
 

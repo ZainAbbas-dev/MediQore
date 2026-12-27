@@ -159,6 +159,8 @@ async function mergeWomen(client, viewer, incomingId, existingId, details) {
       // Their risk results and flags go with the visits (M4 FE-3: the trend is per pregnancy).
       await moveRows(client, viewer, 'risk_assessments', 'pregnancy_id', pregnancy.id, active.id, details);
       await moveRows(client, viewer, 'risk_flags', 'pregnancy_id', pregnancy.id, active.id, details);
+      await moveRows(client, viewer, 'referrals', 'pregnancy_id', pregnancy.id, active.id, details);
+      await moveRows(client, viewer, 'emergency_alerts', 'pregnancy_id', pregnancy.id, active.id, details);
       await softDelete(client, viewer, 'pregnancies', pregnancy.id, details);
     } else {
       await client.query('UPDATE pregnancies SET woman_id = $2 WHERE id = $1', [pregnancy.id, existingId]);

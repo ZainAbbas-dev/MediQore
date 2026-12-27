@@ -707,8 +707,8 @@ paths:
       operationId: getMaternalDashboard
       summary: Get maternal dashboard metrics
       description: Requires records.view. Returns riskDistribution for the latest assessment per active pregnancy within
-        the selected period, paged highRisk cases, referral outcome and overdue counts, unacknowledgedAlerts, and scoped
-        facility markers.
+        the selected period, paged highRisk cases, referral outcome and overdue counts, the ten latest referrals with
+        their outcome (recentReferrals, M5 FE-3), unacknowledgedAlerts, and scoped facility markers.
       parameters:
       - &id005
         name: districtId
@@ -803,6 +803,55 @@ paths:
                   pushAvailable:
                     type: boolean
                     description: Indicates whether the server has Firebase settings.
+        default:
+          $ref: '#/components/responses/Error'
+
+  /alerts/{id}/raise:
+    post:
+      tags: [Alerts]
+      summary: Raise an alert through the Internet option
+      description: |
+        M5 FE-2. For the LHW's activated phone, after it has pushed the alert. The server becomes the alert's owner:
+        it sends the web push to the area's supervisors and the reminder at the time limit. The answer is the receipt
+        that confirms the option. Repeating the call is harmless.
+      operationId: raiseEmergencyAlert
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The server's receipt.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PhoneAlertStatus' }
+        '404':
+          description: The server does not have this alert, or it is not in the LHW's area.
+        default:
+          $ref: '#/components/responses/Error'
+
+  /alerts/{id}/status:
+    get:
+      tags: [Alerts]
+      summary: Check whether an alert was acknowledged
+      description: |
+        M5 FE-5. For the LHW's activated phone: every 30 seconds while the emergency screen or its banner is open and
+        online, when the app opens and at every sync. It does not count as a sync.
+      operationId: getEmergencyAlertStatus
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The alert's status.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PhoneAlertStatus' }
+        '404':
+          description: The server does not have this alert, or it is not in the LHW's area.
         default:
           $ref: '#/components/responses/Error'
 
@@ -2721,10 +2770,27 @@ components:
               lhw:
                 $ref: '#/components/schemas/Lhw'
   schemas:
+    PhoneAlertStatus:
+      type: object
+      required: [alertId, receivedAt, acknowledgement]
+      properties:
+        alertId: { type: string, format: uuid }
+        receivedAt:
+          type: [string, 'null']
+          format: date-time
+          description: When the Internet option reached the server; null for an alert that only synced.
+        acknowledgement:
+          type: [object, 'null']
+          required: [id, method, acknowledgedAt]
+          properties:
+            id: { type: string, format: uuid }
+            method: { enum: [dashboard, app, supervisor_reached] }
+            acknowledgedAt: { type: string, format: date-time }
+
     PortalAlert:
       type: object
       required: [id, type, areaId, areaName, patient, lhw, triggeringSigns, occurredAt, ageSeconds, visitRecordedAt, status, overdue,
-        escalatedAt, escalationSeconds, attempts, acknowledgement, push, reminder]
+        escalatedAt, escalationSeconds, closedAt, closeReason, attempts, acknowledgement, push, reminder]
       properties:
         id: { type: string, format: uuid }
         type: { enum: [emergency, model_red] }
@@ -2751,17 +2817,26 @@ components:
         visitRecordedAt: { type: [string, 'null'], format: date-time }
         status: { enum: [open, acknowledged, escalated, null] }
         overdue: { type: boolean }
-        escalatedAt: { type: [string, 'null'], format: date-time }
-        escalationSeconds: { type: [integer, 'null'], minimum: 0 }
+        escalatedAt:
+          type: [string, 'null']
+          format: date-time
+          description: When the time limit passed on the phone and it prompted for the secondary contact.
+        escalationSeconds:
+          type: [integer, 'null']
+          minimum: 0
+          description: Seconds from raising the alert to the LHW's first attempt; null when she has not tried yet.
+        closedAt: { type: [string, 'null'], format: date-time }
+        closeReason: { enum: [referral_done, supervisor_reached, false_alarm, value_corrected, null] }
         attempts:
           type: array
           items:
             type: object
-            required: [channel, recipient, status, attemptedAt]
+            required: [channel, recipient, status, confirmation, attemptedAt]
             properties:
               channel: { enum: [internet, sms, call] }
               recipient: { enum: [supervisor, secondary, null] }
               status: { enum: [sent, delivered, failed, not_available] }
+              confirmation: { enum: [automatic, manual, null] }
               attemptedAt: { type: string, format: date-time }
         acknowledgement:
           type: [object, 'null']
@@ -3585,6 +3660,10 @@ components:
         - $ref: '#/components/schemas/VisitData'
         - $ref: '#/components/schemas/RiskAssessmentData'
         - $ref: '#/components/schemas/RiskFlagData'
+        - $ref: '#/components/schemas/ReferralData'
+        - $ref: '#/components/schemas/EmergencyAlertData'
+        - $ref: '#/components/schemas/AlertAttemptData'
+        - $ref: '#/components/schemas/AlertAcknowledgementData'
         - $ref: '#/components/schemas/ChildData'
         - $ref: '#/components/schemas/PolioVisitData'
         - $ref: '#/components/schemas/CampaignDoseData'
@@ -3631,6 +3710,73 @@ components:
         flagType: { type: string, enum: [obstetric, anaemia, swelling] }
         flagKey: { type: string }
         rulesVersion: { type: string, maxLength: 40 }
+
+    ReferralData:
+      type: object
+      description: The one-tap referral of a Red result and, later, its outcome (M5 FE-1, FE-3).
+      required: [pregnancyId, visitId, riskAssessmentId, riskFactors, referredAt]
+      properties:
+        pregnancyId: { type: string, format: uuid }
+        visitId: { type: string, format: uuid }
+        riskAssessmentId: { type: string, format: uuid }
+        hospitalId: { type: [string, 'null'], format: uuid, description: Null when no facility is registered for the area. }
+        riskFactors:
+          type: array
+          items: { type: string }
+          description: IDs of the danger-sign rules, the model phrase and the flags behind the result.
+        referredAt: { type: string, format: date-time }
+        followUpDueOn: { type: [string, 'null'], format: date }
+        attended: { type: [boolean, 'null'], description: Null until the outcome is recorded. }
+        outcome:
+          type: [string, 'null']
+          enum: [treated_sent_home, admitted, referred_onward, other, null]
+          description: Given exactly when she attended.
+        outcomeNote: { type: [string, 'null'], maxLength: 500 }
+        outcomeRecordedAt: { type: [string, 'null'], format: date-time }
+
+    EmergencyAlertData:
+      type: object
+      description: |
+        The alert of one rule-based Emergency, made with its visit (M5 FE-2, FE-4, FE-5). The server also writes
+        this record (its owner and status), so an edit takes only escalationSeconds, escalationPromptedAt, closedAt
+        and closeReason from the phone and is never held as outdated.
+      required: [pregnancyId, visitId, riskAssessmentId, visitRecordedAt, raisedAt]
+      properties:
+        pregnancyId: { type: string, format: uuid }
+        visitId: { type: string, format: uuid }
+        riskAssessmentId: { type: string, format: uuid }
+        visitRecordedAt: { type: string, format: date-time }
+        raisedAt: { type: string, format: date-time }
+        escalationSeconds: { type: [integer, 'null'], minimum: 0 }
+        escalationPromptedAt: { type: [string, 'null'], format: date-time }
+        closedAt: { type: [string, 'null'], format: date-time }
+        closeReason:
+          type: [string, 'null']
+          enum: [referral_done, supervisor_reached, false_alarm, value_corrected, null]
+
+    AlertAttemptData:
+      type: object
+      description: |
+        One attempt on one option (M5 FE-2, FE-4). `confirmation` is automatic for the server's receipt or the phone's
+        SMS report, manual when the LHW confirmed it, and null while nothing confirms it.
+      required: [alertId, channel, recipient, status, attemptedAt]
+      properties:
+        alertId: { type: string, format: uuid }
+        channel: { type: string, enum: [internet, sms, call] }
+        recipient: { type: string, enum: [supervisor, secondary] }
+        status: { type: string, enum: [sent, delivered, failed, not_available] }
+        confirmation: { type: [string, 'null'], enum: [automatic, manual, null] }
+        attemptedAt: { type: string, format: date-time }
+
+    AlertAcknowledgementData:
+      type: object
+      description: |
+        An acknowledgement (M5 FE-5). The phone pushes supervisor_reached only; the portal's arrive by pull.
+      required: [alertId, method, acknowledgedAt]
+      properties:
+        alertId: { type: string, format: uuid }
+        method: { type: string, enum: [supervisor_reached, dashboard, app] }
+        acknowledgedAt: { type: string, format: date-time }
 
     ChildData:
       type: object
@@ -3725,7 +3871,7 @@ components:
             properties:
               table:
                 type: string
-                enum: [households, women, pregnancies, obstetric_history, visits, risk_assessments, risk_flags, children, campaign_household_status]
+                enum: [households, women, pregnancies, obstetric_history, visits, risk_assessments, risk_flags, referrals, emergency_alerts, alert_attempts, alert_acknowledgements, children, campaign_household_status]
                 description: Tables are added as their modules are built.
               id:
                 type: string
@@ -3789,7 +3935,7 @@ components:
       properties:
         table:
           type: string
-          enum: [households, women, pregnancies, obstetric_history, visits, risk_assessments, risk_flags, children, campaign_household_status, campaign_child_doses, immunisations]
+          enum: [households, women, pregnancies, obstetric_history, visits, risk_assessments, risk_flags, referrals, emergency_alerts, alert_attempts, alert_acknowledgements, children, campaign_household_status, campaign_child_doses, immunisations]
         id:
           type: string
           format: uuid

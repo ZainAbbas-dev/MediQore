@@ -11,6 +11,16 @@ async function acknowledge(req, res) {
   res.json(result);
 }
 
+async function raise(req, res) {
+  const { areaId, ...receipt } = await alerts.raise(req.user, req.params.id);
+  publishRecordUpdate([areaId]);
+  res.json(receipt);
+}
+
+async function status(req, res) {
+  res.json(await alerts.status(req.user, req.params.id));
+}
+
 async function subscribe(req, res) {
   res.json(await alerts.subscribe(req.user, req.body.token));
 }
@@ -20,4 +30,4 @@ async function unsubscribe(req, res) {
   res.status(204).end();
 }
 
-module.exports = { list, acknowledge, subscribe, unsubscribe };
+module.exports = { list, acknowledge, raise, status, subscribe, unsubscribe };

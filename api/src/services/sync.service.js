@@ -70,6 +70,10 @@ const CONSTRAINT_REASONS = {
 };
 const SQLSTATE_REASONS = { 23505: 'DUPLICATE_RECORD', 23503: 'MISSING_PARENT', 23514: 'INVALID_VALUE' };
 
+// Referrals and alerts have their own audit action, with what happened in the
+// details (M5 FE-2). A deletion is always logged as one.
+const auditOf = (def, record) => (def.audit && !record.deleted ? def.audit(record.data) : {});
+
 // Writes a new record with its audit row and returns its server number. Also
 // used when a supervisor accepts a record from the conflict queue.
 async function insertRecord(client, record, { areaId, userId, deviceId, details = {} }) {
@@ -86,8 +90,10 @@ async function insertRecord(client, record, { areaId, userId, deviceId, details 
     [record.id, areaId, userId, record.createdOnDevice, Boolean(record.deleted), ...values],
   );
   const serverSeq = Number(inserted.server_seq);
+  const audit = auditOf(def, record);
   await writeAudit(client, {
-    userId, deviceId, action: 'create', entityType: record.table, entityId: record.id, details: { serverSeq, ...details },
+    userId, deviceId, action: audit.action ?? 'create', entityType: record.table, entityId: record.id,
+    details: { serverSeq, ...audit.details, ...details },
   });
   return serverSeq;
 }
@@ -156,7 +162,6 @@ async function applyRecord(client, ctx, record) {
   const def = TABLES[record.table];
   const names = Object.keys(def.fields);
   const columns = names.map((name) => def.fields[name].column);
-  const values = names.map((name) => toColumn(def.fields[name], record.data[name]));
   const result = { table: record.table, id: record.id };
 
   // record.table was validated against TABLES, so it is safe to place in SQL.
@@ -185,6 +190,13 @@ async function applyRecord(client, ctx, record) {
     return { ...result, status: 'rejected', reason: 'OUT_OF_AREA' };
   }
 
+  // The phone's own fields of a record the server also writes (see TABLES).
+  if (def.phoneFields) {
+    const stored = names.map((name) => [name, normalise(def.fields[name], existing[def.fields[name].column])]);
+    const sent = def.phoneFields.map((name) => [name, record.data[name]]);
+    record = { ...record, data: { ...Object.fromEntries(stored), ...Object.fromEntries(sent) } };
+  }
+
   if (record.baseVersion > existing.version) {
     return { ...result, status: 'rejected', reason: 'VERSION_AHEAD' };
   }
@@ -198,7 +210,7 @@ async function applyRecord(client, ctx, record) {
   // M3 FE-2: an edit made on an older version than the server's is not applied.
   // It waits on the Conflict Review page, and the phone keeps it held until the
   // supervisor's decision comes back by pull.
-  if (record.baseVersion !== existing.version) {
+  if (record.baseVersion !== existing.version && !def.phoneFields) {
     const conflictId = await listConflict(client, ctx, {
       table: record.table, record, areaId: existing.area_id, existingId: existing.id, reason: 'outdated_edit',
       baseVersion: record.baseVersion, existingVersion: existing.version,
@@ -209,6 +221,7 @@ async function applyRecord(client, ctx, record) {
   const problem = await parentProblem(client, def, record, existing.area_id);
   if (problem) return { ...result, status: 'rejected', reason: problem };
 
+  const values = names.map((name) => toColumn(def.fields[name], record.data[name]));
   const assignments = columns.map((column, i) => `${column} = $${i + 3}`).join(', ');
   const { rows: [updated] } = await client.query(
     `UPDATE ${record.table}
@@ -218,10 +231,11 @@ async function applyRecord(client, ctx, record) {
     [record.id, record.deleted, ...values],
   );
   const serverSeq = Number(updated.server_seq);
+  const audit = auditOf(def, record);
   await writeAudit(client, {
     userId: ctx.userId, deviceId: ctx.deviceId,
-    action: record.deleted && existing.deleted_at === null ? 'delete' : 'edit',
-    entityType: record.table, entityId: record.id, details: { serverSeq, version: updated.version },
+    action: audit.action ?? (record.deleted && existing.deleted_at === null ? 'delete' : 'edit'),
+    entityType: record.table, entityId: record.id, details: { serverSeq, version: updated.version, ...audit.details },
   });
   return { ...result, status: 'updated', serverSeq, version: updated.version };
 }
