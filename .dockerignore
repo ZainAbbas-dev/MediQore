@@ -5,6 +5,7 @@
 !api/src/**
 !clinical-rules/
 !clinical-rules/clinical-rules.json
+!clinical-rules/conditions.js
 !db/
 !db/package*.json
 !db/migrations/

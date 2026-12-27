@@ -25,7 +25,7 @@ RUN npm --prefix api ci --omit=dev
 COPY --chown=node:node api/src ./api/src
 COPY --chown=node:node db/migrations ./db/migrations
 COPY --chown=node:node db/seeds ./db/seeds
-COPY --chown=node:node clinical-rules/clinical-rules.json ./clinical-rules/
+COPY --chown=node:node clinical-rules/clinical-rules.json clinical-rules/conditions.js ./clinical-rules/
 COPY --chown=node:node mobile/assets/fonts/JameelNooriNastaleeq.ttf ./mobile/assets/fonts/
 COPY --chown=node:node --from=portal /app/web/dist ./web/dist
 USER node
