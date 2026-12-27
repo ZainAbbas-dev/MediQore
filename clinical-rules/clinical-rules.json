@@ -255,7 +255,9 @@
   "pregnancy_outcomes": {
     "description": "A pregnancy that ends at or after this gestational age without a live birth is a stillbirth; before it, a miscarriage (M6 FE-4).",
     "stillbirth_min_gestational_weeks": 28,
-    "reference": "who_stillbirth_2016"
+    "birth_weight_kg_allowed": [0.3, 7],
+    "reference": "who_stillbirth_2016",
+    "review_note": "The birth weights the form accepts are a proposal of the team against typing errors, for the Clinical Advisor."
   },
   "anc_schedule": {
     "description": "Antenatal contacts generated from the gestational age at registration (M6 FE-1). Contacts already past at registration are skipped.",

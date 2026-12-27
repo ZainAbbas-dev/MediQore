@@ -228,6 +228,7 @@ describe('obstetric history and anaemia flags (M2 FE-2, M6 FE-2)', () => {
 describe('pregnancy outcomes, ANC and TT (M6 FE-1, FE-4)', () => {
   test('the stillbirth boundary is 28 weeks (WHO)', () => {
     assert.equal(table.pregnancy_outcomes.stillbirth_min_gestational_weeks, 28);
+    assert.deepEqual(table.pregnancy_outcomes.birth_weight_kg_allowed, [0.3, 7]);
   });
 
   for (const c of cases.pregnancy_outcomes) {
