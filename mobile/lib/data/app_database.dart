@@ -235,8 +235,12 @@ class RiskFlags extends Table {
   DateTimeColumn get deletedAt => dateTime().nullable()();
   IntColumn get version => integer().nullable()();
   TextColumn get conflictId => text().nullable()();
-  TextColumn get riskAssessmentId => text()();
-  TextColumn get visitId => text()();
+
+  /// Null for the anaemia flag of a verified haemoglobin value, which belongs
+  /// to [healthDocumentId] instead (M6 FE-2).
+  TextColumn get riskAssessmentId => text().nullable()();
+  TextColumn get visitId => text().nullable()();
+  TextColumn get healthDocumentId => text().nullable()();
   TextColumn get pregnancyId => text()();
 
   /// obstetric, anaemia or swelling.
@@ -246,6 +250,19 @@ class RiskFlags extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// M6 FE-2, LI-8: the image of a health report. It is kept only here: this
+/// database is encrypted with AES-256 under the random key that the Android
+/// Keystore wraps, so the image never lies readable on the phone or in its
+/// gallery. It is uploaded after the report's data.
+class ReportImages extends Table {
+  TextColumn get documentId => text()();
+  BlobColumn get jpeg => blob()();
+  BoolColumn get uploaded => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {documentId};
 }
 
 /// The one-tap referral of a Red result (M5 FE-1) and its outcome (M5 FE-3).
@@ -435,7 +452,7 @@ Map<String, Object?> syncPayload({
 /// lives in how it is opened (database_opener.dart), not in the tables.
 @DriftDatabase(tables: [
   Households, Women, Pregnancies, ObstetricHistory, Visits, RiskAssessments, RiskFlags, //
-  Referrals, EmergencyAlerts, AlertAttempts, AlertAcknowledgements, Outbox, SyncState,
+  Referrals, EmergencyAlerts, AlertAttempts, AlertAcknowledgements, ReportImages, Outbox, SyncState,
 ])
 class AppDatabase extends _$AppDatabase {
   /// On the phone, open it through EncryptedDatabaseOpener (M3 FE-2), never
@@ -452,8 +469,9 @@ class AppDatabase extends _$AppDatabase {
   /// register, polio visits and the separate vaccination histories (M7). 7: the
   /// risk results with their flags, and whether a blood sugar was fasting (M4).
   /// 8: referrals and emergency alerts (M5).
+  /// 9: the pregnancy journey and the images of health reports (M6).
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -537,16 +555,25 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from == 5 || from == 6) await m.addColumn(visits, visits.bloodSugarFasting);
       if (from >= 3 && from < 5) await _upgradeQueuedVisits();
-      if (from < 6) await fieldRecords.create();
+      if (from < 6) {
+        await fieldRecords.create();
+      } else if (from < 9) {
+        await fieldRecords.upgrade();
+      }
       if (from < 7) {
         await m.createTable(riskAssessments);
         await m.createTable(riskFlags);
+      } else if (from < 9) {
+        await m.alterTable(TableMigration(riskFlags, newColumns: [riskFlags.healthDocumentId]));
       }
       if (from < 8) {
         await m.createTable(referrals);
         await m.createTable(emergencyAlerts);
         await m.createTable(alertAttempts);
         await m.createTable(alertAcknowledgements);
+      }
+      if (from < 9) {
+        await m.createTable(reportImages);
         // Older clients skipped the records of newer modules while advancing
         // the pull cursor. Replay the area's records once without replacing
         // local edits.
@@ -769,6 +796,11 @@ class AppDatabase extends _$AppDatabase {
           );
         }
         await fieldRecords.clear(keepQueued: true);
+        await customUpdate(
+          'DELETE FROM report_images WHERE uploaded = 1',
+          updates: {reportImages},
+          updateKind: UpdateKind.delete,
+        );
         await (delete(syncState)..where((s) => s.key.isIn([lastServerSeqKey, areaConfigKey, areaConfigVersionKey]))).go();
       });
 
@@ -780,6 +812,7 @@ class AppDatabase extends _$AppDatabase {
           await delete(_syncedTable(table)).go();
         }
         await fieldRecords.clear(keepQueued: false);
+        await delete(reportImages).go();
         await delete(syncState).go();
       });
 
@@ -796,14 +829,31 @@ class AppDatabase extends _$AppDatabase {
     return (await query.getSingle()).read(count) ?? 0;
   }
 
-  /// Number of records still waiting to be pushed (refused ones excluded).
+  // The images that can still go up: not the one of a report the server refused.
+  static const String _waitingImages = """
+    SELECT i.document_id FROM report_images i WHERE i.uploaded = 0 AND NOT EXISTS (
+      SELECT 1 FROM outbox o WHERE o.entity_table = 'health_documents' AND o.record_id = i.document_id AND o.last_error IS NOT NULL)
+  """;
+
+  /// Number of records still waiting to be pushed (refused ones excluded), and
+  /// of report images still waiting to be uploaded (M6 FE-2).
   Future<int> pendingCount() async {
-    final count = outbox.id.count();
-    final query = selectOnly(outbox)
-      ..addColumns([count])
-      ..where(outbox.lastError.isNull());
-    return (await query.getSingle()).read(count) ?? 0;
+    final row = await customSelect(
+      'SELECT (SELECT count(*) FROM outbox WHERE last_error IS NULL) + (SELECT count(*) FROM ($_waitingImages)) AS total',
+      readsFrom: {outbox, reportImages},
+    ).getSingle();
+    return row.read<int>('total');
   }
+
+  /// The reports whose data has reached the server and whose image has not.
+  Future<List<String>> imagesToUpload() async => [
+        for (final row in await customSelect(
+          'SELECT document_id FROM ($_waitingImages) '
+          "WHERE document_id NOT IN (SELECT record_id FROM outbox WHERE entity_table = 'health_documents')",
+          readsFrom: {outbox, reportImages},
+        ).get())
+          row.read<String>('document_id'),
+      ];
 
   /// Counts the field saves shown to the LHW. One registration can enqueue
   /// several related records, which may be acknowledged in different batches.
@@ -835,7 +885,8 @@ class AppDatabase extends _$AppDatabase {
       ''',
       readsFrom: {outbox},
     ).getSingle();
-    return row.read<int>('total');
+    // An image counts on its own only after its report has gone.
+    return row.read<int>('total') + (await imagesToUpload()).length;
   }
 
   /// Makes sure the next patient number is above [lastUsed], the highest

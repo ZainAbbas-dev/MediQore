@@ -20,11 +20,13 @@ import 'package:mediqore/clinical/clinical_rules.dart';
 import 'package:mediqore/data/app_database.dart';
 import 'package:mediqore/data/emergency_repository.dart';
 import 'package:mediqore/data/household_repository.dart';
+import 'package:mediqore/data/journey_repository.dart';
 import 'package:mediqore/data/patient_repository.dart';
 import 'package:mediqore/data/polio_repository.dart';
 import 'package:mediqore/data/risk_repository.dart';
 import 'package:mediqore/data/visit_repository.dart';
 import 'package:mediqore/emergency/alert_channels.dart';
+import 'package:mediqore/records/report_values.dart';
 import 'package:mediqore/risk/risk_assessor.dart';
 import 'package:mediqore/risk/risk_model.dart';
 import 'package:mediqore/sync/background_sync.dart';
@@ -33,8 +35,10 @@ import 'package:mediqore/sync/sync_service.dart';
 import 'package:mediqore/sync/sync_gate.dart';
 import 'package:uuid/uuid.dart';
 
+import '../helpers.dart' show clinicalRules;
 import '../support/emergency_visit.dart';
 import '../support/fake_alert_channels.dart';
+import '../support/fake_report_scanner.dart';
 import '../support/memory_database_opener.dart';
 import '../support/risk_models.dart';
 
@@ -90,6 +94,7 @@ AppServices newPhone() => AppServices(
   secureStore: MemorySecureStore(),
   pinIterations: 1000,
   autoSync: false,
+  clinicalRules: clinicalRules, // bundled with the app
   alertChannels: FakeAlertChannels(),
 );
 
@@ -484,8 +489,11 @@ void main() {
       await record(noModel),
       await record(model, bleeding: true),
     ];
+    await phone1.updateJourneys(); // the ANC plan (M6)
     final report = await phone1.session.sync();
     expect((report.rejected, report.held), (0, 0), reason: 'the server takes every result as the app sends it');
+    // The first sync planned the women that earlier tests left without a plan (M6).
+    await phone1.session.sync();
     expect(await phone1.db.pendingCount(), 0);
 
     final phone2 = await signedInNewPhone();
@@ -594,7 +602,9 @@ void main() {
     final channels = phone.alertChannels as FakeAlertChannels;
     final alerts = phone.emergencies;
     await phone.autoSync.run();
-    final visit = await saveVisit(phone, await registerWoman(phone));
+    final pregnancyId = await registerWoman(phone);
+    await phone.updateJourneys(); // the registration screen plans her ANC contacts (M6 FE-1)
+    final visit = await saveVisit(phone, pregnancyId);
     final id = (await alerts.start(visit.id))!;
     await alerts.sendByInternet(id);
     expect(alerts.find(id)!.last('internet')!.confirmation, 'automatic');
@@ -642,6 +652,64 @@ void main() {
     }
   }, skip: apiBaseUrl.isEmpty ? 'Set --dart-define=E2E_API_BASE_URL to run against a real API' : false);
 
+  test('a pregnancy journey reaches the server with its image, report and outcome, and the next phone (M6)', () async {
+    final phone = await signedInNewPhone();
+    await phone.session.sync();
+    final pregnancyId = await registerWoman(phone);
+    await saveVisit(phone, pregnancyId, systolic: 118, diastolic: 76);
+    await phone.updateJourneys();
+    final womanId = (await phone.patients.womanIdOf(pregnancyId))!;
+    final file = (await phone.patients.file(womanId))!;
+    final pregnancy = file.pregnancy!;
+    final by = phone.session.user!;
+    final rules = phone.clinicalRules!;
+    final journeys = phone.data.journeys;
+    await journeys.recordDose(pregnancy, 1, journeys.today, rules: rules, by: by);
+    await journeys.recordSupplements(pregnancy, iron: true, folicAcid: false, by: by);
+    await journeys.saveReport(
+      pregnancy, ReportValues(measuredOn: journeys.today, haemoglobinGDl: 9.8),
+      {'measuredOn': EntryConfidence.typed, 'haemoglobinGDl': EntryConfidence.high},
+      image: syntheticPicture, rules: rules, by: by,
+    );
+    final sent = await phone.session.sync();
+    expect((sent.rejected, sent.held), (0, 0));
+    expect(await phone.db.pendingCount(), 0, reason: 'the image has gone up too');
+    final pdf = await phone.session.progressReport(pregnancyId);
+    expect(ascii.decode(pdf.sublist(0, 5)), '%PDF-');
+
+    await journeys.recordOutcome(
+      pregnancy, type: OutcomeType.liveBirth, on: journeys.today, place: BirthPlace.home, weeks: 30,
+      babies: [(name: 'E2E Twin 1', sex: ChildSex.female, birthWeightKg: 2.1), (name: 'E2E Twin 2', sex: ChildSex.male, birthWeightKg: 2.25)],
+      woman: file.woman, rules: rules, by: by,
+    );
+    final closed = await phone.session.sync();
+    expect((closed.rejected, closed.held), (0, 0));
+    expect(await phone.db.pendingCount(), 0);
+
+    final women = ((await send('GET', '/women?search=${file.woman.patientCode}', token: await adminToken()))['women'] as List).cast<Map>();
+    final onPortal = women.single['pregnancy'] as Map;
+    expect(onPortal['status'], 'closed');
+    expect((onPortal['haemoglobin'] as Map)['anaemia'], 'moderate');
+    expect(onPortal['outcome'], allOf(containsPair('type', 'live_birth'), containsPair('needsReview', false)));
+
+    // A new phone gets the whole journey, and makes no second plan.
+    final next = await signedInNewPhone();
+    await next.session.sync();
+    final pulled = await next.data.journeys.of((await next.patients.file(womanId))!.pregnancies.single, rules);
+    final own = await journeys.of((await phone.patients.file(womanId))!.pregnancies.single, rules);
+    expect(pulled.contacts, own.contacts);
+    expect([for (final child in pulled.children) child.name], ['E2E Twin 1', 'E2E Twin 2']);
+    expect(pulled.latestHaemoglobin!.values.haemoglobinGDl, 9.8);
+    expect((pulled.ironPercent, pulled.folicAcidPercent), (100, 0));
+
+    // ignore: avoid_print
+    print('E2E M6 OK: ${file.woman.patientCode}');
+    for (final each in [phone, next]) {
+      await each.session.signOut();
+      await each.dispose();
+    }
+  }, skip: apiBaseUrl.isEmpty ? 'Set --dart-define=E2E_API_BASE_URL to run against a real API' : false);
+
   test(
     'background sync sends a record saved before the app locked, and the app syncs on afterwards (M3 FE-2)',
     () async {
@@ -650,6 +718,7 @@ void main() {
         const RegistrationInput(name: 'E2E Background Woman', age: 27, pregnancyMonth: 5, village: 'End-to-end village'),
         by: phone.session.user!,
       );
+      await phone.updateJourneys();
       phone.session.lock(null);
       await phone.session.closed;
 

@@ -26,6 +26,7 @@ import '../widgets/gps_capture.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/large_button.dart';
 import '../widgets/risk_chip.dart';
+import 'journey_screen.dart';
 import 'referral_screen.dart';
 import 'register_screen.dart';
 import 'risk_result_screen.dart';
@@ -109,6 +110,8 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     final visitDate = DateTime.now();
     final weeks = edd == null ? null : _rules?.gestationalAge.completedWeeksOn(edd, visitDate);
     final from = _rules?.fetalMovementFromWeeks;
+    final sugar = _rules == null ? null : await _reportSugar(file.pregnancy!);
+    if (!mounted) return;
     final saved = await VisitScreen.open(
       context,
       VisitScreen(
@@ -118,10 +121,31 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
         visitDate: visitDate,
         gestationalWeeks: weeks,
         fetalMovementFromWeeks: from != null && weeks != null && weeks < from ? from : null,
+        reportSugar: sugar,
       ),
     );
     if (saved == null || !mounted) return;
-    await _load();
+    await widget.services.updateJourneys(); // M6 FE-1: the visit may complete an ANC contact
+    if (mounted) await _load();
+  }
+
+  // M6 FE-2: a blood sugar on a report from after the last visit.
+  Future<({double value, bool inMgDl, DateTime on})?> _reportSugar(LocalPregnancy pregnancy) async {
+    final journey = await widget.services.data.journeys.of(pregnancy, _rules!);
+    final point = journey.series['bloodSugarMmolL']!.lastOrNull;
+    if (point == null || !point.fromReport) return null;
+    final values = journey.reports.map((r) => r.values).firstWhere((v) => v.bloodSugarValue != null && v.measuredOn == point.on);
+    return (value: values.bloodSugarValue!, inMgDl: values.bloodSugarUnit == 'mg_dl', on: values.measuredOn);
+  }
+
+  // M6: the ANC contacts, reports, trends and outcome of a pregnancy.
+  Future<void> _openJourney(LocalPregnancy pregnancy) async {
+    await Navigator.of(context).push(
+      AppRoutes.form<void>(
+        JourneyScreen(services: widget.services, womanId: widget.womanId, pregnancyId: pregnancy.id),
+      ),
+    );
+    if (mounted) await _load();
   }
 
   // M4: the stored result of a visit.
@@ -255,9 +279,9 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   child: Row(
                     children: [
-                      _Stat(woman.age?.toString() ?? '–', l10n.fileStatAge),
-                      _Stat(weeksToday == null ? '–' : '$weeksToday', l10n.fileStatWeeks),
-                      _Stat('${_visits.length}', l10n.fileStatVisits),
+                      StatCell(woman.age?.toString() ?? '–', l10n.fileStatAge),
+                      StatCell(weeksToday == null ? '–' : '$weeksToday', l10n.fileStatWeeks),
+                      StatCell('${_visits.length}', l10n.fileStatVisits),
                     ],
                   ),
                 ),
@@ -300,6 +324,15 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                   ),
                 ],
                 if (pregnancy != null) ...[
+                  gap,
+                  LargeButton(
+                    label: l10n.journeyButton,
+                    icon: Icons.timeline,
+                    secondary: true,
+                    onPressed: () => _openJourney(pregnancy),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(l10n.journeyButtonHint, textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
                   gap,
                   SectionCard(
                     title: l10n.fileVisitsSection,
@@ -438,31 +471,6 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
   static String _formatDate(DateFormat format, String date) {
     final parsed = DateTime.tryParse(date);
     return parsed == null ? date : format.format(parsed);
-  }
-}
-
-/// A number and its label in the stats card under the header.
-class _Stat extends StatelessWidget {
-  const _Stat(this.value, this.label);
-
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Expanded(
-      child: Column(
-        children: [
-          Text(
-            value,
-            textDirection: TextDirection.ltr,
-            style: theme.textTheme.headlineSmall?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
-          ),
-          Text(label, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText)),
-        ],
-      ),
-    );
   }
 }
 

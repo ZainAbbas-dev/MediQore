@@ -430,6 +430,7 @@ class Session extends ChangeNotifier {
     var heldBeforeReassignment = 0;
     if (account.user.areaId != account.dataAreaId) {
       final (pushed, rejected, held) = await data.sync.push(token);
+      await data.sync.uploadImages(token); // M6 FE-2
       if (await data.db.pendingCount() + await data.db.refusedCount() > 0) {
         return SyncReport(
           pushed: pushed,
@@ -446,6 +447,7 @@ class Session extends ChangeNotifier {
     }
     final report = await data.sync.syncNow(token, onUploadComplete: onUploadComplete);
     await _readDownloadedRules(data.db);
+    await afterSync?.call(data);
     notifyListeners();
     return SyncReport(
       pushed: report.pushed + sentBeforeReassignment,
@@ -455,6 +457,13 @@ class Session extends ChangeNotifier {
       lastServerSeq: report.lastServerSeq,
     );
   }
+
+  /// M6 FE-1: runs after each full sync, when everything in the area is on the phone.
+  Future<void> Function(LocalData data)? afterSync;
+
+  /// M6 FE-3: the progress report of a pregnancy from the server.
+  Future<Uint8List> progressReport(String pregnancyId) =>
+      _withToken((token, _) => _api.progressReport(token, pregnancyId));
 
   /// The area's supervisors as last saved, without asking the server.
   List<Supervisor> get supervisors => _account?.supervisors ?? const [];
@@ -628,7 +637,7 @@ class Session extends ChangeNotifier {
     );
     await _readDownloadedRules(db);
     await _savePending(data);
-    _outboxWatch = db.tableUpdates(TableUpdateQuery.onTable(db.outbox)).listen((_) => _savePending(data));
+    _outboxWatch = db.tableUpdates(TableUpdateQuery.onAllTables([db.outbox, db.reportImages])).listen((_) => _savePending(data));
     return data;
   }
 

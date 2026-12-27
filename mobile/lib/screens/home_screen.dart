@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../app_services.dart';
+import '../clinical/clinical_rules.dart';
 import '../data/visit_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../sync/auto_sync.dart';
@@ -21,6 +22,7 @@ import '../widgets/app_cards.dart';
 import '../widgets/curved_header.dart';
 import '../widgets/field_photo_gallery.dart';
 import '../widgets/large_button.dart';
+import 'missed_anc_screen.dart';
 import 'patient_file_screen.dart';
 import 'patient_list_screen.dart';
 import 'polio_screen.dart';
@@ -68,6 +70,9 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _busy = false;
   bool _needsSignIn = false;
 
+  /// Women whose last ANC contact was missed (M6 FE-1, SRS FR1.6).
+  int _missedAnc = 0;
+
   /// SMS, calls and notifications are allowed (M5 FE-2); asked for before the first emergency.
   bool _alertsReady = true;
 
@@ -108,8 +113,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final women = isLhw ? (await data.patients.list(areaId: user?.areaId)).length : null;
     final recent = isLhw ? await data.visits.recent(limit: 5) : const <RecentVisit>[];
     final alertsReady = !isLhw || await _services.alertChannels.isReady();
+    final rules = _services.clinicalRules ?? await ClinicalRules.load();
+    final areaId = user?.areaId;
+    final missedAnc = isLhw && areaId != null ? (await data.journeys.missed(rules, areaId)).length : 0;
     if (!mounted) return;
     setState(() {
+      _missedAnc = missedAnc;
       _alertsReady = alertsReady;
       _pending = pending;
       _refused = refused;
@@ -248,6 +257,20 @@ class _HomeScreenState extends State<HomeScreen> {
                       await _services.alertChannels.askPermissions();
                       if (mounted) await _refresh();
                     },
+                  ),
+                  gap,
+                ],
+                if (_missedAnc > 0) ...[
+                  Semantics(
+                    button: true,
+                    child: GestureDetector(
+                      onTap: () => _open(AppRoutes.screen(MissedAncScreen(services: _services))),
+                      child: NoticeCard(
+                        text: l10n.ancMissedHome(_missedAnc),
+                        tone: NoticeTone.problem,
+                        icon: Icons.event_busy,
+                      ),
+                    ),
                   ),
                   gap,
                 ],

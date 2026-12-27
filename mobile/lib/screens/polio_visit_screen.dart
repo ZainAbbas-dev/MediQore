@@ -11,6 +11,7 @@ import '../widgets/curved_header.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/offline_status_bar.dart';
 import '../widgets/sync_feedback.dart';
+import 'child_death.dart';
 import 'polio_details.dart';
 import 'polio_entry_screens.dart';
 
@@ -137,6 +138,14 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
     }
   }
 
+  Future<void> _death(PolioChild child) async {
+    if (!await recordChildDeath(context, widget.services, child) || !mounted) return;
+    setState(() {
+      _children = [for (final other in _children!) if (other.id != child.id) other];
+      _outcomes.remove(child.id);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -219,6 +228,7 @@ class _PolioVisitScreenState extends State<PolioVisitScreen> {
                               reason: status == PolioChildStatus.refused ? _outcomes[child.id]?.reason : null,
                             ),
                             setReason: (reason) => _select(child.id, PolioChildStatus.refused, reason: reason),
+                            onDeath: _saving ? null : () => _death(child),
                             setReasonText: (text) => _select(
                               child.id, PolioChildStatus.refused, reason: PolioRefusalReason.other, reasonText: text,
                             ),
@@ -291,6 +301,7 @@ class _ChildCard extends StatelessWidget {
     required this.setStatus,
     required this.setReason,
     required this.setReasonText,
+    required this.onDeath,
   });
 
   final PolioChild child;
@@ -301,6 +312,9 @@ class _ChildCard extends StatelessWidget {
   final ValueChanged<PolioChildStatus> setStatus;
   final ValueChanged<PolioRefusalReason?> setReason;
   final ValueChanged<String> setReasonText;
+
+  /// Marks the child as deceased (M6 FE-4); null while saving.
+  final VoidCallback? onDeath;
 
   @override
   Widget build(BuildContext context) {
@@ -361,6 +375,14 @@ class _ChildCard extends StatelessWidget {
             initialValue: outcome?.reasonText,
             onChanged: setReasonText,
           ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(0, 48), padding: EdgeInsets.zero),
+            onPressed: onDeath,
+            child: Text(l10n.childDeathButton),
+          ),
+        ),
       ],
     );
   }

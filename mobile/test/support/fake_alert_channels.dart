@@ -53,6 +53,11 @@ class FakeAlertChannels implements AlertChannels {
   @override
   Future<void> cancelNotification(int id) async => notifications.remove(id);
 
+  List<Reminder> reminders = [];
+
+  @override
+  Future<void> setReminders(List<Reminder> reminders, {required String channel}) async => this.reminders = reminders;
+
   @override
   Future<bool> isReady() async => ready;
 

@@ -326,3 +326,28 @@ class InitialAvatar extends StatelessWidget {
     );
   }
 }
+
+/// A number and its label in the stats card under the header.
+class StatCell extends StatelessWidget {
+  const StatCell(this.value, this.label, {super.key});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Expanded(
+      child: Column(
+        children: [
+          Text(
+            value,
+            textDirection: TextDirection.ltr,
+            style: theme.textTheme.headlineSmall?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+          ),
+          Text(label, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText)),
+        ],
+      ),
+    );
+  }
+}

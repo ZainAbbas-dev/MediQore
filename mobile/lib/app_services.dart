@@ -1,4 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
+import 'package:intl/date_symbol_data_local.dart' show initializeDateFormatting;
+import 'package:intl/intl.dart' show DateFormat;
 
 import 'auth/pin.dart';
 import 'auth/secure_store.dart';
@@ -14,8 +17,10 @@ import 'data/patient_repository.dart';
 import 'data/visit_repository.dart';
 import 'emergency/alert_channels.dart';
 import 'emergency/emergency_controller.dart';
+import 'l10n/app_localizations.dart';
 import 'location/location_service.dart';
 import 'phone/phone_dialer.dart';
+import 'records/report_scanner.dart';
 import 'risk/risk_assessor.dart';
 import 'risk/risk_model.dart';
 import 'settings/app_settings.dart';
@@ -51,12 +56,15 @@ class AppServices {
     ClinicalRules? clinicalRules,
     RiskAssessor? risk,
     AlertChannels? alertChannels,
+    ReportScanner? scanner,
     this.backgroundScheduler = const NoBackgroundScheduler(),
     SyncGate? syncGate,
     Stream<bool>? connectivity,
   }) : settings = settings ?? AppSettings(),
        risk = risk ?? RiskAssessor(loadModel: RiskModel.load),
        alertChannels = alertChannels ?? AndroidAlertChannels(),
+       scanner = scanner ?? DeviceReportScanner(),
+       _clock = clock ?? DateTime.now,
        _bundledRules = clinicalRules {
     session = Session(
       opener: opener,
@@ -68,6 +76,7 @@ class AppServices {
       pinIterations: pinIterations ?? PinVerifier.defaultIterations,
       clock: clock,
     );
+    session.afterSync = (_) => updateJourneys(afterSync: true);
     this.autoSync = AutoSync(
       session: session,
       enabled: autoSync,
@@ -106,6 +115,7 @@ class AppServices {
     ),
   );
 
+  final DateTime Function() _clock;
   final DatabaseOpener opener;
   final SyncApi api;
   final AppSettings settings;
@@ -151,8 +161,52 @@ class AppServices {
   /// The phone's SMS, call, alarm and notification (M5 FE-2, FE-4, FE-5).
   final AlertChannels alertChannels;
 
+  /// The camera, the gallery and the text recognition for health reports (M6 FE-2).
+  final ReportScanner scanner;
+
   /// The open emergency alerts, for the emergency screen and the banner (M5).
   late final EmergencyController emergencies;
+
+  /// M6 FE-1: brings the ANC plans up to date after a registration, a visit or a
+  /// sync, and sets the reminders of the coming contacts.
+  Future<void> updateJourneys({bool afterSync = false}) async {
+    final open = session.data;
+    final user = session.user;
+    if (open == null || user == null) return;
+    try {
+      final rules = clinicalRules ?? await ClinicalRules.load();
+      await open.journeys.update(rules, user, afterSync: afterSync);
+      if (user.areaId case final areaId?) await _setReminders(await open.journeys.upcoming(areaId), rules);
+    } on Object {
+      // Locking closes the database under a running update; the next one repeats it.
+      if (identical(session.data, open)) rethrow;
+    }
+  }
+
+  static const int _reminderHour = 8;
+  static const int _reminderDays = 60;
+  List<Reminder> _reminders = const [];
+
+  Future<void> _setReminders(Map<DateTime, int> dueDays, ClinicalRules rules) async {
+    final l10n = lookupAppLocalizations(settings.locale);
+    await initializeDateFormatting(); // also before the first screen has loaded it
+    final format = DateFormat.MMMMd(settings.locale.toLanguageTag());
+    final now = _clock();
+    final reminders = <Reminder>[
+      for (final MapEntry(key: due, value: count) in dueDays.entries)
+        if (DateTime(due.year, due.month, due.day - rules.pregnancy.reminderDaysBefore, _reminderHour) case final at
+            when at.isAfter(now) && at.difference(now).inDays < _reminderDays)
+          (
+            id: firstReminderId + due.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay,
+            at: at,
+            title: l10n.ancReminderTitle,
+            body: l10n.ancReminderBody(count, format.format(due)),
+          ),
+    ];
+    if (listEquals(reminders, _reminders)) return;
+    _reminders = reminders;
+    await alertChannels.setReminders(reminders, channel: l10n.ancReminderTitle);
+  }
 
   /// The open database and its repositories (M3 FE-2).
   LocalData get data => session.data ?? (throw StateError('The app is locked: unlock it to open the database'));

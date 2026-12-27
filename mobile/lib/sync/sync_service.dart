@@ -70,6 +70,7 @@ class SyncService {
     }
     final pulled = await pull(token, sentSequences: sentSequences);
     await pullConfig(token);
+    await uploadImages(token);
     await _db.writeState(AppDatabase.lastSyncKey, _clock().toUtc().toIso8601String());
     return SyncReport(
       pushed: pushed,
@@ -152,6 +153,24 @@ class SyncService {
 
     while (await _oneBatchAtATime(sendBatch)) {}
     return (pushed, rejected, held);
+  }
+
+  /// M6 FE-2: uploads the images of health reports, after all the data. One that
+  /// does not get through a weak network stays on the phone and goes with a
+  /// later sync; the sync itself has worked.
+  Future<void> uploadImages(String token) async {
+    for (final id in await _db.imagesToUpload()) {
+      final row = await (_db.select(_db.reportImages)..where((i) => i.documentId.equals(id))).getSingle();
+      try {
+        await _api.uploadReportImage(token, id, row.jpeg);
+      } on Object catch (error) {
+        if (error is ApiException && error.statusCode == 404) continue; // its report is not on the server
+        if (error is ApiException || isNetworkError(error)) return;
+        rethrow;
+      }
+      await (_db.update(_db.reportImages)..where((i) => i.documentId.equals(id)))
+          .write(const ReportImagesCompanion(uploaded: Value(true)));
+    }
   }
 
   // Two pushes never share a batch: the alert's own push and a running sync.
@@ -439,8 +458,6 @@ class SyncService {
               ),
             );
       case 'risk_flags':
-        // A flag from a health document (M6) belongs to no risk result.
-        if (d['riskAssessmentId'] == null || d['visitId'] == null) return false;
         await _db.into(_db.riskFlags).insertOnConflictUpdate(
               RiskFlagsCompanion.insert(
                 id: record.id,
@@ -450,8 +467,10 @@ class SyncService {
                 areaId: areaId,
                 createdOnDevice: createdOnDevice,
                 deletedAt: deletedAt,
-                riskAssessmentId: d['riskAssessmentId'] as String,
-                visitId: d['visitId'] as String,
+                // The anaemia flag of a health report has no risk result (M6 FE-2).
+                riskAssessmentId: Value(d['riskAssessmentId'] as String?),
+                visitId: Value(d['visitId'] as String?),
+                healthDocumentId: Value(d['healthDocumentId'] as String?),
                 pregnancyId: d['pregnancyId'] as String,
                 flagType: d['flagType'] as String,
                 flagKey: d['flagKey'] as String,

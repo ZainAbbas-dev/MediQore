@@ -1,10 +1,11 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mediqore/auth/local_account.dart';
 import 'package:mediqore/data/app_database.dart';
+import 'package:mediqore/data/field_record_store.dart';
 import 'package:mediqore/data/household_repository.dart';
 import 'package:mediqore/data/patient_repository.dart';
 import 'package:mediqore/data/visit_repository.dart';
@@ -12,8 +13,17 @@ import 'dart:convert';
 
 import 'package:sqlite3/sqlite3.dart' show Database, sqlite3;
 
+// Version 8 kept only the child and campaign records, and every risk flag had a risk result.
+void _toVersion8(Database raw) {
+  raw.execute('DROP TABLE report_images');
+  raw.execute('DROP INDEX child_field_records_pregnancy');
+  raw.execute('ALTER TABLE child_field_records DROP COLUMN pregnancy_id');
+  raw.execute('ALTER TABLE risk_flags DROP COLUMN health_document_id');
+}
+
 // Version 6 had no risk results and did not ask whether a blood sugar was fasting.
 void _toVersion7(Database raw) {
+  _toVersion8(raw);
   for (final table in ['referrals', 'emergency_alerts', 'alert_attempts', 'alert_acknowledgements']) {
     raw.execute('DROP TABLE $table');
   }
@@ -30,6 +40,7 @@ void _toVersion6(Database raw) {
 // record versions, the estimated delivery date and blood sugar in its recorded unit).
 void _toVersion4(Database raw) {
   _toVersion6(raw);
+  raw.execute('DROP TABLE child_field_records'); // the campaigns came with version 6
   for (final table in ['households', 'women', 'pregnancies', 'obstetric_history']) {
     raw.execute('ALTER TABLE $table DROP COLUMN version');
     raw.execute('ALTER TABLE $table DROP COLUMN conflict_id');
@@ -73,7 +84,7 @@ void main() {
       expect(await db.readState('last_server_seq'), isNull, reason: 'older clients skipped child field records');
       expect(await PatientRepository(db).list(), isEmpty, reason: 'the Module 2 tables exist');
       expect(await VisitRepository(db).forPregnancy('any'), isEmpty, reason: 'the Module 3 table exists');
-      expect(db.schemaVersion, 8);
+      expect(db.schemaVersion, 9);
       expect(await db.select(db.riskAssessments).get(), isEmpty, reason: 'the Module 4 tables exist');
       expect(await db.select(db.riskFlags).get(), isEmpty);
     },
@@ -276,6 +287,39 @@ void main() {
     addTearDown(db.close);
     expect(await db.select(db.emergencyAlerts).get(), isEmpty);
     expect(await db.select(db.referrals).get(), isEmpty);
+    expect(await db.readState('last_server_seq'), isNull);
+  });
+
+  test('a phone with the version 8 database (M5) gets the pregnancy records, keeping its children and flags', () async {
+    final folder = await Directory.systemTemp.createTemp('mediqore-migration');
+    addTearDown(() => folder.delete(recursive: true));
+    final file = File('${folder.path}/v8.sqlite');
+    final current = AppDatabase(NativeDatabase(file));
+    await current.fieldRecords.save(
+      table: FieldRecordStore.children, id: 'child-1', areaId: 'area-1', createdOnDevice: DateTime.utc(2026, 10),
+      data: {'householdId': 'home-1', 'name': 'Synthetic child'},
+    );
+    await current.into(current.riskFlags).insert(RiskFlagsCompanion.insert(
+      id: 'flag-1', createdOnDevice: DateTime.utc(2026, 10), riskAssessmentId: const Value('risk-1'), visitId: const Value('visit-1'),
+      pregnancyId: 'pregnancy-1', flagType: 'swelling', flagKey: 'swelling', rulesVersion: '0.3.0',
+    ));
+    await current.close();
+    final raw = sqlite3.open(file.path);
+    _toVersion8(raw);
+    raw.execute('PRAGMA user_version = 8');
+    raw.close();
+
+    final db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    expect((await db.fieldRecords.records(FieldRecordStore.children, areaId: 'area-1')).single.data['name'], 'Synthetic child');
+    final flag = await db.select(db.riskFlags).getSingle();
+    expect((flag.id, flag.riskAssessmentId, flag.healthDocumentId), ('flag-1', 'risk-1', null));
+    await db.fieldRecords.save(
+      table: FieldRecordStore.ttDoses, id: 'dose-1', areaId: 'area-1', createdOnDevice: DateTime.utc(2026, 11),
+      data: {'pregnancyId': 'pregnancy-1', 'doseNumber': 1},
+    );
+    expect(await db.fieldRecords.journey(FieldRecordStore.ttDoses, pregnancyIds: ['pregnancy-1']), hasLength(1));
+    expect(await db.select(db.reportImages).get(), isEmpty);
     expect(await db.readState('last_server_seq'), isNull);
   });
 }

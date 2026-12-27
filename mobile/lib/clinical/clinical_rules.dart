@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'conditions.dart';
 import 'gestational_age.dart';
 import 'maternal_rules.dart';
+import 'pregnancy_rules.dart';
 import 'visit_ranges.dart';
 
 /// One obstetric history flag (M2 FE-2), for example a previous C-section.
@@ -27,6 +28,7 @@ class ClinicalRules {
       visitRanges = VisitRanges.fromJson(table),
       gestationalAge = GestationalAge.fromJson(table),
       maternal = MaternalRules.fromJson(table),
+      pregnancy = PregnancyRules.fromJson(table),
       fetalMovementFromWeeks = (table['maternal_risk'] as Map<String, dynamic>)['fetal_movement_from_weeks'] as int,
       obstetricFlagRules = [
         for (final flag in (table['obstetric_history_flags'] as Map<String, dynamic>)['flags'] as List)
@@ -59,6 +61,9 @@ class ClinicalRules {
 
   /// The danger-sign rules and the final level (M4 FE-4).
   final MaternalRules maternal;
+
+  /// ANC contacts, TT doses, anaemia, trends and compliance (M6).
+  final PregnancyRules pregnancy;
 
   bool get isPendingReview => status == 'pending clinical review';
 

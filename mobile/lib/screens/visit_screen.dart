@@ -30,23 +30,12 @@ import '../widgets/draft_choice_dialog.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/offline_status_bar.dart';
 import '../widgets/sync_feedback.dart';
+import '../widgets/unusual_values_dialog.dart';
 import '../widgets/step_scaffold.dart';
 import 'pulse_counter_screen.dart';
 import 'emergency_screen.dart';
 import 'risk_result_screen.dart';
 import '../theme/app_motion.dart';
-
-/// A value outside its usual range, for the confirmation dialog.
-class _Unusual {
-  const _Unusual(this.label, this.value, this.unit, this.range);
-
-  final String label;
-  final String value;
-  final String unit;
-
-  /// The usual range, in [unit].
-  final (num, num) range;
-}
 
 /// The danger-sign checklist questions, by their sync field names (M4 FE-4).
 const List<String> dangerSigns = [
@@ -83,6 +72,7 @@ class VisitScreen extends StatefulWidget {
     this.visitDate,
     this.gestationalWeeks,
     this.fetalMovementFromWeeks,
+    this.reportSugar,
   }) : _draft = null;
 
   VisitScreen._resume(VisitScreen visit, VisitDraft this._draft)
@@ -92,7 +82,8 @@ class VisitScreen extends StatefulWidget {
         ranges = visit.ranges,
         visitDate = _draft.visitDate,
         gestationalWeeks = _draft.gestationalWeeks,
-        fetalMovementFromWeeks = _draft.fetalMovementFromWeeks;
+        fetalMovementFromWeeks = _draft.fetalMovementFromWeeks,
+        reportSugar = null;
 
   final AppServices services;
   final String pregnancyId;
@@ -107,6 +98,10 @@ class VisitScreen extends StatefulWidget {
   /// Clinical Rules Table asks about fetal movement (that age in weeks): the
   /// question shows "Not applicable yet" and no answer is recorded (M3 FE-1).
   final int? fetalMovementFromWeeks;
+
+  /// A blood sugar from a health report verified since the last visit, filled
+  /// in as a lab report value for the risk result (M6 FE-2).
+  final ({double value, bool inMgDl, DateTime on})? reportSugar;
   final VisitDraft? _draft;
 
   static Future<LocalVisit?> open(BuildContext context, VisitScreen visit) async {
@@ -205,6 +200,12 @@ class _VisitScreenState extends State<VisitScreen> {
       _fever = draft.fever;
       _urine = draft.urine;
       _danger.addAll(draft.danger);
+    }
+    if (widget.reportSugar case (:final value, :final inMgDl, :final on)?) {
+      _sugar.text = _number(value);
+      _sugarInMgDl = inMgDl;
+      _sugarSource = 'lab_report';
+      _sugarDate = DateTime(on.year, on.month, on.day);
     }
     _ranges = widget.ranges ?? _services.visitRanges;
     if (_ranges == null) {
@@ -372,7 +373,7 @@ class _VisitScreenState extends State<VisitScreen> {
   Future<bool> _confirmUnusual(AppLocalizations l10n) async {
     final ranges = _ranges!;
     final sugarUnit = _sugarInMgDl ? l10n.unitMgDl : l10n.unitMmolL;
-    final unusual = <_Unusual>[
+    final unusual = <UnusualValue>[
       for (final (field, label, controller, unit) in [
         ('systolicBpMmhg', l10n.fieldSystolicBp, _systolic, l10n.unitMmHg),
         ('diastolicBpMmhg', l10n.fieldDiastolicBp, _diastolic, l10n.unitMmHg),
@@ -381,66 +382,11 @@ class _VisitScreenState extends State<VisitScreen> {
         ('pulseBpm', l10n.fieldPulse, _pulse, l10n.unitPerMinute),
       ])
         if (num.tryParse(controller.text.trim()) case final value? when !_entryRange(field).isPlausible(value))
-          _Unusual(label, controller.text.trim(), unit, _entryRange(field).plausible),
+          UnusualValue(label, controller.text.trim(), unit, _entryRange(field).plausible),
       if (_sugarMmolL case final sugar? when !ranges['bloodSugarMmolL'].isPlausible(sugar))
-        _Unusual(l10n.fieldBloodSugar, _sugar.text.trim(), sugarUnit, _sugarRange(ranges['bloodSugarMmolL'].plausible)),
+        UnusualValue(l10n.fieldBloodSugar, _sugar.text.trim(), sugarUnit, _sugarRange(ranges['bloodSugarMmolL'].plausible)),
     ];
-    if (unusual.isEmpty) return true;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AlertDialog(
-          icon: const Icon(Icons.warning_amber_rounded, size: 40, color: AppColors.statusPending),
-          title: Text(l10n.rangeCheckTitle),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.rangeCheckIntro),
-                for (final item in unusual) ...[
-                  const SizedBox(height: 12),
-                  Text(item.label, style: theme.textTheme.titleMedium),
-                  // Numbers and units read left to right in both languages.
-                  Text(
-                    '${item.value} ${item.unit}',
-                    textDirection: TextDirection.ltr,
-                    textAlign: TextAlign.start,
-                    style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.error),
-                  ),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      Text(l10n.rangeCheckUsual),
-                      Text(
-                        '${_number(item.range.$1)}–${_number(item.range.$2)} ${item.unit}',
-                        textDirection: TextDirection.ltr,
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-          // Two full-width buttons, as large as the rest of the app's.
-          actions: [
-            SizedBox(
-              width: double.infinity,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.rangeCheckConfirm)),
-                  const SizedBox(height: 10),
-                  OutlinedButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.rangeCheckCorrect)),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
-    );
-    return confirmed ?? false;
+    return confirmUnusualValues(context, unusual);
   }
 
   Future<void> _save() async {

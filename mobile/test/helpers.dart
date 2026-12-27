@@ -18,6 +18,7 @@ import 'package:mediqore/theme/app_theme.dart';
 import 'support/fake_alert_channels.dart';
 import 'support/fake_dialer.dart';
 import 'support/fake_location_service.dart';
+import 'support/fake_report_scanner.dart';
 import 'support/memory_database_opener.dart';
 import 'support/risk_models.dart';
 import 'support/fake_sync_server.dart';
@@ -43,7 +44,8 @@ Widget wrapInApp(Widget child, {Locale locale = AppSettings.urdu}) {
 /// only when a test asks (no automatic sync, no timers). The visit form's
 /// ranges are the app's config file. The risk model is [riskModel], which answers
 /// low risk unless a test says otherwise. SMS, calls and the alarm go to
-/// [alertChannels], a [FakeAlertChannels] by default. Call `services.dispose()` at the end.
+/// [alertChannels], a [FakeAlertChannels] by default, and report scans to
+/// [scanner]. Call `services.dispose()` at the end.
 ///
 /// The database opens at unlock, as on the phone. [dbOf] reaches it while the
 /// app is locked.
@@ -57,6 +59,7 @@ AppServices testServices([
   SecureStore? secure,
   FakeRunner? riskModel,
   FakeAlertChannels? alertChannels,
+  FakeReportScanner? scanner,
 ]) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   return AppServices(
@@ -70,6 +73,7 @@ AppServices testServices([
     location: location ?? FakeLocationService(),
     dialer: dialer ?? FakeDialer(),
     alertChannels: alertChannels ?? FakeAlertChannels(),
+    scanner: scanner ?? FakeReportScanner(),
     autoSync: false,
     clinicalRules: clinicalRules,
     risk: fakeRiskAssessor(riskModel ?? FakeRunner()),

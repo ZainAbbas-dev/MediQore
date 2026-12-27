@@ -151,7 +151,10 @@ void main() {
     expect(find.descendant(of: feedback, matching: find.textContaining('اگلی سنک')), findsOneWidget);
     expect(find.descendant(of: feedback, matching: find.text(l10n.syncSent)), findsNothing);
     expect(tester.widget<Material>(feedback).color, AppColors.statusPendingBackground);
-    expect(await tester.runAsync(services.db.pendingCount), 4);
+    // The four records of the registration, and her ANC contacts and first TT dose (M6 FE-1).
+    final plan = 1 + (await tester.runAsync(() => services.db.fieldRecords.journey('anc_schedule')))!.length;
+    expect(plan, greaterThan(1));
+    expect(await tester.runAsync(services.db.pendingCount), 4 + plan);
     expect(await tester.runAsync(services.db.pendingSaveCount), 1);
 
     await tapAndWait(tester, find.text(l10n.savedOpenFile));
@@ -489,7 +492,8 @@ void main() {
     expect(saved.pregnancy?.reportedEdd, PatientRepository.calendarDate(date));
     expect(saved.pregnancy?.eddBasis, 'edd');
     final outcome = await tester.runAsync(services.autoSync.run);
-    expect(outcome?.report?.pushed, 4);
+    final plan = 1 + (await tester.runAsync(() => services.db.fieldRecords.journey('anc_schedule')))!.length;
+    expect(outcome?.report?.pushed, 4 + plan, reason: 'the registration with its ANC and TT plan (M6 FE-1)');
     expect(await tester.runAsync(services.db.pendingSaveCount), 0);
     expect(server.pushedBatches.expand((batch) => batch).every((record) => !record.containsKey('_localSaveGroup')), isTrue);
     await settle(tester);

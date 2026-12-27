@@ -86,6 +86,10 @@ class FakeSyncServer {
   };
   int configRequests = 0;
 
+  /// The report images received, by document (M6 FE-2).
+  final Map<String, List<int>> images = {};
+  bool failImages = false;
+
   /// When each alert reached the Internet option, and who acknowledged it (M5).
   final Map<String, String> raised = {};
   final Map<String, Map<String, String>> acknowledgements = {};
@@ -142,7 +146,8 @@ class FakeSyncServer {
     final path = request.url.path;
     requests.add('${request.method} ${path.replaceFirst('/api/v1', '')}');
     urls.add(request.url);
-    final body = request.body.isEmpty ? <String, dynamic>{} : jsonDecode(request.body) as Map<String, dynamic>;
+    final isJson = request.headers['content-type']?.startsWith('image/') != true;
+    final body = !isJson || request.body.isEmpty ? <String, dynamic>{} : jsonDecode(request.body) as Map<String, dynamic>;
 
     if (path.endsWith('/auth/login') || path.endsWith('/auth/activate')) {
       if ((body['username'] as String).toLowerCase() != username.toLowerCase() || body['password'] != password) {
@@ -209,6 +214,17 @@ class FakeSyncServer {
         'nextSince': page.isEmpty ? since : page.last['serverSeq'],
         'hasMore': newer.length > limit,
       }, 200);
+    }
+    if (RegExp(r'/sync/documents/([^/]+)/image$').firstMatch(path) case final match?) {
+      final id = match.group(1)!;
+      if (failImages) return _error(503, 'UNAVAILABLE');
+      if (records[id]?['table'] != 'health_documents') return _error(404, 'NOT_FOUND');
+      images[id] = request.bodyBytes;
+      return http.Response('', 204);
+    }
+    if (RegExp(r'/sync/pregnancies/([^/]+)/progress-report$').firstMatch(path) case final match?) {
+      if (records[match.group(1)]?['table'] != 'pregnancies') return _error(404, 'NOT_FOUND');
+      return http.Response.bytes(utf8.encode('%PDF-synthetic'), 200, headers: {'content-type': 'application/pdf'});
     }
     if (path.endsWith('/sync/config')) {
       configRequests++;

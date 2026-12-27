@@ -111,6 +111,7 @@ class BackgroundSync {
         // A new area (M1 FE-3): send what waits; the app clears the old area
         // and downloads the new one at its next sync.
         await sync.push(tokens.accessToken);
+        await sync.uploadImages(tokens.accessToken);
       }
       await settings.setPendingRecords(await database.pendingCount());
       return BackgroundSyncResult.done;

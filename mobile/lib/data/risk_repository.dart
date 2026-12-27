@@ -102,6 +102,32 @@ class RiskRepository {
     );
   }
 
+  /// The anaemia flag of a verified haemoglobin value (M6 FE-2). Call it in the
+  /// transaction that saves the report.
+  Future<void> addReportFlag({
+    required String documentId,
+    required String pregnancyId,
+    required String flagKey,
+    required String rulesVersion,
+    required String? areaId,
+    required String createdBy,
+    required DateTime at,
+  }) async {
+    final flag = LocalRiskFlag(
+      id: _uuid.v4(),
+      areaId: areaId,
+      createdBy: createdBy,
+      createdOnDevice: at.toUtc(),
+      healthDocumentId: documentId,
+      pregnancyId: pregnancyId,
+      flagType: 'anaemia',
+      flagKey: flagKey,
+      rulesVersion: rulesVersion,
+    );
+    await _db.into(_db.riskFlags).insert(flag);
+    await _db.enqueue(flagPayloadOf(flag), queuedAt: at, saveGroup: documentId);
+  }
+
   Future<void> _addFlag(
     LocalVisit visit,
     String assessmentId,
@@ -201,6 +227,7 @@ class RiskRepository {
     data: {
       'riskAssessmentId': f.riskAssessmentId,
       'visitId': f.visitId,
+      'healthDocumentId': ?f.healthDocumentId,
       'pregnancyId': f.pregnancyId,
       'flagType': f.flagType,
       'flagKey': f.flagKey,

@@ -6529,9 +6529,9 @@ class $RiskFlagsTable extends RiskFlags
   late final GeneratedColumn<String> riskAssessmentId = GeneratedColumn<String>(
     'risk_assessment_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _visitIdMeta = const VerificationMeta(
     'visitId',
@@ -6540,9 +6540,20 @@ class $RiskFlagsTable extends RiskFlags
   late final GeneratedColumn<String> visitId = GeneratedColumn<String>(
     'visit_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _healthDocumentIdMeta = const VerificationMeta(
+    'healthDocumentId',
+  );
+  @override
+  late final GeneratedColumn<String> healthDocumentId = GeneratedColumn<String>(
+    'health_document_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _pregnancyIdMeta = const VerificationMeta(
     'pregnancyId',
@@ -6600,6 +6611,7 @@ class $RiskFlagsTable extends RiskFlags
     conflictId,
     riskAssessmentId,
     visitId,
+    healthDocumentId,
     pregnancyId,
     flagType,
     flagKey,
@@ -6677,16 +6689,21 @@ class $RiskFlagsTable extends RiskFlags
           _riskAssessmentIdMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_riskAssessmentIdMeta);
     }
     if (data.containsKey('visit_id')) {
       context.handle(
         _visitIdMeta,
         visitId.isAcceptableOrUnknown(data['visit_id']!, _visitIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_visitIdMeta);
+    }
+    if (data.containsKey('health_document_id')) {
+      context.handle(
+        _healthDocumentIdMeta,
+        healthDocumentId.isAcceptableOrUnknown(
+          data['health_document_id']!,
+          _healthDocumentIdMeta,
+        ),
+      );
     }
     if (data.containsKey('pregnancy_id')) {
       context.handle(
@@ -6770,11 +6787,15 @@ class $RiskFlagsTable extends RiskFlags
       riskAssessmentId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}risk_assessment_id'],
-      )!,
+      ),
       visitId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}visit_id'],
-      )!,
+      ),
+      healthDocumentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}health_document_id'],
+      ),
       pregnancyId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}pregnancy_id'],
@@ -6809,8 +6830,12 @@ class LocalRiskFlag extends DataClass implements Insertable<LocalRiskFlag> {
   final DateTime? deletedAt;
   final int? version;
   final String? conflictId;
-  final String riskAssessmentId;
-  final String visitId;
+
+  /// Null for the anaemia flag of a verified haemoglobin value, which belongs
+  /// to [healthDocumentId] instead (M6 FE-2).
+  final String? riskAssessmentId;
+  final String? visitId;
+  final String? healthDocumentId;
   final String pregnancyId;
 
   /// obstetric, anaemia or swelling.
@@ -6826,8 +6851,9 @@ class LocalRiskFlag extends DataClass implements Insertable<LocalRiskFlag> {
     this.deletedAt,
     this.version,
     this.conflictId,
-    required this.riskAssessmentId,
-    required this.visitId,
+    this.riskAssessmentId,
+    this.visitId,
+    this.healthDocumentId,
     required this.pregnancyId,
     required this.flagType,
     required this.flagKey,
@@ -6856,8 +6882,15 @@ class LocalRiskFlag extends DataClass implements Insertable<LocalRiskFlag> {
     if (!nullToAbsent || conflictId != null) {
       map['conflict_id'] = Variable<String>(conflictId);
     }
-    map['risk_assessment_id'] = Variable<String>(riskAssessmentId);
-    map['visit_id'] = Variable<String>(visitId);
+    if (!nullToAbsent || riskAssessmentId != null) {
+      map['risk_assessment_id'] = Variable<String>(riskAssessmentId);
+    }
+    if (!nullToAbsent || visitId != null) {
+      map['visit_id'] = Variable<String>(visitId);
+    }
+    if (!nullToAbsent || healthDocumentId != null) {
+      map['health_document_id'] = Variable<String>(healthDocumentId);
+    }
     map['pregnancy_id'] = Variable<String>(pregnancyId);
     map['flag_type'] = Variable<String>(flagType);
     map['flag_key'] = Variable<String>(flagKey);
@@ -6887,8 +6920,15 @@ class LocalRiskFlag extends DataClass implements Insertable<LocalRiskFlag> {
       conflictId: conflictId == null && nullToAbsent
           ? const Value.absent()
           : Value(conflictId),
-      riskAssessmentId: Value(riskAssessmentId),
-      visitId: Value(visitId),
+      riskAssessmentId: riskAssessmentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(riskAssessmentId),
+      visitId: visitId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(visitId),
+      healthDocumentId: healthDocumentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(healthDocumentId),
       pregnancyId: Value(pregnancyId),
       flagType: Value(flagType),
       flagKey: Value(flagKey),
@@ -6910,8 +6950,9 @@ class LocalRiskFlag extends DataClass implements Insertable<LocalRiskFlag> {
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       version: serializer.fromJson<int?>(json['version']),
       conflictId: serializer.fromJson<String?>(json['conflictId']),
-      riskAssessmentId: serializer.fromJson<String>(json['riskAssessmentId']),
-      visitId: serializer.fromJson<String>(json['visitId']),
+      riskAssessmentId: serializer.fromJson<String?>(json['riskAssessmentId']),
+      visitId: serializer.fromJson<String?>(json['visitId']),
+      healthDocumentId: serializer.fromJson<String?>(json['healthDocumentId']),
       pregnancyId: serializer.fromJson<String>(json['pregnancyId']),
       flagType: serializer.fromJson<String>(json['flagType']),
       flagKey: serializer.fromJson<String>(json['flagKey']),
@@ -6930,8 +6971,9 @@ class LocalRiskFlag extends DataClass implements Insertable<LocalRiskFlag> {
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'version': serializer.toJson<int?>(version),
       'conflictId': serializer.toJson<String?>(conflictId),
-      'riskAssessmentId': serializer.toJson<String>(riskAssessmentId),
-      'visitId': serializer.toJson<String>(visitId),
+      'riskAssessmentId': serializer.toJson<String?>(riskAssessmentId),
+      'visitId': serializer.toJson<String?>(visitId),
+      'healthDocumentId': serializer.toJson<String?>(healthDocumentId),
       'pregnancyId': serializer.toJson<String>(pregnancyId),
       'flagType': serializer.toJson<String>(flagType),
       'flagKey': serializer.toJson<String>(flagKey),
@@ -6948,8 +6990,9 @@ class LocalRiskFlag extends DataClass implements Insertable<LocalRiskFlag> {
     Value<DateTime?> deletedAt = const Value.absent(),
     Value<int?> version = const Value.absent(),
     Value<String?> conflictId = const Value.absent(),
-    String? riskAssessmentId,
-    String? visitId,
+    Value<String?> riskAssessmentId = const Value.absent(),
+    Value<String?> visitId = const Value.absent(),
+    Value<String?> healthDocumentId = const Value.absent(),
     String? pregnancyId,
     String? flagType,
     String? flagKey,
@@ -6963,8 +7006,13 @@ class LocalRiskFlag extends DataClass implements Insertable<LocalRiskFlag> {
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     version: version.present ? version.value : this.version,
     conflictId: conflictId.present ? conflictId.value : this.conflictId,
-    riskAssessmentId: riskAssessmentId ?? this.riskAssessmentId,
-    visitId: visitId ?? this.visitId,
+    riskAssessmentId: riskAssessmentId.present
+        ? riskAssessmentId.value
+        : this.riskAssessmentId,
+    visitId: visitId.present ? visitId.value : this.visitId,
+    healthDocumentId: healthDocumentId.present
+        ? healthDocumentId.value
+        : this.healthDocumentId,
     pregnancyId: pregnancyId ?? this.pregnancyId,
     flagType: flagType ?? this.flagType,
     flagKey: flagKey ?? this.flagKey,
@@ -6988,6 +7036,9 @@ class LocalRiskFlag extends DataClass implements Insertable<LocalRiskFlag> {
           ? data.riskAssessmentId.value
           : this.riskAssessmentId,
       visitId: data.visitId.present ? data.visitId.value : this.visitId,
+      healthDocumentId: data.healthDocumentId.present
+          ? data.healthDocumentId.value
+          : this.healthDocumentId,
       pregnancyId: data.pregnancyId.present
           ? data.pregnancyId.value
           : this.pregnancyId,
@@ -7012,6 +7063,7 @@ class LocalRiskFlag extends DataClass implements Insertable<LocalRiskFlag> {
           ..write('conflictId: $conflictId, ')
           ..write('riskAssessmentId: $riskAssessmentId, ')
           ..write('visitId: $visitId, ')
+          ..write('healthDocumentId: $healthDocumentId, ')
           ..write('pregnancyId: $pregnancyId, ')
           ..write('flagType: $flagType, ')
           ..write('flagKey: $flagKey, ')
@@ -7032,6 +7084,7 @@ class LocalRiskFlag extends DataClass implements Insertable<LocalRiskFlag> {
     conflictId,
     riskAssessmentId,
     visitId,
+    healthDocumentId,
     pregnancyId,
     flagType,
     flagKey,
@@ -7051,6 +7104,7 @@ class LocalRiskFlag extends DataClass implements Insertable<LocalRiskFlag> {
           other.conflictId == this.conflictId &&
           other.riskAssessmentId == this.riskAssessmentId &&
           other.visitId == this.visitId &&
+          other.healthDocumentId == this.healthDocumentId &&
           other.pregnancyId == this.pregnancyId &&
           other.flagType == this.flagType &&
           other.flagKey == this.flagKey &&
@@ -7066,8 +7120,9 @@ class RiskFlagsCompanion extends UpdateCompanion<LocalRiskFlag> {
   final Value<DateTime?> deletedAt;
   final Value<int?> version;
   final Value<String?> conflictId;
-  final Value<String> riskAssessmentId;
-  final Value<String> visitId;
+  final Value<String?> riskAssessmentId;
+  final Value<String?> visitId;
+  final Value<String?> healthDocumentId;
   final Value<String> pregnancyId;
   final Value<String> flagType;
   final Value<String> flagKey;
@@ -7084,6 +7139,7 @@ class RiskFlagsCompanion extends UpdateCompanion<LocalRiskFlag> {
     this.conflictId = const Value.absent(),
     this.riskAssessmentId = const Value.absent(),
     this.visitId = const Value.absent(),
+    this.healthDocumentId = const Value.absent(),
     this.pregnancyId = const Value.absent(),
     this.flagType = const Value.absent(),
     this.flagKey = const Value.absent(),
@@ -7099,8 +7155,9 @@ class RiskFlagsCompanion extends UpdateCompanion<LocalRiskFlag> {
     this.deletedAt = const Value.absent(),
     this.version = const Value.absent(),
     this.conflictId = const Value.absent(),
-    required String riskAssessmentId,
-    required String visitId,
+    this.riskAssessmentId = const Value.absent(),
+    this.visitId = const Value.absent(),
+    this.healthDocumentId = const Value.absent(),
     required String pregnancyId,
     required String flagType,
     required String flagKey,
@@ -7108,8 +7165,6 @@ class RiskFlagsCompanion extends UpdateCompanion<LocalRiskFlag> {
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdOnDevice = Value(createdOnDevice),
-       riskAssessmentId = Value(riskAssessmentId),
-       visitId = Value(visitId),
        pregnancyId = Value(pregnancyId),
        flagType = Value(flagType),
        flagKey = Value(flagKey),
@@ -7125,6 +7180,7 @@ class RiskFlagsCompanion extends UpdateCompanion<LocalRiskFlag> {
     Expression<String>? conflictId,
     Expression<String>? riskAssessmentId,
     Expression<String>? visitId,
+    Expression<String>? healthDocumentId,
     Expression<String>? pregnancyId,
     Expression<String>? flagType,
     Expression<String>? flagKey,
@@ -7142,6 +7198,7 @@ class RiskFlagsCompanion extends UpdateCompanion<LocalRiskFlag> {
       if (conflictId != null) 'conflict_id': conflictId,
       if (riskAssessmentId != null) 'risk_assessment_id': riskAssessmentId,
       if (visitId != null) 'visit_id': visitId,
+      if (healthDocumentId != null) 'health_document_id': healthDocumentId,
       if (pregnancyId != null) 'pregnancy_id': pregnancyId,
       if (flagType != null) 'flag_type': flagType,
       if (flagKey != null) 'flag_key': flagKey,
@@ -7159,8 +7216,9 @@ class RiskFlagsCompanion extends UpdateCompanion<LocalRiskFlag> {
     Value<DateTime?>? deletedAt,
     Value<int?>? version,
     Value<String?>? conflictId,
-    Value<String>? riskAssessmentId,
-    Value<String>? visitId,
+    Value<String?>? riskAssessmentId,
+    Value<String?>? visitId,
+    Value<String?>? healthDocumentId,
     Value<String>? pregnancyId,
     Value<String>? flagType,
     Value<String>? flagKey,
@@ -7178,6 +7236,7 @@ class RiskFlagsCompanion extends UpdateCompanion<LocalRiskFlag> {
       conflictId: conflictId ?? this.conflictId,
       riskAssessmentId: riskAssessmentId ?? this.riskAssessmentId,
       visitId: visitId ?? this.visitId,
+      healthDocumentId: healthDocumentId ?? this.healthDocumentId,
       pregnancyId: pregnancyId ?? this.pregnancyId,
       flagType: flagType ?? this.flagType,
       flagKey: flagKey ?? this.flagKey,
@@ -7219,6 +7278,9 @@ class RiskFlagsCompanion extends UpdateCompanion<LocalRiskFlag> {
     if (visitId.present) {
       map['visit_id'] = Variable<String>(visitId.value);
     }
+    if (healthDocumentId.present) {
+      map['health_document_id'] = Variable<String>(healthDocumentId.value);
+    }
     if (pregnancyId.present) {
       map['pregnancy_id'] = Variable<String>(pregnancyId.value);
     }
@@ -7250,6 +7312,7 @@ class RiskFlagsCompanion extends UpdateCompanion<LocalRiskFlag> {
           ..write('conflictId: $conflictId, ')
           ..write('riskAssessmentId: $riskAssessmentId, ')
           ..write('visitId: $visitId, ')
+          ..write('healthDocumentId: $healthDocumentId, ')
           ..write('pregnancyId: $pregnancyId, ')
           ..write('flagType: $flagType, ')
           ..write('flagKey: $flagKey, ')
@@ -11057,6 +11120,274 @@ class AlertAcknowledgementsCompanion
   }
 }
 
+class $ReportImagesTable extends ReportImages
+    with TableInfo<$ReportImagesTable, ReportImage> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReportImagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<String> documentId = GeneratedColumn<String>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _jpegMeta = const VerificationMeta('jpeg');
+  @override
+  late final GeneratedColumn<Uint8List> jpeg = GeneratedColumn<Uint8List>(
+    'jpeg',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _uploadedMeta = const VerificationMeta(
+    'uploaded',
+  );
+  @override
+  late final GeneratedColumn<bool> uploaded = GeneratedColumn<bool>(
+    'uploaded',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("uploaded" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [documentId, jpeg, uploaded];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'report_images';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReportImage> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('jpeg')) {
+      context.handle(
+        _jpegMeta,
+        jpeg.isAcceptableOrUnknown(data['jpeg']!, _jpegMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jpegMeta);
+    }
+    if (data.containsKey('uploaded')) {
+      context.handle(
+        _uploadedMeta,
+        uploaded.isAcceptableOrUnknown(data['uploaded']!, _uploadedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {documentId};
+  @override
+  ReportImage map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReportImage(
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}document_id'],
+      )!,
+      jpeg: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}jpeg'],
+      )!,
+      uploaded: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}uploaded'],
+      )!,
+    );
+  }
+
+  @override
+  $ReportImagesTable createAlias(String alias) {
+    return $ReportImagesTable(attachedDatabase, alias);
+  }
+}
+
+class ReportImage extends DataClass implements Insertable<ReportImage> {
+  final String documentId;
+  final Uint8List jpeg;
+  final bool uploaded;
+  const ReportImage({
+    required this.documentId,
+    required this.jpeg,
+    required this.uploaded,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['document_id'] = Variable<String>(documentId);
+    map['jpeg'] = Variable<Uint8List>(jpeg);
+    map['uploaded'] = Variable<bool>(uploaded);
+    return map;
+  }
+
+  ReportImagesCompanion toCompanion(bool nullToAbsent) {
+    return ReportImagesCompanion(
+      documentId: Value(documentId),
+      jpeg: Value(jpeg),
+      uploaded: Value(uploaded),
+    );
+  }
+
+  factory ReportImage.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReportImage(
+      documentId: serializer.fromJson<String>(json['documentId']),
+      jpeg: serializer.fromJson<Uint8List>(json['jpeg']),
+      uploaded: serializer.fromJson<bool>(json['uploaded']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'documentId': serializer.toJson<String>(documentId),
+      'jpeg': serializer.toJson<Uint8List>(jpeg),
+      'uploaded': serializer.toJson<bool>(uploaded),
+    };
+  }
+
+  ReportImage copyWith({String? documentId, Uint8List? jpeg, bool? uploaded}) =>
+      ReportImage(
+        documentId: documentId ?? this.documentId,
+        jpeg: jpeg ?? this.jpeg,
+        uploaded: uploaded ?? this.uploaded,
+      );
+  ReportImage copyWithCompanion(ReportImagesCompanion data) {
+    return ReportImage(
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      jpeg: data.jpeg.present ? data.jpeg.value : this.jpeg,
+      uploaded: data.uploaded.present ? data.uploaded.value : this.uploaded,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReportImage(')
+          ..write('documentId: $documentId, ')
+          ..write('jpeg: $jpeg, ')
+          ..write('uploaded: $uploaded')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(documentId, $driftBlobEquality.hash(jpeg), uploaded);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReportImage &&
+          other.documentId == this.documentId &&
+          $driftBlobEquality.equals(other.jpeg, this.jpeg) &&
+          other.uploaded == this.uploaded);
+}
+
+class ReportImagesCompanion extends UpdateCompanion<ReportImage> {
+  final Value<String> documentId;
+  final Value<Uint8List> jpeg;
+  final Value<bool> uploaded;
+  final Value<int> rowid;
+  const ReportImagesCompanion({
+    this.documentId = const Value.absent(),
+    this.jpeg = const Value.absent(),
+    this.uploaded = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReportImagesCompanion.insert({
+    required String documentId,
+    required Uint8List jpeg,
+    this.uploaded = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : documentId = Value(documentId),
+       jpeg = Value(jpeg);
+  static Insertable<ReportImage> custom({
+    Expression<String>? documentId,
+    Expression<Uint8List>? jpeg,
+    Expression<bool>? uploaded,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (documentId != null) 'document_id': documentId,
+      if (jpeg != null) 'jpeg': jpeg,
+      if (uploaded != null) 'uploaded': uploaded,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReportImagesCompanion copyWith({
+    Value<String>? documentId,
+    Value<Uint8List>? jpeg,
+    Value<bool>? uploaded,
+    Value<int>? rowid,
+  }) {
+    return ReportImagesCompanion(
+      documentId: documentId ?? this.documentId,
+      jpeg: jpeg ?? this.jpeg,
+      uploaded: uploaded ?? this.uploaded,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (documentId.present) {
+      map['document_id'] = Variable<String>(documentId.value);
+    }
+    if (jpeg.present) {
+      map['jpeg'] = Variable<Uint8List>(jpeg.value);
+    }
+    if (uploaded.present) {
+      map['uploaded'] = Variable<bool>(uploaded.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReportImagesCompanion(')
+          ..write('documentId: $documentId, ')
+          ..write('jpeg: $jpeg, ')
+          ..write('uploaded: $uploaded, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxEntry> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -11801,6 +12132,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AlertAttemptsTable alertAttempts = $AlertAttemptsTable(this);
   late final $AlertAcknowledgementsTable alertAcknowledgements =
       $AlertAcknowledgementsTable(this);
+  late final $ReportImagesTable reportImages = $ReportImagesTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncStateTable syncState = $SyncStateTable(this);
   @override
@@ -11819,6 +12151,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     emergencyAlerts,
     alertAttempts,
     alertAcknowledgements,
+    reportImages,
     outbox,
     syncState,
   ];
@@ -14699,8 +15032,9 @@ typedef $$RiskFlagsTableCreateCompanionBuilder = RiskFlagsCompanion Function({
   Value<DateTime?> deletedAt,
   Value<int?> version,
   Value<String?> conflictId,
-  required String riskAssessmentId,
-  required String visitId,
+  Value<String?> riskAssessmentId,
+  Value<String?> visitId,
+  Value<String?> healthDocumentId,
   required String pregnancyId,
   required String flagType,
   required String flagKey,
@@ -14716,8 +15050,9 @@ typedef $$RiskFlagsTableUpdateCompanionBuilder = RiskFlagsCompanion Function({
   Value<DateTime?> deletedAt,
   Value<int?> version,
   Value<String?> conflictId,
-  Value<String> riskAssessmentId,
-  Value<String> visitId,
+  Value<String?> riskAssessmentId,
+  Value<String?> visitId,
+  Value<String?> healthDocumentId,
   Value<String> pregnancyId,
   Value<String> flagType,
   Value<String> flagKey,
@@ -14781,6 +15116,11 @@ class $$RiskFlagsTableFilterComposer
 
   ColumnFilters<String> get visitId => $composableBuilder(
     column: $table.visitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get healthDocumentId => $composableBuilder(
+    column: $table.healthDocumentId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14864,6 +15204,11 @@ class $$RiskFlagsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get healthDocumentId => $composableBuilder(
+    column: $table.healthDocumentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get pregnancyId => $composableBuilder(
     column: $table.pregnancyId,
     builder: (column) => ColumnOrderings(column),
@@ -14930,6 +15275,11 @@ class $$RiskFlagsTableAnnotationComposer
   GeneratedColumn<String> get visitId =>
       $composableBuilder(column: $table.visitId, builder: (column) => column);
 
+  GeneratedColumn<String> get healthDocumentId => $composableBuilder(
+    column: $table.healthDocumentId,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get pregnancyId => $composableBuilder(
     column: $table.pregnancyId,
     builder: (column) => column,
@@ -14986,8 +15336,9 @@ class $$RiskFlagsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int?> version = const Value.absent(),
                 Value<String?> conflictId = const Value.absent(),
-                Value<String> riskAssessmentId = const Value.absent(),
-                Value<String> visitId = const Value.absent(),
+                Value<String?> riskAssessmentId = const Value.absent(),
+                Value<String?> visitId = const Value.absent(),
+                Value<String?> healthDocumentId = const Value.absent(),
                 Value<String> pregnancyId = const Value.absent(),
                 Value<String> flagType = const Value.absent(),
                 Value<String> flagKey = const Value.absent(),
@@ -15004,6 +15355,7 @@ class $$RiskFlagsTableTableManager
                 conflictId: conflictId,
                 riskAssessmentId: riskAssessmentId,
                 visitId: visitId,
+                healthDocumentId: healthDocumentId,
                 pregnancyId: pregnancyId,
                 flagType: flagType,
                 flagKey: flagKey,
@@ -15020,8 +15372,9 @@ class $$RiskFlagsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int?> version = const Value.absent(),
                 Value<String?> conflictId = const Value.absent(),
-                required String riskAssessmentId,
-                required String visitId,
+                Value<String?> riskAssessmentId = const Value.absent(),
+                Value<String?> visitId = const Value.absent(),
+                Value<String?> healthDocumentId = const Value.absent(),
                 required String pregnancyId,
                 required String flagType,
                 required String flagKey,
@@ -15038,6 +15391,7 @@ class $$RiskFlagsTableTableManager
                 conflictId: conflictId,
                 riskAssessmentId: riskAssessmentId,
                 visitId: visitId,
+                healthDocumentId: healthDocumentId,
                 pregnancyId: pregnancyId,
                 flagType: flagType,
                 flagKey: flagKey,
@@ -16842,6 +17196,179 @@ typedef $$AlertAcknowledgementsTableProcessedTableManager =
       LocalAlertAcknowledgement,
       PrefetchHooks Function()
     >;
+typedef $$ReportImagesTableCreateCompanionBuilder =
+    ReportImagesCompanion Function({
+      required String documentId,
+      required Uint8List jpeg,
+      Value<bool> uploaded,
+      Value<int> rowid,
+    });
+typedef $$ReportImagesTableUpdateCompanionBuilder =
+    ReportImagesCompanion Function({
+      Value<String> documentId,
+      Value<Uint8List> jpeg,
+      Value<bool> uploaded,
+      Value<int> rowid,
+    });
+
+class $$ReportImagesTableFilterComposer
+    extends Composer<_$AppDatabase, $ReportImagesTable> {
+  $$ReportImagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get documentId => $composableBuilder(
+    column: $table.documentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get jpeg => $composableBuilder(
+    column: $table.jpeg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get uploaded => $composableBuilder(
+    column: $table.uploaded,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReportImagesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReportImagesTable> {
+  $$ReportImagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get documentId => $composableBuilder(
+    column: $table.documentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get jpeg => $composableBuilder(
+    column: $table.jpeg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get uploaded => $composableBuilder(
+    column: $table.uploaded,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReportImagesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReportImagesTable> {
+  $$ReportImagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get documentId => $composableBuilder(
+    column: $table.documentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<Uint8List> get jpeg =>
+      $composableBuilder(column: $table.jpeg, builder: (column) => column);
+
+  GeneratedColumn<bool> get uploaded =>
+      $composableBuilder(column: $table.uploaded, builder: (column) => column);
+}
+
+class $$ReportImagesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReportImagesTable,
+          ReportImage,
+          $$ReportImagesTableFilterComposer,
+          $$ReportImagesTableOrderingComposer,
+          $$ReportImagesTableAnnotationComposer,
+          $$ReportImagesTableCreateCompanionBuilder,
+          $$ReportImagesTableUpdateCompanionBuilder,
+          (
+            ReportImage,
+            BaseReferences<_$AppDatabase, $ReportImagesTable, ReportImage>,
+          ),
+          ReportImage,
+          PrefetchHooks Function()
+        > {
+  $$ReportImagesTableTableManager(_$AppDatabase db, $ReportImagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReportImagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReportImagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReportImagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> documentId = const Value.absent(),
+                Value<Uint8List> jpeg = const Value.absent(),
+                Value<bool> uploaded = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReportImagesCompanion(
+                documentId: documentId,
+                jpeg: jpeg,
+                uploaded: uploaded,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String documentId,
+                required Uint8List jpeg,
+                Value<bool> uploaded = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReportImagesCompanion.insert(
+                documentId: documentId,
+                jpeg: jpeg,
+                uploaded: uploaded,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReportImagesTable, ReportImage>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ReportImagesTable,
+                    ReportImage
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReportImagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReportImagesTable,
+      ReportImage,
+      $$ReportImagesTableFilterComposer,
+      $$ReportImagesTableOrderingComposer,
+      $$ReportImagesTableAnnotationComposer,
+      $$ReportImagesTableCreateCompanionBuilder,
+      $$ReportImagesTableUpdateCompanionBuilder,
+      (
+        ReportImage,
+        BaseReferences<_$AppDatabase, $ReportImagesTable, ReportImage>,
+      ),
+      ReportImage,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
   required String entityTable,
@@ -17265,6 +17792,8 @@ class $AppDatabaseManager {
       $$AlertAttemptsTableTableManager(_db, _db.alertAttempts);
   $$AlertAcknowledgementsTableTableManager get alertAcknowledgements =>
       $$AlertAcknowledgementsTableTableManager(_db, _db.alertAcknowledgements);
+  $$ReportImagesTableTableManager get reportImages =>
+      $$ReportImagesTableTableManager(_db, _db.reportImages);
   $$OutboxTableTableManager get outbox =>
       $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncStateTableTableManager get syncState =>

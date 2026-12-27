@@ -298,6 +298,7 @@ void main() {
     expect(alerts().open, isEmpty);
 
     server.offline = false;
+    await services.updateJourneys(); // the ANC plan of the registration goes with it (M6)
     await services.autoSync.run();
     Map<String, dynamic> data(String table) =>
         server.records.values.firstWhere((r) => r['table'] == table)['data'] as Map<String, dynamic>;

@@ -209,6 +209,7 @@ void main() {
 
   test('the visit, its result and its flags go out together, the parents first, and come back on another phone', () async {
     await register();
+    await services.updateJourneys(); // the ANC plan (M6) goes with the registration
     await services.autoSync.run();
     await record(mid, swelling: true);
     server.offline = false;

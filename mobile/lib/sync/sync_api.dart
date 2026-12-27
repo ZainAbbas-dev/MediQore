@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -145,6 +146,9 @@ class SyncApi {
 
   static const Duration _timeout = Duration(seconds: 30);
 
+  /// Images and reports on a slow network.
+  static const Duration _fileTimeout = Duration(minutes: 2);
+
   /// M1 FE-2: activates this phone with the admin's one-time activation code
   /// and signs in. The answer carries the activation secret, once.
   Future<AuthTokens> activate(String username, String password, {required String code, required String deviceId}) async {
@@ -204,6 +208,24 @@ class SyncApi {
   Future<AlertStatus> alertStatus(String token, String alertId) async =>
       AlertStatus.fromJson(await _send('GET', '/alerts/$alertId/status', token: token));
 
+  /// M6 FE-2: the image of a health report whose data the server already has.
+  Future<void> uploadReportImage(String token, String documentId, Uint8List jpeg) async {
+    final request = http.Request('PUT', Uri.parse('$baseUrl/sync/documents/$documentId/image'))
+      ..headers['Authorization'] = 'Bearer $token'
+      ..headers['Content-Type'] = 'image/jpeg'
+      ..bodyBytes = jpeg;
+    _json(await http.Response.fromStream(await _client.send(request)).timeout(_fileTimeout));
+  }
+
+  /// M6 FE-3: the bilingual progress report of a synced pregnancy, as a PDF.
+  Future<Uint8List> progressReport(String token, String pregnancyId) async {
+    final request = http.Request('GET', Uri.parse('$baseUrl/sync/pregnancies/$pregnancyId/progress-report'))
+      ..headers['Authorization'] = 'Bearer $token';
+    final response = await http.Response.fromStream(await _client.send(request)).timeout(_fileTimeout);
+    if (response.statusCode >= 400) _json(response);
+    return response.bodyBytes;
+  }
+
   Future<Map<String, dynamic>> _send(String method, String path, {String? token, Object? body}) async {
     final request = http.Request(method, Uri.parse('$baseUrl$path'))
       ..headers['Accept'] = 'application/json';
@@ -213,7 +235,10 @@ class SyncApi {
       request.body = jsonEncode(body);
     }
 
-    final response = await http.Response.fromStream(await _client.send(request).timeout(_timeout));
+    return _json(await http.Response.fromStream(await _client.send(request).timeout(_timeout)));
+  }
+
+  static Map<String, dynamic> _json(http.Response response) {
     // Always UTF-8: Urdu text would be garbled if a response came without a charset.
     final text = utf8.decode(response.bodyBytes);
     final decoded = text.isEmpty ? <String, dynamic>{} : jsonDecode(text) as Map<String, dynamic>;

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mediqore/clinical/maternal_rules.dart';
 import 'package:mediqore/clinical/clinical_rules.dart';
 import 'package:mediqore/clinical/conditions.dart';
+import 'package:mediqore/clinical/pregnancy_rules.dart';
 import 'package:mediqore/clinical/visit_ranges.dart';
 
 void main() {
@@ -101,6 +102,56 @@ void main() {
         final model = c['model'] == null ? null : ModelLevel.values.byName(c['model'] as String);
         final level = rules.maternal.finalLevel(model, RuleResult.values.byName(c['rule_result'] as String));
         expect(level.name, c['level'], reason: '$c');
+      }
+    });
+
+    List<Map<String, dynamic>> all(String name) => (cases[name] as List).cast<Map<String, dynamic>>();
+    DateTime day(Object? text) => DateTime.parse('${text}T00:00:00Z');
+
+    test('every ANC contact is completed, missed or upcoming as in the cases (M6 FE-1)', () {
+      for (final c in all('anc_contacts')) {
+        final contacts = rules.pregnancy.contacts(
+          dueOn: [for (final d in c['due_on'] as List) day(d)],
+          visits: [for (final d in c['visits'] as List) day(d)],
+          today: day(c['today']),
+        );
+        expect([for (final contact in contacts) contact.state.name], c['states'], reason: '${c['name']}');
+      }
+    });
+
+    test('the plan starts at registration and counts back from the delivery date (M6 FE-1)', () {
+      final plan = rules.pregnancy.plan(edd: day('2027-06-01'), registeredOn: day('2027-01-12'));
+      expect(plan.first, (number: 2, dueOn: day('2027-01-12')), reason: '20 weeks before the term, on the day itself');
+      expect(plan.last, (number: 8, dueOn: day('2027-06-01')));
+      expect(plan, hasLength(7), reason: 'week 12 had passed');
+    });
+
+    test('TT doses keep the shortest intervals, also at the end of a month (M6 FE-1)', () {
+      expect(rules.pregnancy.ttDueOn(2, day('2026-10-01')), day('2026-10-29'));
+      expect(rules.pregnancy.ttDueOn(3, day('2026-08-31')), day('2027-02-28'));
+      expect(rules.pregnancy.ttDueOn(4, day('2026-10-01')), day('2027-10-01'));
+      expect(rules.pregnancy.lastTtDose, 5);
+    });
+
+    test('the anaemia level matches every haemoglobin case (M6 FE-2)', () {
+      for (final c in all('haemoglobin')) {
+        expect(rules.pregnancy.anaemia(c['hb_g_dl'] as num).name, c['level'], reason: '$c');
+      }
+    });
+
+    test('the trend slope and flag match every case (M6 FE-3)', () {
+      for (final c in all('trends')) {
+        final trend = rules.pregnancy.trend(c['vital'] as String, (c['values'] as List).cast<num?>());
+        expect(trend.flagged, c['flagged'], reason: '$c');
+        expect(trend.slope, closeTo(c['slope'] as num, 0.0001), reason: '$c');
+      }
+    });
+
+    test('the compliance score matches every case (M6 FE-3)', () {
+      for (final c in all('treatment_compliance')) {
+        final ComplianceParts parts =
+            (folicAcid: c['folic_acid'] as int?, iron: c['iron'] as int?, ancAttendance: c['anc_attendance'] as int?);
+        expect(rules.pregnancy.treatmentCompliance(parts), c['score'], reason: '$c');
       }
     });
 

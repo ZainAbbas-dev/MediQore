@@ -11,10 +11,14 @@ environment:
   flutter: ">=3.47.0"
 
 dependencies:
+  # The in-app photo of a health report (M6 FE-2).
+  camera: ^0.12.2
   connectivity_plus: ^7.3.1
   crypto: ^3.0.7
   drift: ^2.35.1
   drift_flutter: ^0.3.1
+  # The offline trend graphs (M6 FE-3).
+  fl_chart: ^1.3.2
   flutter:
     sdk: flutter
   # The notification at the escalation time limit (M5 FE-5), with timezone.
@@ -25,13 +29,19 @@ dependencies:
   flutter_phone_direct_caller: ^2.2.1
   flutter_secure_storage: ^11.2.0
   geolocator: ^14.1.1
+  # Offline text recognition of printed reports, and the picture's clean-up (M6 FE-2).
+  google_mlkit_text_recognition: ^1.0.3
   http: ^1.6.0
+  image: ^4.15.1
+  image_picker: ^1.2.4
   intl: ^0.20.3
   # ONNX Runtime for the risk models (M4 FE-1); pinned with the runtime it bundles.
   onnxruntime_v2: 1.23.2+2
   path_provider: ^2.1.5
   # SMS, call and notification permissions (M5 FE-2, LI-4).
   permission_handler: ^13.1.1
+  # Shares the PDF progress report (M6 FE-3).
+  share_plus: ^13.3.1
   shared_preferences: ^2.5.5
   sqlite3: ^3.5.2
   timezone: ^0.11.2

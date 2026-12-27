@@ -24,6 +24,12 @@ enum SmsHandover {
   failed,
 }
 
+/// A notification on a later day. It names nobody: it shows on the locked phone (LI-8).
+typedef Reminder = ({int id, DateTime at, String title, String body});
+
+/// The IDs of reminders start here, above those of the emergency notifications.
+const int firstReminderId = 0x10000000;
+
 abstract interface class AlertChannels {
   /// Called with the ID given to [sendSms].
   set onSmsReport(void Function(String id, SmsReport report)? listener);
@@ -45,6 +51,11 @@ abstract interface class AlertChannels {
   /// Shows a notification at [at] (M5 FE-5), also while the app is locked or closed.
   Future<void> notifyAt(int id, DateTime at, {required String title, required String body});
   Future<void> cancelNotification(int id);
+
+  /// Replaces the reminders of coming ANC visits (M6 FE-1). They are ordinary
+  /// notifications on their own channel, named [channel] in the phone's
+  /// settings, and may come a few minutes late.
+  Future<void> setReminders(List<Reminder> reminders, {required String channel});
 
   /// Whether SMS, calls and notifications are all allowed.
   Future<bool> isReady();
@@ -134,11 +145,34 @@ class AndroidAlertChannels implements AlertChannels {
     }
   }
 
+  Future<void> _prepareNotifications() => _notificationsReady ??= _notifications.initialize(
+    settings: const InitializationSettings(android: AndroidInitializationSettings('ic_emergency')),
+  );
+
+  @override
+  Future<void> setReminders(List<Reminder> reminders, {required String channel}) => _quietly(() async {
+    await _prepareNotifications();
+    final wanted = {for (final reminder in reminders) reminder.id};
+    for (final old in await _notifications.pendingNotificationRequests()) {
+      if (old.id >= firstReminderId && !wanted.contains(old.id)) await _notifications.cancel(id: old.id);
+    }
+    for (final (:id, :at, :title, :body) in reminders) {
+      await _notifications.zonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: tz.TZDateTime.from(at, tz.UTC),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails('anc_reminders', channel, category: AndroidNotificationCategory.reminder),
+        ),
+      );
+    }
+  });
+
   @override
   Future<void> notifyAt(int id, DateTime at, {required String title, required String body}) => _quietly(() async {
-    await (_notificationsReady ??= _notifications.initialize(
-      settings: const InitializationSettings(android: AndroidInitializationSettings('ic_emergency')),
-    ));
+    await _prepareNotifications();
     await _notifications.zonedSchedule(
       id: id,
       title: title,

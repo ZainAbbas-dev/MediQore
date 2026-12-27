@@ -68,6 +68,7 @@ void main() {
         by: services.session.user!,
       );
       server.offline = !online;
+      if (online) await services.updateJourneys(); // the ANC plan (M6) goes with the registration
       await services.autoSync.run();
     });
     await tester.pumpWidget(MediQoreApp(services: services));
@@ -285,7 +286,9 @@ void main() {
     );
     expect((visit.fetalMovement, visit.swelling, visit.bleeding), ('reduced', true, false));
     expect((visit.convulsions, visit.severeHeadache, visit.feverWithWeakness), (false, true, false));
-    expect(await tester.runAsync(services.db.pendingCount), 8, reason: 'the registration, the visit, its risk result, the swelling flag and the alert wait for sync');
+    final plan = 1 + (await tester.runAsync(() => services.db.fieldRecords.journey('anc_schedule')))!.length;
+    expect(await tester.runAsync(services.db.pendingCount), 8 + plan,
+        reason: 'the registration with its ANC and TT plan (M6), the visit, its risk result, the swelling flag and the alert wait for sync');
   });
 
   testWidgets('a vital outside its normal range is highlighted, without stopping the form (SRS FR3.3)', (tester) async {

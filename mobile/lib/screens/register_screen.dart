@@ -338,6 +338,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           by: user,
         );
+        await services.updateJourneys(); // M6 FE-1: her ANC and TT plan
         if (mounted) {
           SyncFeedback.showQueuedSave(context);
           Navigator.of(context).pop(true);
@@ -387,6 +388,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (mounted) setState(() => _saving = false);
     }
     _completed = true;
+    await services.updateJourneys(); // M6 FE-1: her ANC and TT plan
     if (!mounted) return;
     SyncFeedback.showQueuedSave(context);
     await Navigator.of(context).pushReplacement(

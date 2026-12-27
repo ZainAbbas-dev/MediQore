@@ -33,6 +33,7 @@ void main() {
   setUp(() {
     server = FakeSyncServer();
     services = testServices(server);
+    services.session.afterSync = null; // no ANC plan (M6): these counts are of the registration
   });
 
   tearDown(() async {
