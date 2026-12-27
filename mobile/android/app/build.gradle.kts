@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "org.mediqore.mediqore"
-    compileSdk = flutter.compileSdkVersion
+    // The notification and permission packages need it (M5 FE-2). It does not
+    // change which phones the app runs on (minSdk) or how it behaves (targetSdk).
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
