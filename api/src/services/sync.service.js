@@ -47,16 +47,20 @@ function areaForNewRecord(ctx, record) {
 // Fields copied from the parent (`sameAs`) must match it.
 // Returns the reason to refuse the record, or null. A deletion needs no parent.
 async function parentProblem(client, def, record, areaId) {
-  if (!def.parent || record.deleted) return null;
-  // def.parent.table comes from TABLES, never from input.
-  const { rows: [parent] } = await client.query(
-    `SELECT * FROM ${def.parent.table} WHERE id = $1 AND deleted_at IS NULL`,
-    [record.data[def.parent.field]],
-  );
-  if (!parent) return 'MISSING_PARENT';
-  if (parent.area_id !== areaId) return 'OUT_OF_AREA';
-  for (const [field, column] of Object.entries(def.parent.sameAs ?? {})) {
-    if (String(record.data[field]).toLowerCase() !== parent[column]) return 'INVALID_VALUE';
+  if (record.deleted) return null;
+  for (const link of [def.parent, ...(def.links ?? [])]) {
+    const id = link && record.data[link.field];
+    if (!id) continue; // Joi has already refused a missing required reference
+    // link.table comes from TABLES, never from input.
+    const { rows: [parent] } = await client.query(
+      `SELECT * FROM ${link.table} WHERE id = $1 AND deleted_at IS NULL`,
+      [id],
+    );
+    if (!parent) return 'MISSING_PARENT';
+    if (parent.area_id !== areaId) return 'OUT_OF_AREA';
+    for (const [field, column] of Object.entries(link.sameAs ?? {})) {
+      if (String(record.data[field]).toLowerCase() !== parent[column]) return 'INVALID_VALUE';
+    }
   }
   return record.table === 'children' ? polioSync.registryProblem(client, record.data, areaId) : null;
 }
@@ -452,4 +456,4 @@ async function config(user, have) {
   return have === configVersion ? { configVersion, unchanged: true } : { configVersion, unchanged: false, ...answer };
 }
 
-module.exports = { push, pull, config, insertRecord, toRecord };
+module.exports = { push, pull, config, insertRecord, toRecord, requireActivatedDevice };

@@ -28,5 +28,6 @@ COPY --chown=node:node db/seeds ./db/seeds
 COPY --chown=node:node clinical-rules/clinical-rules.json clinical-rules/conditions.js ./clinical-rules/
 COPY --chown=node:node mobile/assets/fonts/JameelNooriNastaleeq.ttf ./mobile/assets/fonts/
 COPY --chown=node:node --from=portal /app/web/dist ./web/dist
+RUN install -d -o node -g node /app/api/data/documents
 USER node
 CMD ["sh", "-c", "npm --prefix db run migrate:up && npm --prefix db run rules:load && cd api && exec node src/server.js"]

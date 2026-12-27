@@ -1,10 +1,12 @@
 // M3 FE-2: offline sync endpoints (P0-6).
-const { Router } = require('express');
+const { Router, raw } = require('express');
 const Joi = require('joi');
 const validate = require('../middleware/validate');
 const { authenticate, requirePermission } = require('../middleware/auth');
 const { TABLES, dataSchema } = require('../sync/tables');
 const syncController = require('../controllers/sync.controller');
+
+const documentsController = require('../controllers/documents.controller');
 
 const router = Router();
 
@@ -43,5 +45,14 @@ router.use(authenticate, requirePermission('sync'));
 router.post('/push', validate({ body: pushSchema }), syncController.push);
 router.get('/pull', validate({ query: pullSchema }), syncController.pull);
 router.get('/config', validate({ query: Joi.object({ have: Joi.string().hex().length(64) }) }), syncController.config);
+
+// M6 FE-2: the image of a health report, sent after its data row. The phone
+// compresses it to well under this limit.
+const MAX_IMAGE = '3mb';
+const idSchema = validate({ params: Joi.object({ id: uuidV4.required() }) });
+router.put('/documents/:id/image', idSchema, raw({ type: 'image/jpeg', limit: MAX_IMAGE }), documentsController.uploadImage);
+
+// M6 FE-3: the bilingual progress report of a pregnancy, for the LHW to share.
+router.get('/pregnancies/:id/progress-report', idSchema, documentsController.progressReport);
 
 module.exports = router;

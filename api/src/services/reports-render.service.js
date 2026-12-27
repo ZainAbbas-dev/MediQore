@@ -191,7 +191,8 @@ async function startFontServer() {
   return server;
 }
 
-async function pdf(report) {
+// Renders the page that `html(fontUrl)` returns. Every PDF in MediQore goes through here.
+async function renderPdf(html) {
   const executablePath = process.env.CHROME_PATH;
   if (!executablePath) throw new Error('CHROME_PATH is required to render a PDF');
   const args = ['--disable-gpu'];
@@ -213,7 +214,7 @@ async function pdf(report) {
     // An empty same-origin page keeps Chromium's local-network checks from
     // treating the font request as cross-origin. Report data stays off HTTP.
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
-    await page.setContent(reportHtml(report, `${origin}/report.ttf`), { waitUntil: 'load' });
+    await page.setContent(html(`${origin}/report.ttf`), { waitUntil: 'load' });
     const shaped = await page.evaluate(async () => {
       // eslint-disable-next-line no-undef -- Evaluated in Chromium.
       const fonts = await document.fonts.load('20pt "Jameel Noori Nastaleeq"', 'ماہانہ صحت رپورٹ');
@@ -231,7 +232,7 @@ async function pdf(report) {
 }
 
 async function renderReport(format, report) {
-  return format === 'xlsx' ? excel(report) : pdf(report);
+  return format === 'xlsx' ? excel(report) : renderPdf((fontUrl) => reportHtml(report, fontUrl));
 }
 
-module.exports = { renderReport };
+module.exports = { renderReport, renderPdf, escape };

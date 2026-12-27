@@ -143,6 +143,25 @@ async function moveRows(client, viewer, table, column, fromId, toId, details) {
   }
 }
 
+// M6: the journey records of a pregnancy that is merged into another. The ANC
+// contacts of the kept pregnancy stay (the phone works out again which visits
+// completed them), and a TT dose that was given wins over the same one pending.
+async function mergeJourney(client, viewer, fromId, toId, details) {
+  await moveRows(client, viewer, 'supplement_logs', 'pregnancy_id', fromId, toId, details);
+  await moveRows(client, viewer, 'health_documents', 'pregnancy_id', fromId, toId, details);
+  const { rows: contacts } = await client.query(
+    'SELECT id FROM anc_schedule WHERE pregnancy_id = $1 AND deleted_at IS NULL', [fromId],
+  );
+  for (const { id } of contacts) await softDelete(client, viewer, 'anc_schedule', id, details);
+  const { rows: twice } = await client.query(
+    `SELECT CASE WHEN i.given_on IS NOT NULL AND e.given_on IS NULL THEN e.id ELSE i.id END AS id
+     FROM tt_doses i JOIN tt_doses e ON e.dose_number = i.dose_number AND e.pregnancy_id = $2 AND e.deleted_at IS NULL
+     WHERE i.pregnancy_id = $1 AND i.deleted_at IS NULL`, [fromId, toId],
+  );
+  for (const { id } of twice) await softDelete(client, viewer, 'tt_doses', id, details);
+  await moveRows(client, viewer, 'tt_doses', 'pregnancy_id', fromId, toId, details);
+}
+
 // same_person: the newer woman (incoming) is merged into the earlier one (existing).
 async function mergeWomen(client, viewer, incomingId, existingId, details) {
   const { rows: [active] } = await client.query(
@@ -161,6 +180,7 @@ async function mergeWomen(client, viewer, incomingId, existingId, details) {
       await moveRows(client, viewer, 'risk_flags', 'pregnancy_id', pregnancy.id, active.id, details);
       await moveRows(client, viewer, 'referrals', 'pregnancy_id', pregnancy.id, active.id, details);
       await moveRows(client, viewer, 'emergency_alerts', 'pregnancy_id', pregnancy.id, active.id, details);
+      await mergeJourney(client, viewer, pregnancy.id, active.id, details);
       await softDelete(client, viewer, 'pregnancies', pregnancy.id, details);
     } else {
       await client.query('UPDATE pregnancies SET woman_id = $2 WHERE id = $1', [pregnancy.id, existingId]);
@@ -182,6 +202,7 @@ async function mergeWomen(client, viewer, incomingId, existingId, details) {
   } else {
     await moveRows(client, viewer, 'obstetric_history', 'woman_id', incomingId, existingId, details);
   }
+  await moveRows(client, viewer, 'health_documents', 'woman_id', incomingId, existingId, details);
   await softDelete(client, viewer, 'women', incomingId, details);
 }
 

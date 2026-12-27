@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediQore REST API
-  version: 0.7.0
+  version: 0.8.0
   description: |
     REST API for the MediQore LHW app and the supervisor/admin portal (roadmap P0-3, P0-6; Phase 1: M1 FE-1–3, M2, M3 FE-2, M10 base).
 
@@ -374,6 +374,60 @@ paths:
         '401':
           $ref: '#/components/responses/Error'
         '403':
+          $ref: '#/components/responses/Error'
+
+  /sync/documents/{id}/image:
+    put:
+      tags: [Sync]
+      summary: Upload the image of a health report (M6 FE-2)
+      description: |
+        LHW only, for a report in her area (or the area she had before her last reassignment) whose data
+        row has already synced. The first image is kept, so a repeated upload is harmless. Audited.
+      operationId: uploadDocumentImage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema: { type: string, format: binary, description: At most 3 MB. }
+      responses:
+        '204':
+          description: Stored.
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '413':
+          $ref: '#/components/responses/Error'
+        '415':
+          $ref: '#/components/responses/Error'
+
+  /sync/pregnancies/{id}/progress-report:
+    get:
+      tags: [Sync]
+      summary: The bilingual progress report of a pregnancy (M6 FE-3)
+      description: |
+        LHW only, for a pregnancy in her area. Made from the records that have synced: an Urdu health
+        summary, graphs of the vitals, visit history, ANC compliance and doctor notes. Audited.
+      operationId: progressReport
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The report.
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
           $ref: '#/components/responses/Error'
 
   /households:
@@ -3664,6 +3718,11 @@ components:
         - $ref: '#/components/schemas/EmergencyAlertData'
         - $ref: '#/components/schemas/AlertAttemptData'
         - $ref: '#/components/schemas/AlertAcknowledgementData'
+        - $ref: '#/components/schemas/AncContactData'
+        - $ref: '#/components/schemas/TtDoseData'
+        - $ref: '#/components/schemas/SupplementLogData'
+        - $ref: '#/components/schemas/HealthDocumentData'
+        - $ref: '#/components/schemas/PregnancyOutcomeData'
         - $ref: '#/components/schemas/ChildData'
         - $ref: '#/components/schemas/PolioVisitData'
         - $ref: '#/components/schemas/CampaignDoseData'
@@ -3701,14 +3760,98 @@ components:
 
     RiskFlagData:
       type: object
-      description: A flag shown beside a risk result, which it does not change (M4, SRS FR4.5).
-      required: [riskAssessmentId, visitId, pregnancyId, flagType, flagKey, rulesVersion]
+      description: |
+        A flag shown beside a risk result, which it does not change (M4, SRS FR4.5), or the anaemia
+        flag of a verified haemoglobin value (M6 FE-2). Give either `riskAssessmentId` with its
+        `visitId`, or `healthDocumentId`.
+      required: [pregnancyId, flagType, flagKey, rulesVersion]
       properties:
-        riskAssessmentId: { type: string, format: uuid }
-        visitId: { type: string, format: uuid }
+        riskAssessmentId: { type: [string, 'null'], format: uuid }
+        visitId: { type: [string, 'null'], format: uuid }
+        healthDocumentId: { type: [string, 'null'], format: uuid }
         pregnancyId: { type: string, format: uuid }
         flagType: { type: string, enum: [obstetric, anaemia, swelling] }
         flagKey: { type: string }
+        rulesVersion: { type: string, maxLength: 40 }
+
+    AncContactData:
+      type: object
+      description: |
+        One ANC contact of a pregnancy (M6 FE-1). The phone makes them from the Clinical Rules Table
+        and sets the visit that completed each. Without one, a contact is missed once `dueOn` has passed.
+      required: [pregnancyId, visitNumber, dueOn]
+      properties:
+        pregnancyId: { type: string, format: uuid }
+        visitNumber: { type: integer, minimum: 1, maximum: 50, description: Its place in the schedule of the Clinical Rules Table. }
+        dueOn: { type: string, format: date }
+        completedVisitId: { type: [string, 'null'], format: uuid, description: A visit of the same pregnancy. }
+
+    TtDoseData:
+      type: object
+      description: A tetanus toxoid dose, given or pending (M6 FE-1). It has a due date, a given date or both.
+      required: [pregnancyId, doseNumber]
+      properties:
+        pregnancyId: { type: string, format: uuid }
+        doseNumber: { type: integer, minimum: 1, maximum: 10 }
+        dueOn: { type: [string, 'null'], format: date }
+        givenOn: { type: [string, 'null'], format: date }
+
+    SupplementLogData:
+      type: object
+      description: The answer at one check to whether she takes the supplement every day (M6 FE-1).
+      required: [pregnancyId, supplement, logDate, taken]
+      properties:
+        pregnancyId: { type: string, format: uuid }
+        supplement: { type: string, enum: [iron, folic_acid] }
+        logDate: { type: string, format: date }
+        taken: { type: boolean }
+
+    HealthDocumentData:
+      type: object
+      description: |
+        The verified values of a health report (M6 FE-2). The LHW has checked every value, so
+        `verifiedAt` is required; unverified OCR output is never sent. The image follows with
+        `PUT /sync/documents/{id}/image`.
+      required: [womanId, capturedAt, extractedValues, confidence, verifiedAt]
+      properties:
+        womanId: { type: string, format: uuid }
+        pregnancyId: { type: [string, 'null'], format: uuid }
+        capturedAt: { type: string, format: date-time }
+        verifiedAt: { type: string, format: date-time }
+        extractedValues:
+          type: object
+          description: At least one value. Unknown fields are dropped.
+          required: [measuredOn]
+          properties:
+            measuredOn: { type: string, format: date, description: The date on the report. }
+            haemoglobinGDl: { type: [number, 'null'] }
+            systolicBpMmhg: { type: [integer, 'null'] }
+            diastolicBpMmhg: { type: [integer, 'null'] }
+            bloodSugarValue: { type: [number, 'null'] }
+            bloodSugarUnit: { type: [string, 'null'], enum: [mmol_l, mg_dl, null] }
+            temperatureC: { type: [number, 'null'] }
+            weightKg: { type: [number, 'null'] }
+            urineProtein: { type: [string, 'null'], enum: [negative, trace, 1+, 2+, 3+, 4+, null] }
+        confidence:
+          type: object
+          description: How each given value was entered, before the LHW verified it.
+          additionalProperties: { type: string, enum: [high, uncertain, typed] }
+        verifiedHbGDl: { type: [number, 'null'], description: The haemoglobin value again. }
+        hbMeasuredOn: { type: [string, 'null'], format: date }
+
+    PregnancyOutcomeData:
+      type: object
+      description: |
+        How a pregnancy ended, one per pregnancy (M6 FE-4). The phone closes the pregnancy in the same
+        save. The Clinical Rules Table separates a miscarriage from a stillbirth by the gestational age.
+      required: [pregnancyId, outcomeType, outcomeOn, needsReview, rulesVersion]
+      properties:
+        pregnancyId: { type: string, format: uuid }
+        outcomeType: { type: string, enum: [live_birth, stillbirth, miscarriage, maternal_death, moved_out, lost_to_follow_up] }
+        outcomeOn: { type: string, format: date }
+        place: { type: [string, 'null'], enum: [home, health_facility, other, null], description: Null exactly for moved_out and lost_to_follow_up. }
+        gestationalAgeWeeks: { type: [integer, 'null'], minimum: 1, maximum: 45 }
+        needsReview: { type: boolean, description: True exactly for a maternal death. }
         rulesVersion: { type: string, maxLength: 40 }
 
     ReferralData:
@@ -3871,7 +4014,7 @@ components:
             properties:
               table:
                 type: string
-                enum: [households, women, pregnancies, obstetric_history, visits, risk_assessments, risk_flags, referrals, emergency_alerts, alert_attempts, alert_acknowledgements, children, campaign_household_status]
+                enum: [households, women, pregnancies, obstetric_history, visits, risk_assessments, risk_flags, referrals, emergency_alerts, alert_attempts, alert_acknowledgements, anc_schedule, tt_doses, supplement_logs, health_documents, pregnancy_outcomes, children, campaign_household_status]
                 description: Tables are added as their modules are built.
               id:
                 type: string
@@ -3935,7 +4078,7 @@ components:
       properties:
         table:
           type: string
-          enum: [households, women, pregnancies, obstetric_history, visits, risk_assessments, risk_flags, referrals, emergency_alerts, alert_attempts, alert_acknowledgements, children, campaign_household_status, campaign_child_doses, immunisations]
+          enum: [households, women, pregnancies, obstetric_history, visits, risk_assessments, risk_flags, referrals, emergency_alerts, alert_attempts, alert_acknowledgements, anc_schedule, tt_doses, supplement_logs, health_documents, pregnancy_outcomes, children, campaign_household_status, campaign_child_doses, immunisations]
         id:
           type: string
           format: uuid
@@ -4028,6 +4171,27 @@ components:
             gestationalWeeks:
               type: integer
               description: Completed weeks today (Pakistan date), from the estimated delivery date.
+            anc:
+              type: object
+              description: ANC contacts so far (M6 FE-1).
+              properties:
+                completed: { type: integer }
+                missed: { type: integer }
+            haemoglobin:
+              type: [object, 'null']
+              description: The last verified haemoglobin value and its anaemia level (M6 FE-2).
+              properties:
+                valueGDl: { type: number }
+                measuredOn: { type: string, format: date }
+                anaemia: { type: string, enum: [none, mild, moderate, severe] }
+            outcome:
+              type: [object, 'null']
+              description: How the pregnancy ended (M6 FE-4). A maternal death needs supervisor review.
+              properties:
+                type: { type: string, enum: [live_birth, stillbirth, miscarriage, maternal_death, moved_out, lost_to_follow_up] }
+                on: { type: string, format: date }
+                place: { type: [string, 'null'], enum: [home, health_facility, other, null] }
+                needsReview: { type: boolean }
         obstetricHistory:
           type: [object, 'null']
           properties:

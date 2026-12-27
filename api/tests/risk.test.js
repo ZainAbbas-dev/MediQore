@@ -70,7 +70,7 @@ describeDb('Module 4: risk results through sync', () => {
     });
     const { body } = await get(lhwA, '/sync/pull');
     expect(body.records.find((r) => r.id === risk.id).data).toEqual(risk.data);
-    expect(body.records.find((r) => r.id === swelling.id).data).toEqual(swelling.data);
+    expect(body.records.find((r) => r.id === swelling.id).data).toEqual({ ...swelling.data, healthDocumentId: null });
     const { rows: audit } = await query("SELECT entity_type FROM audit_log WHERE action = 'create' AND entity_id = ANY($1)", [[risk.id, swelling.id]]);
     expect(audit.map((r) => r.entity_type).sort()).toEqual(['risk_assessments', 'risk_flags']);
   });

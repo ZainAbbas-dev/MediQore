@@ -1,6 +1,8 @@
 const db = require('../db/pool');
 const AppError = require('../utils/app-error');
 const { supervisorAreaIds } = require('./scope.service');
+const CLINICAL_RULES = require('../../../clinical-rules/clinical-rules.json');
+const { anaemiaLevel } = require('../../../clinical-rules/conditions');
 const { TABLES, normalise, weeksOn } = require('../sync/tables');
 
 // Today's date in Pakistan (UTC+5, no daylight saving).
@@ -30,6 +32,8 @@ async function listForPortal(user, { search, limit }) {
             lp.lhw_code AS registered_by_code, u.full_name AS registered_by_name,
             p.registered_on, p.pregnancy_month_at_registration, p.status AS pregnancy_status,
             p.estimated_delivery_date, p.edd_basis,
+            p.outcome_type, p.outcome_on, p.place, p.needs_review, p.anc_completed, p.anc_missed,
+            hb.verified_hb_g_dl, hb.hb_measured_on,
             o.previous_pregnancies, o.previous_c_sections, o.stillbirths, o.known_conditions,
             v.visit_count, v.last_visit_at,
             count(*) OVER () AS total
@@ -39,10 +43,23 @@ async function listForPortal(user, { search, limit }) {
      JOIN users u ON u.id = w.created_by
      LEFT JOIN lhw_profiles lp ON lp.user_id = w.created_by
      LEFT JOIN LATERAL (
-       SELECT registered_on, pregnancy_month_at_registration, status, estimated_delivery_date, edd_basis FROM pregnancies
-       WHERE woman_id = w.id AND deleted_at IS NULL
-       ORDER BY (status = 'active') DESC, server_seq DESC LIMIT 1
+       SELECT g.id, g.registered_on, g.pregnancy_month_at_registration, g.status, g.estimated_delivery_date, g.edd_basis,
+              e.outcome_type, e.outcome_on, e.place, e.needs_review, anc.completed AS anc_completed, anc.missed AS anc_missed
+       FROM pregnancies g
+       LEFT JOIN pregnancy_outcomes e ON e.pregnancy_id = g.id AND e.deleted_at IS NULL
+       LEFT JOIN LATERAL (
+         SELECT count(*) FILTER (WHERE completed_visit_id IS NOT NULL)::int AS completed,
+                count(*) FILTER (WHERE completed_visit_id IS NULL AND due_on < (now() AT TIME ZONE 'Asia/Karachi')::date)::int AS missed
+         FROM anc_schedule WHERE pregnancy_id = g.id AND deleted_at IS NULL
+       ) anc ON true
+       WHERE g.woman_id = w.id AND g.deleted_at IS NULL
+       ORDER BY (g.status = 'active') DESC, g.server_seq DESC LIMIT 1
      ) p ON true
+     LEFT JOIN LATERAL (
+       SELECT verified_hb_g_dl, hb_measured_on FROM health_documents
+       WHERE pregnancy_id = p.id AND deleted_at IS NULL AND verified_hb_g_dl IS NOT NULL
+       ORDER BY server_seq DESC LIMIT 1
+     ) hb ON true
      LEFT JOIN obstetric_history o ON o.woman_id = w.id AND o.deleted_at IS NULL
      LEFT JOIN LATERAL (
        SELECT count(*) AS visit_count, max(vi.visited_at) AS last_visit_at
@@ -82,6 +99,15 @@ async function listForPortal(user, { search, limit }) {
         estimatedDeliveryDate: row.estimated_delivery_date,
         eddBasis: row.edd_basis,
         gestationalWeeks: Math.floor(weeksOn(row.estimated_delivery_date, pakistanToday())),
+        // M6 FE-1, FE-2, FE-4: ANC contacts so far, the last verified haemoglobin and how the pregnancy ended.
+        anc: { completed: row.anc_completed, missed: row.anc_missed },
+        haemoglobin: row.verified_hb_g_dl === null ? null : {
+          valueGDl: Number(row.verified_hb_g_dl), measuredOn: row.hb_measured_on,
+          anaemia: anaemiaLevel(CLINICAL_RULES, Number(row.verified_hb_g_dl)),
+        },
+        outcome: row.outcome_type === null ? null : {
+          type: row.outcome_type, on: row.outcome_on, place: row.place, needsReview: row.needs_review,
+        },
       },
       obstetricHistory: row.previous_pregnancies === null ? null : {
         previousPregnancies: row.previous_pregnancies,

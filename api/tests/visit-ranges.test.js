@@ -12,7 +12,9 @@ const config = JSON.parse(fs.readFileSync(TABLE, 'utf8')).visit_entry_checks;
 
 // The bounds and decimals of a vital's Joi schema.
 function bounds(field) {
-  const { rules } = TABLES.visits.fields[field].schema.describe();
+  // Haemoglobin is only on health reports (M6 FE-2).
+  const schema = field === 'haemoglobinGDl' ? TABLES.health_documents.fields.verifiedHbGDl.schema : TABLES.visits.fields[field].schema;
+  const { rules } = schema.describe();
   const arg = (name) => rules.find((rule) => rule.name === name)?.args.limit;
   return { min: arg('min'), max: arg('max'), decimals: rules.some((rule) => rule.name === 'integer') ? 0 : arg('precision') };
 }
@@ -29,7 +31,7 @@ describe('visit ranges shared with the app (M3 FE-1)', () => {
   test('every vital with a server bound has a range in the app, and the reverse', () => {
     const vitals = Object.keys(TABLES.visits.fields)
       .filter((name) => TABLES.visits.fields[name].type === 'number' && name !== 'bloodSugarValue');
-    expect(fixedUnitVitals.map(([field]) => field).sort()).toEqual(vitals.sort());
+    expect(fixedUnitVitals.map(([field]) => field).filter((field) => field !== 'haemoglobinGDl').sort()).toEqual(vitals.sort());
   });
 
   test('blood sugar is refused only outside the allowed range, in either unit', () => {

@@ -1,3 +1,4 @@
+const { isDeepStrictEqual } = require('node:util');
 const Joi = require('joi');
 
 const CLINICAL_RULES = require('../../../clinical-rules/clinical-rules.json');
@@ -6,6 +7,7 @@ const { finalLevel } = require('../../../clinical-rules/conditions');
 const {
   visit_entry_checks: { vitals: VISIT_ENTRY_CHECKS, blood_sugar_conversion: { mg_dl_per_mmol_l: MG_DL_PER_MMOL_L } },
   gestational_age: GESTATION,
+  pregnancy_outcomes: { stillbirth_min_gestational_weeks: STILLBIRTH_FROM_WEEKS },
 } = CLINICAL_RULES;
 
 // Tables that devices may push and pull through /sync, with the fields the
@@ -26,6 +28,9 @@ const {
 // `sameAs` names fields that must hold the parent's value too, for example a
 // risk result's pregnancy, which is its visit's pregnancy.
 //
+// `links` are further references checked the same way when they are given: the
+// visit that completed an ANC contact, the pregnancy of a health report.
+//
 // `phoneFields` marks a table that the server also writes (an alert's owner and
 // status) while its phone keeps working on it. The two never write the same
 // column, so an edit from the phone is never outdated: only these fields are
@@ -39,6 +44,7 @@ const {
 const text = (max) => Joi.string().trim().max(max).empty('').allow(null).default(null);
 const coordinate = (limit) => Joi.number().min(-limit).max(limit).precision(6).allow(null).default(null);
 const reference = () => Joi.string().guid({ version: 'uuidv4' }).required();
+const optionalReference = () => Joi.string().guid({ version: 'uuidv4' }).allow(null).default(null);
 const count = () => Joi.number().integer().min(0).max(30).default(0);
 const flag = () => Joi.boolean().default(false);
 
@@ -61,6 +67,13 @@ const vital = (field, decimals = 0) => {
   const [min, max] = VISIT_ENTRY_CHECKS[field].allowed;
   return (decimals ? Joi.number().precision(decimals) : Joi.number().integer()).min(min).max(max).allow(null).default(null);
 };
+
+// The allowed range is in mmol/L; a mg/dL reading is compared after converting it.
+function sugarAllowed(value, unit) {
+  const mmol = unit === 'mg_dl' ? value / MG_DL_PER_MMOL_L : value;
+  const [min, max] = VISIT_ENTRY_CHECKS.bloodSugarMmolL.allowed;
+  return mmol >= min && mmol <= max;
+}
 
 // A calendar date as YYYY-MM-DD (DATE columns are read back as the same text, see db/pool.js).
 const calendarDate = () =>
@@ -86,6 +99,19 @@ const childOutcome = Joi.object({
     otherwise: Joi.forbidden(),
   }),
 });
+
+// The values of a scanned or typed health report (M6 FE-2), by field name, and
+// how each was entered: read clearly by OCR, read uncertainly and then checked,
+// or typed by hand. The LHW has verified every one of them (LI-9).
+const REPORT_VALUES = {
+  haemoglobinGDl: vital('haemoglobinGDl', 1),
+  systolicBpMmhg: vital('systolicBpMmhg'),
+  diastolicBpMmhg: vital('diastolicBpMmhg'),
+  bloodSugarValue: Joi.number().precision(1).positive().allow(null).default(null),
+  temperatureC: vital('temperatureC', 1),
+  weightKg: vital('weightKg', 2),
+  urineProtein: Joi.string().valid('negative', 'trace', '1+', '2+', '3+', '4+').allow(null).default(null),
+};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const dayNumber = (date) => Date.parse(`${date}T00:00:00Z`) / DAY_MS;
@@ -247,10 +273,7 @@ const TABLES = {
         return [...details, data.bloodSugarFasting].every((d) => d === null) ? null : 'blood sugar details need a blood sugar value';
       }
       if (!details.every((d) => d !== null)) return 'a blood sugar value needs its unit, date and source';
-      // The allowed range is in mmol/L; a mg/dL reading is compared after converting it.
-      const mmol = data.bloodSugarUnit === 'mg_dl' ? data.bloodSugarValue / MG_DL_PER_MMOL_L : data.bloodSugarValue;
-      const [min, max] = VISIT_ENTRY_CHECKS.bloodSugarMmolL.allowed;
-      return mmol < min || mmol > max ? 'blood sugar is outside the allowed range' : null;
+      return sugarAllowed(data.bloodSugarValue, data.bloodSugarUnit) ? null : 'blood sugar is outside the allowed range';
     },
   },
 
@@ -297,9 +320,19 @@ const TABLES = {
   // M4 FE-4, M2 FE-2: the flags shown beside a result. They never change its colour.
   risk_flags: {
     parent: { field: 'riskAssessmentId', table: 'risk_assessments', sameAs: { visitId: 'visit_id', pregnancyId: 'pregnancy_id' } },
+    links: [{ field: 'healthDocumentId', table: 'health_documents', sameAs: { pregnancyId: 'pregnancy_id' } }],
+    check(data) {
+      if ((data.riskAssessmentId === null) === (data.healthDocumentId === null)) {
+        return 'a flag belongs to a risk result or to a health document';
+      }
+      if ((data.riskAssessmentId === null) !== (data.visitId === null)) return 'visitId is given exactly with riskAssessmentId';
+      return data.healthDocumentId !== null && data.flagType !== 'anaemia' ? 'a health document gives an anaemia flag only' : null;
+    },
     fields: {
-      riskAssessmentId: { column: 'risk_assessment_id', schema: reference() },
-      visitId: { column: 'visit_id', schema: reference() },
+      riskAssessmentId: { column: 'risk_assessment_id', schema: optionalReference() },
+      visitId: { column: 'visit_id', schema: optionalReference() },
+      // The verified haemoglobin value behind an anaemia flag (M6 FE-2).
+      healthDocumentId: { column: 'health_document_id', addedLater: true, schema: optionalReference() },
       pregnancyId: { column: 'pregnancy_id', schema: reference() },
       flagType: { column: 'flag_type', schema: Joi.string().valid('obstetric', 'anaemia', 'swelling').required() },
       flagKey: { column: 'flag_key', schema: key().required() },
@@ -392,6 +425,117 @@ const TABLES = {
       alertId: { column: 'alert_id', schema: reference() },
       method: { column: 'method', schema: Joi.string().valid('supervisor_reached').required() },
       acknowledgedAt: { column: 'acknowledged_at', type: 'timestamp', schema: moment().required() },
+    },
+  },
+
+  // M6 FE-1: the ANC contacts of a pregnancy, made on the phone from the
+  // Clinical Rules Table, and the visit that completed each.
+  anc_schedule: {
+    parent: { field: 'pregnancyId', table: 'pregnancies' },
+    links: [{ field: 'completedVisitId', table: 'visits', sameAs: { pregnancyId: 'pregnancy_id' } }],
+    fields: {
+      pregnancyId: { column: 'pregnancy_id', schema: reference() },
+      visitNumber: { column: 'visit_number', type: 'number', schema: Joi.number().integer().min(1).max(50).required() },
+      dueOn: { column: 'due_on', schema: calendarDate().required() },
+      completedVisitId: { column: 'completed_visit_id', schema: optionalReference() },
+    },
+  },
+
+  // M6 FE-1: TT doses given and pending.
+  tt_doses: {
+    parent: { field: 'pregnancyId', table: 'pregnancies' },
+    fields: {
+      pregnancyId: { column: 'pregnancy_id', schema: reference() },
+      doseNumber: { column: 'dose_number', type: 'number', schema: Joi.number().integer().min(1).max(10).required() },
+      dueOn: { column: 'due_on', schema: calendarDate().allow(null).default(null) },
+      givenOn: { column: 'given_on', schema: calendarDate().allow(null).default(null) },
+    },
+    check: (data) => (data.dueOn === null && data.givenOn === null ? 'a dose needs its due date or the date it was given' : null),
+  },
+
+  // M6 FE-1: one check of whether she takes the supplement every day.
+  supplement_logs: {
+    parent: { field: 'pregnancyId', table: 'pregnancies' },
+    fields: {
+      pregnancyId: { column: 'pregnancy_id', schema: reference() },
+      supplement: { column: 'supplement', schema: Joi.string().valid('iron', 'folic_acid').required() },
+      logDate: { column: 'log_date', schema: calendarDate().required() },
+      taken: { column: 'taken', schema: Joi.boolean().required() },
+    },
+  },
+
+  // M6 FE-2: the verified values of a health report. The image follows on its
+  // own route after the data (routes/sync.routes.js) and fills image_path.
+  health_documents: {
+    parent: { field: 'womanId', table: 'women' },
+    links: [{ field: 'pregnancyId', table: 'pregnancies', sameAs: { womanId: 'woman_id' } }],
+    fields: {
+      womanId: { column: 'woman_id', schema: reference() },
+      pregnancyId: { column: 'pregnancy_id', schema: optionalReference() },
+      capturedAt: { column: 'captured_at', type: 'timestamp', schema: moment().required() },
+      extractedValues: {
+        column: 'extracted_values',
+        type: 'json',
+        schema: Joi.object({
+          measuredOn: calendarDate().required(),
+          ...REPORT_VALUES,
+          bloodSugarUnit: Joi.string().valid('mmol_l', 'mg_dl').allow(null).default(null),
+        }).required(),
+      },
+      confidence: {
+        column: 'confidence',
+        type: 'json',
+        schema: Joi.object(Object.fromEntries(Object.keys(REPORT_VALUES)
+          .map((name) => [name, Joi.string().valid('high', 'uncertain', 'typed')]))).required(),
+      },
+      verifiedAt: { column: 'verified_at', type: 'timestamp', schema: moment().required() },
+      verifiedHbGDl: { column: 'verified_hb_g_dl', type: 'number', schema: vital('haemoglobinGDl', 1) },
+      hbMeasuredOn: { column: 'hb_measured_on', schema: calendarDate().allow(null).default(null) },
+    },
+    check(data) {
+      const values = data.extractedValues;
+      const given = Object.keys(REPORT_VALUES).filter((name) => values[name] !== null);
+      if (!given.length) return 'a health document needs at least one verified value';
+      if (!isDeepStrictEqual(given.toSorted(), Object.keys(data.confidence).toSorted())) return 'confidence must cover exactly the given values';
+      if ((values.systolicBpMmhg === null) !== (values.diastolicBpMmhg === null)) return 'systolic and diastolic BP go together';
+      if ((values.bloodSugarValue === null) !== (values.bloodSugarUnit === null)) return 'a blood sugar value needs its unit';
+      if (values.bloodSugarValue !== null && !sugarAllowed(values.bloodSugarValue, values.bloodSugarUnit)) {
+        return 'blood sugar is outside the allowed range';
+      }
+      if (data.verifiedHbGDl !== values.haemoglobinGDl) return 'verifiedHbGDl must be the verified haemoglobin value';
+      return data.hbMeasuredOn === (data.verifiedHbGDl === null ? null : values.measuredOn) ? null
+        : 'hbMeasuredOn is the report date of a haemoglobin value';
+    },
+  },
+
+  // M6 FE-4: how a pregnancy ended. The phone closes the pregnancy in the same save.
+  pregnancy_outcomes: {
+    parent: { field: 'pregnancyId', table: 'pregnancies' },
+    fields: {
+      pregnancyId: { column: 'pregnancy_id', schema: reference() },
+      outcomeType: {
+        column: 'outcome_type',
+        schema: Joi.string()
+          .valid('live_birth', 'stillbirth', 'miscarriage', 'maternal_death', 'moved_out', 'lost_to_follow_up').required(),
+      },
+      outcomeOn: { column: 'outcome_on', schema: calendarDate().required() },
+      place: { column: 'place', schema: Joi.string().valid('home', 'health_facility', 'other').allow(null).default(null) },
+      gestationalAgeWeeks: {
+        column: 'gestational_age_weeks', type: 'number', schema: Joi.number().integer().min(1).max(45).allow(null).default(null),
+      },
+      needsReview: { column: 'needs_review', schema: Joi.boolean().required() },
+      rulesVersion: { column: 'rules_version', schema: Joi.string().trim().max(40).required() },
+    },
+    check(data) {
+      const type = data.outcomeType;
+      if (data.needsReview !== (type === 'maternal_death')) return 'needsReview marks a maternal death';
+      const moved = ['moved_out', 'lost_to_follow_up'].includes(type);
+      if (moved !== (data.place === null)) return 'place is given exactly when the pregnancy ended';
+      if (!['stillbirth', 'miscarriage'].includes(type)) return null;
+      if (data.gestationalAgeWeeks === null) return 'a stillbirth or miscarriage needs the gestational age';
+      // An outcome classified with another version of the table keeps that version's boundary.
+      const expected = data.gestationalAgeWeeks >= STILLBIRTH_FROM_WEEKS ? 'stillbirth' : 'miscarriage';
+      return data.rulesVersion !== CLINICAL_RULES.version || type === expected ? null : 'outcomeType does not match the gestational age';
     },
   },
 
