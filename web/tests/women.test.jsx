@@ -42,6 +42,31 @@ describe('registered women (M2, M10 FE-1)', () => {
     expect(screen.getByText('Showing 1 of 1')).toBeInTheDocument();
   });
 
+  it('shows the ANC contacts, the haemoglobin and an outcome that needs review (M6 FE-1, FE-2, FE-4)', async () => {
+    const journey = {
+      anc: { completed: 5, missed: 1 },
+      haemoglobin: { valueGDl: 9.8, measuredOn: '2026-12-01', anaemia: 'moderate' },
+    };
+    const died = {
+      ...woman, id: 'w2', patientCode: 'LHW-00007-0004',
+      pregnancy: {
+        ...woman.pregnancy, ...journey, status: 'closed', haemoglobin: null,
+        outcome: { type: 'maternal_death', on: '2026-12-20', place: 'health_facility', needsReview: true },
+      },
+    };
+    mockApi({ 'GET /women': [200, { women: [{ ...woman, pregnancy: { ...woman.pregnancy, ...journey, outcome: null } }, died], total: 2 }] });
+    renderApp('/women', { session: supervisorSession });
+
+    const row = (await screen.findByText('LHW-00007-0003')).closest('tr');
+    expect(row).toHaveTextContent('5 / 1');
+    expect(row).toHaveTextContent('9.8 g/dL');
+    expect(row).toHaveTextContent('moderate anaemia · 2026-12-01');
+    expect(row).not.toHaveTextContent('Needs your review');
+    const closed = screen.getByText('LHW-00007-0004').closest('tr');
+    expect(closed).toHaveTextContent('Maternal death, 2026-12-20');
+    expect(within(closed).getByText('Needs your review')).toBeInTheDocument();
+  });
+
   it('updates the visit count when a sync arrives while the list is open', async () => {
     let count = 0;
     let publish;

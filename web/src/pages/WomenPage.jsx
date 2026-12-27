@@ -3,7 +3,9 @@ import { useLiveRecords } from '../hooks/live-records';
 // shows registered patients). A supervisor sees only their areas; the API
 // scopes the list. Each row has the woman's pregnancy file in short, and how
 // many visits have reached the server; her visits open with their vitals,
-// blood sugar details and danger-sign answers (M3 FE-1).
+// blood sugar details and danger-sign answers (M3 FE-1). The pregnancy journey
+// adds the ANC contacts, the latest verified haemoglobin and the outcome, with
+// a maternal death marked for review (M6 FE-1, FE-2, FE-4).
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/context';
 import Dialog from '../components/Dialog';
@@ -36,6 +38,17 @@ function bloodSugar(v) {
 
 // How the expected delivery date was set (M2 FE-1).
 const EDD_BASIS = { lmp: 'from LMP', edd: 'from her card', month: 'from the month' };
+
+// How the pregnancy ended (M6 FE-4).
+const OUTCOME = {
+  live_birth: 'Live birth',
+  stillbirth: 'Stillbirth',
+  miscarriage: 'Miscarriage',
+  maternal_death: 'Maternal death',
+  moved_out: 'Moved away',
+  lost_to_follow_up: 'Lost to follow-up',
+};
+const ANAEMIA_LEVEL = { none: 'no anaemia', mild: 'mild anaemia', moderate: 'moderate anaemia', severe: 'severe anaemia' };
 
 function Visit({ visit }) {
   const yes = DANGER_SIGNS.filter(([key]) => visit[key] === true).map(([, label]) => label);
@@ -232,6 +245,14 @@ export default function WomenPage() {
                     Visits
                     <div className="muted">last visit</div>
                   </th>
+                  <th>
+                    ANC visits
+                    <div className="muted">done / missed</div>
+                  </th>
+                  <th>
+                    Haemoglobin
+                    <div className="muted">latest report</div>
+                  </th>
                   <th>Registered by</th>
                   <th>Home GPS</th>
                 </tr>
@@ -264,6 +285,12 @@ export default function WomenPage() {
                       ) : (
                         '–'
                       )}
+                      {w.pregnancy?.outcome && (
+                        <div>
+                          {OUTCOME[w.pregnancy.outcome.type] ?? w.pregnancy.outcome.type}, {w.pregnancy.outcome.on}
+                          {w.pregnancy.outcome.needsReview && <div className="danger-signs">Needs your review</div>}
+                        </div>
+                      )}
                     </td>
                     <td className="nowrap">{w.pregnancy ? w.pregnancy.registeredOn : '–'}</td>
                     <td>{historyText(w.obstetricHistory)}</td>
@@ -277,6 +304,21 @@ export default function WomenPage() {
                         0
                       )}
                       {w.visits.lastVisitAt && <div className="muted">{formatWhen(w.visits.lastVisitAt, undefined, { withTime: false })}</div>}
+                    </td>
+                    <td className="nowrap">
+                      {w.pregnancy?.anc ? `${w.pregnancy.anc.completed} / ${w.pregnancy.anc.missed}` : '–'}
+                    </td>
+                    <td className="nowrap">
+                      {w.pregnancy?.haemoglobin ? (
+                        <>
+                          {w.pregnancy.haemoglobin.valueGDl} g/dL
+                          <div className="muted">
+                            {ANAEMIA_LEVEL[w.pregnancy.haemoglobin.anaemia]} · {w.pregnancy.haemoglobin.measuredOn}
+                          </div>
+                        </>
+                      ) : (
+                        '–'
+                      )}
                     </td>
                     <td className="nowrap">{w.registeredBy.lhwCode || w.registeredBy.fullName}</td>
                     <td>{w.household.latitude !== null ? 'Recorded' : 'Not recorded'}</td>
