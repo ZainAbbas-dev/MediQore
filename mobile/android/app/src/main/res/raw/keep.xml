@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification icon is only named in Dart, so the release build would drop it (M5 FE-5). -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/ic_emergency"/>

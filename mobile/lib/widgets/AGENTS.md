@@ -16,3 +16,6 @@ Follow the [application layout guidance](../AGENTS.md) and the rules inherited f
   - `emergency_call_button.dart`: "Emergency: call supervisor"; a list when the area has several supervisors
   - `GpsCapture` (M2 FE-3): records a position with its status and the reason it failed
   - `syncStatusText()`: the words for waiting, refused and held records
+  - `EmergencyBanner` (M5 FE-2, `emergency_banner.dart`): in `app.dart` above every unlocked screen while an alert is open
+  - `value_check_dialog.dart`: corrects BP, temperature and danger signs before the rules run again
+  - `clinical_text.dart`: the words for danger rules, risk flags and referral risk factors; use it instead of a new switch

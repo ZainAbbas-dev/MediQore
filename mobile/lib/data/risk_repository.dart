@@ -40,10 +40,48 @@ class RiskRepository {
 
   /// Saves [result] and its flags for [visit] and queues them behind it. Call it
   /// in the transaction that saves the visit.
-  Future<void> save(LocalVisit visit, RiskResult result, {required DateTime queuedAt, required String saveGroup}) async {
+  Future<LocalRiskAssessment> save(LocalVisit visit, RiskResult result, {required DateTime queuedAt, required String saveGroup}) async {
+    final assessment = _assessmentOf(_uuid.v4(), visit, result);
+    await _db.into(_db.riskAssessments).insert(assessment);
+    await _db.enqueue(payloadOf(assessment), queuedAt: queuedAt, saveGroup: saveGroup);
+    for (final flag in result.flags) {
+      await _addFlag(visit, assessment.id, flag, result.rulesVersion, queuedAt: queuedAt, saveGroup: saveGroup);
+    }
+    return assessment;
+  }
+
+  /// Replaces the stored result of [visit] after its values were corrected (M5
+  /// FE-4): the same record edited, with the flags that changed. Call it in the
+  /// transaction that edits the visit.
+  Future<LocalRiskAssessment> replace(LocalVisit visit, RiskResult result, {required DateTime queuedAt}) async {
+    final stored = (await forVisit(visit.id))!;
+    final assessment = _assessmentOf(stored.assessment.id, visit, result).copyWith(
+      createdOnDevice: stored.assessment.createdOnDevice,
+      serverSeq: Value(stored.assessment.serverSeq),
+      version: Value(stored.assessment.version),
+    );
+    await _db.update(_db.riskAssessments).replace(assessment);
+    await _db.enqueue(payloadOf(assessment), queuedAt: queuedAt, saveGroup: visit.id);
+    final rows = await (_db.select(_db.riskFlags)
+          ..where((f) => f.riskAssessmentId.equals(assessment.id) & f.deletedAt.isNull()))
+        .get();
+    for (final row in rows) {
+      if (result.flags.contains((type: row.flagType, key: row.flagKey))) continue;
+      final removed = row.copyWith(deletedAt: Value(queuedAt.toUtc()));
+      await _db.update(_db.riskFlags).replace(removed);
+      await _db.enqueue(flagPayloadOf(removed), queuedAt: queuedAt, saveGroup: visit.id);
+    }
+    for (final flag in result.flags) {
+      if (stored.flags.contains(flag)) continue;
+      await _addFlag(visit, assessment.id, flag, result.rulesVersion, queuedAt: queuedAt, saveGroup: visit.id);
+    }
+    return assessment;
+  }
+
+  static LocalRiskAssessment _assessmentOf(String id, LocalVisit visit, RiskResult result) {
     final model = result.model;
-    final assessment = LocalRiskAssessment(
-      id: _uuid.v4(),
+    return LocalRiskAssessment(
+      id: id,
       areaId: visit.areaId,
       createdBy: visit.createdBy,
       createdOnDevice: visit.createdOnDevice,
@@ -62,24 +100,30 @@ class RiskRepository {
       isEmergency: result.isEmergency,
       explanationKey: result.explanationKey,
     );
-    await _db.into(_db.riskAssessments).insert(assessment);
-    await _db.enqueue(payloadOf(assessment), queuedAt: queuedAt, saveGroup: saveGroup);
-    for (final (:type, :key) in result.flags) {
-      final flag = LocalRiskFlag(
-        id: _uuid.v4(),
-        areaId: visit.areaId,
-        createdBy: visit.createdBy,
-        createdOnDevice: visit.createdOnDevice,
-        riskAssessmentId: assessment.id,
-        visitId: visit.id,
-        pregnancyId: visit.pregnancyId,
-        flagType: type,
-        flagKey: key,
-        rulesVersion: result.rulesVersion,
-      );
-      await _db.into(_db.riskFlags).insert(flag);
-      await _db.enqueue(flagPayloadOf(flag), queuedAt: queuedAt, saveGroup: saveGroup);
-    }
+  }
+
+  Future<void> _addFlag(
+    LocalVisit visit,
+    String assessmentId,
+    RiskFlag value,
+    String rulesVersion, {
+    required DateTime queuedAt,
+    required String saveGroup,
+  }) async {
+    final flag = LocalRiskFlag(
+      id: _uuid.v4(),
+      areaId: visit.areaId,
+      createdBy: visit.createdBy,
+      createdOnDevice: visit.createdOnDevice,
+      riskAssessmentId: assessmentId,
+      visitId: visit.id,
+      pregnancyId: visit.pregnancyId,
+      flagType: value.type,
+      flagKey: value.key,
+      rulesVersion: rulesVersion,
+    );
+    await _db.into(_db.riskFlags).insert(flag);
+    await _db.enqueue(flagPayloadOf(flag), queuedAt: queuedAt, saveGroup: saveGroup);
   }
 
   /// The results of a pregnancy's visits, by visit ID.

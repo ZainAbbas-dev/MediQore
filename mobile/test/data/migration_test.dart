@@ -13,7 +13,14 @@ import 'dart:convert';
 import 'package:sqlite3/sqlite3.dart' show Database, sqlite3;
 
 // Version 6 had no risk results and did not ask whether a blood sugar was fasting.
+void _toVersion7(Database raw) {
+  for (final table in ['referrals', 'emergency_alerts', 'alert_attempts', 'alert_acknowledgements']) {
+    raw.execute('DROP TABLE $table');
+  }
+}
+
 void _toVersion6(Database raw) {
+  _toVersion7(raw);
   raw.execute('DROP TABLE risk_assessments');
   raw.execute('DROP TABLE risk_flags');
   raw.execute('ALTER TABLE visits DROP COLUMN blood_sugar_fasting');
@@ -66,7 +73,7 @@ void main() {
       expect(await db.readState('last_server_seq'), isNull, reason: 'older clients skipped child field records');
       expect(await PatientRepository(db).list(), isEmpty, reason: 'the Module 2 tables exist');
       expect(await VisitRepository(db).forPregnancy('any'), isEmpty, reason: 'the Module 3 table exists');
-      expect(db.schemaVersion, 7);
+      expect(db.schemaVersion, 8);
       expect(await db.select(db.riskAssessments).get(), isEmpty, reason: 'the Module 4 tables exist');
       expect(await db.select(db.riskFlags).get(), isEmpty);
     },
@@ -251,5 +258,24 @@ void main() {
     expect((kept.visit.id, kept.visit.bloodSugarFasting, kept.risk), (visit.id, null, null));
     expect(await db.pendingCount(), waiting);
     expect(await db.readState('last_server_seq'), isNull, reason: 'risk results already on the server are pulled again');
+  });
+
+  test('a phone with the version 7 database (M4) gets the referrals and alerts, and pulls those of the area', () async {
+    final folder = await Directory.systemTemp.createTemp('mediqore-migration');
+    addTearDown(() => folder.delete(recursive: true));
+    final file = File('${folder.path}/v7.sqlite');
+    final current = AppDatabase(NativeDatabase(file));
+    await current.writeState('last_server_seq', '55');
+    await current.close();
+    final raw = sqlite3.open(file.path);
+    _toVersion7(raw);
+    raw.execute('PRAGMA user_version = 7');
+    raw.close();
+
+    final db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    expect(await db.select(db.emergencyAlerts).get(), isEmpty);
+    expect(await db.select(db.referrals).get(), isEmpty);
+    expect(await db.readState('last_server_seq'), isNull);
   });
 }

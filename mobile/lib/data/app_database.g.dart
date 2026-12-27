@@ -7260,6 +7260,3803 @@ class RiskFlagsCompanion extends UpdateCompanion<LocalRiskFlag> {
   }
 }
 
+class $ReferralsTable extends Referrals
+    with TableInfo<$ReferralsTable, LocalReferral> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReferralsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _areaIdMeta = const VerificationMeta('areaId');
+  @override
+  late final GeneratedColumn<String> areaId = GeneratedColumn<String>(
+    'area_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdOnDeviceMeta = const VerificationMeta(
+    'createdOnDevice',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdOnDevice =
+      GeneratedColumn<DateTime>(
+        'created_on_device',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictIdMeta = const VerificationMeta(
+    'conflictId',
+  );
+  @override
+  late final GeneratedColumn<String> conflictId = GeneratedColumn<String>(
+    'conflict_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pregnancyIdMeta = const VerificationMeta(
+    'pregnancyId',
+  );
+  @override
+  late final GeneratedColumn<String> pregnancyId = GeneratedColumn<String>(
+    'pregnancy_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _visitIdMeta = const VerificationMeta(
+    'visitId',
+  );
+  @override
+  late final GeneratedColumn<String> visitId = GeneratedColumn<String>(
+    'visit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _riskAssessmentIdMeta = const VerificationMeta(
+    'riskAssessmentId',
+  );
+  @override
+  late final GeneratedColumn<String> riskAssessmentId = GeneratedColumn<String>(
+    'risk_assessment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hospitalIdMeta = const VerificationMeta(
+    'hospitalId',
+  );
+  @override
+  late final GeneratedColumn<String> hospitalId = GeneratedColumn<String>(
+    'hospital_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _riskFactorsMeta = const VerificationMeta(
+    'riskFactors',
+  );
+  @override
+  late final GeneratedColumn<String> riskFactors = GeneratedColumn<String>(
+    'risk_factors',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _referredAtMeta = const VerificationMeta(
+    'referredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> referredAt = GeneratedColumn<DateTime>(
+    'referred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _followUpDueOnMeta = const VerificationMeta(
+    'followUpDueOn',
+  );
+  @override
+  late final GeneratedColumn<String> followUpDueOn = GeneratedColumn<String>(
+    'follow_up_due_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _attendedMeta = const VerificationMeta(
+    'attended',
+  );
+  @override
+  late final GeneratedColumn<bool> attended = GeneratedColumn<bool>(
+    'attended',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("attended" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _outcomeMeta = const VerificationMeta(
+    'outcome',
+  );
+  @override
+  late final GeneratedColumn<String> outcome = GeneratedColumn<String>(
+    'outcome',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _outcomeNoteMeta = const VerificationMeta(
+    'outcomeNote',
+  );
+  @override
+  late final GeneratedColumn<String> outcomeNote = GeneratedColumn<String>(
+    'outcome_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _outcomeRecordedAtMeta = const VerificationMeta(
+    'outcomeRecordedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> outcomeRecordedAt =
+      GeneratedColumn<DateTime>(
+        'outcome_recorded_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    serverSeq,
+    areaId,
+    createdBy,
+    createdOnDevice,
+    deletedAt,
+    version,
+    conflictId,
+    pregnancyId,
+    visitId,
+    riskAssessmentId,
+    hospitalId,
+    riskFactors,
+    referredAt,
+    followUpDueOn,
+    attended,
+    outcome,
+    outcomeNote,
+    outcomeRecordedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'referrals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalReferral> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('area_id')) {
+      context.handle(
+        _areaIdMeta,
+        areaId.isAcceptableOrUnknown(data['area_id']!, _areaIdMeta),
+      );
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('created_on_device')) {
+      context.handle(
+        _createdOnDeviceMeta,
+        createdOnDevice.isAcceptableOrUnknown(
+          data['created_on_device']!,
+          _createdOnDeviceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdOnDeviceMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('conflict_id')) {
+      context.handle(
+        _conflictIdMeta,
+        conflictId.isAcceptableOrUnknown(data['conflict_id']!, _conflictIdMeta),
+      );
+    }
+    if (data.containsKey('pregnancy_id')) {
+      context.handle(
+        _pregnancyIdMeta,
+        pregnancyId.isAcceptableOrUnknown(
+          data['pregnancy_id']!,
+          _pregnancyIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pregnancyIdMeta);
+    }
+    if (data.containsKey('visit_id')) {
+      context.handle(
+        _visitIdMeta,
+        visitId.isAcceptableOrUnknown(data['visit_id']!, _visitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_visitIdMeta);
+    }
+    if (data.containsKey('risk_assessment_id')) {
+      context.handle(
+        _riskAssessmentIdMeta,
+        riskAssessmentId.isAcceptableOrUnknown(
+          data['risk_assessment_id']!,
+          _riskAssessmentIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_riskAssessmentIdMeta);
+    }
+    if (data.containsKey('hospital_id')) {
+      context.handle(
+        _hospitalIdMeta,
+        hospitalId.isAcceptableOrUnknown(data['hospital_id']!, _hospitalIdMeta),
+      );
+    }
+    if (data.containsKey('risk_factors')) {
+      context.handle(
+        _riskFactorsMeta,
+        riskFactors.isAcceptableOrUnknown(
+          data['risk_factors']!,
+          _riskFactorsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_riskFactorsMeta);
+    }
+    if (data.containsKey('referred_at')) {
+      context.handle(
+        _referredAtMeta,
+        referredAt.isAcceptableOrUnknown(data['referred_at']!, _referredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_referredAtMeta);
+    }
+    if (data.containsKey('follow_up_due_on')) {
+      context.handle(
+        _followUpDueOnMeta,
+        followUpDueOn.isAcceptableOrUnknown(
+          data['follow_up_due_on']!,
+          _followUpDueOnMeta,
+        ),
+      );
+    }
+    if (data.containsKey('attended')) {
+      context.handle(
+        _attendedMeta,
+        attended.isAcceptableOrUnknown(data['attended']!, _attendedMeta),
+      );
+    }
+    if (data.containsKey('outcome')) {
+      context.handle(
+        _outcomeMeta,
+        outcome.isAcceptableOrUnknown(data['outcome']!, _outcomeMeta),
+      );
+    }
+    if (data.containsKey('outcome_note')) {
+      context.handle(
+        _outcomeNoteMeta,
+        outcomeNote.isAcceptableOrUnknown(
+          data['outcome_note']!,
+          _outcomeNoteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('outcome_recorded_at')) {
+      context.handle(
+        _outcomeRecordedAtMeta,
+        outcomeRecordedAt.isAcceptableOrUnknown(
+          data['outcome_recorded_at']!,
+          _outcomeRecordedAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalReferral map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalReferral(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      areaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}area_id'],
+      ),
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      createdOnDevice: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_on_device'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      ),
+      conflictId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_id'],
+      ),
+      pregnancyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pregnancy_id'],
+      )!,
+      visitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}visit_id'],
+      )!,
+      riskAssessmentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}risk_assessment_id'],
+      )!,
+      hospitalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hospital_id'],
+      ),
+      riskFactors: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}risk_factors'],
+      )!,
+      referredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}referred_at'],
+      )!,
+      followUpDueOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}follow_up_due_on'],
+      ),
+      attended: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}attended'],
+      ),
+      outcome: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}outcome'],
+      ),
+      outcomeNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}outcome_note'],
+      ),
+      outcomeRecordedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}outcome_recorded_at'],
+      ),
+    );
+  }
+
+  @override
+  $ReferralsTable createAlias(String alias) {
+    return $ReferralsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalReferral extends DataClass implements Insertable<LocalReferral> {
+  final String id;
+  final int? serverSeq;
+  final String? areaId;
+  final String? createdBy;
+  final DateTime createdOnDevice;
+  final DateTime? deletedAt;
+  final int? version;
+  final String? conflictId;
+  final String pregnancyId;
+  final String visitId;
+  final String riskAssessmentId;
+
+  /// Null when no facility is registered for the area.
+  final String? hospitalId;
+
+  /// JSON: the IDs of the rules, model phrase and flags behind the result.
+  final String riskFactors;
+  final DateTime referredAt;
+
+  /// YYYY-MM-DD: when the LHW wants to check on her again.
+  final String? followUpDueOn;
+
+  /// Null until the outcome is recorded.
+  final bool? attended;
+
+  /// treated_sent_home, admitted, referred_onward or other.
+  final String? outcome;
+  final String? outcomeNote;
+  final DateTime? outcomeRecordedAt;
+  const LocalReferral({
+    required this.id,
+    this.serverSeq,
+    this.areaId,
+    this.createdBy,
+    required this.createdOnDevice,
+    this.deletedAt,
+    this.version,
+    this.conflictId,
+    required this.pregnancyId,
+    required this.visitId,
+    required this.riskAssessmentId,
+    this.hospitalId,
+    required this.riskFactors,
+    required this.referredAt,
+    this.followUpDueOn,
+    this.attended,
+    this.outcome,
+    this.outcomeNote,
+    this.outcomeRecordedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    if (!nullToAbsent || areaId != null) {
+      map['area_id'] = Variable<String>(areaId);
+    }
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    map['created_on_device'] = Variable<DateTime>(createdOnDevice);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || version != null) {
+      map['version'] = Variable<int>(version);
+    }
+    if (!nullToAbsent || conflictId != null) {
+      map['conflict_id'] = Variable<String>(conflictId);
+    }
+    map['pregnancy_id'] = Variable<String>(pregnancyId);
+    map['visit_id'] = Variable<String>(visitId);
+    map['risk_assessment_id'] = Variable<String>(riskAssessmentId);
+    if (!nullToAbsent || hospitalId != null) {
+      map['hospital_id'] = Variable<String>(hospitalId);
+    }
+    map['risk_factors'] = Variable<String>(riskFactors);
+    map['referred_at'] = Variable<DateTime>(referredAt);
+    if (!nullToAbsent || followUpDueOn != null) {
+      map['follow_up_due_on'] = Variable<String>(followUpDueOn);
+    }
+    if (!nullToAbsent || attended != null) {
+      map['attended'] = Variable<bool>(attended);
+    }
+    if (!nullToAbsent || outcome != null) {
+      map['outcome'] = Variable<String>(outcome);
+    }
+    if (!nullToAbsent || outcomeNote != null) {
+      map['outcome_note'] = Variable<String>(outcomeNote);
+    }
+    if (!nullToAbsent || outcomeRecordedAt != null) {
+      map['outcome_recorded_at'] = Variable<DateTime>(outcomeRecordedAt);
+    }
+    return map;
+  }
+
+  ReferralsCompanion toCompanion(bool nullToAbsent) {
+    return ReferralsCompanion(
+      id: Value(id),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
+      areaId: areaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(areaId),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      createdOnDevice: Value(createdOnDevice),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      version: version == null && nullToAbsent
+          ? const Value.absent()
+          : Value(version),
+      conflictId: conflictId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictId),
+      pregnancyId: Value(pregnancyId),
+      visitId: Value(visitId),
+      riskAssessmentId: Value(riskAssessmentId),
+      hospitalId: hospitalId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hospitalId),
+      riskFactors: Value(riskFactors),
+      referredAt: Value(referredAt),
+      followUpDueOn: followUpDueOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(followUpDueOn),
+      attended: attended == null && nullToAbsent
+          ? const Value.absent()
+          : Value(attended),
+      outcome: outcome == null && nullToAbsent
+          ? const Value.absent()
+          : Value(outcome),
+      outcomeNote: outcomeNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(outcomeNote),
+      outcomeRecordedAt: outcomeRecordedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(outcomeRecordedAt),
+    );
+  }
+
+  factory LocalReferral.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalReferral(
+      id: serializer.fromJson<String>(json['id']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      areaId: serializer.fromJson<String?>(json['areaId']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      createdOnDevice: serializer.fromJson<DateTime>(json['createdOnDevice']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int?>(json['version']),
+      conflictId: serializer.fromJson<String?>(json['conflictId']),
+      pregnancyId: serializer.fromJson<String>(json['pregnancyId']),
+      visitId: serializer.fromJson<String>(json['visitId']),
+      riskAssessmentId: serializer.fromJson<String>(json['riskAssessmentId']),
+      hospitalId: serializer.fromJson<String?>(json['hospitalId']),
+      riskFactors: serializer.fromJson<String>(json['riskFactors']),
+      referredAt: serializer.fromJson<DateTime>(json['referredAt']),
+      followUpDueOn: serializer.fromJson<String?>(json['followUpDueOn']),
+      attended: serializer.fromJson<bool?>(json['attended']),
+      outcome: serializer.fromJson<String?>(json['outcome']),
+      outcomeNote: serializer.fromJson<String?>(json['outcomeNote']),
+      outcomeRecordedAt: serializer.fromJson<DateTime?>(
+        json['outcomeRecordedAt'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'areaId': serializer.toJson<String?>(areaId),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'createdOnDevice': serializer.toJson<DateTime>(createdOnDevice),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int?>(version),
+      'conflictId': serializer.toJson<String?>(conflictId),
+      'pregnancyId': serializer.toJson<String>(pregnancyId),
+      'visitId': serializer.toJson<String>(visitId),
+      'riskAssessmentId': serializer.toJson<String>(riskAssessmentId),
+      'hospitalId': serializer.toJson<String?>(hospitalId),
+      'riskFactors': serializer.toJson<String>(riskFactors),
+      'referredAt': serializer.toJson<DateTime>(referredAt),
+      'followUpDueOn': serializer.toJson<String?>(followUpDueOn),
+      'attended': serializer.toJson<bool?>(attended),
+      'outcome': serializer.toJson<String?>(outcome),
+      'outcomeNote': serializer.toJson<String?>(outcomeNote),
+      'outcomeRecordedAt': serializer.toJson<DateTime?>(outcomeRecordedAt),
+    };
+  }
+
+  LocalReferral copyWith({
+    String? id,
+    Value<int?> serverSeq = const Value.absent(),
+    Value<String?> areaId = const Value.absent(),
+    Value<String?> createdBy = const Value.absent(),
+    DateTime? createdOnDevice,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    Value<int?> version = const Value.absent(),
+    Value<String?> conflictId = const Value.absent(),
+    String? pregnancyId,
+    String? visitId,
+    String? riskAssessmentId,
+    Value<String?> hospitalId = const Value.absent(),
+    String? riskFactors,
+    DateTime? referredAt,
+    Value<String?> followUpDueOn = const Value.absent(),
+    Value<bool?> attended = const Value.absent(),
+    Value<String?> outcome = const Value.absent(),
+    Value<String?> outcomeNote = const Value.absent(),
+    Value<DateTime?> outcomeRecordedAt = const Value.absent(),
+  }) => LocalReferral(
+    id: id ?? this.id,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    areaId: areaId.present ? areaId.value : this.areaId,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    createdOnDevice: createdOnDevice ?? this.createdOnDevice,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version.present ? version.value : this.version,
+    conflictId: conflictId.present ? conflictId.value : this.conflictId,
+    pregnancyId: pregnancyId ?? this.pregnancyId,
+    visitId: visitId ?? this.visitId,
+    riskAssessmentId: riskAssessmentId ?? this.riskAssessmentId,
+    hospitalId: hospitalId.present ? hospitalId.value : this.hospitalId,
+    riskFactors: riskFactors ?? this.riskFactors,
+    referredAt: referredAt ?? this.referredAt,
+    followUpDueOn: followUpDueOn.present
+        ? followUpDueOn.value
+        : this.followUpDueOn,
+    attended: attended.present ? attended.value : this.attended,
+    outcome: outcome.present ? outcome.value : this.outcome,
+    outcomeNote: outcomeNote.present ? outcomeNote.value : this.outcomeNote,
+    outcomeRecordedAt: outcomeRecordedAt.present
+        ? outcomeRecordedAt.value
+        : this.outcomeRecordedAt,
+  );
+  LocalReferral copyWithCompanion(ReferralsCompanion data) {
+    return LocalReferral(
+      id: data.id.present ? data.id.value : this.id,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      areaId: data.areaId.present ? data.areaId.value : this.areaId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdOnDevice: data.createdOnDevice.present
+          ? data.createdOnDevice.value
+          : this.createdOnDevice,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      conflictId: data.conflictId.present
+          ? data.conflictId.value
+          : this.conflictId,
+      pregnancyId: data.pregnancyId.present
+          ? data.pregnancyId.value
+          : this.pregnancyId,
+      visitId: data.visitId.present ? data.visitId.value : this.visitId,
+      riskAssessmentId: data.riskAssessmentId.present
+          ? data.riskAssessmentId.value
+          : this.riskAssessmentId,
+      hospitalId: data.hospitalId.present
+          ? data.hospitalId.value
+          : this.hospitalId,
+      riskFactors: data.riskFactors.present
+          ? data.riskFactors.value
+          : this.riskFactors,
+      referredAt: data.referredAt.present
+          ? data.referredAt.value
+          : this.referredAt,
+      followUpDueOn: data.followUpDueOn.present
+          ? data.followUpDueOn.value
+          : this.followUpDueOn,
+      attended: data.attended.present ? data.attended.value : this.attended,
+      outcome: data.outcome.present ? data.outcome.value : this.outcome,
+      outcomeNote: data.outcomeNote.present
+          ? data.outcomeNote.value
+          : this.outcomeNote,
+      outcomeRecordedAt: data.outcomeRecordedAt.present
+          ? data.outcomeRecordedAt.value
+          : this.outcomeRecordedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalReferral(')
+          ..write('id: $id, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('areaId: $areaId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdOnDevice: $createdOnDevice, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('conflictId: $conflictId, ')
+          ..write('pregnancyId: $pregnancyId, ')
+          ..write('visitId: $visitId, ')
+          ..write('riskAssessmentId: $riskAssessmentId, ')
+          ..write('hospitalId: $hospitalId, ')
+          ..write('riskFactors: $riskFactors, ')
+          ..write('referredAt: $referredAt, ')
+          ..write('followUpDueOn: $followUpDueOn, ')
+          ..write('attended: $attended, ')
+          ..write('outcome: $outcome, ')
+          ..write('outcomeNote: $outcomeNote, ')
+          ..write('outcomeRecordedAt: $outcomeRecordedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    serverSeq,
+    areaId,
+    createdBy,
+    createdOnDevice,
+    deletedAt,
+    version,
+    conflictId,
+    pregnancyId,
+    visitId,
+    riskAssessmentId,
+    hospitalId,
+    riskFactors,
+    referredAt,
+    followUpDueOn,
+    attended,
+    outcome,
+    outcomeNote,
+    outcomeRecordedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalReferral &&
+          other.id == this.id &&
+          other.serverSeq == this.serverSeq &&
+          other.areaId == this.areaId &&
+          other.createdBy == this.createdBy &&
+          other.createdOnDevice == this.createdOnDevice &&
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.conflictId == this.conflictId &&
+          other.pregnancyId == this.pregnancyId &&
+          other.visitId == this.visitId &&
+          other.riskAssessmentId == this.riskAssessmentId &&
+          other.hospitalId == this.hospitalId &&
+          other.riskFactors == this.riskFactors &&
+          other.referredAt == this.referredAt &&
+          other.followUpDueOn == this.followUpDueOn &&
+          other.attended == this.attended &&
+          other.outcome == this.outcome &&
+          other.outcomeNote == this.outcomeNote &&
+          other.outcomeRecordedAt == this.outcomeRecordedAt);
+}
+
+class ReferralsCompanion extends UpdateCompanion<LocalReferral> {
+  final Value<String> id;
+  final Value<int?> serverSeq;
+  final Value<String?> areaId;
+  final Value<String?> createdBy;
+  final Value<DateTime> createdOnDevice;
+  final Value<DateTime?> deletedAt;
+  final Value<int?> version;
+  final Value<String?> conflictId;
+  final Value<String> pregnancyId;
+  final Value<String> visitId;
+  final Value<String> riskAssessmentId;
+  final Value<String?> hospitalId;
+  final Value<String> riskFactors;
+  final Value<DateTime> referredAt;
+  final Value<String?> followUpDueOn;
+  final Value<bool?> attended;
+  final Value<String?> outcome;
+  final Value<String?> outcomeNote;
+  final Value<DateTime?> outcomeRecordedAt;
+  final Value<int> rowid;
+  const ReferralsCompanion({
+    this.id = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.areaId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdOnDevice = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.conflictId = const Value.absent(),
+    this.pregnancyId = const Value.absent(),
+    this.visitId = const Value.absent(),
+    this.riskAssessmentId = const Value.absent(),
+    this.hospitalId = const Value.absent(),
+    this.riskFactors = const Value.absent(),
+    this.referredAt = const Value.absent(),
+    this.followUpDueOn = const Value.absent(),
+    this.attended = const Value.absent(),
+    this.outcome = const Value.absent(),
+    this.outcomeNote = const Value.absent(),
+    this.outcomeRecordedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReferralsCompanion.insert({
+    required String id,
+    this.serverSeq = const Value.absent(),
+    this.areaId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    required DateTime createdOnDevice,
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.conflictId = const Value.absent(),
+    required String pregnancyId,
+    required String visitId,
+    required String riskAssessmentId,
+    this.hospitalId = const Value.absent(),
+    required String riskFactors,
+    required DateTime referredAt,
+    this.followUpDueOn = const Value.absent(),
+    this.attended = const Value.absent(),
+    this.outcome = const Value.absent(),
+    this.outcomeNote = const Value.absent(),
+    this.outcomeRecordedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdOnDevice = Value(createdOnDevice),
+       pregnancyId = Value(pregnancyId),
+       visitId = Value(visitId),
+       riskAssessmentId = Value(riskAssessmentId),
+       riskFactors = Value(riskFactors),
+       referredAt = Value(referredAt);
+  static Insertable<LocalReferral> custom({
+    Expression<String>? id,
+    Expression<int>? serverSeq,
+    Expression<String>? areaId,
+    Expression<String>? createdBy,
+    Expression<DateTime>? createdOnDevice,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<String>? conflictId,
+    Expression<String>? pregnancyId,
+    Expression<String>? visitId,
+    Expression<String>? riskAssessmentId,
+    Expression<String>? hospitalId,
+    Expression<String>? riskFactors,
+    Expression<DateTime>? referredAt,
+    Expression<String>? followUpDueOn,
+    Expression<bool>? attended,
+    Expression<String>? outcome,
+    Expression<String>? outcomeNote,
+    Expression<DateTime>? outcomeRecordedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (areaId != null) 'area_id': areaId,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdOnDevice != null) 'created_on_device': createdOnDevice,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (conflictId != null) 'conflict_id': conflictId,
+      if (pregnancyId != null) 'pregnancy_id': pregnancyId,
+      if (visitId != null) 'visit_id': visitId,
+      if (riskAssessmentId != null) 'risk_assessment_id': riskAssessmentId,
+      if (hospitalId != null) 'hospital_id': hospitalId,
+      if (riskFactors != null) 'risk_factors': riskFactors,
+      if (referredAt != null) 'referred_at': referredAt,
+      if (followUpDueOn != null) 'follow_up_due_on': followUpDueOn,
+      if (attended != null) 'attended': attended,
+      if (outcome != null) 'outcome': outcome,
+      if (outcomeNote != null) 'outcome_note': outcomeNote,
+      if (outcomeRecordedAt != null) 'outcome_recorded_at': outcomeRecordedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReferralsCompanion copyWith({
+    Value<String>? id,
+    Value<int?>? serverSeq,
+    Value<String?>? areaId,
+    Value<String?>? createdBy,
+    Value<DateTime>? createdOnDevice,
+    Value<DateTime?>? deletedAt,
+    Value<int?>? version,
+    Value<String?>? conflictId,
+    Value<String>? pregnancyId,
+    Value<String>? visitId,
+    Value<String>? riskAssessmentId,
+    Value<String?>? hospitalId,
+    Value<String>? riskFactors,
+    Value<DateTime>? referredAt,
+    Value<String?>? followUpDueOn,
+    Value<bool?>? attended,
+    Value<String?>? outcome,
+    Value<String?>? outcomeNote,
+    Value<DateTime?>? outcomeRecordedAt,
+    Value<int>? rowid,
+  }) {
+    return ReferralsCompanion(
+      id: id ?? this.id,
+      serverSeq: serverSeq ?? this.serverSeq,
+      areaId: areaId ?? this.areaId,
+      createdBy: createdBy ?? this.createdBy,
+      createdOnDevice: createdOnDevice ?? this.createdOnDevice,
+      deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      conflictId: conflictId ?? this.conflictId,
+      pregnancyId: pregnancyId ?? this.pregnancyId,
+      visitId: visitId ?? this.visitId,
+      riskAssessmentId: riskAssessmentId ?? this.riskAssessmentId,
+      hospitalId: hospitalId ?? this.hospitalId,
+      riskFactors: riskFactors ?? this.riskFactors,
+      referredAt: referredAt ?? this.referredAt,
+      followUpDueOn: followUpDueOn ?? this.followUpDueOn,
+      attended: attended ?? this.attended,
+      outcome: outcome ?? this.outcome,
+      outcomeNote: outcomeNote ?? this.outcomeNote,
+      outcomeRecordedAt: outcomeRecordedAt ?? this.outcomeRecordedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (areaId.present) {
+      map['area_id'] = Variable<String>(areaId.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdOnDevice.present) {
+      map['created_on_device'] = Variable<DateTime>(createdOnDevice.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (conflictId.present) {
+      map['conflict_id'] = Variable<String>(conflictId.value);
+    }
+    if (pregnancyId.present) {
+      map['pregnancy_id'] = Variable<String>(pregnancyId.value);
+    }
+    if (visitId.present) {
+      map['visit_id'] = Variable<String>(visitId.value);
+    }
+    if (riskAssessmentId.present) {
+      map['risk_assessment_id'] = Variable<String>(riskAssessmentId.value);
+    }
+    if (hospitalId.present) {
+      map['hospital_id'] = Variable<String>(hospitalId.value);
+    }
+    if (riskFactors.present) {
+      map['risk_factors'] = Variable<String>(riskFactors.value);
+    }
+    if (referredAt.present) {
+      map['referred_at'] = Variable<DateTime>(referredAt.value);
+    }
+    if (followUpDueOn.present) {
+      map['follow_up_due_on'] = Variable<String>(followUpDueOn.value);
+    }
+    if (attended.present) {
+      map['attended'] = Variable<bool>(attended.value);
+    }
+    if (outcome.present) {
+      map['outcome'] = Variable<String>(outcome.value);
+    }
+    if (outcomeNote.present) {
+      map['outcome_note'] = Variable<String>(outcomeNote.value);
+    }
+    if (outcomeRecordedAt.present) {
+      map['outcome_recorded_at'] = Variable<DateTime>(outcomeRecordedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReferralsCompanion(')
+          ..write('id: $id, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('areaId: $areaId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdOnDevice: $createdOnDevice, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('conflictId: $conflictId, ')
+          ..write('pregnancyId: $pregnancyId, ')
+          ..write('visitId: $visitId, ')
+          ..write('riskAssessmentId: $riskAssessmentId, ')
+          ..write('hospitalId: $hospitalId, ')
+          ..write('riskFactors: $riskFactors, ')
+          ..write('referredAt: $referredAt, ')
+          ..write('followUpDueOn: $followUpDueOn, ')
+          ..write('attended: $attended, ')
+          ..write('outcome: $outcome, ')
+          ..write('outcomeNote: $outcomeNote, ')
+          ..write('outcomeRecordedAt: $outcomeRecordedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $EmergencyAlertsTable extends EmergencyAlerts
+    with TableInfo<$EmergencyAlertsTable, LocalEmergencyAlert> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EmergencyAlertsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _areaIdMeta = const VerificationMeta('areaId');
+  @override
+  late final GeneratedColumn<String> areaId = GeneratedColumn<String>(
+    'area_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdOnDeviceMeta = const VerificationMeta(
+    'createdOnDevice',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdOnDevice =
+      GeneratedColumn<DateTime>(
+        'created_on_device',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictIdMeta = const VerificationMeta(
+    'conflictId',
+  );
+  @override
+  late final GeneratedColumn<String> conflictId = GeneratedColumn<String>(
+    'conflict_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pregnancyIdMeta = const VerificationMeta(
+    'pregnancyId',
+  );
+  @override
+  late final GeneratedColumn<String> pregnancyId = GeneratedColumn<String>(
+    'pregnancy_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _visitIdMeta = const VerificationMeta(
+    'visitId',
+  );
+  @override
+  late final GeneratedColumn<String> visitId = GeneratedColumn<String>(
+    'visit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _riskAssessmentIdMeta = const VerificationMeta(
+    'riskAssessmentId',
+  );
+  @override
+  late final GeneratedColumn<String> riskAssessmentId = GeneratedColumn<String>(
+    'risk_assessment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _visitRecordedAtMeta = const VerificationMeta(
+    'visitRecordedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> visitRecordedAt =
+      GeneratedColumn<DateTime>(
+        'visit_recorded_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _raisedAtMeta = const VerificationMeta(
+    'raisedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> raisedAt = GeneratedColumn<DateTime>(
+    'raised_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _escalationSecondsMeta = const VerificationMeta(
+    'escalationSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> escalationSeconds = GeneratedColumn<int>(
+    'escalation_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _escalationPromptedAtMeta =
+      const VerificationMeta('escalationPromptedAt');
+  @override
+  late final GeneratedColumn<DateTime> escalationPromptedAt =
+      GeneratedColumn<DateTime>(
+        'escalation_prompted_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _closedAtMeta = const VerificationMeta(
+    'closedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> closedAt = GeneratedColumn<DateTime>(
+    'closed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _closeReasonMeta = const VerificationMeta(
+    'closeReason',
+  );
+  @override
+  late final GeneratedColumn<String> closeReason = GeneratedColumn<String>(
+    'close_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _receivedAtMeta = const VerificationMeta(
+    'receivedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> receivedAt = GeneratedColumn<DateTime>(
+    'received_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusCheckedAtMeta = const VerificationMeta(
+    'statusCheckedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> statusCheckedAt =
+      GeneratedColumn<DateTime>(
+        'status_checked_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _valuesConfirmedMeta = const VerificationMeta(
+    'valuesConfirmed',
+  );
+  @override
+  late final GeneratedColumn<bool> valuesConfirmed = GeneratedColumn<bool>(
+    'values_confirmed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("values_confirmed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    serverSeq,
+    areaId,
+    createdBy,
+    createdOnDevice,
+    deletedAt,
+    version,
+    conflictId,
+    pregnancyId,
+    visitId,
+    riskAssessmentId,
+    visitRecordedAt,
+    raisedAt,
+    escalationSeconds,
+    escalationPromptedAt,
+    closedAt,
+    closeReason,
+    receivedAt,
+    statusCheckedAt,
+    valuesConfirmed,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'emergency_alerts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalEmergencyAlert> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('area_id')) {
+      context.handle(
+        _areaIdMeta,
+        areaId.isAcceptableOrUnknown(data['area_id']!, _areaIdMeta),
+      );
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('created_on_device')) {
+      context.handle(
+        _createdOnDeviceMeta,
+        createdOnDevice.isAcceptableOrUnknown(
+          data['created_on_device']!,
+          _createdOnDeviceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdOnDeviceMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('conflict_id')) {
+      context.handle(
+        _conflictIdMeta,
+        conflictId.isAcceptableOrUnknown(data['conflict_id']!, _conflictIdMeta),
+      );
+    }
+    if (data.containsKey('pregnancy_id')) {
+      context.handle(
+        _pregnancyIdMeta,
+        pregnancyId.isAcceptableOrUnknown(
+          data['pregnancy_id']!,
+          _pregnancyIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pregnancyIdMeta);
+    }
+    if (data.containsKey('visit_id')) {
+      context.handle(
+        _visitIdMeta,
+        visitId.isAcceptableOrUnknown(data['visit_id']!, _visitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_visitIdMeta);
+    }
+    if (data.containsKey('risk_assessment_id')) {
+      context.handle(
+        _riskAssessmentIdMeta,
+        riskAssessmentId.isAcceptableOrUnknown(
+          data['risk_assessment_id']!,
+          _riskAssessmentIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_riskAssessmentIdMeta);
+    }
+    if (data.containsKey('visit_recorded_at')) {
+      context.handle(
+        _visitRecordedAtMeta,
+        visitRecordedAt.isAcceptableOrUnknown(
+          data['visit_recorded_at']!,
+          _visitRecordedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_visitRecordedAtMeta);
+    }
+    if (data.containsKey('raised_at')) {
+      context.handle(
+        _raisedAtMeta,
+        raisedAt.isAcceptableOrUnknown(data['raised_at']!, _raisedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_raisedAtMeta);
+    }
+    if (data.containsKey('escalation_seconds')) {
+      context.handle(
+        _escalationSecondsMeta,
+        escalationSeconds.isAcceptableOrUnknown(
+          data['escalation_seconds']!,
+          _escalationSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('escalation_prompted_at')) {
+      context.handle(
+        _escalationPromptedAtMeta,
+        escalationPromptedAt.isAcceptableOrUnknown(
+          data['escalation_prompted_at']!,
+          _escalationPromptedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('closed_at')) {
+      context.handle(
+        _closedAtMeta,
+        closedAt.isAcceptableOrUnknown(data['closed_at']!, _closedAtMeta),
+      );
+    }
+    if (data.containsKey('close_reason')) {
+      context.handle(
+        _closeReasonMeta,
+        closeReason.isAcceptableOrUnknown(
+          data['close_reason']!,
+          _closeReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('received_at')) {
+      context.handle(
+        _receivedAtMeta,
+        receivedAt.isAcceptableOrUnknown(data['received_at']!, _receivedAtMeta),
+      );
+    }
+    if (data.containsKey('status_checked_at')) {
+      context.handle(
+        _statusCheckedAtMeta,
+        statusCheckedAt.isAcceptableOrUnknown(
+          data['status_checked_at']!,
+          _statusCheckedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('values_confirmed')) {
+      context.handle(
+        _valuesConfirmedMeta,
+        valuesConfirmed.isAcceptableOrUnknown(
+          data['values_confirmed']!,
+          _valuesConfirmedMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalEmergencyAlert map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalEmergencyAlert(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      areaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}area_id'],
+      ),
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      createdOnDevice: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_on_device'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      ),
+      conflictId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_id'],
+      ),
+      pregnancyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pregnancy_id'],
+      )!,
+      visitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}visit_id'],
+      )!,
+      riskAssessmentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}risk_assessment_id'],
+      )!,
+      visitRecordedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}visit_recorded_at'],
+      )!,
+      raisedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}raised_at'],
+      )!,
+      escalationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}escalation_seconds'],
+      ),
+      escalationPromptedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}escalation_prompted_at'],
+      ),
+      closedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}closed_at'],
+      ),
+      closeReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}close_reason'],
+      ),
+      receivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}received_at'],
+      ),
+      statusCheckedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}status_checked_at'],
+      ),
+      valuesConfirmed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}values_confirmed'],
+      )!,
+    );
+  }
+
+  @override
+  $EmergencyAlertsTable createAlias(String alias) {
+    return $EmergencyAlertsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalEmergencyAlert extends DataClass
+    implements Insertable<LocalEmergencyAlert> {
+  final String id;
+  final int? serverSeq;
+  final String? areaId;
+  final String? createdBy;
+  final DateTime createdOnDevice;
+  final DateTime? deletedAt;
+  final int? version;
+  final String? conflictId;
+  final String pregnancyId;
+  final String visitId;
+  final String riskAssessmentId;
+  final DateTime visitRecordedAt;
+
+  /// The escalation timer runs from here.
+  final DateTime raisedAt;
+
+  /// Seconds from [raisedAt] to the first attempt.
+  final int? escalationSeconds;
+  final DateTime? escalationPromptedAt;
+  final DateTime? closedAt;
+
+  /// referral_done, supervisor_reached, false_alarm or value_corrected.
+  final String? closeReason;
+
+  /// Only on this phone: the server's receipt for the Internet option, when the
+  /// status was last checked, and whether the LHW said the typed values are right.
+  final DateTime? receivedAt;
+  final DateTime? statusCheckedAt;
+  final bool valuesConfirmed;
+  const LocalEmergencyAlert({
+    required this.id,
+    this.serverSeq,
+    this.areaId,
+    this.createdBy,
+    required this.createdOnDevice,
+    this.deletedAt,
+    this.version,
+    this.conflictId,
+    required this.pregnancyId,
+    required this.visitId,
+    required this.riskAssessmentId,
+    required this.visitRecordedAt,
+    required this.raisedAt,
+    this.escalationSeconds,
+    this.escalationPromptedAt,
+    this.closedAt,
+    this.closeReason,
+    this.receivedAt,
+    this.statusCheckedAt,
+    required this.valuesConfirmed,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    if (!nullToAbsent || areaId != null) {
+      map['area_id'] = Variable<String>(areaId);
+    }
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    map['created_on_device'] = Variable<DateTime>(createdOnDevice);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || version != null) {
+      map['version'] = Variable<int>(version);
+    }
+    if (!nullToAbsent || conflictId != null) {
+      map['conflict_id'] = Variable<String>(conflictId);
+    }
+    map['pregnancy_id'] = Variable<String>(pregnancyId);
+    map['visit_id'] = Variable<String>(visitId);
+    map['risk_assessment_id'] = Variable<String>(riskAssessmentId);
+    map['visit_recorded_at'] = Variable<DateTime>(visitRecordedAt);
+    map['raised_at'] = Variable<DateTime>(raisedAt);
+    if (!nullToAbsent || escalationSeconds != null) {
+      map['escalation_seconds'] = Variable<int>(escalationSeconds);
+    }
+    if (!nullToAbsent || escalationPromptedAt != null) {
+      map['escalation_prompted_at'] = Variable<DateTime>(escalationPromptedAt);
+    }
+    if (!nullToAbsent || closedAt != null) {
+      map['closed_at'] = Variable<DateTime>(closedAt);
+    }
+    if (!nullToAbsent || closeReason != null) {
+      map['close_reason'] = Variable<String>(closeReason);
+    }
+    if (!nullToAbsent || receivedAt != null) {
+      map['received_at'] = Variable<DateTime>(receivedAt);
+    }
+    if (!nullToAbsent || statusCheckedAt != null) {
+      map['status_checked_at'] = Variable<DateTime>(statusCheckedAt);
+    }
+    map['values_confirmed'] = Variable<bool>(valuesConfirmed);
+    return map;
+  }
+
+  EmergencyAlertsCompanion toCompanion(bool nullToAbsent) {
+    return EmergencyAlertsCompanion(
+      id: Value(id),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
+      areaId: areaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(areaId),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      createdOnDevice: Value(createdOnDevice),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      version: version == null && nullToAbsent
+          ? const Value.absent()
+          : Value(version),
+      conflictId: conflictId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictId),
+      pregnancyId: Value(pregnancyId),
+      visitId: Value(visitId),
+      riskAssessmentId: Value(riskAssessmentId),
+      visitRecordedAt: Value(visitRecordedAt),
+      raisedAt: Value(raisedAt),
+      escalationSeconds: escalationSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(escalationSeconds),
+      escalationPromptedAt: escalationPromptedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(escalationPromptedAt),
+      closedAt: closedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(closedAt),
+      closeReason: closeReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(closeReason),
+      receivedAt: receivedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(receivedAt),
+      statusCheckedAt: statusCheckedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(statusCheckedAt),
+      valuesConfirmed: Value(valuesConfirmed),
+    );
+  }
+
+  factory LocalEmergencyAlert.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalEmergencyAlert(
+      id: serializer.fromJson<String>(json['id']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      areaId: serializer.fromJson<String?>(json['areaId']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      createdOnDevice: serializer.fromJson<DateTime>(json['createdOnDevice']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int?>(json['version']),
+      conflictId: serializer.fromJson<String?>(json['conflictId']),
+      pregnancyId: serializer.fromJson<String>(json['pregnancyId']),
+      visitId: serializer.fromJson<String>(json['visitId']),
+      riskAssessmentId: serializer.fromJson<String>(json['riskAssessmentId']),
+      visitRecordedAt: serializer.fromJson<DateTime>(json['visitRecordedAt']),
+      raisedAt: serializer.fromJson<DateTime>(json['raisedAt']),
+      escalationSeconds: serializer.fromJson<int?>(json['escalationSeconds']),
+      escalationPromptedAt: serializer.fromJson<DateTime?>(
+        json['escalationPromptedAt'],
+      ),
+      closedAt: serializer.fromJson<DateTime?>(json['closedAt']),
+      closeReason: serializer.fromJson<String?>(json['closeReason']),
+      receivedAt: serializer.fromJson<DateTime?>(json['receivedAt']),
+      statusCheckedAt: serializer.fromJson<DateTime?>(json['statusCheckedAt']),
+      valuesConfirmed: serializer.fromJson<bool>(json['valuesConfirmed']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'areaId': serializer.toJson<String?>(areaId),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'createdOnDevice': serializer.toJson<DateTime>(createdOnDevice),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int?>(version),
+      'conflictId': serializer.toJson<String?>(conflictId),
+      'pregnancyId': serializer.toJson<String>(pregnancyId),
+      'visitId': serializer.toJson<String>(visitId),
+      'riskAssessmentId': serializer.toJson<String>(riskAssessmentId),
+      'visitRecordedAt': serializer.toJson<DateTime>(visitRecordedAt),
+      'raisedAt': serializer.toJson<DateTime>(raisedAt),
+      'escalationSeconds': serializer.toJson<int?>(escalationSeconds),
+      'escalationPromptedAt': serializer.toJson<DateTime?>(
+        escalationPromptedAt,
+      ),
+      'closedAt': serializer.toJson<DateTime?>(closedAt),
+      'closeReason': serializer.toJson<String?>(closeReason),
+      'receivedAt': serializer.toJson<DateTime?>(receivedAt),
+      'statusCheckedAt': serializer.toJson<DateTime?>(statusCheckedAt),
+      'valuesConfirmed': serializer.toJson<bool>(valuesConfirmed),
+    };
+  }
+
+  LocalEmergencyAlert copyWith({
+    String? id,
+    Value<int?> serverSeq = const Value.absent(),
+    Value<String?> areaId = const Value.absent(),
+    Value<String?> createdBy = const Value.absent(),
+    DateTime? createdOnDevice,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    Value<int?> version = const Value.absent(),
+    Value<String?> conflictId = const Value.absent(),
+    String? pregnancyId,
+    String? visitId,
+    String? riskAssessmentId,
+    DateTime? visitRecordedAt,
+    DateTime? raisedAt,
+    Value<int?> escalationSeconds = const Value.absent(),
+    Value<DateTime?> escalationPromptedAt = const Value.absent(),
+    Value<DateTime?> closedAt = const Value.absent(),
+    Value<String?> closeReason = const Value.absent(),
+    Value<DateTime?> receivedAt = const Value.absent(),
+    Value<DateTime?> statusCheckedAt = const Value.absent(),
+    bool? valuesConfirmed,
+  }) => LocalEmergencyAlert(
+    id: id ?? this.id,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    areaId: areaId.present ? areaId.value : this.areaId,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    createdOnDevice: createdOnDevice ?? this.createdOnDevice,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version.present ? version.value : this.version,
+    conflictId: conflictId.present ? conflictId.value : this.conflictId,
+    pregnancyId: pregnancyId ?? this.pregnancyId,
+    visitId: visitId ?? this.visitId,
+    riskAssessmentId: riskAssessmentId ?? this.riskAssessmentId,
+    visitRecordedAt: visitRecordedAt ?? this.visitRecordedAt,
+    raisedAt: raisedAt ?? this.raisedAt,
+    escalationSeconds: escalationSeconds.present
+        ? escalationSeconds.value
+        : this.escalationSeconds,
+    escalationPromptedAt: escalationPromptedAt.present
+        ? escalationPromptedAt.value
+        : this.escalationPromptedAt,
+    closedAt: closedAt.present ? closedAt.value : this.closedAt,
+    closeReason: closeReason.present ? closeReason.value : this.closeReason,
+    receivedAt: receivedAt.present ? receivedAt.value : this.receivedAt,
+    statusCheckedAt: statusCheckedAt.present
+        ? statusCheckedAt.value
+        : this.statusCheckedAt,
+    valuesConfirmed: valuesConfirmed ?? this.valuesConfirmed,
+  );
+  LocalEmergencyAlert copyWithCompanion(EmergencyAlertsCompanion data) {
+    return LocalEmergencyAlert(
+      id: data.id.present ? data.id.value : this.id,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      areaId: data.areaId.present ? data.areaId.value : this.areaId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdOnDevice: data.createdOnDevice.present
+          ? data.createdOnDevice.value
+          : this.createdOnDevice,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      conflictId: data.conflictId.present
+          ? data.conflictId.value
+          : this.conflictId,
+      pregnancyId: data.pregnancyId.present
+          ? data.pregnancyId.value
+          : this.pregnancyId,
+      visitId: data.visitId.present ? data.visitId.value : this.visitId,
+      riskAssessmentId: data.riskAssessmentId.present
+          ? data.riskAssessmentId.value
+          : this.riskAssessmentId,
+      visitRecordedAt: data.visitRecordedAt.present
+          ? data.visitRecordedAt.value
+          : this.visitRecordedAt,
+      raisedAt: data.raisedAt.present ? data.raisedAt.value : this.raisedAt,
+      escalationSeconds: data.escalationSeconds.present
+          ? data.escalationSeconds.value
+          : this.escalationSeconds,
+      escalationPromptedAt: data.escalationPromptedAt.present
+          ? data.escalationPromptedAt.value
+          : this.escalationPromptedAt,
+      closedAt: data.closedAt.present ? data.closedAt.value : this.closedAt,
+      closeReason: data.closeReason.present
+          ? data.closeReason.value
+          : this.closeReason,
+      receivedAt: data.receivedAt.present
+          ? data.receivedAt.value
+          : this.receivedAt,
+      statusCheckedAt: data.statusCheckedAt.present
+          ? data.statusCheckedAt.value
+          : this.statusCheckedAt,
+      valuesConfirmed: data.valuesConfirmed.present
+          ? data.valuesConfirmed.value
+          : this.valuesConfirmed,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalEmergencyAlert(')
+          ..write('id: $id, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('areaId: $areaId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdOnDevice: $createdOnDevice, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('conflictId: $conflictId, ')
+          ..write('pregnancyId: $pregnancyId, ')
+          ..write('visitId: $visitId, ')
+          ..write('riskAssessmentId: $riskAssessmentId, ')
+          ..write('visitRecordedAt: $visitRecordedAt, ')
+          ..write('raisedAt: $raisedAt, ')
+          ..write('escalationSeconds: $escalationSeconds, ')
+          ..write('escalationPromptedAt: $escalationPromptedAt, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('closeReason: $closeReason, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('statusCheckedAt: $statusCheckedAt, ')
+          ..write('valuesConfirmed: $valuesConfirmed')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    serverSeq,
+    areaId,
+    createdBy,
+    createdOnDevice,
+    deletedAt,
+    version,
+    conflictId,
+    pregnancyId,
+    visitId,
+    riskAssessmentId,
+    visitRecordedAt,
+    raisedAt,
+    escalationSeconds,
+    escalationPromptedAt,
+    closedAt,
+    closeReason,
+    receivedAt,
+    statusCheckedAt,
+    valuesConfirmed,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalEmergencyAlert &&
+          other.id == this.id &&
+          other.serverSeq == this.serverSeq &&
+          other.areaId == this.areaId &&
+          other.createdBy == this.createdBy &&
+          other.createdOnDevice == this.createdOnDevice &&
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.conflictId == this.conflictId &&
+          other.pregnancyId == this.pregnancyId &&
+          other.visitId == this.visitId &&
+          other.riskAssessmentId == this.riskAssessmentId &&
+          other.visitRecordedAt == this.visitRecordedAt &&
+          other.raisedAt == this.raisedAt &&
+          other.escalationSeconds == this.escalationSeconds &&
+          other.escalationPromptedAt == this.escalationPromptedAt &&
+          other.closedAt == this.closedAt &&
+          other.closeReason == this.closeReason &&
+          other.receivedAt == this.receivedAt &&
+          other.statusCheckedAt == this.statusCheckedAt &&
+          other.valuesConfirmed == this.valuesConfirmed);
+}
+
+class EmergencyAlertsCompanion extends UpdateCompanion<LocalEmergencyAlert> {
+  final Value<String> id;
+  final Value<int?> serverSeq;
+  final Value<String?> areaId;
+  final Value<String?> createdBy;
+  final Value<DateTime> createdOnDevice;
+  final Value<DateTime?> deletedAt;
+  final Value<int?> version;
+  final Value<String?> conflictId;
+  final Value<String> pregnancyId;
+  final Value<String> visitId;
+  final Value<String> riskAssessmentId;
+  final Value<DateTime> visitRecordedAt;
+  final Value<DateTime> raisedAt;
+  final Value<int?> escalationSeconds;
+  final Value<DateTime?> escalationPromptedAt;
+  final Value<DateTime?> closedAt;
+  final Value<String?> closeReason;
+  final Value<DateTime?> receivedAt;
+  final Value<DateTime?> statusCheckedAt;
+  final Value<bool> valuesConfirmed;
+  final Value<int> rowid;
+  const EmergencyAlertsCompanion({
+    this.id = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.areaId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdOnDevice = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.conflictId = const Value.absent(),
+    this.pregnancyId = const Value.absent(),
+    this.visitId = const Value.absent(),
+    this.riskAssessmentId = const Value.absent(),
+    this.visitRecordedAt = const Value.absent(),
+    this.raisedAt = const Value.absent(),
+    this.escalationSeconds = const Value.absent(),
+    this.escalationPromptedAt = const Value.absent(),
+    this.closedAt = const Value.absent(),
+    this.closeReason = const Value.absent(),
+    this.receivedAt = const Value.absent(),
+    this.statusCheckedAt = const Value.absent(),
+    this.valuesConfirmed = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EmergencyAlertsCompanion.insert({
+    required String id,
+    this.serverSeq = const Value.absent(),
+    this.areaId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    required DateTime createdOnDevice,
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.conflictId = const Value.absent(),
+    required String pregnancyId,
+    required String visitId,
+    required String riskAssessmentId,
+    required DateTime visitRecordedAt,
+    required DateTime raisedAt,
+    this.escalationSeconds = const Value.absent(),
+    this.escalationPromptedAt = const Value.absent(),
+    this.closedAt = const Value.absent(),
+    this.closeReason = const Value.absent(),
+    this.receivedAt = const Value.absent(),
+    this.statusCheckedAt = const Value.absent(),
+    this.valuesConfirmed = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdOnDevice = Value(createdOnDevice),
+       pregnancyId = Value(pregnancyId),
+       visitId = Value(visitId),
+       riskAssessmentId = Value(riskAssessmentId),
+       visitRecordedAt = Value(visitRecordedAt),
+       raisedAt = Value(raisedAt);
+  static Insertable<LocalEmergencyAlert> custom({
+    Expression<String>? id,
+    Expression<int>? serverSeq,
+    Expression<String>? areaId,
+    Expression<String>? createdBy,
+    Expression<DateTime>? createdOnDevice,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<String>? conflictId,
+    Expression<String>? pregnancyId,
+    Expression<String>? visitId,
+    Expression<String>? riskAssessmentId,
+    Expression<DateTime>? visitRecordedAt,
+    Expression<DateTime>? raisedAt,
+    Expression<int>? escalationSeconds,
+    Expression<DateTime>? escalationPromptedAt,
+    Expression<DateTime>? closedAt,
+    Expression<String>? closeReason,
+    Expression<DateTime>? receivedAt,
+    Expression<DateTime>? statusCheckedAt,
+    Expression<bool>? valuesConfirmed,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (areaId != null) 'area_id': areaId,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdOnDevice != null) 'created_on_device': createdOnDevice,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (conflictId != null) 'conflict_id': conflictId,
+      if (pregnancyId != null) 'pregnancy_id': pregnancyId,
+      if (visitId != null) 'visit_id': visitId,
+      if (riskAssessmentId != null) 'risk_assessment_id': riskAssessmentId,
+      if (visitRecordedAt != null) 'visit_recorded_at': visitRecordedAt,
+      if (raisedAt != null) 'raised_at': raisedAt,
+      if (escalationSeconds != null) 'escalation_seconds': escalationSeconds,
+      if (escalationPromptedAt != null)
+        'escalation_prompted_at': escalationPromptedAt,
+      if (closedAt != null) 'closed_at': closedAt,
+      if (closeReason != null) 'close_reason': closeReason,
+      if (receivedAt != null) 'received_at': receivedAt,
+      if (statusCheckedAt != null) 'status_checked_at': statusCheckedAt,
+      if (valuesConfirmed != null) 'values_confirmed': valuesConfirmed,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EmergencyAlertsCompanion copyWith({
+    Value<String>? id,
+    Value<int?>? serverSeq,
+    Value<String?>? areaId,
+    Value<String?>? createdBy,
+    Value<DateTime>? createdOnDevice,
+    Value<DateTime?>? deletedAt,
+    Value<int?>? version,
+    Value<String?>? conflictId,
+    Value<String>? pregnancyId,
+    Value<String>? visitId,
+    Value<String>? riskAssessmentId,
+    Value<DateTime>? visitRecordedAt,
+    Value<DateTime>? raisedAt,
+    Value<int?>? escalationSeconds,
+    Value<DateTime?>? escalationPromptedAt,
+    Value<DateTime?>? closedAt,
+    Value<String?>? closeReason,
+    Value<DateTime?>? receivedAt,
+    Value<DateTime?>? statusCheckedAt,
+    Value<bool>? valuesConfirmed,
+    Value<int>? rowid,
+  }) {
+    return EmergencyAlertsCompanion(
+      id: id ?? this.id,
+      serverSeq: serverSeq ?? this.serverSeq,
+      areaId: areaId ?? this.areaId,
+      createdBy: createdBy ?? this.createdBy,
+      createdOnDevice: createdOnDevice ?? this.createdOnDevice,
+      deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      conflictId: conflictId ?? this.conflictId,
+      pregnancyId: pregnancyId ?? this.pregnancyId,
+      visitId: visitId ?? this.visitId,
+      riskAssessmentId: riskAssessmentId ?? this.riskAssessmentId,
+      visitRecordedAt: visitRecordedAt ?? this.visitRecordedAt,
+      raisedAt: raisedAt ?? this.raisedAt,
+      escalationSeconds: escalationSeconds ?? this.escalationSeconds,
+      escalationPromptedAt: escalationPromptedAt ?? this.escalationPromptedAt,
+      closedAt: closedAt ?? this.closedAt,
+      closeReason: closeReason ?? this.closeReason,
+      receivedAt: receivedAt ?? this.receivedAt,
+      statusCheckedAt: statusCheckedAt ?? this.statusCheckedAt,
+      valuesConfirmed: valuesConfirmed ?? this.valuesConfirmed,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (areaId.present) {
+      map['area_id'] = Variable<String>(areaId.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdOnDevice.present) {
+      map['created_on_device'] = Variable<DateTime>(createdOnDevice.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (conflictId.present) {
+      map['conflict_id'] = Variable<String>(conflictId.value);
+    }
+    if (pregnancyId.present) {
+      map['pregnancy_id'] = Variable<String>(pregnancyId.value);
+    }
+    if (visitId.present) {
+      map['visit_id'] = Variable<String>(visitId.value);
+    }
+    if (riskAssessmentId.present) {
+      map['risk_assessment_id'] = Variable<String>(riskAssessmentId.value);
+    }
+    if (visitRecordedAt.present) {
+      map['visit_recorded_at'] = Variable<DateTime>(visitRecordedAt.value);
+    }
+    if (raisedAt.present) {
+      map['raised_at'] = Variable<DateTime>(raisedAt.value);
+    }
+    if (escalationSeconds.present) {
+      map['escalation_seconds'] = Variable<int>(escalationSeconds.value);
+    }
+    if (escalationPromptedAt.present) {
+      map['escalation_prompted_at'] = Variable<DateTime>(
+        escalationPromptedAt.value,
+      );
+    }
+    if (closedAt.present) {
+      map['closed_at'] = Variable<DateTime>(closedAt.value);
+    }
+    if (closeReason.present) {
+      map['close_reason'] = Variable<String>(closeReason.value);
+    }
+    if (receivedAt.present) {
+      map['received_at'] = Variable<DateTime>(receivedAt.value);
+    }
+    if (statusCheckedAt.present) {
+      map['status_checked_at'] = Variable<DateTime>(statusCheckedAt.value);
+    }
+    if (valuesConfirmed.present) {
+      map['values_confirmed'] = Variable<bool>(valuesConfirmed.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EmergencyAlertsCompanion(')
+          ..write('id: $id, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('areaId: $areaId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdOnDevice: $createdOnDevice, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('conflictId: $conflictId, ')
+          ..write('pregnancyId: $pregnancyId, ')
+          ..write('visitId: $visitId, ')
+          ..write('riskAssessmentId: $riskAssessmentId, ')
+          ..write('visitRecordedAt: $visitRecordedAt, ')
+          ..write('raisedAt: $raisedAt, ')
+          ..write('escalationSeconds: $escalationSeconds, ')
+          ..write('escalationPromptedAt: $escalationPromptedAt, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('closeReason: $closeReason, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('statusCheckedAt: $statusCheckedAt, ')
+          ..write('valuesConfirmed: $valuesConfirmed, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AlertAttemptsTable extends AlertAttempts
+    with TableInfo<$AlertAttemptsTable, LocalAlertAttempt> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AlertAttemptsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _areaIdMeta = const VerificationMeta('areaId');
+  @override
+  late final GeneratedColumn<String> areaId = GeneratedColumn<String>(
+    'area_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdOnDeviceMeta = const VerificationMeta(
+    'createdOnDevice',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdOnDevice =
+      GeneratedColumn<DateTime>(
+        'created_on_device',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictIdMeta = const VerificationMeta(
+    'conflictId',
+  );
+  @override
+  late final GeneratedColumn<String> conflictId = GeneratedColumn<String>(
+    'conflict_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _alertIdMeta = const VerificationMeta(
+    'alertId',
+  );
+  @override
+  late final GeneratedColumn<String> alertId = GeneratedColumn<String>(
+    'alert_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _channelMeta = const VerificationMeta(
+    'channel',
+  );
+  @override
+  late final GeneratedColumn<String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recipientMeta = const VerificationMeta(
+    'recipient',
+  );
+  @override
+  late final GeneratedColumn<String> recipient = GeneratedColumn<String>(
+    'recipient',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _confirmationMeta = const VerificationMeta(
+    'confirmation',
+  );
+  @override
+  late final GeneratedColumn<String> confirmation = GeneratedColumn<String>(
+    'confirmation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _attemptedAtMeta = const VerificationMeta(
+    'attemptedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> attemptedAt = GeneratedColumn<DateTime>(
+    'attempted_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    serverSeq,
+    areaId,
+    createdBy,
+    createdOnDevice,
+    deletedAt,
+    version,
+    conflictId,
+    alertId,
+    channel,
+    recipient,
+    status,
+    confirmation,
+    attemptedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'alert_attempts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalAlertAttempt> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('area_id')) {
+      context.handle(
+        _areaIdMeta,
+        areaId.isAcceptableOrUnknown(data['area_id']!, _areaIdMeta),
+      );
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('created_on_device')) {
+      context.handle(
+        _createdOnDeviceMeta,
+        createdOnDevice.isAcceptableOrUnknown(
+          data['created_on_device']!,
+          _createdOnDeviceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdOnDeviceMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('conflict_id')) {
+      context.handle(
+        _conflictIdMeta,
+        conflictId.isAcceptableOrUnknown(data['conflict_id']!, _conflictIdMeta),
+      );
+    }
+    if (data.containsKey('alert_id')) {
+      context.handle(
+        _alertIdMeta,
+        alertId.isAcceptableOrUnknown(data['alert_id']!, _alertIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_alertIdMeta);
+    }
+    if (data.containsKey('channel')) {
+      context.handle(
+        _channelMeta,
+        channel.isAcceptableOrUnknown(data['channel']!, _channelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_channelMeta);
+    }
+    if (data.containsKey('recipient')) {
+      context.handle(
+        _recipientMeta,
+        recipient.isAcceptableOrUnknown(data['recipient']!, _recipientMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recipientMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('confirmation')) {
+      context.handle(
+        _confirmationMeta,
+        confirmation.isAcceptableOrUnknown(
+          data['confirmation']!,
+          _confirmationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('attempted_at')) {
+      context.handle(
+        _attemptedAtMeta,
+        attemptedAt.isAcceptableOrUnknown(
+          data['attempted_at']!,
+          _attemptedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_attemptedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalAlertAttempt map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalAlertAttempt(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      areaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}area_id'],
+      ),
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      createdOnDevice: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_on_device'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      ),
+      conflictId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_id'],
+      ),
+      alertId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alert_id'],
+      )!,
+      channel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}channel'],
+      )!,
+      recipient: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recipient'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      confirmation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}confirmation'],
+      ),
+      attemptedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}attempted_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AlertAttemptsTable createAlias(String alias) {
+    return $AlertAttemptsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalAlertAttempt extends DataClass
+    implements Insertable<LocalAlertAttempt> {
+  final String id;
+  final int? serverSeq;
+  final String? areaId;
+  final String? createdBy;
+  final DateTime createdOnDevice;
+  final DateTime? deletedAt;
+  final int? version;
+  final String? conflictId;
+  final String alertId;
+
+  /// internet, sms or call.
+  final String channel;
+
+  /// supervisor or secondary.
+  final String recipient;
+
+  /// sent, delivered, failed or not_available.
+  final String status;
+
+  /// automatic (a receipt or SMS report), manual (the LHW said so) or null.
+  final String? confirmation;
+  final DateTime attemptedAt;
+  const LocalAlertAttempt({
+    required this.id,
+    this.serverSeq,
+    this.areaId,
+    this.createdBy,
+    required this.createdOnDevice,
+    this.deletedAt,
+    this.version,
+    this.conflictId,
+    required this.alertId,
+    required this.channel,
+    required this.recipient,
+    required this.status,
+    this.confirmation,
+    required this.attemptedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    if (!nullToAbsent || areaId != null) {
+      map['area_id'] = Variable<String>(areaId);
+    }
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    map['created_on_device'] = Variable<DateTime>(createdOnDevice);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || version != null) {
+      map['version'] = Variable<int>(version);
+    }
+    if (!nullToAbsent || conflictId != null) {
+      map['conflict_id'] = Variable<String>(conflictId);
+    }
+    map['alert_id'] = Variable<String>(alertId);
+    map['channel'] = Variable<String>(channel);
+    map['recipient'] = Variable<String>(recipient);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || confirmation != null) {
+      map['confirmation'] = Variable<String>(confirmation);
+    }
+    map['attempted_at'] = Variable<DateTime>(attemptedAt);
+    return map;
+  }
+
+  AlertAttemptsCompanion toCompanion(bool nullToAbsent) {
+    return AlertAttemptsCompanion(
+      id: Value(id),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
+      areaId: areaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(areaId),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      createdOnDevice: Value(createdOnDevice),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      version: version == null && nullToAbsent
+          ? const Value.absent()
+          : Value(version),
+      conflictId: conflictId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictId),
+      alertId: Value(alertId),
+      channel: Value(channel),
+      recipient: Value(recipient),
+      status: Value(status),
+      confirmation: confirmation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(confirmation),
+      attemptedAt: Value(attemptedAt),
+    );
+  }
+
+  factory LocalAlertAttempt.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalAlertAttempt(
+      id: serializer.fromJson<String>(json['id']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      areaId: serializer.fromJson<String?>(json['areaId']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      createdOnDevice: serializer.fromJson<DateTime>(json['createdOnDevice']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int?>(json['version']),
+      conflictId: serializer.fromJson<String?>(json['conflictId']),
+      alertId: serializer.fromJson<String>(json['alertId']),
+      channel: serializer.fromJson<String>(json['channel']),
+      recipient: serializer.fromJson<String>(json['recipient']),
+      status: serializer.fromJson<String>(json['status']),
+      confirmation: serializer.fromJson<String?>(json['confirmation']),
+      attemptedAt: serializer.fromJson<DateTime>(json['attemptedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'areaId': serializer.toJson<String?>(areaId),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'createdOnDevice': serializer.toJson<DateTime>(createdOnDevice),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int?>(version),
+      'conflictId': serializer.toJson<String?>(conflictId),
+      'alertId': serializer.toJson<String>(alertId),
+      'channel': serializer.toJson<String>(channel),
+      'recipient': serializer.toJson<String>(recipient),
+      'status': serializer.toJson<String>(status),
+      'confirmation': serializer.toJson<String?>(confirmation),
+      'attemptedAt': serializer.toJson<DateTime>(attemptedAt),
+    };
+  }
+
+  LocalAlertAttempt copyWith({
+    String? id,
+    Value<int?> serverSeq = const Value.absent(),
+    Value<String?> areaId = const Value.absent(),
+    Value<String?> createdBy = const Value.absent(),
+    DateTime? createdOnDevice,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    Value<int?> version = const Value.absent(),
+    Value<String?> conflictId = const Value.absent(),
+    String? alertId,
+    String? channel,
+    String? recipient,
+    String? status,
+    Value<String?> confirmation = const Value.absent(),
+    DateTime? attemptedAt,
+  }) => LocalAlertAttempt(
+    id: id ?? this.id,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    areaId: areaId.present ? areaId.value : this.areaId,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    createdOnDevice: createdOnDevice ?? this.createdOnDevice,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version.present ? version.value : this.version,
+    conflictId: conflictId.present ? conflictId.value : this.conflictId,
+    alertId: alertId ?? this.alertId,
+    channel: channel ?? this.channel,
+    recipient: recipient ?? this.recipient,
+    status: status ?? this.status,
+    confirmation: confirmation.present ? confirmation.value : this.confirmation,
+    attemptedAt: attemptedAt ?? this.attemptedAt,
+  );
+  LocalAlertAttempt copyWithCompanion(AlertAttemptsCompanion data) {
+    return LocalAlertAttempt(
+      id: data.id.present ? data.id.value : this.id,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      areaId: data.areaId.present ? data.areaId.value : this.areaId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdOnDevice: data.createdOnDevice.present
+          ? data.createdOnDevice.value
+          : this.createdOnDevice,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      conflictId: data.conflictId.present
+          ? data.conflictId.value
+          : this.conflictId,
+      alertId: data.alertId.present ? data.alertId.value : this.alertId,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      recipient: data.recipient.present ? data.recipient.value : this.recipient,
+      status: data.status.present ? data.status.value : this.status,
+      confirmation: data.confirmation.present
+          ? data.confirmation.value
+          : this.confirmation,
+      attemptedAt: data.attemptedAt.present
+          ? data.attemptedAt.value
+          : this.attemptedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAlertAttempt(')
+          ..write('id: $id, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('areaId: $areaId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdOnDevice: $createdOnDevice, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('conflictId: $conflictId, ')
+          ..write('alertId: $alertId, ')
+          ..write('channel: $channel, ')
+          ..write('recipient: $recipient, ')
+          ..write('status: $status, ')
+          ..write('confirmation: $confirmation, ')
+          ..write('attemptedAt: $attemptedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    serverSeq,
+    areaId,
+    createdBy,
+    createdOnDevice,
+    deletedAt,
+    version,
+    conflictId,
+    alertId,
+    channel,
+    recipient,
+    status,
+    confirmation,
+    attemptedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalAlertAttempt &&
+          other.id == this.id &&
+          other.serverSeq == this.serverSeq &&
+          other.areaId == this.areaId &&
+          other.createdBy == this.createdBy &&
+          other.createdOnDevice == this.createdOnDevice &&
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.conflictId == this.conflictId &&
+          other.alertId == this.alertId &&
+          other.channel == this.channel &&
+          other.recipient == this.recipient &&
+          other.status == this.status &&
+          other.confirmation == this.confirmation &&
+          other.attemptedAt == this.attemptedAt);
+}
+
+class AlertAttemptsCompanion extends UpdateCompanion<LocalAlertAttempt> {
+  final Value<String> id;
+  final Value<int?> serverSeq;
+  final Value<String?> areaId;
+  final Value<String?> createdBy;
+  final Value<DateTime> createdOnDevice;
+  final Value<DateTime?> deletedAt;
+  final Value<int?> version;
+  final Value<String?> conflictId;
+  final Value<String> alertId;
+  final Value<String> channel;
+  final Value<String> recipient;
+  final Value<String> status;
+  final Value<String?> confirmation;
+  final Value<DateTime> attemptedAt;
+  final Value<int> rowid;
+  const AlertAttemptsCompanion({
+    this.id = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.areaId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdOnDevice = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.conflictId = const Value.absent(),
+    this.alertId = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.recipient = const Value.absent(),
+    this.status = const Value.absent(),
+    this.confirmation = const Value.absent(),
+    this.attemptedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AlertAttemptsCompanion.insert({
+    required String id,
+    this.serverSeq = const Value.absent(),
+    this.areaId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    required DateTime createdOnDevice,
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.conflictId = const Value.absent(),
+    required String alertId,
+    required String channel,
+    required String recipient,
+    required String status,
+    this.confirmation = const Value.absent(),
+    required DateTime attemptedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdOnDevice = Value(createdOnDevice),
+       alertId = Value(alertId),
+       channel = Value(channel),
+       recipient = Value(recipient),
+       status = Value(status),
+       attemptedAt = Value(attemptedAt);
+  static Insertable<LocalAlertAttempt> custom({
+    Expression<String>? id,
+    Expression<int>? serverSeq,
+    Expression<String>? areaId,
+    Expression<String>? createdBy,
+    Expression<DateTime>? createdOnDevice,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<String>? conflictId,
+    Expression<String>? alertId,
+    Expression<String>? channel,
+    Expression<String>? recipient,
+    Expression<String>? status,
+    Expression<String>? confirmation,
+    Expression<DateTime>? attemptedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (areaId != null) 'area_id': areaId,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdOnDevice != null) 'created_on_device': createdOnDevice,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (conflictId != null) 'conflict_id': conflictId,
+      if (alertId != null) 'alert_id': alertId,
+      if (channel != null) 'channel': channel,
+      if (recipient != null) 'recipient': recipient,
+      if (status != null) 'status': status,
+      if (confirmation != null) 'confirmation': confirmation,
+      if (attemptedAt != null) 'attempted_at': attemptedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AlertAttemptsCompanion copyWith({
+    Value<String>? id,
+    Value<int?>? serverSeq,
+    Value<String?>? areaId,
+    Value<String?>? createdBy,
+    Value<DateTime>? createdOnDevice,
+    Value<DateTime?>? deletedAt,
+    Value<int?>? version,
+    Value<String?>? conflictId,
+    Value<String>? alertId,
+    Value<String>? channel,
+    Value<String>? recipient,
+    Value<String>? status,
+    Value<String?>? confirmation,
+    Value<DateTime>? attemptedAt,
+    Value<int>? rowid,
+  }) {
+    return AlertAttemptsCompanion(
+      id: id ?? this.id,
+      serverSeq: serverSeq ?? this.serverSeq,
+      areaId: areaId ?? this.areaId,
+      createdBy: createdBy ?? this.createdBy,
+      createdOnDevice: createdOnDevice ?? this.createdOnDevice,
+      deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      conflictId: conflictId ?? this.conflictId,
+      alertId: alertId ?? this.alertId,
+      channel: channel ?? this.channel,
+      recipient: recipient ?? this.recipient,
+      status: status ?? this.status,
+      confirmation: confirmation ?? this.confirmation,
+      attemptedAt: attemptedAt ?? this.attemptedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (areaId.present) {
+      map['area_id'] = Variable<String>(areaId.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdOnDevice.present) {
+      map['created_on_device'] = Variable<DateTime>(createdOnDevice.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (conflictId.present) {
+      map['conflict_id'] = Variable<String>(conflictId.value);
+    }
+    if (alertId.present) {
+      map['alert_id'] = Variable<String>(alertId.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>(channel.value);
+    }
+    if (recipient.present) {
+      map['recipient'] = Variable<String>(recipient.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (confirmation.present) {
+      map['confirmation'] = Variable<String>(confirmation.value);
+    }
+    if (attemptedAt.present) {
+      map['attempted_at'] = Variable<DateTime>(attemptedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlertAttemptsCompanion(')
+          ..write('id: $id, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('areaId: $areaId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdOnDevice: $createdOnDevice, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('conflictId: $conflictId, ')
+          ..write('alertId: $alertId, ')
+          ..write('channel: $channel, ')
+          ..write('recipient: $recipient, ')
+          ..write('status: $status, ')
+          ..write('confirmation: $confirmation, ')
+          ..write('attemptedAt: $attemptedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AlertAcknowledgementsTable extends AlertAcknowledgements
+    with TableInfo<$AlertAcknowledgementsTable, LocalAlertAcknowledgement> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AlertAcknowledgementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _areaIdMeta = const VerificationMeta('areaId');
+  @override
+  late final GeneratedColumn<String> areaId = GeneratedColumn<String>(
+    'area_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdOnDeviceMeta = const VerificationMeta(
+    'createdOnDevice',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdOnDevice =
+      GeneratedColumn<DateTime>(
+        'created_on_device',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictIdMeta = const VerificationMeta(
+    'conflictId',
+  );
+  @override
+  late final GeneratedColumn<String> conflictId = GeneratedColumn<String>(
+    'conflict_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _alertIdMeta = const VerificationMeta(
+    'alertId',
+  );
+  @override
+  late final GeneratedColumn<String> alertId = GeneratedColumn<String>(
+    'alert_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _methodMeta = const VerificationMeta('method');
+  @override
+  late final GeneratedColumn<String> method = GeneratedColumn<String>(
+    'method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _acknowledgedAtMeta = const VerificationMeta(
+    'acknowledgedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> acknowledgedAt =
+      GeneratedColumn<DateTime>(
+        'acknowledged_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    serverSeq,
+    areaId,
+    createdBy,
+    createdOnDevice,
+    deletedAt,
+    version,
+    conflictId,
+    alertId,
+    method,
+    acknowledgedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'alert_acknowledgements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalAlertAcknowledgement> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('area_id')) {
+      context.handle(
+        _areaIdMeta,
+        areaId.isAcceptableOrUnknown(data['area_id']!, _areaIdMeta),
+      );
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('created_on_device')) {
+      context.handle(
+        _createdOnDeviceMeta,
+        createdOnDevice.isAcceptableOrUnknown(
+          data['created_on_device']!,
+          _createdOnDeviceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdOnDeviceMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('conflict_id')) {
+      context.handle(
+        _conflictIdMeta,
+        conflictId.isAcceptableOrUnknown(data['conflict_id']!, _conflictIdMeta),
+      );
+    }
+    if (data.containsKey('alert_id')) {
+      context.handle(
+        _alertIdMeta,
+        alertId.isAcceptableOrUnknown(data['alert_id']!, _alertIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_alertIdMeta);
+    }
+    if (data.containsKey('method')) {
+      context.handle(
+        _methodMeta,
+        method.isAcceptableOrUnknown(data['method']!, _methodMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_methodMeta);
+    }
+    if (data.containsKey('acknowledged_at')) {
+      context.handle(
+        _acknowledgedAtMeta,
+        acknowledgedAt.isAcceptableOrUnknown(
+          data['acknowledged_at']!,
+          _acknowledgedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_acknowledgedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalAlertAcknowledgement map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalAlertAcknowledgement(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      areaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}area_id'],
+      ),
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      createdOnDevice: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_on_device'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      ),
+      conflictId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_id'],
+      ),
+      alertId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alert_id'],
+      )!,
+      method: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method'],
+      )!,
+      acknowledgedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}acknowledged_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AlertAcknowledgementsTable createAlias(String alias) {
+    return $AlertAcknowledgementsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalAlertAcknowledgement extends DataClass
+    implements Insertable<LocalAlertAcknowledgement> {
+  final String id;
+  final int? serverSeq;
+  final String? areaId;
+  final String? createdBy;
+  final DateTime createdOnDevice;
+  final DateTime? deletedAt;
+  final int? version;
+  final String? conflictId;
+  final String alertId;
+
+  /// dashboard, app or supervisor_reached.
+  final String method;
+  final DateTime acknowledgedAt;
+  const LocalAlertAcknowledgement({
+    required this.id,
+    this.serverSeq,
+    this.areaId,
+    this.createdBy,
+    required this.createdOnDevice,
+    this.deletedAt,
+    this.version,
+    this.conflictId,
+    required this.alertId,
+    required this.method,
+    required this.acknowledgedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    if (!nullToAbsent || areaId != null) {
+      map['area_id'] = Variable<String>(areaId);
+    }
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    map['created_on_device'] = Variable<DateTime>(createdOnDevice);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || version != null) {
+      map['version'] = Variable<int>(version);
+    }
+    if (!nullToAbsent || conflictId != null) {
+      map['conflict_id'] = Variable<String>(conflictId);
+    }
+    map['alert_id'] = Variable<String>(alertId);
+    map['method'] = Variable<String>(method);
+    map['acknowledged_at'] = Variable<DateTime>(acknowledgedAt);
+    return map;
+  }
+
+  AlertAcknowledgementsCompanion toCompanion(bool nullToAbsent) {
+    return AlertAcknowledgementsCompanion(
+      id: Value(id),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
+      areaId: areaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(areaId),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      createdOnDevice: Value(createdOnDevice),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      version: version == null && nullToAbsent
+          ? const Value.absent()
+          : Value(version),
+      conflictId: conflictId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictId),
+      alertId: Value(alertId),
+      method: Value(method),
+      acknowledgedAt: Value(acknowledgedAt),
+    );
+  }
+
+  factory LocalAlertAcknowledgement.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalAlertAcknowledgement(
+      id: serializer.fromJson<String>(json['id']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      areaId: serializer.fromJson<String?>(json['areaId']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      createdOnDevice: serializer.fromJson<DateTime>(json['createdOnDevice']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int?>(json['version']),
+      conflictId: serializer.fromJson<String?>(json['conflictId']),
+      alertId: serializer.fromJson<String>(json['alertId']),
+      method: serializer.fromJson<String>(json['method']),
+      acknowledgedAt: serializer.fromJson<DateTime>(json['acknowledgedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'areaId': serializer.toJson<String?>(areaId),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'createdOnDevice': serializer.toJson<DateTime>(createdOnDevice),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int?>(version),
+      'conflictId': serializer.toJson<String?>(conflictId),
+      'alertId': serializer.toJson<String>(alertId),
+      'method': serializer.toJson<String>(method),
+      'acknowledgedAt': serializer.toJson<DateTime>(acknowledgedAt),
+    };
+  }
+
+  LocalAlertAcknowledgement copyWith({
+    String? id,
+    Value<int?> serverSeq = const Value.absent(),
+    Value<String?> areaId = const Value.absent(),
+    Value<String?> createdBy = const Value.absent(),
+    DateTime? createdOnDevice,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    Value<int?> version = const Value.absent(),
+    Value<String?> conflictId = const Value.absent(),
+    String? alertId,
+    String? method,
+    DateTime? acknowledgedAt,
+  }) => LocalAlertAcknowledgement(
+    id: id ?? this.id,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    areaId: areaId.present ? areaId.value : this.areaId,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    createdOnDevice: createdOnDevice ?? this.createdOnDevice,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version.present ? version.value : this.version,
+    conflictId: conflictId.present ? conflictId.value : this.conflictId,
+    alertId: alertId ?? this.alertId,
+    method: method ?? this.method,
+    acknowledgedAt: acknowledgedAt ?? this.acknowledgedAt,
+  );
+  LocalAlertAcknowledgement copyWithCompanion(
+    AlertAcknowledgementsCompanion data,
+  ) {
+    return LocalAlertAcknowledgement(
+      id: data.id.present ? data.id.value : this.id,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      areaId: data.areaId.present ? data.areaId.value : this.areaId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdOnDevice: data.createdOnDevice.present
+          ? data.createdOnDevice.value
+          : this.createdOnDevice,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      conflictId: data.conflictId.present
+          ? data.conflictId.value
+          : this.conflictId,
+      alertId: data.alertId.present ? data.alertId.value : this.alertId,
+      method: data.method.present ? data.method.value : this.method,
+      acknowledgedAt: data.acknowledgedAt.present
+          ? data.acknowledgedAt.value
+          : this.acknowledgedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAlertAcknowledgement(')
+          ..write('id: $id, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('areaId: $areaId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdOnDevice: $createdOnDevice, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('conflictId: $conflictId, ')
+          ..write('alertId: $alertId, ')
+          ..write('method: $method, ')
+          ..write('acknowledgedAt: $acknowledgedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    serverSeq,
+    areaId,
+    createdBy,
+    createdOnDevice,
+    deletedAt,
+    version,
+    conflictId,
+    alertId,
+    method,
+    acknowledgedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalAlertAcknowledgement &&
+          other.id == this.id &&
+          other.serverSeq == this.serverSeq &&
+          other.areaId == this.areaId &&
+          other.createdBy == this.createdBy &&
+          other.createdOnDevice == this.createdOnDevice &&
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.conflictId == this.conflictId &&
+          other.alertId == this.alertId &&
+          other.method == this.method &&
+          other.acknowledgedAt == this.acknowledgedAt);
+}
+
+class AlertAcknowledgementsCompanion
+    extends UpdateCompanion<LocalAlertAcknowledgement> {
+  final Value<String> id;
+  final Value<int?> serverSeq;
+  final Value<String?> areaId;
+  final Value<String?> createdBy;
+  final Value<DateTime> createdOnDevice;
+  final Value<DateTime?> deletedAt;
+  final Value<int?> version;
+  final Value<String?> conflictId;
+  final Value<String> alertId;
+  final Value<String> method;
+  final Value<DateTime> acknowledgedAt;
+  final Value<int> rowid;
+  const AlertAcknowledgementsCompanion({
+    this.id = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.areaId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdOnDevice = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.conflictId = const Value.absent(),
+    this.alertId = const Value.absent(),
+    this.method = const Value.absent(),
+    this.acknowledgedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AlertAcknowledgementsCompanion.insert({
+    required String id,
+    this.serverSeq = const Value.absent(),
+    this.areaId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    required DateTime createdOnDevice,
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.conflictId = const Value.absent(),
+    required String alertId,
+    required String method,
+    required DateTime acknowledgedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdOnDevice = Value(createdOnDevice),
+       alertId = Value(alertId),
+       method = Value(method),
+       acknowledgedAt = Value(acknowledgedAt);
+  static Insertable<LocalAlertAcknowledgement> custom({
+    Expression<String>? id,
+    Expression<int>? serverSeq,
+    Expression<String>? areaId,
+    Expression<String>? createdBy,
+    Expression<DateTime>? createdOnDevice,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<String>? conflictId,
+    Expression<String>? alertId,
+    Expression<String>? method,
+    Expression<DateTime>? acknowledgedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (areaId != null) 'area_id': areaId,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdOnDevice != null) 'created_on_device': createdOnDevice,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (conflictId != null) 'conflict_id': conflictId,
+      if (alertId != null) 'alert_id': alertId,
+      if (method != null) 'method': method,
+      if (acknowledgedAt != null) 'acknowledged_at': acknowledgedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AlertAcknowledgementsCompanion copyWith({
+    Value<String>? id,
+    Value<int?>? serverSeq,
+    Value<String?>? areaId,
+    Value<String?>? createdBy,
+    Value<DateTime>? createdOnDevice,
+    Value<DateTime?>? deletedAt,
+    Value<int?>? version,
+    Value<String?>? conflictId,
+    Value<String>? alertId,
+    Value<String>? method,
+    Value<DateTime>? acknowledgedAt,
+    Value<int>? rowid,
+  }) {
+    return AlertAcknowledgementsCompanion(
+      id: id ?? this.id,
+      serverSeq: serverSeq ?? this.serverSeq,
+      areaId: areaId ?? this.areaId,
+      createdBy: createdBy ?? this.createdBy,
+      createdOnDevice: createdOnDevice ?? this.createdOnDevice,
+      deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      conflictId: conflictId ?? this.conflictId,
+      alertId: alertId ?? this.alertId,
+      method: method ?? this.method,
+      acknowledgedAt: acknowledgedAt ?? this.acknowledgedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (areaId.present) {
+      map['area_id'] = Variable<String>(areaId.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdOnDevice.present) {
+      map['created_on_device'] = Variable<DateTime>(createdOnDevice.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (conflictId.present) {
+      map['conflict_id'] = Variable<String>(conflictId.value);
+    }
+    if (alertId.present) {
+      map['alert_id'] = Variable<String>(alertId.value);
+    }
+    if (method.present) {
+      map['method'] = Variable<String>(method.value);
+    }
+    if (acknowledgedAt.present) {
+      map['acknowledged_at'] = Variable<DateTime>(acknowledgedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlertAcknowledgementsCompanion(')
+          ..write('id: $id, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('areaId: $areaId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdOnDevice: $createdOnDevice, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('conflictId: $conflictId, ')
+          ..write('alertId: $alertId, ')
+          ..write('method: $method, ')
+          ..write('acknowledgedAt: $acknowledgedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxEntry> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -7500,7 +11297,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
   /// The record as it is pushed (JSON), see `docs/openapi.yaml` SyncPushRequest.
   final String payload;
 
-  /// Higher goes first; emergency alerts will use this (M5 FE-4).
+  /// Higher goes first: an emergency alert and the records it needs (M5 FE-4).
   final int priority;
   final int attempts;
 
@@ -7997,6 +11794,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $RiskFlagsTable riskFlags = $RiskFlagsTable(this);
+  late final $ReferralsTable referrals = $ReferralsTable(this);
+  late final $EmergencyAlertsTable emergencyAlerts = $EmergencyAlertsTable(
+    this,
+  );
+  late final $AlertAttemptsTable alertAttempts = $AlertAttemptsTable(this);
+  late final $AlertAcknowledgementsTable alertAcknowledgements =
+      $AlertAcknowledgementsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncStateTable syncState = $SyncStateTable(this);
   @override
@@ -8011,6 +11815,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     visits,
     riskAssessments,
     riskFlags,
+    referrals,
+    emergencyAlerts,
+    alertAttempts,
+    alertAcknowledgements,
     outbox,
     syncState,
   ];
@@ -11270,6 +15078,1770 @@ typedef $$RiskFlagsTableProcessedTableManager =
       LocalRiskFlag,
       PrefetchHooks Function()
     >;
+typedef $$ReferralsTableCreateCompanionBuilder = ReferralsCompanion Function({
+  required String id,
+  Value<int?> serverSeq,
+  Value<String?> areaId,
+  Value<String?> createdBy,
+  required DateTime createdOnDevice,
+  Value<DateTime?> deletedAt,
+  Value<int?> version,
+  Value<String?> conflictId,
+  required String pregnancyId,
+  required String visitId,
+  required String riskAssessmentId,
+  Value<String?> hospitalId,
+  required String riskFactors,
+  required DateTime referredAt,
+  Value<String?> followUpDueOn,
+  Value<bool?> attended,
+  Value<String?> outcome,
+  Value<String?> outcomeNote,
+  Value<DateTime?> outcomeRecordedAt,
+  Value<int> rowid,
+});
+typedef $$ReferralsTableUpdateCompanionBuilder = ReferralsCompanion Function({
+  Value<String> id,
+  Value<int?> serverSeq,
+  Value<String?> areaId,
+  Value<String?> createdBy,
+  Value<DateTime> createdOnDevice,
+  Value<DateTime?> deletedAt,
+  Value<int?> version,
+  Value<String?> conflictId,
+  Value<String> pregnancyId,
+  Value<String> visitId,
+  Value<String> riskAssessmentId,
+  Value<String?> hospitalId,
+  Value<String> riskFactors,
+  Value<DateTime> referredAt,
+  Value<String?> followUpDueOn,
+  Value<bool?> attended,
+  Value<String?> outcome,
+  Value<String?> outcomeNote,
+  Value<DateTime?> outcomeRecordedAt,
+  Value<int> rowid,
+});
+
+class $$ReferralsTableFilterComposer
+    extends Composer<_$AppDatabase, $ReferralsTable> {
+  $$ReferralsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get areaId => $composableBuilder(
+    column: $table.areaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pregnancyId => $composableBuilder(
+    column: $table.pregnancyId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get visitId => $composableBuilder(
+    column: $table.visitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get riskAssessmentId => $composableBuilder(
+    column: $table.riskAssessmentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hospitalId => $composableBuilder(
+    column: $table.hospitalId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get riskFactors => $composableBuilder(
+    column: $table.riskFactors,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get referredAt => $composableBuilder(
+    column: $table.referredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get followUpDueOn => $composableBuilder(
+    column: $table.followUpDueOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get attended => $composableBuilder(
+    column: $table.attended,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get outcomeNote => $composableBuilder(
+    column: $table.outcomeNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get outcomeRecordedAt => $composableBuilder(
+    column: $table.outcomeRecordedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReferralsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReferralsTable> {
+  $$ReferralsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get areaId => $composableBuilder(
+    column: $table.areaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pregnancyId => $composableBuilder(
+    column: $table.pregnancyId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get visitId => $composableBuilder(
+    column: $table.visitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get riskAssessmentId => $composableBuilder(
+    column: $table.riskAssessmentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hospitalId => $composableBuilder(
+    column: $table.hospitalId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get riskFactors => $composableBuilder(
+    column: $table.riskFactors,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get referredAt => $composableBuilder(
+    column: $table.referredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get followUpDueOn => $composableBuilder(
+    column: $table.followUpDueOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get attended => $composableBuilder(
+    column: $table.attended,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get outcomeNote => $composableBuilder(
+    column: $table.outcomeNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get outcomeRecordedAt => $composableBuilder(
+    column: $table.outcomeRecordedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReferralsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReferralsTable> {
+  $$ReferralsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumn<String> get areaId =>
+      $composableBuilder(column: $table.areaId, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get pregnancyId => $composableBuilder(
+    column: $table.pregnancyId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get visitId =>
+      $composableBuilder(column: $table.visitId, builder: (column) => column);
+
+  GeneratedColumn<String> get riskAssessmentId => $composableBuilder(
+    column: $table.riskAssessmentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get hospitalId => $composableBuilder(
+    column: $table.hospitalId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get riskFactors => $composableBuilder(
+    column: $table.riskFactors,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get referredAt => $composableBuilder(
+    column: $table.referredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get followUpDueOn => $composableBuilder(
+    column: $table.followUpDueOn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get attended =>
+      $composableBuilder(column: $table.attended, builder: (column) => column);
+
+  GeneratedColumn<String> get outcome =>
+      $composableBuilder(column: $table.outcome, builder: (column) => column);
+
+  GeneratedColumn<String> get outcomeNote => $composableBuilder(
+    column: $table.outcomeNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get outcomeRecordedAt => $composableBuilder(
+    column: $table.outcomeRecordedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$ReferralsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReferralsTable,
+          LocalReferral,
+          $$ReferralsTableFilterComposer,
+          $$ReferralsTableOrderingComposer,
+          $$ReferralsTableAnnotationComposer,
+          $$ReferralsTableCreateCompanionBuilder,
+          $$ReferralsTableUpdateCompanionBuilder,
+          (
+            LocalReferral,
+            BaseReferences<_$AppDatabase, $ReferralsTable, LocalReferral>,
+          ),
+          LocalReferral,
+          PrefetchHooks Function()
+        > {
+  $$ReferralsTableTableManager(_$AppDatabase db, $ReferralsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReferralsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReferralsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReferralsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<String?> areaId = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<DateTime> createdOnDevice = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> version = const Value.absent(),
+                Value<String?> conflictId = const Value.absent(),
+                Value<String> pregnancyId = const Value.absent(),
+                Value<String> visitId = const Value.absent(),
+                Value<String> riskAssessmentId = const Value.absent(),
+                Value<String?> hospitalId = const Value.absent(),
+                Value<String> riskFactors = const Value.absent(),
+                Value<DateTime> referredAt = const Value.absent(),
+                Value<String?> followUpDueOn = const Value.absent(),
+                Value<bool?> attended = const Value.absent(),
+                Value<String?> outcome = const Value.absent(),
+                Value<String?> outcomeNote = const Value.absent(),
+                Value<DateTime?> outcomeRecordedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReferralsCompanion(
+                id: id,
+                serverSeq: serverSeq,
+                areaId: areaId,
+                createdBy: createdBy,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                version: version,
+                conflictId: conflictId,
+                pregnancyId: pregnancyId,
+                visitId: visitId,
+                riskAssessmentId: riskAssessmentId,
+                hospitalId: hospitalId,
+                riskFactors: riskFactors,
+                referredAt: referredAt,
+                followUpDueOn: followUpDueOn,
+                attended: attended,
+                outcome: outcome,
+                outcomeNote: outcomeNote,
+                outcomeRecordedAt: outcomeRecordedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<int?> serverSeq = const Value.absent(),
+                Value<String?> areaId = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                required DateTime createdOnDevice,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> version = const Value.absent(),
+                Value<String?> conflictId = const Value.absent(),
+                required String pregnancyId,
+                required String visitId,
+                required String riskAssessmentId,
+                Value<String?> hospitalId = const Value.absent(),
+                required String riskFactors,
+                required DateTime referredAt,
+                Value<String?> followUpDueOn = const Value.absent(),
+                Value<bool?> attended = const Value.absent(),
+                Value<String?> outcome = const Value.absent(),
+                Value<String?> outcomeNote = const Value.absent(),
+                Value<DateTime?> outcomeRecordedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReferralsCompanion.insert(
+                id: id,
+                serverSeq: serverSeq,
+                areaId: areaId,
+                createdBy: createdBy,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                version: version,
+                conflictId: conflictId,
+                pregnancyId: pregnancyId,
+                visitId: visitId,
+                riskAssessmentId: riskAssessmentId,
+                hospitalId: hospitalId,
+                riskFactors: riskFactors,
+                referredAt: referredAt,
+                followUpDueOn: followUpDueOn,
+                attended: attended,
+                outcome: outcome,
+                outcomeNote: outcomeNote,
+                outcomeRecordedAt: outcomeRecordedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReferralsTable, LocalReferral>(table),
+                  BaseReferences<_$AppDatabase, $ReferralsTable, LocalReferral>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReferralsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReferralsTable,
+      LocalReferral,
+      $$ReferralsTableFilterComposer,
+      $$ReferralsTableOrderingComposer,
+      $$ReferralsTableAnnotationComposer,
+      $$ReferralsTableCreateCompanionBuilder,
+      $$ReferralsTableUpdateCompanionBuilder,
+      (
+        LocalReferral,
+        BaseReferences<_$AppDatabase, $ReferralsTable, LocalReferral>,
+      ),
+      LocalReferral,
+      PrefetchHooks Function()
+    >;
+typedef $$EmergencyAlertsTableCreateCompanionBuilder =
+    EmergencyAlertsCompanion Function({
+      required String id,
+      Value<int?> serverSeq,
+      Value<String?> areaId,
+      Value<String?> createdBy,
+      required DateTime createdOnDevice,
+      Value<DateTime?> deletedAt,
+      Value<int?> version,
+      Value<String?> conflictId,
+      required String pregnancyId,
+      required String visitId,
+      required String riskAssessmentId,
+      required DateTime visitRecordedAt,
+      required DateTime raisedAt,
+      Value<int?> escalationSeconds,
+      Value<DateTime?> escalationPromptedAt,
+      Value<DateTime?> closedAt,
+      Value<String?> closeReason,
+      Value<DateTime?> receivedAt,
+      Value<DateTime?> statusCheckedAt,
+      Value<bool> valuesConfirmed,
+      Value<int> rowid,
+    });
+typedef $$EmergencyAlertsTableUpdateCompanionBuilder =
+    EmergencyAlertsCompanion Function({
+      Value<String> id,
+      Value<int?> serverSeq,
+      Value<String?> areaId,
+      Value<String?> createdBy,
+      Value<DateTime> createdOnDevice,
+      Value<DateTime?> deletedAt,
+      Value<int?> version,
+      Value<String?> conflictId,
+      Value<String> pregnancyId,
+      Value<String> visitId,
+      Value<String> riskAssessmentId,
+      Value<DateTime> visitRecordedAt,
+      Value<DateTime> raisedAt,
+      Value<int?> escalationSeconds,
+      Value<DateTime?> escalationPromptedAt,
+      Value<DateTime?> closedAt,
+      Value<String?> closeReason,
+      Value<DateTime?> receivedAt,
+      Value<DateTime?> statusCheckedAt,
+      Value<bool> valuesConfirmed,
+      Value<int> rowid,
+    });
+
+class $$EmergencyAlertsTableFilterComposer
+    extends Composer<_$AppDatabase, $EmergencyAlertsTable> {
+  $$EmergencyAlertsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get areaId => $composableBuilder(
+    column: $table.areaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pregnancyId => $composableBuilder(
+    column: $table.pregnancyId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get visitId => $composableBuilder(
+    column: $table.visitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get riskAssessmentId => $composableBuilder(
+    column: $table.riskAssessmentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get visitRecordedAt => $composableBuilder(
+    column: $table.visitRecordedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get raisedAt => $composableBuilder(
+    column: $table.raisedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get escalationSeconds => $composableBuilder(
+    column: $table.escalationSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get escalationPromptedAt => $composableBuilder(
+    column: $table.escalationPromptedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get closedAt => $composableBuilder(
+    column: $table.closedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get closeReason => $composableBuilder(
+    column: $table.closeReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get receivedAt => $composableBuilder(
+    column: $table.receivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get statusCheckedAt => $composableBuilder(
+    column: $table.statusCheckedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get valuesConfirmed => $composableBuilder(
+    column: $table.valuesConfirmed,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EmergencyAlertsTableOrderingComposer
+    extends Composer<_$AppDatabase, $EmergencyAlertsTable> {
+  $$EmergencyAlertsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get areaId => $composableBuilder(
+    column: $table.areaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pregnancyId => $composableBuilder(
+    column: $table.pregnancyId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get visitId => $composableBuilder(
+    column: $table.visitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get riskAssessmentId => $composableBuilder(
+    column: $table.riskAssessmentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get visitRecordedAt => $composableBuilder(
+    column: $table.visitRecordedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get raisedAt => $composableBuilder(
+    column: $table.raisedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get escalationSeconds => $composableBuilder(
+    column: $table.escalationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get escalationPromptedAt => $composableBuilder(
+    column: $table.escalationPromptedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get closedAt => $composableBuilder(
+    column: $table.closedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get closeReason => $composableBuilder(
+    column: $table.closeReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get receivedAt => $composableBuilder(
+    column: $table.receivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get statusCheckedAt => $composableBuilder(
+    column: $table.statusCheckedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get valuesConfirmed => $composableBuilder(
+    column: $table.valuesConfirmed,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EmergencyAlertsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EmergencyAlertsTable> {
+  $$EmergencyAlertsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumn<String> get areaId =>
+      $composableBuilder(column: $table.areaId, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get pregnancyId => $composableBuilder(
+    column: $table.pregnancyId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get visitId =>
+      $composableBuilder(column: $table.visitId, builder: (column) => column);
+
+  GeneratedColumn<String> get riskAssessmentId => $composableBuilder(
+    column: $table.riskAssessmentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get visitRecordedAt => $composableBuilder(
+    column: $table.visitRecordedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get raisedAt =>
+      $composableBuilder(column: $table.raisedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get escalationSeconds => $composableBuilder(
+    column: $table.escalationSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get escalationPromptedAt => $composableBuilder(
+    column: $table.escalationPromptedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get closedAt =>
+      $composableBuilder(column: $table.closedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get closeReason => $composableBuilder(
+    column: $table.closeReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get receivedAt => $composableBuilder(
+    column: $table.receivedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get statusCheckedAt => $composableBuilder(
+    column: $table.statusCheckedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get valuesConfirmed => $composableBuilder(
+    column: $table.valuesConfirmed,
+    builder: (column) => column,
+  );
+}
+
+class $$EmergencyAlertsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EmergencyAlertsTable,
+          LocalEmergencyAlert,
+          $$EmergencyAlertsTableFilterComposer,
+          $$EmergencyAlertsTableOrderingComposer,
+          $$EmergencyAlertsTableAnnotationComposer,
+          $$EmergencyAlertsTableCreateCompanionBuilder,
+          $$EmergencyAlertsTableUpdateCompanionBuilder,
+          (
+            LocalEmergencyAlert,
+            BaseReferences<
+              _$AppDatabase,
+              $EmergencyAlertsTable,
+              LocalEmergencyAlert
+            >,
+          ),
+          LocalEmergencyAlert,
+          PrefetchHooks Function()
+        > {
+  $$EmergencyAlertsTableTableManager(
+    _$AppDatabase db,
+    $EmergencyAlertsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EmergencyAlertsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EmergencyAlertsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EmergencyAlertsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<String?> areaId = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<DateTime> createdOnDevice = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> version = const Value.absent(),
+                Value<String?> conflictId = const Value.absent(),
+                Value<String> pregnancyId = const Value.absent(),
+                Value<String> visitId = const Value.absent(),
+                Value<String> riskAssessmentId = const Value.absent(),
+                Value<DateTime> visitRecordedAt = const Value.absent(),
+                Value<DateTime> raisedAt = const Value.absent(),
+                Value<int?> escalationSeconds = const Value.absent(),
+                Value<DateTime?> escalationPromptedAt = const Value.absent(),
+                Value<DateTime?> closedAt = const Value.absent(),
+                Value<String?> closeReason = const Value.absent(),
+                Value<DateTime?> receivedAt = const Value.absent(),
+                Value<DateTime?> statusCheckedAt = const Value.absent(),
+                Value<bool> valuesConfirmed = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EmergencyAlertsCompanion(
+                id: id,
+                serverSeq: serverSeq,
+                areaId: areaId,
+                createdBy: createdBy,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                version: version,
+                conflictId: conflictId,
+                pregnancyId: pregnancyId,
+                visitId: visitId,
+                riskAssessmentId: riskAssessmentId,
+                visitRecordedAt: visitRecordedAt,
+                raisedAt: raisedAt,
+                escalationSeconds: escalationSeconds,
+                escalationPromptedAt: escalationPromptedAt,
+                closedAt: closedAt,
+                closeReason: closeReason,
+                receivedAt: receivedAt,
+                statusCheckedAt: statusCheckedAt,
+                valuesConfirmed: valuesConfirmed,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<int?> serverSeq = const Value.absent(),
+                Value<String?> areaId = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                required DateTime createdOnDevice,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> version = const Value.absent(),
+                Value<String?> conflictId = const Value.absent(),
+                required String pregnancyId,
+                required String visitId,
+                required String riskAssessmentId,
+                required DateTime visitRecordedAt,
+                required DateTime raisedAt,
+                Value<int?> escalationSeconds = const Value.absent(),
+                Value<DateTime?> escalationPromptedAt = const Value.absent(),
+                Value<DateTime?> closedAt = const Value.absent(),
+                Value<String?> closeReason = const Value.absent(),
+                Value<DateTime?> receivedAt = const Value.absent(),
+                Value<DateTime?> statusCheckedAt = const Value.absent(),
+                Value<bool> valuesConfirmed = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EmergencyAlertsCompanion.insert(
+                id: id,
+                serverSeq: serverSeq,
+                areaId: areaId,
+                createdBy: createdBy,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                version: version,
+                conflictId: conflictId,
+                pregnancyId: pregnancyId,
+                visitId: visitId,
+                riskAssessmentId: riskAssessmentId,
+                visitRecordedAt: visitRecordedAt,
+                raisedAt: raisedAt,
+                escalationSeconds: escalationSeconds,
+                escalationPromptedAt: escalationPromptedAt,
+                closedAt: closedAt,
+                closeReason: closeReason,
+                receivedAt: receivedAt,
+                statusCheckedAt: statusCheckedAt,
+                valuesConfirmed: valuesConfirmed,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EmergencyAlertsTable, LocalEmergencyAlert>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $EmergencyAlertsTable,
+                    LocalEmergencyAlert
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EmergencyAlertsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EmergencyAlertsTable,
+      LocalEmergencyAlert,
+      $$EmergencyAlertsTableFilterComposer,
+      $$EmergencyAlertsTableOrderingComposer,
+      $$EmergencyAlertsTableAnnotationComposer,
+      $$EmergencyAlertsTableCreateCompanionBuilder,
+      $$EmergencyAlertsTableUpdateCompanionBuilder,
+      (
+        LocalEmergencyAlert,
+        BaseReferences<
+          _$AppDatabase,
+          $EmergencyAlertsTable,
+          LocalEmergencyAlert
+        >,
+      ),
+      LocalEmergencyAlert,
+      PrefetchHooks Function()
+    >;
+typedef $$AlertAttemptsTableCreateCompanionBuilder =
+    AlertAttemptsCompanion Function({
+      required String id,
+      Value<int?> serverSeq,
+      Value<String?> areaId,
+      Value<String?> createdBy,
+      required DateTime createdOnDevice,
+      Value<DateTime?> deletedAt,
+      Value<int?> version,
+      Value<String?> conflictId,
+      required String alertId,
+      required String channel,
+      required String recipient,
+      required String status,
+      Value<String?> confirmation,
+      required DateTime attemptedAt,
+      Value<int> rowid,
+    });
+typedef $$AlertAttemptsTableUpdateCompanionBuilder =
+    AlertAttemptsCompanion Function({
+      Value<String> id,
+      Value<int?> serverSeq,
+      Value<String?> areaId,
+      Value<String?> createdBy,
+      Value<DateTime> createdOnDevice,
+      Value<DateTime?> deletedAt,
+      Value<int?> version,
+      Value<String?> conflictId,
+      Value<String> alertId,
+      Value<String> channel,
+      Value<String> recipient,
+      Value<String> status,
+      Value<String?> confirmation,
+      Value<DateTime> attemptedAt,
+      Value<int> rowid,
+    });
+
+class $$AlertAttemptsTableFilterComposer
+    extends Composer<_$AppDatabase, $AlertAttemptsTable> {
+  $$AlertAttemptsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get areaId => $composableBuilder(
+    column: $table.areaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get alertId => $composableBuilder(
+    column: $table.alertId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recipient => $composableBuilder(
+    column: $table.recipient,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get confirmation => $composableBuilder(
+    column: $table.confirmation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get attemptedAt => $composableBuilder(
+    column: $table.attemptedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AlertAttemptsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AlertAttemptsTable> {
+  $$AlertAttemptsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get areaId => $composableBuilder(
+    column: $table.areaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get alertId => $composableBuilder(
+    column: $table.alertId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recipient => $composableBuilder(
+    column: $table.recipient,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get confirmation => $composableBuilder(
+    column: $table.confirmation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get attemptedAt => $composableBuilder(
+    column: $table.attemptedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AlertAttemptsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AlertAttemptsTable> {
+  $$AlertAttemptsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumn<String> get areaId =>
+      $composableBuilder(column: $table.areaId, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get alertId =>
+      $composableBuilder(column: $table.alertId, builder: (column) => column);
+
+  GeneratedColumn<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<String> get recipient =>
+      $composableBuilder(column: $table.recipient, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get confirmation => $composableBuilder(
+    column: $table.confirmation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get attemptedAt => $composableBuilder(
+    column: $table.attemptedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$AlertAttemptsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AlertAttemptsTable,
+          LocalAlertAttempt,
+          $$AlertAttemptsTableFilterComposer,
+          $$AlertAttemptsTableOrderingComposer,
+          $$AlertAttemptsTableAnnotationComposer,
+          $$AlertAttemptsTableCreateCompanionBuilder,
+          $$AlertAttemptsTableUpdateCompanionBuilder,
+          (
+            LocalAlertAttempt,
+            BaseReferences<
+              _$AppDatabase,
+              $AlertAttemptsTable,
+              LocalAlertAttempt
+            >,
+          ),
+          LocalAlertAttempt,
+          PrefetchHooks Function()
+        > {
+  $$AlertAttemptsTableTableManager(_$AppDatabase db, $AlertAttemptsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AlertAttemptsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AlertAttemptsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AlertAttemptsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<String?> areaId = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<DateTime> createdOnDevice = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> version = const Value.absent(),
+                Value<String?> conflictId = const Value.absent(),
+                Value<String> alertId = const Value.absent(),
+                Value<String> channel = const Value.absent(),
+                Value<String> recipient = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> confirmation = const Value.absent(),
+                Value<DateTime> attemptedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AlertAttemptsCompanion(
+                id: id,
+                serverSeq: serverSeq,
+                areaId: areaId,
+                createdBy: createdBy,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                version: version,
+                conflictId: conflictId,
+                alertId: alertId,
+                channel: channel,
+                recipient: recipient,
+                status: status,
+                confirmation: confirmation,
+                attemptedAt: attemptedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<int?> serverSeq = const Value.absent(),
+                Value<String?> areaId = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                required DateTime createdOnDevice,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> version = const Value.absent(),
+                Value<String?> conflictId = const Value.absent(),
+                required String alertId,
+                required String channel,
+                required String recipient,
+                required String status,
+                Value<String?> confirmation = const Value.absent(),
+                required DateTime attemptedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AlertAttemptsCompanion.insert(
+                id: id,
+                serverSeq: serverSeq,
+                areaId: areaId,
+                createdBy: createdBy,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                version: version,
+                conflictId: conflictId,
+                alertId: alertId,
+                channel: channel,
+                recipient: recipient,
+                status: status,
+                confirmation: confirmation,
+                attemptedAt: attemptedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AlertAttemptsTable, LocalAlertAttempt>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AlertAttemptsTable,
+                    LocalAlertAttempt
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AlertAttemptsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AlertAttemptsTable,
+      LocalAlertAttempt,
+      $$AlertAttemptsTableFilterComposer,
+      $$AlertAttemptsTableOrderingComposer,
+      $$AlertAttemptsTableAnnotationComposer,
+      $$AlertAttemptsTableCreateCompanionBuilder,
+      $$AlertAttemptsTableUpdateCompanionBuilder,
+      (
+        LocalAlertAttempt,
+        BaseReferences<_$AppDatabase, $AlertAttemptsTable, LocalAlertAttempt>,
+      ),
+      LocalAlertAttempt,
+      PrefetchHooks Function()
+    >;
+typedef $$AlertAcknowledgementsTableCreateCompanionBuilder =
+    AlertAcknowledgementsCompanion Function({
+      required String id,
+      Value<int?> serverSeq,
+      Value<String?> areaId,
+      Value<String?> createdBy,
+      required DateTime createdOnDevice,
+      Value<DateTime?> deletedAt,
+      Value<int?> version,
+      Value<String?> conflictId,
+      required String alertId,
+      required String method,
+      required DateTime acknowledgedAt,
+      Value<int> rowid,
+    });
+typedef $$AlertAcknowledgementsTableUpdateCompanionBuilder =
+    AlertAcknowledgementsCompanion Function({
+      Value<String> id,
+      Value<int?> serverSeq,
+      Value<String?> areaId,
+      Value<String?> createdBy,
+      Value<DateTime> createdOnDevice,
+      Value<DateTime?> deletedAt,
+      Value<int?> version,
+      Value<String?> conflictId,
+      Value<String> alertId,
+      Value<String> method,
+      Value<DateTime> acknowledgedAt,
+      Value<int> rowid,
+    });
+
+class $$AlertAcknowledgementsTableFilterComposer
+    extends Composer<_$AppDatabase, $AlertAcknowledgementsTable> {
+  $$AlertAcknowledgementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get areaId => $composableBuilder(
+    column: $table.areaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get alertId => $composableBuilder(
+    column: $table.alertId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get acknowledgedAt => $composableBuilder(
+    column: $table.acknowledgedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AlertAcknowledgementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AlertAcknowledgementsTable> {
+  $$AlertAcknowledgementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get areaId => $composableBuilder(
+    column: $table.areaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get alertId => $composableBuilder(
+    column: $table.alertId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get acknowledgedAt => $composableBuilder(
+    column: $table.acknowledgedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AlertAcknowledgementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AlertAcknowledgementsTable> {
+  $$AlertAcknowledgementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumn<String> get areaId =>
+      $composableBuilder(column: $table.areaId, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdOnDevice => $composableBuilder(
+    column: $table.createdOnDevice,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictId => $composableBuilder(
+    column: $table.conflictId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get alertId =>
+      $composableBuilder(column: $table.alertId, builder: (column) => column);
+
+  GeneratedColumn<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get acknowledgedAt => $composableBuilder(
+    column: $table.acknowledgedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$AlertAcknowledgementsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AlertAcknowledgementsTable,
+          LocalAlertAcknowledgement,
+          $$AlertAcknowledgementsTableFilterComposer,
+          $$AlertAcknowledgementsTableOrderingComposer,
+          $$AlertAcknowledgementsTableAnnotationComposer,
+          $$AlertAcknowledgementsTableCreateCompanionBuilder,
+          $$AlertAcknowledgementsTableUpdateCompanionBuilder,
+          (
+            LocalAlertAcknowledgement,
+            BaseReferences<
+              _$AppDatabase,
+              $AlertAcknowledgementsTable,
+              LocalAlertAcknowledgement
+            >,
+          ),
+          LocalAlertAcknowledgement,
+          PrefetchHooks Function()
+        > {
+  $$AlertAcknowledgementsTableTableManager(
+    _$AppDatabase db,
+    $AlertAcknowledgementsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AlertAcknowledgementsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$AlertAcknowledgementsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AlertAcknowledgementsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<String?> areaId = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<DateTime> createdOnDevice = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> version = const Value.absent(),
+                Value<String?> conflictId = const Value.absent(),
+                Value<String> alertId = const Value.absent(),
+                Value<String> method = const Value.absent(),
+                Value<DateTime> acknowledgedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AlertAcknowledgementsCompanion(
+                id: id,
+                serverSeq: serverSeq,
+                areaId: areaId,
+                createdBy: createdBy,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                version: version,
+                conflictId: conflictId,
+                alertId: alertId,
+                method: method,
+                acknowledgedAt: acknowledgedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<int?> serverSeq = const Value.absent(),
+                Value<String?> areaId = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                required DateTime createdOnDevice,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> version = const Value.absent(),
+                Value<String?> conflictId = const Value.absent(),
+                required String alertId,
+                required String method,
+                required DateTime acknowledgedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AlertAcknowledgementsCompanion.insert(
+                id: id,
+                serverSeq: serverSeq,
+                areaId: areaId,
+                createdBy: createdBy,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                version: version,
+                conflictId: conflictId,
+                alertId: alertId,
+                method: method,
+                acknowledgedAt: acknowledgedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $AlertAcknowledgementsTable,
+                    LocalAlertAcknowledgement
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AlertAcknowledgementsTable,
+                    LocalAlertAcknowledgement
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AlertAcknowledgementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AlertAcknowledgementsTable,
+      LocalAlertAcknowledgement,
+      $$AlertAcknowledgementsTableFilterComposer,
+      $$AlertAcknowledgementsTableOrderingComposer,
+      $$AlertAcknowledgementsTableAnnotationComposer,
+      $$AlertAcknowledgementsTableCreateCompanionBuilder,
+      $$AlertAcknowledgementsTableUpdateCompanionBuilder,
+      (
+        LocalAlertAcknowledgement,
+        BaseReferences<
+          _$AppDatabase,
+          $AlertAcknowledgementsTable,
+          LocalAlertAcknowledgement
+        >,
+      ),
+      LocalAlertAcknowledgement,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
   required String entityTable,
@@ -11685,6 +17257,14 @@ class $AppDatabaseManager {
       $$RiskAssessmentsTableTableManager(_db, _db.riskAssessments);
   $$RiskFlagsTableTableManager get riskFlags =>
       $$RiskFlagsTableTableManager(_db, _db.riskFlags);
+  $$ReferralsTableTableManager get referrals =>
+      $$ReferralsTableTableManager(_db, _db.referrals);
+  $$EmergencyAlertsTableTableManager get emergencyAlerts =>
+      $$EmergencyAlertsTableTableManager(_db, _db.emergencyAlerts);
+  $$AlertAttemptsTableTableManager get alertAttempts =>
+      $$AlertAttemptsTableTableManager(_db, _db.alertAttempts);
+  $$AlertAcknowledgementsTableTableManager get alertAcknowledgements =>
+      $$AlertAcknowledgementsTableTableManager(_db, _db.alertAcknowledgements);
   $$OutboxTableTableManager get outbox =>
       $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncStateTableTableManager get syncState =>

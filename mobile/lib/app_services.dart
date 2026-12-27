@@ -12,6 +12,8 @@ import 'data/household_repository.dart';
 import 'data/local_data.dart';
 import 'data/patient_repository.dart';
 import 'data/visit_repository.dart';
+import 'emergency/alert_channels.dart';
+import 'emergency/emergency_controller.dart';
 import 'location/location_service.dart';
 import 'phone/phone_dialer.dart';
 import 'risk/risk_assessor.dart';
@@ -48,11 +50,13 @@ class AppServices {
     bool autoSync = true,
     ClinicalRules? clinicalRules,
     RiskAssessor? risk,
+    AlertChannels? alertChannels,
     this.backgroundScheduler = const NoBackgroundScheduler(),
     SyncGate? syncGate,
     Stream<bool>? connectivity,
   }) : settings = settings ?? AppSettings(),
        risk = risk ?? RiskAssessor(loadModel: RiskModel.load),
+       alertChannels = alertChannels ?? AndroidAlertChannels(),
        _bundledRules = clinicalRules {
     session = Session(
       opener: opener,
@@ -71,6 +75,18 @@ class AppServices {
       gate: syncGate,
       scheduler: backgroundScheduler,
       connectivity: connectivity,
+    );
+    emergencies = EmergencyController(
+      session: session,
+      autoSync: this.autoSync,
+      settings: this.settings,
+      channels: this.alertChannels,
+      dialer: dialer,
+      location: location,
+      risk: this.risk,
+      rules: () async => this.clinicalRules ?? await ClinicalRules.load(),
+      enabled: autoSync,
+      clock: clock,
     );
   }
 
@@ -132,6 +148,12 @@ class AppServices {
   /// Syncs on its own while the app is unlocked and online (M3 FE-2).
   late final AutoSync autoSync;
 
+  /// The phone's SMS, call, alarm and notification (M5 FE-2, FE-4, FE-5).
+  final AlertChannels alertChannels;
+
+  /// The open emergency alerts, for the emergency screen and the banner (M5).
+  late final EmergencyController emergencies;
+
   /// The open database and its repositories (M3 FE-2).
   LocalData get data => session.data ?? (throw StateError('The app is locked: unlock it to open the database'));
 
@@ -157,6 +179,7 @@ class AppServices {
 
   /// Locks the session and closes the database, for example at the end of a test.
   Future<void> dispose() async {
+    emergencies.dispose();
     autoSync.dispose();
     session.lock(null);
     await session.closed;

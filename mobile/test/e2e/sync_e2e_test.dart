@@ -18,11 +18,13 @@ import 'package:mediqore/auth/secure_store.dart';
 import 'package:mediqore/auth/session.dart';
 import 'package:mediqore/clinical/clinical_rules.dart';
 import 'package:mediqore/data/app_database.dart';
+import 'package:mediqore/data/emergency_repository.dart';
 import 'package:mediqore/data/household_repository.dart';
 import 'package:mediqore/data/patient_repository.dart';
 import 'package:mediqore/data/polio_repository.dart';
 import 'package:mediqore/data/risk_repository.dart';
 import 'package:mediqore/data/visit_repository.dart';
+import 'package:mediqore/emergency/alert_channels.dart';
 import 'package:mediqore/risk/risk_assessor.dart';
 import 'package:mediqore/risk/risk_model.dart';
 import 'package:mediqore/sync/background_sync.dart';
@@ -31,6 +33,8 @@ import 'package:mediqore/sync/sync_service.dart';
 import 'package:mediqore/sync/sync_gate.dart';
 import 'package:uuid/uuid.dart';
 
+import '../support/emergency_visit.dart';
+import '../support/fake_alert_channels.dart';
 import '../support/memory_database_opener.dart';
 import '../support/risk_models.dart';
 
@@ -86,6 +90,7 @@ AppServices newPhone() => AppServices(
   secureStore: MemorySecureStore(),
   pinIterations: 1000,
   autoSync: false,
+  alertChannels: FakeAlertChannels(),
 );
 
 /// The app on a new phone, activated as lhw.demo with the code from the admin.
@@ -583,6 +588,59 @@ void main() {
     },
     skip: apiBaseUrl.isEmpty ? 'Set --dart-define=E2E_API_BASE_URL to run against a real API' : false,
   );
+
+  test('an emergency raised on the phone is acknowledged on the portal and its history syncs (M5)', () async {
+    final phone = await signedInNewPhone();
+    final channels = phone.alertChannels as FakeAlertChannels;
+    final alerts = phone.emergencies;
+    await phone.autoSync.run();
+    final visit = await saveVisit(phone, await registerWoman(phone));
+    final id = (await alerts.start(visit.id))!;
+    await alerts.sendByInternet(id);
+    expect(alerts.find(id)!.last('internet')!.confirmation, 'automatic');
+
+    final supervisor = (await send(
+      'POST', '/auth/login', body: {'username': 'supervisor.demo', 'password': password},
+    ))['accessToken'] as String;
+    Future<Map> onPortal() async => ((await send('GET', '/alerts', token: supervisor))['alerts'] as List)
+        .cast<Map>()
+        .singleWhere((alert) => alert['id'] == id);
+    expect((await onPortal())['status'], 'open');
+    await send('POST', '/alerts/$id/acknowledge', token: supervisor);
+    await alerts.checkNow();
+    expect(alerts.find(id)!.acknowledgement!.method, 'dashboard');
+
+    // The phone works on after the server changed the alert (its status).
+    await alerts.sendBySms(id);
+    channels.report(SmsReport.sent);
+    await pumpEventQueue();
+    final risk = (await phone.data.risks.forVisit(visit.id))!;
+    final referral = await phone.data.referrals.refer(risk, by: phone.session.user!);
+    await alerts.close(id, CloseReason.referralDone);
+    await phone.data.referrals.recordOutcome(referral.id, attended: true, outcome: 'admitted');
+    final report = await phone.session.sync();
+    expect((report.rejected, report.held), (0, 0));
+    expect(await phone.db.pendingCount(), 0);
+    final closed = await onPortal();
+    expect((closed['status'], closed['closeReason']), ('acknowledged', 'referral_done'));
+    expect([for (final a in closed['attempts'] as List) (a as Map)['channel']], ['internet', 'sms']);
+    final dashboard = await send('GET', '/dashboard/maternal', token: supervisor);
+    expect((dashboard['recentReferrals'] as List).first, allOf(containsPair('id', referral.id), containsPair('outcome', 'admitted')));
+
+    // A new phone gets the alert back as it was, closed.
+    final next = await signedInNewPhone();
+    await next.session.sync();
+    expect([for (final each in await next.data.emergencies.open()) each.alert.id], isNot(contains(id)));
+    final pulled = await (next.db.select(next.db.alertAttempts)..where((a) => a.alertId.equals(id))).get();
+    expect(pulled, hasLength(2));
+
+    // ignore: avoid_print
+    print('E2E M5 OK: alert $id');
+    for (final each in [phone, next]) {
+      await each.session.signOut();
+      await each.dispose();
+    }
+  }, skip: apiBaseUrl.isEmpty ? 'Set --dart-define=E2E_API_BASE_URL to run against a real API' : false);
 
   test(
     'background sync sends a record saved before the app locked, and the app syncs on afterwards (M3 FE-2)',

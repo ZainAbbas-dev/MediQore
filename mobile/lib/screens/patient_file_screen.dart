@@ -12,6 +12,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import '../app_services.dart';
 import '../clinical/clinical_rules.dart';
 import '../data/app_database.dart';
+import '../data/area_contacts.dart';
 import '../data/patient_repository.dart';
 import '../data/risk_repository.dart';
 import '../data/visit_repository.dart';
@@ -19,11 +20,13 @@ import '../l10n/app_localizations.dart';
 import '../location/location_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_cards.dart';
+import '../widgets/clinical_text.dart';
 import '../widgets/curved_header.dart';
 import '../widgets/gps_capture.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/large_button.dart';
 import '../widgets/risk_chip.dart';
+import 'referral_screen.dart';
 import 'register_screen.dart';
 import 'risk_result_screen.dart';
 import 'visit_screen.dart';
@@ -39,21 +42,11 @@ class PatientFileScreen extends StatefulWidget {
   State<PatientFileScreen> createState() => _PatientFileScreenState();
 }
 
-/// The words for an obstetric history flag of the Clinical Rules Table; a flag
-/// added to the table later shows its ID until it gets its words.
-String obstetricFlagText(AppLocalizations l10n, String id) => switch (id) {
-  'previous_c_section' => l10n.flagPreviousCSection,
-  'previous_stillbirth' => l10n.flagPreviousStillbirth,
-  'grand_multiparity' => l10n.flagGrandMultiparity,
-  'known_medical_condition' => l10n.flagKnownMedicalCondition,
-  'adolescent_pregnancy' => l10n.flagAdolescentPregnancy,
-  'advanced_maternal_age' => l10n.flagAdvancedMaternalAge,
-  _ => id,
-};
-
 class _PatientFileScreenState extends State<PatientFileScreen> {
   PatientFile? _file;
   List<VisitSummary> _visits = const [];
+  List<LocalReferral> _referrals = const [];
+  List<ReferralFacility> _hospitals = const [];
   String? _selectedPregnancyId;
   ClinicalRules? _rules;
   int _loadRevision = 0;
@@ -87,8 +80,14 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
       if (!isCurrent()) return;
       final pregnancy = _viewedPregnancy(file);
       final visits = pregnancy == null ? const <VisitSummary>[] : await data.visits.forPregnancy(pregnancy.id);
+      final referrals = pregnancy == null
+          ? const <LocalReferral>[]
+          : await data.referrals.forPregnancy(pregnancy.id);
+      final hospitals = (await AreaContacts.read(data.db)).hospitals;
       if (!isCurrent()) return;
       setState(() {
+        _referrals = referrals;
+        _hospitals = hospitals;
         _file = file;
         _visits = visits;
       });
@@ -126,15 +125,32 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
   }
 
   // M4: the stored result of a visit.
-  Future<void> _openRisk(PatientFile file, VisitSummary visit) => Navigator.of(context).push(
-    AppRoutes.form<void>(
-      RiskResultScreen(
-        services: widget.services,
-        visitId: visit.visit.id,
-        title: '${file.woman.name} · ${file.woman.patientCode}',
+  Future<void> _openRisk(PatientFile file, VisitSummary visit) async {
+    await Navigator.of(context).push(
+      AppRoutes.form<void>(
+        RiskResultScreen(
+          services: widget.services,
+          visitId: visit.visit.id,
+          title: '${file.woman.name} · ${file.woman.patientCode}',
+        ),
       ),
-    ),
-  );
+    );
+    if (mounted) await _load(); // a referral may have been made there
+  }
+
+  // M5 FE-3: whether she went to the hospital and what happened.
+  Future<void> _openOutcome(PatientFile file, LocalReferral referral) async {
+    await Navigator.of(context).push(
+      AppRoutes.form<bool>(
+        ReferralOutcomeScreen(
+          services: widget.services,
+          referral: referral,
+          title: '${file.woman.name} · ${file.woman.patientCode}',
+        ),
+      ),
+    );
+    if (mounted) await _load();
+  }
 
   Future<void> _newPregnancy(PatientFile file) async {
     final saved = await Navigator.of(context).push<bool>(
@@ -297,6 +313,21 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                             visit,
                             onRisk: visit.risk == null ? null : () => _openRisk(file, visit),
                           ),
+                    ],
+                  ),
+                ],
+                if (_referrals.isNotEmpty) ...[
+                  gap,
+                  SectionCard(
+                    title: l10n.referralSection,
+                    icon: Icons.local_hospital,
+                    children: [
+                      for (final referral in _referrals)
+                        ReferralCard(
+                          referral: referral,
+                          hospital: _hospitals.where((h) => h.id == referral.hospitalId).firstOrNull?.name,
+                          onOutcome: () => _openOutcome(file, referral),
+                        ),
                     ],
                   ),
                 ],

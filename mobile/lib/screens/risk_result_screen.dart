@@ -7,46 +7,22 @@ import '../app_services.dart';
 import '../clinical/clinical_rules.dart';
 import '../clinical/maternal_rules.dart';
 import '../data/app_database.dart';
+import '../data/area_contacts.dart';
 import '../data/risk_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../risk/risk_assessor.dart';
 import '../risk/risk_model.dart';
 import '../risk/risk_trend.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_motion.dart';
 import '../widgets/app_cards.dart';
 import '../widgets/curved_header.dart';
 import '../widgets/emergency_call_button.dart';
 import '../widgets/large_button.dart';
 import '../widgets/risk_chip.dart';
-import 'patient_file_screen.dart' show obstetricFlagText;
-
-/// The words for a danger-sign rule of the Clinical Rules Table; a rule added
-/// to the table later shows its ID until it gets its words.
-String dangerRuleText(AppLocalizations l10n, String id) => switch (id) {
-  'severe_hypertension' => l10n.ruleSevereHypertension,
-  'raised_bp_with_symptom' => l10n.ruleRaisedBpWithSymptom,
-  'vaginal_bleeding' => l10n.ruleVaginalBleeding,
-  'convulsions' => l10n.dangerConvulsions,
-  'severe_headache_with_blurred_vision' => l10n.ruleHeadacheWithVision,
-  'severe_abdominal_pain' => l10n.dangerAbdominalPain,
-  'fast_or_difficult_breathing' => l10n.dangerBreathing,
-  'fever_with_weakness' => l10n.dangerFeverWeakness,
-  'high_fever_with_danger_sign' => l10n.ruleHighFever,
-  'absent_or_reduced_fetal_movement' => l10n.ruleFetalMovement,
-  'severe_anaemia_signs' => l10n.riskFlagAnaemiaSevere,
-  'raised_bp' => l10n.ruleRaisedBp,
-  _ => id,
-};
-
-String riskFlagText(AppLocalizations l10n, RiskFlag flag) => switch (flag.type) {
-  'obstetric' => obstetricFlagText(l10n, flag.key),
-  'swelling' => l10n.fieldSwelling,
-  _ => switch (flag.key) {
-    'anaemia_signs_present' => l10n.riskFlagAnaemiaPresent,
-    'anaemia_signs_severe' => l10n.riskFlagAnaemiaSevere,
-    _ => flag.key,
-  },
-};
+import 'emergency_screen.dart';
+import 'referral_screen.dart';
+import '../widgets/clinical_text.dart';
 
 String _colourName(AppLocalizations l10n, RiskLevel level) => switch (level) {
   RiskLevel.green => l10n.riskGreenName,
@@ -67,7 +43,6 @@ class RiskResultScreen extends StatefulWidget {
     required this.services,
     required this.visitId,
     required this.title,
-    this.onRefer,
   });
 
   final AppServices services;
@@ -75,10 +50,6 @@ class RiskResultScreen extends StatefulWidget {
 
   /// The woman's name and patient ID.
   final String title;
-
-  /// Opens the pre-filled referral form on a Red result (SRS FR4.8). The form
-  /// belongs to M5 FE-1; until it exists this is null and no button is shown.
-  final VoidCallback? onRefer;
 
   @override
   State<RiskResultScreen> createState() => _RiskResultScreenState();
@@ -90,10 +61,37 @@ class _RiskResultScreenState extends State<RiskResultScreen> {
   ClinicalRules? _rules;
   int? _age;
 
+  /// The visit's open emergency alert and its referral, if any (M5).
+  String? _alertId;
+  LocalReferral? _referral;
+  String? _hospital;
+
   @override
   void initState() {
     super.initState();
+    widget.services.emergencies.addListener(_load);
     _load();
+  }
+
+  @override
+  void dispose() {
+    widget.services.emergencies.removeListener(_load);
+    super.dispose();
+  }
+
+  // M5 FE-1: the pre-filled referral form (SRS FR4.8).
+  Future<void> _refer() async {
+    await Navigator.of(context).push(
+      AppRoutes.form<bool>(ReferralScreen(services: widget.services, visitId: widget.visitId, title: widget.title)),
+    );
+    if (mounted) await _load();
+  }
+
+  Future<void> _openOutcome(LocalReferral referral) async {
+    await Navigator.of(context).push(
+      AppRoutes.form<bool>(ReferralOutcomeScreen(services: widget.services, referral: referral, title: widget.title)),
+    );
+    if (mounted) await _load();
   }
 
   Future<void> _load() async {
@@ -105,8 +103,14 @@ class _RiskResultScreenState extends State<RiskResultScreen> {
       final model = await widget.services.risk.model;
       final risk = await data.risks.forVisit(widget.visitId);
       final profile = risk == null ? null : await data.patients.riskProfile(risk.visit.pregnancyId);
+      final alertId = await data.emergencies.openFor(widget.visitId);
+      final referral = await data.referrals.forVisit(widget.visitId);
+      final hospitals = (await AreaContacts.read(data.db)).hospitals;
       if (!isCurrent()) return;
       setState(() {
+        _alertId = alertId;
+        _referral = referral;
+        _hospital = hospitals.where((h) => h.id == referral?.hospitalId).firstOrNull?.name;
         _rules = rules;
         _model = model;
         _risk = risk;
@@ -184,8 +188,16 @@ class _RiskResultScreenState extends State<RiskResultScreen> {
                 if (result.isEmergency) ...[
                   NoticeCard(text: l10n.riskEmergencyNotice, tone: NoticeTone.problem),
                   gap,
-                  // Until the emergency screen of M5 FE-2 exists, the call she already has.
-                  EmergencyCallButton(services: widget.services),
+                  if (_alertId case final alertId?)
+                    LargeButton(
+                      label: l10n.emergencyOpenScreen,
+                      icon: Icons.emergency,
+                      onPressed: () => Navigator.of(context).push(
+                        AppRoutes.form<void>(EmergencyScreen(services: widget.services, alertId: alertId)),
+                      ),
+                    )
+                  else
+                    EmergencyCallButton(services: widget.services),
                   gap,
                 ] else if (level == RiskLevel.red) ...[
                   NoticeCard(text: l10n.riskReferNotice, tone: NoticeTone.problem),
@@ -195,8 +207,17 @@ class _RiskResultScreenState extends State<RiskResultScreen> {
                   NoticeCard(text: l10n.riskModelUnavailable, tone: NoticeTone.attention),
                   gap,
                 ],
-                if (level == RiskLevel.red && widget.onRefer != null) ...[
-                  LargeButton(label: l10n.riskReferButton, icon: Icons.local_hospital, onPressed: widget.onRefer),
+                if (_referral case final referral?) ...[
+                  SectionCard(
+                    title: l10n.referralTitle,
+                    icon: Icons.local_hospital,
+                    children: [
+                      ReferralCard(referral: referral, hospital: _hospital, onOutcome: () => _openOutcome(referral)),
+                    ],
+                  ),
+                  gap,
+                ] else if (level == RiskLevel.red) ...[
+                  LargeButton(label: l10n.riskReferButton, icon: Icons.local_hospital, onPressed: _refer),
                   gap,
                 ],
                 if (byRules || result.explanationKey != null) ...[

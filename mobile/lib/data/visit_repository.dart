@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../auth/local_account.dart';
 import '../risk/risk_assessor.dart';
 import 'app_database.dart';
+import 'emergency_repository.dart';
 import 'patient_repository.dart';
 import 'risk_repository.dart';
 
@@ -40,6 +41,44 @@ class VisitInput {
     this.fastBreathing,
     this.feverWithWeakness,
   });
+
+  /// The answers of a saved visit, with the corrections the LHW made on the
+  /// emergency screen (M5 FE-4): a typed value, or a sign ticked by mistake
+  /// ([cleared] holds its sync field name).
+  factory VisitInput.corrected(
+    LocalVisit v, {
+    int? systolicBpMmhg,
+    int? diastolicBpMmhg,
+    double? temperatureC,
+    Set<String> cleared = const {},
+  }) {
+    bool? answer(String field, bool? value) => cleared.contains(field) ? false : value;
+    return VisitInput(
+      pregnancyId: v.pregnancyId,
+      systolicBpMmhg: systolicBpMmhg ?? v.systolicBpMmhg,
+      diastolicBpMmhg: diastolicBpMmhg ?? v.diastolicBpMmhg,
+      weightKg: v.weightKg,
+      temperatureC: temperatureC ?? v.temperatureC,
+      pulseBpm: v.pulseBpm,
+      bloodSugarValue: v.bloodSugarValue,
+      bloodSugarUnit: v.bloodSugarUnit,
+      bloodSugarMeasuredOn: v.bloodSugarMeasuredOn,
+      bloodSugarSource: v.bloodSugarSource,
+      bloodSugarFasting: v.bloodSugarFasting,
+      fetalMovement: cleared.contains('fetalMovement') ? 'normal' : v.fetalMovement,
+      swelling: v.swelling,
+      bleeding: answer('bleeding', v.bleeding)!,
+      fever: v.fever,
+      anaemiaSigns: cleared.contains('anaemiaSigns') ? 'none' : v.anaemiaSigns,
+      urineSymptoms: v.urineSymptoms,
+      convulsions: answer('convulsions', v.convulsions),
+      severeHeadache: answer('severeHeadache', v.severeHeadache),
+      blurredVision: answer('blurredVision', v.blurredVision),
+      severeAbdominalPain: answer('severeAbdominalPain', v.severeAbdominalPain),
+      fastBreathing: answer('fastBreathing', v.fastBreathing),
+      feverWithWeakness: answer('feverWithWeakness', v.feverWithWeakness),
+    );
+  }
 
   final String pregnancyId;
   final int? systolicBpMmhg;
@@ -120,18 +159,21 @@ class RecentVisit {
 class VisitRepository {
   VisitRepository(this._db, {this._uuid = const Uuid(), DateTime Function()? clock})
     : _clock = clock ?? DateTime.now,
-      _risks = RiskRepository(_db, uuid: _uuid);
+      _risks = RiskRepository(_db, uuid: _uuid),
+      _emergencies = EmergencyRepository(_db, uuid: _uuid, clock: clock);
 
   static const String table = 'visits';
 
   final AppDatabase _db;
   final Uuid _uuid;
   final RiskRepository _risks;
+  final EmergencyRepository _emergencies;
   final DateTime Function() _clock;
 
   /// Saves a visit made by [by] and queues it for the next sync. The visit
   /// time is the phone's clock: shown to people, never used to order or
-  /// resolve records (LI-7). [risk] is its risk result (M4), saved with it.
+  /// resolve records (LI-7). [risk] is its risk result (M4), saved with it; a
+  /// rule-based Emergency also gets its alert (M5 FE-2).
   Future<LocalVisit> record(VisitInput input, {required SessionUser by, DateTime? visitedAt, RiskResult? risk}) async {
     // Whole seconds, so the time reads back exactly as it was pushed.
     final now = DateTime.fromMillisecondsSinceEpoch(_clock().millisecondsSinceEpoch ~/ 1000 * 1000);
@@ -172,8 +214,35 @@ class VisitRepository {
     return _db.transaction(() async {
       await _db.into(_db.visits).insert(visit);
       await _db.enqueue(payloadOf(visit), queuedAt: now, saveGroup: visit.id);
-      if (risk != null) await _risks.save(visit, risk, queuedAt: now, saveGroup: visit.id);
+      if (risk != null) {
+        final assessment = await _risks.save(visit, risk, queuedAt: now, saveGroup: visit.id);
+        if (risk.isEmergency) await _emergencies.raise(visit, assessment, at: now);
+      }
       return visit;
+    });
+  }
+
+  /// Saves the corrected values of a visit with its new risk result (M5 FE-4).
+  Future<void> correct(LocalVisit visit, VisitInput input, RiskResult risk) {
+    final now = _clock();
+    return _db.transaction(() async {
+      final corrected = visit.copyWith(
+        systolicBpMmhg: Value(input.systolicBpMmhg),
+        diastolicBpMmhg: Value(input.diastolicBpMmhg),
+        temperatureC: Value(input.temperatureC),
+        fetalMovement: Value(input.fetalMovement),
+        bleeding: input.bleeding,
+        anaemiaSigns: input.anaemiaSigns,
+        convulsions: Value(input.convulsions),
+        severeHeadache: Value(input.severeHeadache),
+        blurredVision: Value(input.blurredVision),
+        severeAbdominalPain: Value(input.severeAbdominalPain),
+        fastBreathing: Value(input.fastBreathing),
+        feverWithWeakness: Value(input.feverWithWeakness),
+      );
+      await _db.update(_db.visits).replace(corrected);
+      await _db.enqueue(payloadOf(corrected), queuedAt: now, saveGroup: visit.id);
+      await _risks.replace(corrected, risk, queuedAt: now);
     });
   }
 

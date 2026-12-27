@@ -364,6 +364,10 @@ class PatientRepository {
   }
 
   /// One woman's file, or null if she is not on this phone.
+  /// Whose pregnancy it is.
+  Future<String?> womanIdOf(String pregnancyId) async =>
+      (await (_db.select(_db.pregnancies)..where((p) => p.id.equals(pregnancyId))).getSingleOrNull())?.womanId;
+
   Future<PatientFile?> file(String womanId) async {
     final woman = await (_db.select(_db.women)..where((w) => w.id.equals(womanId))).getSingleOrNull();
     if (woman == null || woman.deletedAt != null) return null;

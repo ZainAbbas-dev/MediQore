@@ -376,6 +376,33 @@ class Session extends ChangeNotifier {
   Future<SyncReport> sync({void Function(SyncReport)? onUploadComplete}) =>
       _syncing ??= _syncOnce(onUploadComplete).whenComplete(() => _syncing = null);
 
+  /// M5 FE-2: the Internet option. Sends the alert and what it needs first,
+  /// without waiting for the rest of the queue, and returns the server's receipt.
+  Future<AlertStatus> raiseAlert(String alertId) => _withToken((token, data) async {
+    await data.sync.push(token, urgentOnly: true);
+    return _api.raiseAlert(token, alertId);
+  });
+
+  /// M5 FE-5: the 30-second status check.
+  Future<AlertStatus> alertStatus(String alertId) => _withToken((token, _) => _api.alertStatus(token, alertId));
+
+  // Uses the token in hand, so an alert does not wait for a refresh it does not need.
+  Future<T> _withToken<T>(Future<T> Function(String token, LocalData data) request) async {
+    final data = _data;
+    if (data == null) throw NeedsOnlineSignIn();
+    if (_accessToken case final token?) {
+      try {
+        return await request(token, data);
+      } on ApiException catch (error) {
+        if (error.statusCode != 401) rethrow;
+      }
+    }
+    await _refresh();
+    final token = _accessToken;
+    if (token == null || !identical(_data, data)) throw NeedsOnlineSignIn();
+    return request(token, data);
+  }
+
   Future<SyncReport> _syncOnce(void Function(SyncReport)? onUploadComplete) async {
     if (_data == null) throw NeedsOnlineSignIn();
     try {
@@ -428,6 +455,9 @@ class Session extends ChangeNotifier {
       lastServerSeq: report.lastServerSeq,
     );
   }
+
+  /// The area's supervisors as last saved, without asking the server.
+  List<Supervisor> get supervisors => _account?.supervisors ?? const [];
 
   /// Checks the latest supervisor numbers before dialing, even while locked.
   /// A slow or unreachable server must not hold up the emergency call.

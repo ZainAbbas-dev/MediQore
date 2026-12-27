@@ -61,6 +61,18 @@ class MaternalRules {
   bool isEmergencyRule(String id) =>
       _entries('rules').any((rule) => rule['id'] == id && rule['result'] == RuleResult.emergency.name);
 
+  /// The visit fields the rule [id] looks at.
+  Set<String> fieldsOf(String id) {
+    Iterable<String> fields(Map<String, dynamic> condition) => switch (condition['all'] ?? condition['any']) {
+      final List<dynamic> conditions => conditions.cast<Map<String, dynamic>>().expand(fields),
+      _ => [condition['field'] as String],
+    };
+    return {
+      for (final rule in _entries('rules'))
+        if (rule['id'] == id) ...fields(rule['when'] as Map<String, dynamic>),
+    };
+  }
+
   /// The level the rules give on their own.
   RiskLevel ruleLevel(RuleResult result) => switch (result) {
     RuleResult.none => RiskLevel.values.byName((_section['levels'] as List).first as String),

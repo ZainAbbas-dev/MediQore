@@ -113,7 +113,27 @@ class AuthTokens {
   final String? activationSecret;
 }
 
-/// The `/auth` and `/sync` endpoints (docs/openapi.yaml).
+/// What the server knows about an emergency alert (M5 FE-5).
+class AlertStatus {
+  AlertStatus({this.receivedAt, this.acknowledgement});
+
+  factory AlertStatus.fromJson(Map<String, dynamic> json) {
+    final receivedAt = json['receivedAt'] as String?;
+    final ack = json['acknowledgement'] as Map?;
+    return AlertStatus(
+      receivedAt: receivedAt == null ? null : DateTime.parse(receivedAt),
+      acknowledgement: ack == null
+          ? null
+          : (id: ack['id'] as String, method: ack['method'] as String, at: DateTime.parse(ack['acknowledgedAt'] as String)),
+    );
+  }
+
+  /// When the Internet option reached the server; null when the alert only synced.
+  final DateTime? receivedAt;
+  final ({String id, String method, DateTime at})? acknowledgement;
+}
+
+/// The `/auth`, `/sync` and phone `/alerts` endpoints (docs/openapi.yaml).
 class SyncApi {
   SyncApi({http.Client? client, this.baseUrl = apiBaseUrl}) : _client = client ?? http.Client();
 
@@ -174,6 +194,15 @@ class SyncApi {
   /// configuration comes back as its hash only (`unchanged: true`).
   Future<Map<String, dynamic>> config(String token, {String? have}) =>
       _send('GET', have == null ? '/sync/config' : '/sync/config?have=$have', token: token);
+
+  /// M5 FE-2: raises a pushed alert through the Internet option; the answer is
+  /// the server's receipt.
+  Future<AlertStatus> raiseAlert(String token, String alertId) async =>
+      AlertStatus.fromJson(await _send('POST', '/alerts/$alertId/raise', token: token));
+
+  /// M5 FE-5: whether the supervisor has acknowledged the alert.
+  Future<AlertStatus> alertStatus(String token, String alertId) async =>
+      AlertStatus.fromJson(await _send('GET', '/alerts/$alertId/status', token: token));
 
   Future<Map<String, dynamic>> _send(String method, String path, {String? token, Object? body}) async {
     final request = http.Request(method, Uri.parse('$baseUrl$path'))

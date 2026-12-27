@@ -85,6 +85,14 @@ class FakeSyncServer {
     'clinicalRules': null,
   };
   int configRequests = 0;
+
+  /// When each alert reached the Internet option, and who acknowledged it (M5).
+  final Map<String, String> raised = {};
+  final Map<String, Map<String, String>> acknowledgements = {};
+
+  /// The supervisor presses Acknowledge on the portal.
+  void acknowledge(String alertId, {String at = '2026-12-27T09:40:00.000Z'}) =>
+      acknowledgements[alertId] = {'id': 'ack-$alertId', 'method': 'dashboard', 'acknowledgedAt': at};
   int _seq = 0;
   int _tokens = 0;
 
@@ -207,6 +215,12 @@ class FakeSyncServer {
       final hash = 'c${jsonEncode(config).hashCode.toRadixString(16).padLeft(63, '0')}';
       if (request.url.queryParameters['have'] == hash) return _json({'configVersion': hash, 'unchanged': true}, 200);
       return _json({'configVersion': hash, 'unchanged': false, ...config}, 200);
+    }
+    if (RegExp(r'/alerts/([^/]+)/(raise|status)$').firstMatch(path) case final match?) {
+      final id = match.group(1)!;
+      if (records[id]?['table'] != 'emergency_alerts') return _error(404, 'NOT_FOUND');
+      if (match.group(2) == 'raise') raised[id] ??= '2026-12-27T09:31:00.000Z';
+      return _json({'alertId': id, 'receivedAt': raised[id], 'acknowledgement': acknowledgements[id]}, 200);
     }
     return http.Response('', 404);
   });

@@ -5,6 +5,7 @@ import 'package:mediqore/app_services.dart';
 import 'package:mediqore/data/app_database.dart';
 import 'package:mediqore/data/patient_repository.dart';
 import 'package:mediqore/l10n/app_localizations.dart';
+import 'package:mediqore/screens/emergency_screen.dart';
 import 'package:mediqore/screens/patient_file_screen.dart';
 import 'package:mediqore/screens/pulse_counter_screen.dart';
 import 'package:mediqore/screens/risk_result_screen.dart';
@@ -116,6 +117,13 @@ void main() {
       await tester.tap(button);
       await tester.pumpAndSettle();
     }
+  }
+
+  // A danger sign opens the emergency screen over the result (M5 FE-2).
+  Future<void> minimiseEmergency(WidgetTester tester) async {
+    expect(find.byType(EmergencyScreen), findsOneWidget);
+    await tapAndWait(tester, find.byTooltip(ur.emergencyMinimise));
+    expect(find.byType(EmergencyScreen), findsNothing);
   }
 
   // Saving leads to the risk result (M4); from there back to the file.
@@ -258,6 +266,7 @@ void main() {
 
     expect(find.text(ur.syncSavedForLater), findsOneWidget);
     expect(tester.widget<Material>(find.byKey(const ValueKey('sync-feedback'))).color, AppColors.statusPendingBackground);
+    await minimiseEmergency(tester);
     await backToFile(tester);
     expect(find.byType(PatientFileScreen), findsOneWidget);
     expect(find.text('118/76 ${ur.unitMmHg}'), findsOneWidget);
@@ -276,7 +285,7 @@ void main() {
     );
     expect((visit.fetalMovement, visit.swelling, visit.bleeding), ('reduced', true, false));
     expect((visit.convulsions, visit.severeHeadache, visit.feverWithWeakness), (false, true, false));
-    expect(await tester.runAsync(services.db.pendingCount), 7, reason: 'the registration, the visit, its risk result and the swelling flag wait for sync');
+    expect(await tester.runAsync(services.db.pendingCount), 8, reason: 'the registration, the visit, its risk result, the swelling flag and the alert wait for sync');
   });
 
   testWidgets('a vital outside its normal range is highlighted, without stopping the form (SRS FR3.3)', (tester) async {
@@ -434,6 +443,7 @@ void main() {
     await next(tester, ur.visitNextDanger);
     await answerDangerSigns(tester);
     await tapAndWait(tester, find.text(ur.visitSaveButton));
+    await minimiseEmergency(tester);
     expect(find.byType(RiskResultScreen), findsOneWidget);
     expect((await savedVisits(tester)).single.systolicBpMmhg, 255);
   });

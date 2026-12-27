@@ -32,6 +32,7 @@ import '../widgets/offline_status_bar.dart';
 import '../widgets/sync_feedback.dart';
 import '../widgets/step_scaffold.dart';
 import 'pulse_counter_screen.dart';
+import 'emergency_screen.dart';
 import 'risk_result_screen.dart';
 import '../theme/app_motion.dart';
 
@@ -497,11 +498,17 @@ class _VisitScreenState extends State<VisitScreen> {
     }
     if (mounted) {
       SyncFeedback.showQueuedSave(context);
+      final navigator = Navigator.of(context);
       // The result takes the form's place, so Back leads to the woman's file.
-      unawaited(Navigator.of(context).pushReplacement(
+      unawaited(navigator.pushReplacement(
         AppRoutes.form<void>(RiskResultScreen(services: _services, visitId: visit.id, title: widget.title)),
         result: visit,
       ));
+      // M5 FE-2, FE-4: a danger sign opens the emergency screen at once, with the alarm.
+      final alertId = await _services.emergencies.start(visit.id);
+      if (alertId != null && navigator.mounted) {
+        unawaited(navigator.push(AppRoutes.form<void>(EmergencyScreen(services: _services, alertId: alertId))));
+      }
     }
   }
 

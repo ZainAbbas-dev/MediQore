@@ -68,6 +68,9 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _busy = false;
   bool _needsSignIn = false;
 
+  /// SMS, calls and notifications are allowed (M5 FE-2); asked for before the first emergency.
+  bool _alertsReady = true;
+
   AppServices get _services => widget.services;
 
   @override
@@ -104,8 +107,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final isLhw = user?.lhwCode != null;
     final women = isLhw ? (await data.patients.list(areaId: user?.areaId)).length : null;
     final recent = isLhw ? await data.visits.recent(limit: 5) : const <RecentVisit>[];
+    final alertsReady = !isLhw || await _services.alertChannels.isReady();
     if (!mounted) return;
     setState(() {
+      _alertsReady = alertsReady;
       _pending = pending;
       _refused = refused;
       _lastSync = lastSync;
@@ -232,6 +237,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   gap,
                 ],
                 if (session.lostUnsyncedRecords) ...[NoticeCard(text: l10n.homeLostUnsynced, tone: NoticeTone.problem), gap],
+                if (!_alertsReady) ...[
+                  NoticeCard(text: l10n.emergencyPermissionsNotice, tone: NoticeTone.attention, icon: Icons.sms_failed_outlined),
+                  const SizedBox(height: 8),
+                  LargeButton(
+                    label: l10n.emergencyPermissionsButton,
+                    icon: Icons.verified_user_outlined,
+                    secondary: true,
+                    onPressed: () async {
+                      await _services.alertChannels.askPermissions();
+                      if (mounted) await _refresh();
+                    },
+                  ),
+                  gap,
+                ],
                 if (user.lhwCode != null) ...[
                   SectionHeading(l10n.homeTodayTasks),
                   // M2: registration and the patient list work without the internet.
@@ -487,6 +506,7 @@ class _RecentVisitCard extends StatelessWidget {
               InitialAvatar(name, radius: 22),
               const SizedBox(width: 12),
               Expanded(
+                flex: 3,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -496,7 +516,8 @@ class _RecentVisitCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              SyncStatusChip(recent.summary.syncStatus),
+              // A long status wraps on a small phone.
+              Flexible(flex: 2, child: SyncStatusChip(recent.summary.syncStatus)),
             ],
           ),
         ),

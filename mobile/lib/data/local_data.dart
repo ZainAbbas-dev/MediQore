@@ -4,9 +4,11 @@
 import '../sync/sync_api.dart';
 import '../sync/sync_service.dart';
 import 'app_database.dart';
+import 'emergency_repository.dart';
 import 'household_repository.dart';
 import 'patient_repository.dart';
 import 'polio_repository.dart';
+import 'referral_repository.dart';
 import 'registration_draft.dart';
 import 'risk_repository.dart';
 import 'visit_draft.dart';
@@ -17,8 +19,10 @@ class LocalData {
       : households = HouseholdRepository(db),
         patients = PatientRepository(db),
         polio = PolioRepository(db, clock: clock, areaAvailable: areaAvailable),
-        visits = VisitRepository(db),
+        visits = VisitRepository(db, clock: clock),
         risks = RiskRepository(db),
+        emergencies = EmergencyRepository(db, clock: clock),
+        referrals = ReferralRepository(db, clock: clock),
         sync = SyncService(db: db, api: api, deviceId: deviceId, clock: clock);
 
   final AppDatabase db;
@@ -38,6 +42,12 @@ class LocalData {
 
   /// The risk results of the visits (M4).
   final RiskRepository risks;
+
+  /// Emergency alerts with their attempts and acknowledgements (M5 FE-2, FE-4, FE-5).
+  final EmergencyRepository emergencies;
+
+  /// Referrals and their outcomes (M5 FE-1, FE-3).
+  final ReferralRepository referrals;
 
   /// Unfinished visits by pregnancy ID, kept only while this session is open.
   final visitDrafts = <String, VisitDraft>{};

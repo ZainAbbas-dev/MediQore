@@ -17,8 +17,12 @@ dependencies:
   drift_flutter: ^0.3.1
   flutter:
     sdk: flutter
+  # The notification at the escalation time limit (M5 FE-5), with timezone.
+  flutter_local_notifications: ^23.2.0
   flutter_localizations:
     sdk: flutter
+  # The one-tap emergency call (M5 FE-2).
+  flutter_phone_direct_caller: ^2.2.1
   flutter_secure_storage: ^11.2.0
   geolocator: ^14.1.1
   http: ^1.6.0
@@ -26,8 +30,11 @@ dependencies:
   # ONNX Runtime for the risk models (M4 FE-1); pinned with the runtime it bundles.
   onnxruntime_v2: 1.23.2+2
   path_provider: ^2.1.5
+  # SMS, call and notification permissions (M5 FE-2, LI-4).
+  permission_handler: ^13.1.1
   shared_preferences: ^2.5.5
   sqlite3: ^3.5.2
+  timezone: ^0.11.2
   url_launcher: ^6.3.3
   uuid: ^4.6.0
   workmanager: ^0.10.10

@@ -4,11 +4,13 @@ import 'app_services.dart';
 import 'auth/session.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/activation_screen.dart';
+import 'screens/emergency_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/lock_screen.dart';
 import 'screens/pin_create_screen.dart';
 import 'theme/app_motion.dart';
 import 'theme/app_theme.dart';
+import 'widgets/emergency_banner.dart';
 import 'widgets/inactivity_lock.dart';
 import 'widgets/sync_feedback.dart';
 
@@ -69,7 +71,17 @@ class _MediQoreAppState extends State<MediQoreApp> {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         builder: (context, child) => InactivityLock(
           session: session,
-          child: SyncFeedback(services: services, child: child!),
+          child: SyncFeedback(
+            services: services,
+            // M5 FE-4: an open emergency stays on top of every screen.
+            child: EmergencyBanner(
+              services: services,
+              onOpen: (alertId) => _navigator.currentState?.push(
+                AppRoutes.form<void>(EmergencyScreen(services: services, alertId: alertId)),
+              ),
+              child: child!,
+            ),
+          ),
         ),
         home: ListenableBuilder(
           listenable: session,

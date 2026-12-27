@@ -25,7 +25,7 @@ Flutter app with Modules 1–9, fully offline, in Urdu by default with an Englis
 | image | Latest | Grayscale and contrast preprocessing before OCR |
 | Custom Dart regex engine | - | Clinical value extraction from OCR text |
 | flutter_local_notifications | Latest | Local emergency notifications on the LHW app (Layer 1 web push belongs to the portal) |
-| another_telephony + flutter_phone_direct_caller + permission_handler + url_launcher | Latest | Layer 2 SMS and Layer 3 call without internet; url_launcher opens the SMS app pre-filled if the SMS permission is denied (LI-4) |
+| own Android channel (`EmergencyChannel.kt`, A5) + flutter_phone_direct_caller + permission_handler + url_launcher | Latest | Layer 2 SMS and Layer 3 call without internet; url_launcher opens the SMS app pre-filled if the SMS permission is denied (LI-4) |
 | connectivity_plus + workmanager | Latest (7.3.1, 0.10.x) | Emergency alert record sync in the background; in Phase 1 all records sync in the background (M3 FE-2), and the open app syncs as soon as the network returns |
 
 In the app but not in the Tools table:
@@ -64,6 +64,12 @@ From the roadmap:
   Never ship a test build to LHWs.
 - Build screens from the shared pieces (`lib/widgets/app_cards.dart`, `curved_header.dart`, the theme). Keep the structure from the [Phase 1 screens](../docs/design/phase1-screens.md) and use current shared colour tokens for headers, white `SectionCard`s and the screen background. Use `InfoRow` for labels and values, `SyncStatusChip` for record sync state and `NoticeCard` for messages. Data entry screens have `LiveStatusBar` at the top.
 
+- Emergencies (Module 5):
+  - `VisitRepository.record` saves the alert in the visit's transaction (`EmergencyRepository.raise`). Only the rules make an Emergency, never the model.
+  - `lib/emergency/emergency_controller.dart` (`AppServices.emergencies`) does everything else: the options, the timer, the acknowledgement and closing. Screens only show it.
+  - An option is confirmed by the server's receipt, Android's SMS report or her own tap; until then the alert shows "not yet delivered". Nothing is sent, and the secondary contact is never contacted, without a tap.
+  - Outbox rows with `urgentPriority` go first. Her earlier unsent visits go with the alert, because visits are ordered by the server's number.
+
 ## Scoped guidance
 
 Use the [application layout guide](lib/AGENTS.md) for shared Dart code and [the test guide](test/AGENTS.md) when running or changing Flutter tests.
@@ -73,6 +79,7 @@ Use the [application layout guide](lib/AGENTS.md) for shared Dart code and [the 
 - `android/app/build.gradle.kts` sets the manifest's `usesCleartextTraffic` placeholder: plain HTTP to a development server in debug builds, and in a release build only when `MEDIQORE_ALLOW_HTTP=true` (the test APK). Other release builds are HTTPS-only.
 - `.github/workflows/apk.yml` builds the test APK after each push to `dev` that changes `mobile/`, or on **Run workflow** with a starting server address, and attaches it to the run.
 - `android/app/src/main/AndroidManifest.xml` declares the `tel:` dialer query for the emergency call on Android 11 and later, and turns Android backup off so the encrypted database and the Keystore-wrapped keys never go into a cloud backup.
+- `android/app/src/main/kotlin/org/mediqore/mediqore/EmergencyChannel.kt` (M5 FE-2, `org.mediqore/emergency`): sends the SMS and reports sent, delivered or failed from Android's own result code, says whether the phone has a cellular network, and rings the alarm. Never replace it with a package that hides the result code ([decision 0008](../docs/decisions/0008-emergency-sms.md)). The time-limit notification is an exact alarm, so it also comes when the app is closed; its text never names the patient.
 - `assets/risk/`: the risk models, their manifest and the explanation phrases (M4 FE-1, FE-2), written by `python -m mediqore_ml.train` in `ml/`. Never edit them by hand: the app refuses a file whose SHA-256 is not the manifest's.
 - `assets/fonts/JameelNooriNastaleeq.ttf`: the bundled Urdu font, declared in `pubspec.yaml` as family `JameelNooriNastaleeq`.
 

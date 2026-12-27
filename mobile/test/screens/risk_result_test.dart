@@ -86,7 +86,6 @@ void main() {
     String visitId, {
     Locale locale = AppSettings.english,
     Size size = const Size(400, 2400),
-    VoidCallback? onRefer,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -97,7 +96,7 @@ void main() {
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: RiskResultScreen(services: services, visitId: visitId, title: 'Synthetic Woman · LHW-1-1-1', onRefer: onRefer),
+        home: RiskResultScreen(services: services, visitId: visitId, title: 'Synthetic Woman · LHW-1-1-1'),
       ),
     );
     for (var i = 0; i < 4; i++) {
@@ -129,8 +128,9 @@ void main() {
     // Red from the model alone: refer, but no emergency (M4 FE-4).
     expect(find.text(en.riskReferNotice), findsOneWidget);
     expect(find.text(en.riskEmergencyNotice), findsNothing);
+    expect(find.text(en.emergencyOpenScreen), findsNothing);
     expect(find.byType(EmergencyCallButton), findsNothing);
-    expect(find.text(en.riskReferButton), findsNothing, reason: 'the form comes with M5 FE-1');
+    expect(find.text(en.riskReferButton), findsOneWidget);
   });
 
   testWidgets('a danger sign is an Emergency, whatever the model says, and names the rule', (tester) async {
@@ -144,7 +144,8 @@ void main() {
     expect(find.text(en.ruleVaginalBleeding), findsOneWidget);
     expect(find.text(en.ruleRaisedBp), findsNothing, reason: 'it did not make this an Emergency');
     expect(find.text(en.riskEmergencyNotice), findsOneWidget);
-    expect(find.byType(EmergencyCallButton), findsOneWidget);
+    expect(find.text(en.emergencyOpenScreen), findsOneWidget);
+    expect(find.text(en.riskReferButton), findsOneWidget);
   });
 
   testWidgets('without the model the rules decide and the screen says so', (tester) async {
@@ -175,18 +176,16 @@ void main() {
     expect(find.text(en.riskTrendWarning), findsOneWidget);
   });
 
-  testWidgets('the referral button shows on Red only, once there is a form (SRS FR4.8)', (tester) async {
+  testWidgets('the referral button shows on Red only (SRS FR4.8)', (tester) async {
     final (green, red) = (await tester.runAsync(() async {
       await register();
       return (await record(low), await record(high));
     }))!;
-    var opened = 0;
-    await show(tester, green, onRefer: () => opened++);
+    await show(tester, green);
     expect(find.text(en.riskReferButton), findsNothing);
     await tester.pumpWidget(const SizedBox());
-    await show(tester, red, onRefer: () => opened++);
-    await tester.tap(find.text(en.riskReferButton));
-    expect(opened, 1);
+    await show(tester, red);
+    expect(find.text(en.riskReferButton), findsOneWidget);
   });
 
   for (final locale in [AppSettings.urdu, AppSettings.english]) {
@@ -196,7 +195,7 @@ void main() {
         return [await record(low), await record(mid, swelling: true, anaemia: 'severe', systolic: 165), await record(high)];
       }))!;
       for (final id in ids) {
-        await show(tester, id, locale: locale, size: const Size(320, 568), onRefer: () {});
+        await show(tester, id, locale: locale, size: const Size(320, 568));
         final list = find.byType(Scrollable).first;
         for (var i = 0; i < 12; i++) {
           await tester.drag(list, const Offset(0, -250));

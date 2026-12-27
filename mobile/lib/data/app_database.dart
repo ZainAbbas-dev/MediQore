@@ -248,6 +248,132 @@ class RiskFlags extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// The one-tap referral of a Red result (M5 FE-1) and its outcome (M5 FE-3).
+@DataClassName('LocalReferral')
+class Referrals extends Table {
+  TextColumn get id => text()();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get areaId => text().nullable()();
+  TextColumn get createdBy => text().nullable()();
+  DateTimeColumn get createdOnDevice => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().nullable()();
+  TextColumn get conflictId => text().nullable()();
+  TextColumn get pregnancyId => text()();
+  TextColumn get visitId => text()();
+  TextColumn get riskAssessmentId => text()();
+
+  /// Null when no facility is registered for the area.
+  TextColumn get hospitalId => text().nullable()();
+
+  /// JSON: the IDs of the rules, model phrase and flags behind the result.
+  TextColumn get riskFactors => text()();
+  DateTimeColumn get referredAt => dateTime()();
+
+  /// YYYY-MM-DD: when the LHW wants to check on her again.
+  TextColumn get followUpDueOn => text().nullable()();
+
+  /// Null until the outcome is recorded.
+  BoolColumn get attended => boolean().nullable()();
+
+  /// treated_sent_home, admitted, referred_onward or other.
+  TextColumn get outcome => text().nullable()();
+  TextColumn get outcomeNote => text().nullable()();
+  DateTimeColumn get outcomeRecordedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The alert of one rule-based Emergency (M5 FE-2, FE-4, FE-5), saved with its
+/// visit. It is open until [closedAt].
+@DataClassName('LocalEmergencyAlert')
+class EmergencyAlerts extends Table {
+  TextColumn get id => text()();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get areaId => text().nullable()();
+  TextColumn get createdBy => text().nullable()();
+  DateTimeColumn get createdOnDevice => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().nullable()();
+  TextColumn get conflictId => text().nullable()();
+  TextColumn get pregnancyId => text()();
+  TextColumn get visitId => text()();
+  TextColumn get riskAssessmentId => text()();
+  DateTimeColumn get visitRecordedAt => dateTime()();
+
+  /// The escalation timer runs from here.
+  DateTimeColumn get raisedAt => dateTime()();
+
+  /// Seconds from [raisedAt] to the first attempt.
+  IntColumn get escalationSeconds => integer().nullable()();
+  DateTimeColumn get escalationPromptedAt => dateTime().nullable()();
+  DateTimeColumn get closedAt => dateTime().nullable()();
+
+  /// referral_done, supervisor_reached, false_alarm or value_corrected.
+  TextColumn get closeReason => text().nullable()();
+
+  /// Only on this phone: the server's receipt for the Internet option, when the
+  /// status was last checked, and whether the LHW said the typed values are right.
+  DateTimeColumn get receivedAt => dateTime().nullable()();
+  DateTimeColumn get statusCheckedAt => dateTime().nullable()();
+  BoolColumn get valuesConfirmed => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// One attempt on one option of an alert (M5 FE-2, FE-4 d).
+@DataClassName('LocalAlertAttempt')
+class AlertAttempts extends Table {
+  TextColumn get id => text()();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get areaId => text().nullable()();
+  TextColumn get createdBy => text().nullable()();
+  DateTimeColumn get createdOnDevice => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().nullable()();
+  TextColumn get conflictId => text().nullable()();
+  TextColumn get alertId => text()();
+
+  /// internet, sms or call.
+  TextColumn get channel => text()();
+
+  /// supervisor or secondary.
+  TextColumn get recipient => text()();
+
+  /// sent, delivered, failed or not_available.
+  TextColumn get status => text()();
+
+  /// automatic (a receipt or SMS report), manual (the LHW said so) or null.
+  TextColumn get confirmation => text().nullable()();
+  DateTimeColumn get attemptedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A supervisor's acknowledgement, or "supervisor reached" (M5 FE-5).
+@DataClassName('LocalAlertAcknowledgement')
+class AlertAcknowledgements extends Table {
+  TextColumn get id => text()();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get areaId => text().nullable()();
+  TextColumn get createdBy => text().nullable()();
+  DateTimeColumn get createdOnDevice => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().nullable()();
+  TextColumn get conflictId => text().nullable()();
+  TextColumn get alertId => text()();
+
+  /// dashboard, app or supervisor_reached.
+  TextColumn get method => text()();
+  DateTimeColumn get acknowledgedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Records waiting to be pushed (roadmap, Offline sync). Every local write adds
 /// or replaces the record's entry in the same transaction, so only the latest
 /// version of each record is queued.
@@ -262,7 +388,7 @@ class Outbox extends Table {
   /// The record as it is pushed (JSON), see `docs/openapi.yaml` SyncPushRequest.
   TextColumn get payload => text()();
 
-  /// Higher goes first; emergency alerts will use this (M5 FE-4).
+  /// Higher goes first: an emergency alert and the records it needs (M5 FE-4).
   IntColumn get priority => integer().withDefault(const Constant(0))();
   IntColumn get attempts => integer().withDefault(const Constant(0))();
 
@@ -307,7 +433,10 @@ Map<String, Object?> syncPayload({
 /// The phone's local database (Drift + SQLite), encrypted with AES-256 and the
 /// key derived from the LHW's password (M3 FE-2, M1 FE-2, LI-8). The encryption
 /// lives in how it is opened (database_opener.dart), not in the tables.
-@DriftDatabase(tables: [Households, Women, Pregnancies, ObstetricHistory, Visits, RiskAssessments, RiskFlags, Outbox, SyncState])
+@DriftDatabase(tables: [
+  Households, Women, Pregnancies, ObstetricHistory, Visits, RiskAssessments, RiskFlags, //
+  Referrals, EmergencyAlerts, AlertAttempts, AlertAcknowledgements, Outbox, SyncState,
+])
 class AppDatabase extends _$AppDatabase {
   /// On the phone, open it through EncryptedDatabaseOpener (M3 FE-2), never
   /// directly: the file is only readable with the key from the password.
@@ -322,8 +451,9 @@ class AppDatabase extends _$AppDatabase {
   /// the unit it was recorded in (roadmap of 22 Oct 2026). 6: the child
   /// register, polio visits and the separate vaccination histories (M7). 7: the
   /// risk results with their flags, and whether a blood sugar was fasting (M4).
+  /// 8: referrals and emergency alerts (M5).
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -405,15 +535,21 @@ class AppDatabase extends _$AppDatabase {
           ),
         }));
       }
-      if (from >= 5) await m.addColumn(visits, visits.bloodSugarFasting);
+      if (from == 5 || from == 6) await m.addColumn(visits, visits.bloodSugarFasting);
       if (from >= 3 && from < 5) await _upgradeQueuedVisits();
       if (from < 6) await fieldRecords.create();
       if (from < 7) {
         await m.createTable(riskAssessments);
         await m.createTable(riskFlags);
-        // Older clients skipped the field records and risk results while
-        // advancing the pull cursor. Replay the area's records once without
-        // replacing local edits.
+      }
+      if (from < 8) {
+        await m.createTable(referrals);
+        await m.createTable(emergencyAlerts);
+        await m.createTable(alertAttempts);
+        await m.createTable(alertAcknowledgements);
+        // Older clients skipped the records of newer modules while advancing
+        // the pull cursor. Replay the area's records once without replacing
+        // local edits.
         await deleteState(lastServerSeqKey);
       }
     },
@@ -442,6 +578,7 @@ class AppDatabase extends _$AppDatabase {
   /// outbox fills when a whole registration is saved at once.
   static const List<String> _generatedSyncedTables = [
     'households', 'women', 'pregnancies', 'obstetric_history', 'visits', 'risk_assessments', 'risk_flags', //
+    'referrals', 'emergency_alerts', 'alert_attempts', 'alert_acknowledgements',
   ];
   static const List<String> syncedTables = [..._generatedSyncedTables, ...FieldRecordStore.tables];
 
@@ -472,7 +609,14 @@ class AppDatabase extends _$AppDatabase {
   /// Queues [payload] for the next push, replacing an earlier version of the
   /// same record that has not been pushed yet. Call it in the same transaction
   /// as the write (roadmap, Offline sync).
-  Future<void> enqueue(Map<String, Object?> payload, {required DateTime queuedAt, String? saveGroup}) async {
+  ///
+  /// [priority] above 0 sends it before everything else (M5 FE-4).
+  Future<void> enqueue(
+    Map<String, Object?> payload, {
+    required DateTime queuedAt,
+    String? saveGroup,
+    int priority = 0,
+  }) async {
     final text = await _operationPayload({
       ...payload,
       localSaveGroupKey: ?saveGroup,
@@ -483,6 +627,7 @@ class AppDatabase extends _$AppDatabase {
         recordId: payload['id']! as String,
         payload: text,
         queuedAt: queuedAt.toUtc(),
+        priority: Value(priority),
       ),
       onConflict: DoUpdate(
         (_) => OutboxCompanion(
@@ -495,6 +640,16 @@ class AppDatabase extends _$AppDatabase {
       ),
     );
   }
+
+  /// The priority of an emergency alert and everything it depends on.
+  static const int urgentPriority = 10;
+
+  /// Moves waiting records to the front of the queue. They keep their order
+  /// among themselves, so parents still go before their children.
+  Future<void> sendFirst(Iterable<String> recordIds) =>
+      (update(outbox)..where((o) => o.recordId.isIn(recordIds))).write(
+        const OutboxCompanion(priority: Value(urgentPriority)),
+      );
 
   Future<String> _operationPayload(Map<String, Object?> payload, {bool captureVersion = true}) async {
     final version = captureVersion ? await versionOf(payload['table']! as String, payload['id']! as String) : null;

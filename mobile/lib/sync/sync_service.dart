@@ -84,7 +84,10 @@ class SyncService {
   /// held for review. Records refused before are sent once more, in the same
   /// order as the rest (highest priority, then oldest first, so parents go
   /// before their children).
-  Future<(int, int, int)> push(String token, {Set<int>? sentSequences}) async {
+  ///
+  /// With [urgentOnly], only an emergency alert and the records it needs are
+  /// sent (M5 FE-2). It slips between the batches of a sync that is running.
+  Future<(int, int, int)> push(String token, {Set<int>? sentSequences, bool urgentOnly = false}) async {
     await _db.prepareOutboxOperations();
     final device = deviceId;
     var pushed = 0;
@@ -96,9 +99,9 @@ class SyncService {
         .map((row) => row.read(_db.outbox.id)!)
         .get();
     final sent = <int>{};
-    while (true) {
-      final (batch, snapshot) = await _nextPushBatch(refusedBefore, sent);
-      if (batch.isEmpty) return (pushed, rejected, held);
+    Future<bool> sendBatch() async {
+      final (batch, snapshot) = await _nextPushBatch(refusedBefore, sent, urgentOnly: urgentOnly);
+      if (batch.isEmpty) return false;
       sent.addAll(batch.map((entry) => entry.id));
 
       final records = [
@@ -144,14 +147,31 @@ class SyncService {
         }
         await _db.deleteState(_pushSnapshotKey);
       });
+      return true;
     }
+
+    while (await _oneBatchAtATime(sendBatch)) {}
+    return (pushed, rejected, held);
+  }
+
+  // Two pushes never share a batch: the alert's own push and a running sync.
+  Future<void> _batch = Future.value();
+
+  Future<bool> _oneBatchAtATime(Future<bool> Function() send) {
+    final result = _batch.then((_) => send());
+    _batch = result.then((_) {}, onError: (_) {});
+    return result;
   }
 
   static const String _pushSnapshotKey = 'sync_in_flight_batch';
 
   // Keep a copy of the sent mutations in the encrypted database. An edit can
   // replace an outbox row while its previous mutation is awaiting a reply.
-  Future<(List<OutboxEntry>, String?)> _nextPushBatch(List<int> refusedBefore, Set<int> sent) =>
+  Future<(List<OutboxEntry>, String?)> _nextPushBatch(
+    List<int> refusedBefore,
+    Set<int> sent, {
+    required bool urgentOnly,
+  }) =>
       _db.transaction(() async {
         final snapshot = await _db.readState(_pushSnapshotKey);
         if (snapshot != null) {
@@ -161,7 +181,10 @@ class SyncService {
           return (batch, snapshot);
         }
         final batch = await (_db.select(_db.outbox)
-              ..where((o) => (o.lastError.isNull() | o.id.isIn(refusedBefore)) & o.id.isNotIn(sent))
+              ..where((o) =>
+                  (o.lastError.isNull() | o.id.isIn(refusedBefore)) &
+                  o.id.isNotIn(sent) &
+                  (urgentOnly ? o.priority.isBiggerThanValue(0) : const Constant(true)))
               ..orderBy([(o) => OrderingTerm.desc(o.priority), (o) => OrderingTerm.asc(o.id)])
               ..limit(batchSize))
             .get();
@@ -435,9 +458,89 @@ class SyncService {
                 rulesVersion: d['rulesVersion'] as String,
               ),
             );
+      case 'referrals':
+        await _db.into(_db.referrals).insertOnConflictUpdate(
+              ReferralsCompanion.insert(
+                id: record.id,
+                serverSeq: Value(record.serverSeq),
+                version: version,
+                conflictId: const Value(null),
+                areaId: areaId,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                pregnancyId: d['pregnancyId'] as String,
+                visitId: d['visitId'] as String,
+                riskAssessmentId: d['riskAssessmentId'] as String,
+                hospitalId: Value(d['hospitalId'] as String?),
+                riskFactors: jsonEncode(d['riskFactors']),
+                referredAt: DateTime.parse(d['referredAt'] as String).toUtc(),
+                followUpDueOn: Value(d['followUpDueOn'] as String?),
+                attended: Value(d['attended'] as bool?),
+                outcome: Value(d['outcome'] as String?),
+                outcomeNote: Value(d['outcomeNote'] as String?),
+                outcomeRecordedAt: Value(_time(d['outcomeRecordedAt'])),
+              ),
+            );
+      case 'emergency_alerts':
+        // The columns kept only on this phone stay as they are.
+        await _db.into(_db.emergencyAlerts).insertOnConflictUpdate(
+              EmergencyAlertsCompanion.insert(
+                id: record.id,
+                serverSeq: Value(record.serverSeq),
+                version: version,
+                conflictId: const Value(null),
+                areaId: areaId,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                pregnancyId: d['pregnancyId'] as String,
+                visitId: d['visitId'] as String,
+                riskAssessmentId: d['riskAssessmentId'] as String,
+                visitRecordedAt: DateTime.parse(d['visitRecordedAt'] as String).toUtc(),
+                raisedAt: DateTime.parse(d['raisedAt'] as String).toUtc(),
+                escalationSeconds: Value(d['escalationSeconds'] as int?),
+                escalationPromptedAt: Value(_time(d['escalationPromptedAt'])),
+                closedAt: Value(_time(d['closedAt'])),
+                closeReason: Value(d['closeReason'] as String?),
+              ),
+            );
+      case 'alert_attempts':
+        await _db.into(_db.alertAttempts).insertOnConflictUpdate(
+              AlertAttemptsCompanion.insert(
+                id: record.id,
+                serverSeq: Value(record.serverSeq),
+                version: version,
+                conflictId: const Value(null),
+                areaId: areaId,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                alertId: d['alertId'] as String,
+                channel: d['channel'] as String,
+                recipient: d['recipient'] as String? ?? 'supervisor',
+                status: d['status'] as String,
+                confirmation: Value(d['confirmation'] as String?),
+                attemptedAt: DateTime.parse(d['attemptedAt'] as String).toUtc(),
+              ),
+            );
+      case 'alert_acknowledgements':
+        await _db.into(_db.alertAcknowledgements).insertOnConflictUpdate(
+              AlertAcknowledgementsCompanion.insert(
+                id: record.id,
+                serverSeq: Value(record.serverSeq),
+                version: version,
+                conflictId: const Value(null),
+                areaId: areaId,
+                createdOnDevice: createdOnDevice,
+                deletedAt: deletedAt,
+                alertId: d['alertId'] as String,
+                method: d['method'] as String,
+                acknowledgedAt: DateTime.parse(d['acknowledgedAt'] as String).toUtc(),
+              ),
+            );
       default:
         return false;
     }
     return true;
   }
+
+  static DateTime? _time(Object? value) => value == null ? null : DateTime.parse(value as String).toUtc();
 }
