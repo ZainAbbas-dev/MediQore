@@ -244,12 +244,59 @@ describe('pregnancy outcomes, ANC and TT (M6 FE-1, FE-4)', () => {
     for (let i = 1; i < weeks.length; i++) assert.ok(weeks[i] > weeks[i - 1]);
   });
 
+  test('an ANC window never reaches back past the contact before it', () => {
+    const { contacts_at_weeks: weeks, window_days_before: lead, reminder_days_before: reminder } = table.anc_schedule;
+    for (let i = 1; i < weeks.length; i++) assert.ok((weeks[i] - weeks[i - 1]) * 7 > lead);
+    assert.ok(Number.isInteger(reminder) && reminder > 0 && reminder <= lead);
+  });
+
+  for (const c of cases.anc_contacts) {
+    test(`ANC: ${c.name}`, () => {
+      const contacts = rules.ancContacts(table, { dueOn: c.due_on, visits: c.visits, today: c.today });
+      assert.deepEqual(contacts.map((contact) => contact.state), c.states);
+    });
+  }
+
   test('TT doses are numbered 1-5 with valid intervals', () => {
     const doses = table.tetanus_toxoid.doses;
     assert.deepEqual(doses.map((d) => d.dose_number), [1, 2, 3, 4, 5]);
     assert.equal(doses[0].min_interval, null);
     for (const d of doses) assert.ok(isDuration(d.min_interval));
   });
+});
+
+describe('trends and treatment compliance (M6 FE-3)', () => {
+  const { trend_monitoring: trends, treatment_compliance: compliance } = table;
+
+  test('trend thresholds are the ones the rest of the table uses', () => {
+    const raised = table.maternal_risk.rules.find((r) => r.id === 'raised_bp');
+    const bp = Object.fromEntries(rules.comparisons(raised.when).map(({ field, value }) => [field, value]));
+    assert.equal(trends.vitals.systolicBpMmhg.threshold, bp.systolicBpMmhg);
+    assert.equal(trends.vitals.diastolicBpMmhg.threshold, bp.diastolicBpMmhg);
+    const fever = rules.comparisons(table.maternal_risk.rules.find((r) => r.id === 'high_fever_with_danger_sign').when);
+    assert.equal(trends.vitals.temperatureC.threshold, fever.find((c) => c.field === 'temperatureC').value);
+    assert.equal(trends.vitals.pulseBpm.threshold, table.visit_entry_checks.vitals.pulseBpm.normal[1]);
+    assert.equal(trends.consecutive_visits, 3);
+    assert.equal(trends.changes_level, false);
+  });
+
+  for (const c of cases.trends) {
+    test(`trend of ${c.vital} ${c.values.join(', ')}: ${c.flagged ? 'flagged' : 'not flagged'}`, () => {
+      const result = rules.trend(table, c.vital, c.values);
+      assert.equal(result.flagged, c.flagged);
+      assert.ok(Math.abs(result.slope - c.slope) < 1e-9, `slope ${result.slope}`);
+    });
+  }
+
+  test('the compliance weights add up to 1', () => {
+    assert.ok(Math.abs(Object.values(compliance.weights).reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  });
+
+  for (const c of cases.treatment_compliance) {
+    test(`treatment compliance ${c.folic_acid}/${c.iron}/${c.anc_attendance} = ${c.score}`, () => {
+      assert.equal(rules.treatmentCompliance(table, c), c.score);
+    });
+  }
 });
 
 describe('EPI schedule (M8 FE-1)', () => {

@@ -15,6 +15,7 @@ const maternal = require('./steps/maternal');
 const conflicts = require('./steps/conflicts');
 const facilities = require('./steps/facilities');
 const supervision = require('./steps/supervision');
+const pregnancyCare = require('./steps/pregnancy-care');
 const { findSeedAdmin } = require('../admin-account');
 
 const DEFAULTS = {
@@ -32,14 +33,14 @@ const DEFAULTS = {
 // Inserts row objects in chunks, one parameterised statement per chunk.
 async function insertRows(client, table, rows) {
   if (!rows.length) return;
-  const columns = Object.keys(rows[0]);
+  // A row may leave out a column another row has: it then gets the column's default.
+  const columns = [...new Set(rows.flatMap(Object.keys))];
   const chunkSize = Math.floor(60000 / columns.length);
   for (let start = 0; start < rows.length; start += chunkSize) {
     const chunk = rows.slice(start, start + chunkSize);
     const params = [];
-    const tuples = chunk.map((row, r) => {
-      params.push(...columns.map((column) => row[column]));
-      return `(${columns.map((_, c) => `$${r * columns.length + c + 1}`).join(', ')})`;
+    const tuples = chunk.map((row) => {
+      return `(${columns.map((column) => (row[column] === undefined ? 'DEFAULT' : `$${params.push(row[column])}`)).join(', ')})`;
     });
     await client.query(`INSERT INTO ${table} (${columns.join(', ')}) VALUES ${tuples.join(', ')}`, params);
   }
@@ -67,6 +68,11 @@ function buildSynthetic(overrides, passwordHash, existingAdmin) {
   const held = conflicts.build(ctx, pregnant);
   const care = facilities.build(ctx, geo, people);
   const supervisionTables = supervision.build(ctx, geo, people, homes, pregnant, care);
+  const supervised = Object.fromEntries(supervisionTables);
+  // Module 6 leaves the files with a risk result open: their alerts and referrals stay on an active pregnancy.
+  const journey = pregnancyCare.build(ctx, pregnant, new Set(supervised.risk_assessments.map((risk) => risk.pregnancy_id)));
+  supervised.children.push(...journey.children);
+  supervised.risk_flags.push(...journey.flags);
 
   // In insert order: parents before children.
   const tables = [
@@ -84,6 +90,11 @@ function buildSynthetic(overrides, passwordHash, existingAdmin) {
     ['visits', pregnant.visits],
     ['sync_conflicts', held.conflicts],
     ['hospitals', care.hospitals],
+    ['anc_schedule', journey.anc],
+    ['tt_doses', journey.tt],
+    ['supplement_logs', journey.supplements],
+    ['health_documents', journey.documents],
+    ['pregnancy_outcomes', journey.outcomes],
     ...supervisionTables,
   ];
   return { tables, accounts: people.summary };

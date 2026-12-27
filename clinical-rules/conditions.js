@@ -83,6 +83,46 @@ function outcomeType(table, { liveBirth, gestationalWeeks }) {
   return gestationalWeeks >= table.pregnancy_outcomes.stillbirth_min_gestational_weeks ? 'stillbirth' : 'miscarriage';
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const dayNumber = (date) => Date.parse(`${date}T00:00:00Z`) / DAY_MS;
+
+// M6 FE-1: which visit completes which ANC contact, and each contact's state.
+// `dueOn` and `visits` are dates (YYYY-MM-DD); the first visit inside a
+// contact's window completes it.
+function ancContacts(table, { dueOn, visits, today }) {
+  const lead = table.anc_schedule.window_days_before;
+  const opens = dueOn.map((date) => dayNumber(date) - lead);
+  return dueOn.map((date, i) => {
+    const index = visits.findIndex((v) => dayNumber(v) >= opens[i] && (i + 1 === opens.length || dayNumber(v) < opens[i + 1]));
+    const state = index >= 0 ? 'completed' : dayNumber(today) > dayNumber(date) ? 'missed' : 'upcoming';
+    return { dueOn: date, state, visitIndex: index < 0 ? null : index };
+  });
+}
+
+// M6 FE-3: least-squares slope per visit (null with fewer than two values), and
+// whether the vital rose at each of the last visits to or near its threshold.
+function trend(table, vital, values) {
+  const points = values.flatMap((y, x) => (y === null ? [] : [[x, y]]));
+  const mean = (i) => points.reduce((sum, p) => sum + p[i], 0) / points.length;
+  const [mx, my] = [mean(0), mean(1)];
+  const slope = points.length < 2 ? null
+    : points.reduce((sum, [x, y]) => sum + (x - mx) * (y - my), 0) / points.reduce((sum, [x]) => sum + (x - mx) ** 2, 0);
+  const { consecutive_visits: count, vitals } = table.trend_monitoring;
+  const rule = vitals[vital];
+  const last = values.slice(-count);
+  const flagged = Boolean(rule) && last.length === count && last.every((v) => v !== null)
+    && last.every((v, i) => i === 0 || v > last[i - 1]) && last.at(-1) >= rule.threshold - rule.near_margin;
+  return { slope, flagged };
+}
+
+// M6 FE-3: weighted score in percent; parts that are null are left out.
+function treatmentCompliance(table, parts) {
+  const known = Object.entries(table.treatment_compliance.weights).filter(([part]) => parts[part] !== null);
+  if (!known.length) return null;
+  const total = known.reduce((sum, [, weight]) => sum + weight, 0);
+  return Math.round(known.reduce((sum, [part, weight]) => sum + weight * parts[part], 0) / total);
+}
+
 function fastBreathing(table, { ageMonths, breathsPerMinute }) {
   const row = table.imci.fast_breathing.find((r) => ageMonths >= r.from_months && ageMonths < r.below_months);
   return row ? breathsPerMinute >= row.breaths_per_minute_at_least : null;
@@ -110,6 +150,9 @@ module.exports = {
   malnutritionClass,
   anaemiaLevel,
   outcomeType,
+  ancContacts,
+  trend,
+  treatmentCompliance,
   fastBreathing,
   pneumoniaClass,
   dehydrationClass,

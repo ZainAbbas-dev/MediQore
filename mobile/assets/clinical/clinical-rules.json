@@ -1,8 +1,8 @@
 {
   "name": "MediQore Clinical Rules Table",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "status": "pending clinical review",
-  "effective_from": "2026-10-22",
+  "effective_from": "2026-12-27",
   "notice": "Version 0 for the prototype on synthetic data only (LI-10). Every value is a WHO-referenced default that the Clinical Advisor has not yet reviewed. Do not use with real patients until the table is signed (M4 FE-4, LI-12).",
   "sign_off": {
     "clinical_advisor": null,
@@ -35,7 +35,7 @@
     "roadmap": "MediQore Full-Stack Implementation Roadmap, 10 Oct 2026 (Module 3: range checks to catch typing errors)."
   },
   "visit_entry_checks": {
-    "description": "Typing-error checks on the visit form (M3 FE-1). A value outside 'allowed' cannot be saved and the server refuses it. A value inside 'allowed' but outside 'plausible' is saved only after the LHW confirms it. A value outside 'normal' is highlighted on the form (SRS FR3.3); it does not change the risk level.",
+    "description": "Typing-error checks on the visit form (M3 FE-1) and on the values of a health report (M6 FE-2). A value outside 'allowed' cannot be saved and the server refuses it. A value inside 'allowed' but outside 'plausible' is saved only after the LHW confirms it. A value outside 'normal' is highlighted on the form (SRS FR3.3); it does not change the risk level.",
     "reference": "roadmap",
     "review_note": "Only systolic BP 60-250 comes from the roadmap; the other ranges are proposals for the Clinical Advisor. The 'normal' ranges follow WHO PCPNC 2015 (raised BP from 140/90, fever from 38 °C, systolic below 90 a sign of shock); the pulse range 60-100 was confirmed by the Clinical Advisor on 22 Oct 2026 (to be signed with the table).",
     "vitals": {
@@ -44,7 +44,8 @@
       "weightKg": { "unit": "kg", "decimals": 1, "allowed": [10, 250], "plausible": [30, 150] },
       "temperatureC": { "unit": "°C", "decimals": 1, "allowed": [25, 45], "plausible": [34, 42], "normal": [36.0, 37.9] },
       "pulseBpm": { "unit": "beats/min", "decimals": 0, "allowed": [20, 250], "plausible": [40, 180], "normal": [60, 100] },
-      "bloodSugarMmolL": { "unit": "mmol/L", "decimals": 1, "allowed": [0.5, 50], "plausible": [2, 30] }
+      "bloodSugarMmolL": { "unit": "mmol/L", "decimals": 1, "allowed": [0.5, 50], "plausible": [2, 30] },
+      "haemoglobinGDl": { "unit": "g/dL", "decimals": 1, "allowed": [1, 25], "plausible": [4, 18] }
     },
     "pulse_counter": {
       "description": "When the BP device shows no pulse, the LHW taps once per beat for this many seconds and the app multiplies the count (M3 FE-1).",
@@ -260,7 +261,11 @@
     "description": "Antenatal contacts generated from the gestational age at registration (M6 FE-1). Contacts already past at registration are skipped.",
     "contacts_at_weeks": [12, 20, 26, 30, 34, 36, 38, 40],
     "first_contact": "up to 12 weeks",
-    "reference": "who_anc_2016"
+    "window_days_before": 7,
+    "reminder_days_before": 2,
+    "window_note": "A visit from window_days_before days before a contact until the next contact's window opens counts for that contact. A contact is missed once its date passes without a recorded visit; a later visit inside the window completes it late. The phone reminds the LHW reminder_days_before days before the date.",
+    "reference": "who_anc_2016",
+    "review_note": "WHO 2016 gives the weeks of the contacts only. The window and the reminder lead time are proposals of the team for the Clinical Advisor."
   },
   "tetanus_toxoid": {
     "description": "TT/Td doses for a pregnant woman without earlier doses (M6 FE-1). The first dose is given at the first contact; each later dose has a minimum interval from the previous one.",
@@ -277,6 +282,25 @@
     "description": "Daily iron and folic acid throughout pregnancy; the app tracks compliance against this (M6 FE-1).",
     "iron_folic_acid": { "frequency": "daily", "iron_mg": [30, 60], "folic_acid_ug": 400 },
     "reference": "who_anc_2016"
+  },
+  "treatment_compliance": {
+    "description": "Weighted treatment compliance score in percent (M6 FE-3): folic acid adherence, iron supplement use and ANC attendance. Adherence is the share of checks at which the woman was taking the supplement every day; attendance is the share of contacts whose date has passed that were completed. A part with nothing recorded yet is left out and the other weights are scaled up.",
+    "weights": { "folic_acid": 0.3, "iron": 0.3, "anc_attendance": 0.4 },
+    "reference": "who_anc_2016",
+    "review_note": "WHO 2016 recommends the three parts but gives no weights. These weights are a proposal of the team for the Clinical Advisor."
+  },
+  "trend_monitoring": {
+    "description": "Trend flag of a vital (M6 FE-3): its value rose at each of the last consecutive_visits visits and the latest value is at or above threshold - near_margin. It never changes the risk colour. A vital without an entry here is shown as a graph only.",
+    "consecutive_visits": 3,
+    "changes_level": false,
+    "vitals": {
+      "systolicBpMmhg": { "threshold": 140, "near_margin": 10 },
+      "diastolicBpMmhg": { "threshold": 90, "near_margin": 5 },
+      "temperatureC": { "threshold": 38, "near_margin": 0.5 },
+      "pulseBpm": { "threshold": 100, "near_margin": 5 }
+    },
+    "reference": "who_pcpnc_2015",
+    "review_note": "The thresholds are the ones used elsewhere in this table (raised BP, fever, upper end of the normal pulse). The margins that count as 'near' are proposals of the team. Weight and blood sugar have no approved threshold, so they are not flagged."
   },
   "epi_schedule": {
     "description": "Routine EPI schedule for children under 2 (M8 FE-1). For each dose: dose number, minimum age, recommended age, minimum interval from the previous dose of the same antigen, maximum age where applicable. A late child's next dose is due at the later of the recommended age and the previous dose date plus the minimum interval.",

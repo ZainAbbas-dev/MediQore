@@ -1,6 +1,6 @@
 {
   "description": "Shared test cases for the Clinical Rules Table (one or more per rule). The app's and the API's rule code must give the same results. Visits use the sync field names; a missing field is unanswered.",
-  "rules_version": "0.3.0",
+  "rules_version": "0.4.0",
   "maternal_visits": [
     { "name": "healthy visit", "visit": { "systolicBpMmhg": 118, "diastolicBpMmhg": 76, "temperatureC": 36.8, "fetalMovement": "normal", "anaemiaSigns": "none", "bleeding": false, "swelling": false, "convulsions": false, "severeHeadache": false, "blurredVision": false, "severeAbdominalPain": false, "fastBreathing": false, "feverWithWeakness": false }, "result": "none", "triggered": [], "flags": [] },
     { "name": "systolic 160 is severe hypertension", "visit": { "systolicBpMmhg": 160, "diastolicBpMmhg": 95 }, "result": "emergency", "triggered": ["severe_hypertension", "raised_bp"], "flags": [] },
@@ -52,6 +52,32 @@
     { "live_birth": true, "gestational_weeks": 26, "type": "live_birth" },
     { "live_birth": false, "gestational_weeks": 28, "type": "stillbirth" },
     { "live_birth": false, "gestational_weeks": 27, "type": "miscarriage" }
+  ],
+  "anc_contacts": [
+    { "name": "visit on the due date", "due_on": ["2026-10-01", "2026-11-12"], "visits": ["2026-10-01"], "today": "2026-10-20", "states": ["completed", "upcoming"] },
+    { "name": "visit a week early counts for the coming contact", "due_on": ["2026-10-01", "2026-11-12"], "visits": ["2026-11-05"], "today": "2026-11-06", "states": ["missed", "completed"] },
+    { "name": "visit eight days early still belongs to the contact before", "due_on": ["2026-10-01", "2026-11-12"], "visits": ["2026-11-04"], "today": "2026-11-06", "states": ["completed", "upcoming"] },
+    { "name": "due today is not missed yet", "due_on": ["2026-10-01", "2026-11-12"], "visits": [], "today": "2026-10-01", "states": ["upcoming", "upcoming"] },
+    { "name": "missed once the date has passed", "due_on": ["2026-10-01", "2026-11-12"], "visits": [], "today": "2026-10-02", "states": ["missed", "upcoming"] },
+    { "name": "a visit before the first window completes nothing", "due_on": ["2026-10-01", "2026-11-12"], "visits": ["2026-09-23"], "today": "2026-09-25", "states": ["upcoming", "upcoming"] }
+  ],
+  "trends": [
+    { "vital": "systolicBpMmhg", "values": [118, 124, 130], "flagged": true, "slope": 6 },
+    { "vital": "systolicBpMmhg", "values": [118, 124, 129], "flagged": false, "slope": 5.5 },
+    { "vital": "systolicBpMmhg", "values": [142, 144, 144], "flagged": false, "slope": 1 },
+    { "vital": "systolicBpMmhg", "values": [138, 142], "flagged": false, "slope": 4 },
+    { "vital": "systolicBpMmhg", "values": [150, 120, 130, 141], "flagged": true, "slope": -1.7 },
+    { "vital": "systolicBpMmhg", "values": [120, null, 141], "flagged": false, "slope": 10.5 },
+    { "vital": "diastolicBpMmhg", "values": [78, 82, 85], "flagged": true, "slope": 3.5 },
+    { "vital": "temperatureC", "values": [36.8, 37.2, 37.5], "flagged": true, "slope": 0.35 },
+    { "vital": "pulseBpm", "values": [80, 90, 95], "flagged": true, "slope": 7.5 },
+    { "vital": "weightKg", "values": [60, 62, 64], "flagged": false, "slope": 2 }
+  ],
+  "treatment_compliance": [
+    { "folic_acid": 100, "iron": 100, "anc_attendance": 100, "score": 100 },
+    { "folic_acid": 50, "iron": 80, "anc_attendance": 75, "score": 69 },
+    { "folic_acid": 50, "iron": 80, "anc_attendance": null, "score": 65 },
+    { "folic_acid": null, "iron": null, "anc_attendance": null, "score": null }
   ],
   "muac": [
     { "muac_mm": 114, "oedema": false, "class": "sam" },

@@ -45,11 +45,37 @@ describe('synthetic data (in memory)', () => {
     assert.equal(data.alert_attempts.length, data.emergency_alerts.length * 3);
     assert.equal(data.referrals.length, data.emergency_alerts.length);
     assert.ok(data.referrals.every((referral) => data.hospitals.some(({ id }) => id === referral.hospital_id)));
-    assert.equal(data.children.length, data.areas.length * 2);
+    assert.equal(data.children.filter((child) => child.source !== 'outcome').length, data.areas.length * 2);
     assert.equal(data.immunisations.length, data.areas.length);
     assert.equal(new Set(data.campaigns.map((campaign) => campaign.round_id)).size, 1);
     assert.ok(data.campaign_household_status.some((visit) => visit.status === 'refusal'));
     assert.ok(data.nutrition_screenings.some((screening) => screening.malnutrition_class === 'sam'));
+  });
+
+  test('the pregnancy journey follows the Clinical Rules Table (M6 FE-1, FE-2, FE-4)', () => {
+    const all = tablesOf(buildSynthetic({ seed: 1, now: NOW }, 'hash'));
+    const pregnancies = new Map(all.pregnancies.map((pregnancy) => [pregnancy.id, pregnancy]));
+    const visits = new Map(all.visits.map((visit) => [visit.id, visit]));
+    const today = NOW.slice(0, 10);
+    for (const contact of all.anc_schedule) {
+      assert.ok(contact.due_on >= pregnancies.get(contact.pregnancy_id).registered_on);
+      if (contact.completed_visit_id) assert.equal(visits.get(contact.completed_visit_id).pregnancy_id, contact.pregnancy_id);
+    }
+    const open = all.anc_schedule.filter((contact) => pregnancies.get(contact.pregnancy_id).status === 'active');
+    assert.ok(open.some((contact) => contact.completed_visit_id));
+    assert.ok(open.some((contact) => !contact.completed_visit_id && contact.due_on < today), 'a missed contact');
+    assert.ok(all.tt_doses.length && all.supplement_logs.length && all.health_documents.length);
+    assert.ok(all.risk_flags.some((flag) => flag.flag_key.startsWith('anaemia_hb_')));
+
+    const types = all.pregnancy_outcomes.map((outcome) => outcome.outcome_type);
+    assert.ok(types.includes('live_birth') && types.includes('miscarriage') && types.includes('moved_out'));
+    for (const outcome of all.pregnancy_outcomes) {
+      const babies = all.children.filter((child) => child.pregnancy_outcome_id === outcome.id);
+      assert.equal(babies.length > 0, outcome.outcome_type === 'live_birth');
+      assert.ok(babies.every((baby) => baby.date_of_birth === outcome.outcome_on));
+      assert.equal(pregnancies.get(outcome.pregnancy_id).status, 'closed');
+      assert.equal(outcome.needs_review, outcome.outcome_type === 'maternal_death');
+    }
   });
 
   test('every record is made by its LHW, in the LHW area, as a UUID v4', () => {
@@ -258,6 +284,7 @@ describe('synthetic data (in PostgreSQL)', () => {
 
       for (const table of [
         'households', 'women', 'pregnancies', 'obstetric_history', 'visits', 'hospitals',
+        'anc_schedule', 'tt_doses', 'supplement_logs', 'health_documents', 'pregnancy_outcomes',
         'risk_assessments', 'risk_flags', 'emergency_alerts', 'alert_attempts', 'referrals', 'children', 'immunisations', 'nutrition_screenings', 'campaigns',
         'campaign_household_status', 'campaign_child_doses',
       ]) {

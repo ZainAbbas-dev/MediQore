@@ -2,7 +2,7 @@
 
 `clinical-rules.json` is MediQore's one versioned Clinical Rules Table (scope M4 FE-4, LI-12; roadmap "Architecture and conventions", "Clinical rules"). Every clinical rule the app or the server uses is read from it, never written in code.
 
-**Status: version 0.3.0, pending clinical review.** The values are WHO-referenced defaults chosen by the team. The Clinical Advisor has confirmed the fetal-movement window (16–22 weeks) and the normal pulse (60–100) but has not signed the table yet, so the table may be used only with synthetic data (LI-10). It must be signed before any use with real patients.
+**Status: version 0.4.0, pending clinical review.** The values are WHO-referenced defaults chosen by the team. The Clinical Advisor has confirmed the fetal-movement window (16–22 weeks) and the normal pulse (60–100) but has not signed the table yet, so the table may be used only with synthetic data (LI-10). It must be signed before any use with real patients.
 
 ## What it holds
 
@@ -13,9 +13,11 @@
 | `anaemia` | M6 FE-2 | Hb bands in g/dL (severe < 7, moderate 7–9.9, mild 10–10.9) | WHO 2011; WHO 2024 noted for review |
 | `obstetric_history_flags` | M2 FE-2 | Previous C-section, previous stillbirth, five or more previous pregnancies, known condition, age under 18, age 35 or above | WHO MCPC 2017, WHO ANC 2016 |
 | `pregnancy_outcomes` | M6 FE-4 | Stillbirth from 28 completed weeks; earlier is a miscarriage | WHO 2016 |
-| `anc_schedule` | M6 FE-1 | Eight contacts: up to 12, then 20, 26, 30, 34, 36, 38, 40 weeks | WHO ANC 2016 |
+| `anc_schedule` | M6 FE-1 | Eight contacts: up to 12, then 20, 26, 30, 34, 36, 38, 40 weeks; the 7-day window before a contact and the 2-day reminder (proposed) | WHO ANC 2016 |
 | `tetanus_toxoid` | M6 FE-1 | TT/Td doses 1–5 with minimum intervals | WHO 2017 |
 | `supplements` | M6 FE-1 | Daily iron (30–60 mg) and folic acid (400 µg) | WHO ANC 2016 |
+| `treatment_compliance` | M6 FE-3 | Weights of the treatment compliance score: folic acid 0.3, iron 0.3, ANC attendance 0.4 (proposed) | WHO ANC 2016 (the three parts) |
+| `trend_monitoring` | M6 FE-3 | Thresholds and "near" margins that flag a vital rising over the last three visits (margins proposed); never changes the colour | Thresholds as elsewhere in the table |
 | `epi_schedule` | M8 FE-1, FE-2 | BCG, Hep B-0 (switched on per area), OPV-0 to OPV-3, Penta 1–3, PCV 1–3, Rota 1–2, IPV-I and IPV-II, MR 1–2, TCV: dose number, minimum and recommended age, minimum interval, maximum age; schedule version and effective date; the Penta-1 zero-dose indicator | National Immunization Policy 2022 |
 | `nutrition` | M9 FE-1 | MUAC < 115 mm SAM, 115 to < 125 mm MAM, ≥ 125 mm normal (6–59 months); bilateral pitting oedema = SAM; underweight and stunting Z-score cut-offs | WHO/UNICEF 2009, WHO 2013, WHO 2006 |
 | `imci` | M9 FE-3 | Fast-breathing thresholds by age, the 60-second count, pneumonia and dehydration classifications with severity colour and action key | WHO IMCI 2014 |
@@ -53,7 +55,7 @@ Fields use the sync field names of the API (`docs/openapi.yaml`). An unanswered 
 
 The roadmap's most urgent open item is finding a Clinical Advisor (an obstetrician or community-health doctor) by 27 Dec 2026.
 
-[`review-checklist-v0.3.0.pdf`](review-checklist-v0.3.0.pdf) is the printable checklist for the advisor, made from this version of the table: every rule with its value and source and an Agree / Change box, the decisions the scope leaves to the advisor (the `review_note`s), and a sign-off page. Make a new checklist when the version changes. Keep the signed copy with the project records, not in this public repository, if it shows the advisor's contact details.
+[`review-checklist-v0.4.0.pdf`](review-checklist-v0.4.0.pdf) is the printable checklist for the advisor, made from this version of the table: every rule with its value and source and an Agree / Change box, the decisions the scope leaves to the advisor (the `review_note`s), and a sign-off page. Make a new checklist when the version changes. Keep the signed copy with the project records, not in this public repository, if it shows the advisor's contact details.
 
 When the advisor has reviewed every section:
 
