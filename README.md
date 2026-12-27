@@ -35,6 +35,8 @@ The app syncs with a central server whenever a connection is available. Supervis
 >
 > **Module 5 (emergency and referral)** is built on `dev`: a danger sign opens the emergency screen at once, with Internet, SMS and Call as independent options, their delivery status, the escalation timer, the supervisor's acknowledgement and a banner until the alert is closed with a reason; and a pre-filled referral to the nearest hospital with its outcome. SMS, calls, the alarm and notifications still need a real phone ([decision 0008](docs/decisions/0008-emergency-sms.md)), and web push needs the Firebase settings on staging.
 >
+> **Module 6 (pregnancy journey)** is built on `dev`: the ANC plan with reminders and missed visits, TT doses, iron and folic acid, health reports read on the phone and checked by the LHW, the anaemia flag, trend graphs, the compliance score, the bilingual PDF progress report, and the pregnancy outcome with its child records. The camera, text recognition and reminders still need a real phone, and its new clinical numbers wait for the Clinical Advisor ([decision 0009](docs/decisions/0009-pregnancy-journey.md)).
+>
 > **Data notice:** MediQore is developed and demonstrated on synthetic data only. No real patient data is used before IEC approval (LI-10). AI results are decision support, not a clinical diagnosis (LI-5).
 
 ## Components

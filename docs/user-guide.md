@@ -73,6 +73,20 @@ The app is in Urdu by default; the Urdu button labels are given with their Engli
 - **After the referral:** her file shows that it waits for a result. Ask whether she went and what happened, and record it.
 - The safety steps on the screen still wait for the Clinical Advisor's review. Follow your training.
 
+### Module 6: the pregnancy journey
+
+Open her file and tap **حمل کا سفر** (Pregnancy journey).
+
+- **ANC visits:** the app plans her visits from the expected delivery date and marks each one completed, missed or coming. A home visit near the date completes it by itself. The phone reminds you two days before, and Home warns you about missed visits.
+- **TT vaccination:** record a dose with its date. The app works out when the next one is due.
+- **Iron and folic acid:** once a day at most, ask whether she takes each one daily and record her answers. The bars show how often the answer was yes.
+- **Health report:** tap to scan a printed report with the camera or choose a picture. The phone reads it without internet. Compare every value with the paper. Confirm or correct those marked **براہ کرم دیکھ لیں** (Please check) before you save. Type the values of handwritten or Urdu reports yourself. The picture stays locked inside the app, not in the gallery.
+- **Haemoglobin (Hb)** from a checked report shows the anaemia level with its date. It does not change the risk colour.
+- **Trends:** a graph for each vital. A warning appears when a value rose over the last three visits and is near its limit.
+- **Progress report (PDF):** needs the internet, and her records must be synced. Share it with her or the hospital.
+- **When the pregnancy ends,** record what happened, the date and the place. After a live birth, add each baby. This closes her file and stops its reminders. If the mother died, your supervisor sees the case for review.
+- **If a child dies later,** mark the child as deceased, and the app stops asking for the child's visits.
+
 ## Supervisor and admin portal
 
 Open the portal address in a browser (it can be installed as an app from the browser menu) and sign in with your username and password.
@@ -80,7 +94,7 @@ Open the portal address in a browser (it can be installed as an app from the bro
 ### Supervisors
 
 - **Dashboard:** registered women, visits this week, LHWs synced today and sync conflicts to review; the households with GPS on the map; and each LHW's activity (last sync, women, visits, last visit, last sign-in). An LHW who has not synced for 2 days or more is highlighted. Filter by district, Union Council, LHW and period; the page refreshes when field data syncs, with a five-minute fallback and a **Reload** button.
-- **Registered women:** the women in your areas with their pregnancy file and history. Click the visit count to see her visits.
+- **Registered women:** the women in your areas with their pregnancy file and history. Click the visit count to see her visits. The list also shows her ANC visits (done and missed), her latest haemoglobin and how the pregnancy ended. A maternal death is marked **Needs your review**.
 - **Sync conflicts:** a visit held because the same woman already had a visit that day, next to the stored one with the differences highlighted. Keep both, keep the stored visit, or keep the new one.
 - **PIN reset codes (assigned supervisor):** confirm the LHW’s identity on the call and choose her account. Type the 6-digit reset code from her phone and read the 8-digit reply code back on the same call.
 - **Dashboard and Alerts.** Use the map layer selector to see household risk, high-risk clusters, immunisation coverage gaps or malnutrition hotspots. Recent emergencies show the LHW, recorded danger signs and contact attempts. Use **Acknowledge** from the dashboard or the Alerts page. Use **Turn on web notifications** when the portal offers it. On iPhone, add the portal to the home screen first.

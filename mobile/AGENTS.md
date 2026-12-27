@@ -32,6 +32,7 @@ In the app but not in the Tools table:
 
 | Tool | Purpose |
 |---|---|
+| share_plus | Shares the PDF progress report (M6 FE-3, decision 0009) |
 | shared_preferences | Device settings readable before sign-in: the language (decision 0005), the installation ID and the saved account; never patient data |
 | geolocator | Household GPS (roadmap M2 FE-3) |
 | crypto (dart.dev) | HMAC-SHA256: the PIN's slow hash (PBKDF2), the PIN-reset reply code, and the earlier versions' password key (read once to move an old database to the new key) |
@@ -70,6 +71,12 @@ From the roadmap:
   - An option is confirmed by the server's receipt, Android's SMS report or her own tap; until then the alert shows "not yet delivered". Nothing is sent, and the secondary contact is never contacted, without a tap.
   - Outbox rows with `urgentPriority` go first. Her earlier unsent visits go with the alert, because visits are ordered by the server's number.
 
+- Pregnancy journey (Module 6):
+  - `AppServices.updateJourneys` plans the ANC contacts and first TT dose of a new pregnancy, completes contacts from visits and sets the reminders. It runs after a registration, a visit and every sync. A pregnancy pulled from the server is planned only after a full sync, so a second phone never makes a second plan.
+  - Windows, weights, margins and boundaries come from `ClinicalRules.pregnancy` (`lib/clinical/pregnancy_rules.dart`).
+  - A report's picture lives only in the encrypted database (`ReportImages`) until it is uploaded. Never write it to a file. Values are saved only after the LHW's check.
+  - Hb gives a separate flag and never changes the risk colour.
+
 ## Scoped guidance
 
 Use the [application layout guide](lib/AGENTS.md) for shared Dart code and [the test guide](test/AGENTS.md) when running or changing Flutter tests.
@@ -80,6 +87,7 @@ Use the [application layout guide](lib/AGENTS.md) for shared Dart code and [the 
 - `.github/workflows/apk.yml` builds the test APK after each push to `dev` that changes `mobile/`, or on **Run workflow** with a starting server address, and attaches it to the run.
 - `android/app/src/main/AndroidManifest.xml` declares the `tel:` dialer query for the emergency call on Android 11 and later, and turns Android backup off so the encrypted database and the Keystore-wrapped keys never go into a cloud backup.
 - `android/app/src/main/kotlin/org/mediqore/mediqore/EmergencyChannel.kt` (M5 FE-2, `org.mediqore/emergency`): sends the SMS and reports sent, delivered or failed from Android's own result code, says whether the phone has a cellular network, and rings the alarm. Never replace it with a package that hides the result code ([decision 0008](../docs/decisions/0008-emergency-sms.md)). The time-limit notification is an exact alarm, so it also comes when the app is closed; its text never names the patient.
+- `android/app/proguard-rules.pro` (M6 FE-2): lets the release build leave out the text recognition scripts the app does not bundle (LI-9). The manifest removes the microphone and storage permissions that the camera package asks for.
 - `assets/risk/`: the risk models, their manifest and the explanation phrases (M4 FE-1, FE-2), written by `python -m mediqore_ml.train` in `ml/`. Never edit them by hand: the app refuses a file whose SHA-256 is not the manifest's.
 - `assets/fonts/JameelNooriNastaleeq.ttf`: the bundled Urdu font, declared in `pubspec.yaml` as family `JameelNooriNastaleeq`.
 

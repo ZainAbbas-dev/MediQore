@@ -30,7 +30,7 @@ PostgreSQL 15 schema for all ten modules (roadmap P0-4), managed with node-pg-mi
   - Safety: it refuses a `DATABASE_URL` that is not on this computer unless you add `--allow-remote` (for example for the staging server). It also refuses to load the same prefix twice. `--reset` empties every table first (local only); run `npm run seed:demo` again afterwards if you need the demo accounts.
   - Layout:
     - `generate.js`: `buildSynthetic()` makes the rows in memory, and `generateSynthetic(client)` inserts them.
-    - `steps/`: one file per data group (`geography`, `accounts`, `households`, `maternal`).
+    - `steps/`: one file per data group (`geography`, `accounts`, `households`, `maternal`, `pregnancy-care`).
     - `names.js`: the made-up names and the district centres.
     - `random.js`: the seeded random numbers.
   - **Each module adds its own step** (definition of done: "synthetic data for the module added to the seed script"). Add a file in `steps/`, call it from `buildSynthetic()` and add its tables to the insert list in parent-before-child order.

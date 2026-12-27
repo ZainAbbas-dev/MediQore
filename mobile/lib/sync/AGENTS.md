@@ -17,3 +17,4 @@ Follow the [application layout guidance](../AGENTS.md) and the rules inherited f
   - `background_tasks.dart`: WorkManager on Android: `backgroundTaskDispatcher` (the entry point Android calls) and `WorkmanagerScheduler` (`start()` in `main()`: a periodic task every 15 minutes with a network; `syncWhenOnline()`: a one-off task as soon as there is a network; both retry with a growing delay).
   - `sync_gate.dart`: `SyncGate` marks (`FileSyncGate`: two small files in the app's support folder, ignored after 3 minutes; `MemorySyncGate` for tests).
   - `database_opener.dart` sets `busy_timeout`, because background sync can have the file open at the same moment as the app.
+  - `SyncService.uploadImages` (M6 FE-2) sends report pictures after the data rows; one that fails waits for the next sync.

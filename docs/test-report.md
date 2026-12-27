@@ -175,6 +175,27 @@ Run locally on PostgreSQL 16; CI uses Node.js 24 and PostgreSQL 15. SMS, calls, 
 - Web push on staging, which needs the Firebase settings.
 - The Clinical Advisor's review of the safety steps, and the supervisor's confirmation of A5.
 
+## Module 6 run, 27 December 2026 (`dev`)
+
+| Suite | Result |
+|---|---|
+| Mobile unit and widget tests | 385 passed; `flutter analyze` clean |
+| Mobile end to end against the local API | 10 passed, with the new M6 path: plan, TT dose, supplements, report with its picture, PDF, twins and a second phone |
+| API | 342 passed; lint clean |
+| Portal | 100 passed; lint and production build clean |
+| Database | 40 passed |
+| Clinical Rules Table | 113 passed |
+
+Run locally on PostgreSQL 16; CI uses Node.js 24 and PostgreSQL 15. The camera, text recognition and reminders are replaced by a stand-in in every test, so the tests check how recognised text is read, not how well the phone recognises it.
+
+**What the tests cover:** the ANC windows, missed and late contacts; no second plan on another phone; TT intervals; supplement answers and the compliance score; values read from printed reports and the ones that must be confirmed; pictures uploaded after the data and again after a failure; the anaemia flag, which never changes the colour; trends near a threshold; every outcome, stillbirth or miscarriage at the table's boundary, twins and a maternal death for review; the small-phone layout in Urdu and English; upgrading a phone from database version 8.
+
+**Not done yet:**
+
+- On a real phone: the camera, text recognition on printed reports, the reminder with the app closed, sharing the PDF, and the whole flow in airplane mode.
+- The Clinical Advisor's review of the numbers proposed in version 0.4.0 ([decision 0009](decisions/0009-pregnancy-journey.md)).
+- The immunisation schedule of a newborn child record is part of Module 8.
+
 ## Open items
 
 - Real-phone checks in airplane mode for every Phase 1 FE, in both languages, before Phase 1 is signed off (Definition of done).

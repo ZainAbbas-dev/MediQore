@@ -16,6 +16,7 @@ How it runs:
 - The API serves the built portal (`PORTAL_DIR=../web/dist`), so the portal is at `https://<address>/` and the API at `https://<address>/api/v1`.
 - Plain HTTP is refused (M1 FE-2). Render ends TLS in front of the service (`TRUST_PROXY=1`).
 - Inactivity uses the most recent completed records pull. Existing installations become eligible for weekly assessment after their next completed records sync.
+- Health report pictures (M6 FE-2) are files in `DOCUMENTS_DIR`. The free plan has no permanent disk, so they are lost at every restart or deployment; the checked values stay in the database ([decision 0009](decisions/0009-pregnancy-journey.md)).
 
 Rules:
 

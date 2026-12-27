@@ -12,7 +12,7 @@
 | `maternal_risk` | M4 FE-4 | The 12 danger-sign rules (11 give Emergency, raised BP alone gives at least Yellow), the swelling flag, model class → colour, final level = higher of model and rules | WHO PCPNC 2015, WHO MCPC 2017 |
 | `anaemia` | M6 FE-2 | Hb bands in g/dL (severe < 7, moderate 7–9.9, mild 10–10.9) | WHO 2011; WHO 2024 noted for review |
 | `obstetric_history_flags` | M2 FE-2 | Previous C-section, previous stillbirth, five or more previous pregnancies, known condition, age under 18, age 35 or above | WHO MCPC 2017, WHO ANC 2016 |
-| `pregnancy_outcomes` | M6 FE-4 | Stillbirth from 28 completed weeks; earlier is a miscarriage | WHO 2016 |
+| `pregnancy_outcomes` | M6 FE-4 | Stillbirth from 28 completed weeks; earlier is a miscarriage; the birth weights the form accepts, 0.3–7 kg (proposed) | WHO 2016 |
 | `anc_schedule` | M6 FE-1 | Eight contacts: up to 12, then 20, 26, 30, 34, 36, 38, 40 weeks; the 7-day window before a contact and the 2-day reminder (proposed) | WHO ANC 2016 |
 | `tetanus_toxoid` | M6 FE-1 | TT/Td doses 1–5 with minimum intervals | WHO 2017 |
 | `supplements` | M6 FE-1 | Daily iron (30–60 mg) and folic acid (400 µg) | WHO ANC 2016 |
@@ -55,7 +55,7 @@ Fields use the sync field names of the API (`docs/openapi.yaml`). An unanswered 
 
 The roadmap's most urgent open item is finding a Clinical Advisor (an obstetrician or community-health doctor) by 27 Dec 2026.
 
-[`review-checklist-v0.4.0.pdf`](review-checklist-v0.4.0.pdf) is the printable checklist for the advisor, made from this version of the table: every rule with its value and source and an Agree / Change box, the decisions the scope leaves to the advisor (the `review_note`s), and a sign-off page. Make a new checklist when the version changes. Keep the signed copy with the project records, not in this public repository, if it shows the advisor's contact details.
+The advisor needs two printable checklists: [`review-checklist-v0.3.0.pdf`](review-checklist-v0.3.0.pdf), with every rule up to version 0.3.0, its value and source, an Agree / Change box, the decisions the scope leaves to the advisor and a sign-off page; and [`review-checklist-v0.4.0-additions.pdf`](review-checklist-v0.4.0-additions.pdf), one page with the rules added in 0.4.0. Make a new checklist when the version changes. Keep the signed copy with the project records, not in this public repository, if it shows the advisor's contact details.
 
 When the advisor has reviewed every section:
 
