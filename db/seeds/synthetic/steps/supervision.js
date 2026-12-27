@@ -3,12 +3,14 @@ const rules = require('../../../../clinical-rules/clinical-rules.json');
 const DAY_MS = 86_400_000;
 const PAKISTAN_OFFSET_MS = 5 * 3_600_000;
 
-function build({ options, random, now }, geo, people, homes, pregnant) {
+function build({ options, random, now }, geo, people, homes, pregnant, care) {
   const risks = [];
   const flags = [];
   const womanOf = new Map(pregnant.pregnancies.map((pregnancy) => [pregnancy.id, pregnancy.woman_id]));
   const historyOf = new Map(pregnant.obstetricHistory.map((history) => [history.woman_id, history]));
   const alerts = [];
+  const attempts = [];
+  const referrals = [];
   const children = [];
   const doses = [];
   const screenings = [];
@@ -20,6 +22,10 @@ function build({ options, random, now }, geo, people, homes, pregnant) {
   const admin = people.users.find((user) => user.role === 'admin');
 
   for (const area of geo.areas) {
+    // The hospital nearest to the area, by the same straight-line idea the app uses (M5 FE-1).
+    const [lat, lng] = geo.areaMeta.get(area.id).centre;
+    const away = (hospital) => Math.hypot(hospital.latitude - lat, (hospital.longitude - lng) * Math.cos((lat * Math.PI) / 180));
+    const [nearest] = [...care.hospitals].sort((a, b) => away(a) - away(b));
     const areaVisits = pregnant.visits.filter((visit) => visit.area_id === area.id)
       .sort((first, second) => first.visited_at - second.visited_at);
     const latestPerPregnancy = new Map(areaVisits.map((visit) => [visit.pregnancy_id, visit]));
@@ -45,9 +51,24 @@ function build({ options, random, now }, geo, people, homes, pregnant) {
       if (emergency) {
         visit.bleeding = true;
         // Historical phone-owned alerts let reviewers try acknowledgement without sending a notification.
+        const alertId = random.uuid();
+        const after = (minutes) => new Date(visit.visited_at.getTime() + minutes * 60_000);
         alerts.push({
-          ...base, id: random.uuid(), pregnancy_id: visit.pregnancy_id, visit_id: visit.id,
+          ...base, id: alertId, pregnancy_id: visit.pregnancy_id, visit_id: visit.id,
           risk_assessment_id: assessment.id, visit_recorded_at: visit.visited_at, raised_at: visit.visited_at, owner: 'phone',
+          escalation_seconds: 60, closed_at: after(20), close_reason: 'referral_done',
+        });
+        // M5 FE-2, FE-1, FE-3: one attempt per phone option, and the referral with its outcome.
+        const attempt = (channel, status, confirmation, minutes) => attempts.push({
+          ...base, id: random.uuid(), alert_id: alertId, channel, recipient: 'supervisor', status, confirmation, attempted_at: after(minutes),
+        });
+        attempt('internet', 'not_available', null, 1);
+        attempt('sms', 'delivered', 'automatic', 1);
+        attempt('call', 'sent', null, 3);
+        referrals.push({
+          ...base, id: random.uuid(), pregnancy_id: visit.pregnancy_id, visit_id: visit.id, risk_assessment_id: assessment.id,
+          hospital_id: nearest.id, risk_factors: JSON.stringify(['vaginal_bleeding']), referred_at: after(15),
+          attended: true, outcome: 'admitted', outcome_recorded_at: after(24 * 60),
         });
       }
     }
@@ -90,7 +111,8 @@ function build({ options, random, now }, geo, people, homes, pregnant) {
   }
 
   return [
-    ['risk_assessments', risks], ['risk_flags', flags], ['emergency_alerts', alerts], ['children', children], ['immunisations', doses],
+    ['risk_assessments', risks], ['risk_flags', flags], ['emergency_alerts', alerts], ['alert_attempts', attempts], ['referrals', referrals],
+    ['children', children], ['immunisations', doses],
     ['nutrition_screenings', screenings], ['campaigns', campaigns], ['campaign_household_status', campaignVisits],
     ['campaign_child_doses', campaignDoses],
   ];

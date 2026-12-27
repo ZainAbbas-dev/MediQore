@@ -66,7 +66,7 @@ function buildSynthetic(overrides, passwordHash, existingAdmin) {
   const pregnant = maternal.build(ctx, homes);
   const held = conflicts.build(ctx, pregnant);
   const care = facilities.build(ctx, geo, people);
-  const supervisionTables = supervision.build(ctx, geo, people, homes, pregnant);
+  const supervisionTables = supervision.build(ctx, geo, people, homes, pregnant, care);
 
   // In insert order: parents before children.
   const tables = [

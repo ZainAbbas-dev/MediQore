@@ -42,6 +42,9 @@ describe('synthetic data (in memory)', () => {
     assert.ok(data.risk_assessments.some((risk) => risk.final_level === 'red'));
     assert.ok(data.risk_flags.length > 0);
     assert.ok(data.emergency_alerts.every((alert) => alert.owner === 'phone'));
+    assert.equal(data.alert_attempts.length, data.emergency_alerts.length * 3);
+    assert.equal(data.referrals.length, data.emergency_alerts.length);
+    assert.ok(data.referrals.every((referral) => data.hospitals.some(({ id }) => id === referral.hospital_id)));
     assert.equal(data.children.length, data.areas.length * 2);
     assert.equal(data.immunisations.length, data.areas.length);
     assert.equal(new Set(data.campaigns.map((campaign) => campaign.round_id)).size, 1);
@@ -255,7 +258,7 @@ describe('synthetic data (in PostgreSQL)', () => {
 
       for (const table of [
         'households', 'women', 'pregnancies', 'obstetric_history', 'visits', 'hospitals',
-        'risk_assessments', 'risk_flags', 'emergency_alerts', 'children', 'immunisations', 'nutrition_screenings', 'campaigns',
+        'risk_assessments', 'risk_flags', 'emergency_alerts', 'alert_attempts', 'referrals', 'children', 'immunisations', 'nutrition_screenings', 'campaigns',
         'campaign_household_status', 'campaign_child_doses',
       ]) {
         const { rows: [row] } = await client.query(
