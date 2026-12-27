@@ -80,7 +80,8 @@ export default function AlertCard({ alert, canAcknowledge, busyId, acknowledge, 
                 <li key={`${attempt.attemptedAt}-${index}`}>
                   {CHANNELS[attempt.channel]}{attempt.recipient === 'secondary' && ' · Secondary contact'}
                   {' · '}{ATTEMPT_STATES[attempt.status]}
-                  {attempt.confirmation === 'manual' && ' (confirmed by LHW)'}{' · '}{formatTime(attempt.attemptedAt)}
+                  {attempt.confirmation === 'manual' && ' (confirmed by LHW)'}
+                  {attempt.status === 'sent' && attempt.confirmation === null && ' (not confirmed)'}{' · '}{formatTime(attempt.attemptedAt)}
                 </li>
               ))}
             </ul>
