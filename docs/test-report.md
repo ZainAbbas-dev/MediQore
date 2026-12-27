@@ -148,6 +148,33 @@ Scenario checks on fresh made-up rows, which test our ranges and not clinical tr
 
 The scores describe this dataset only and say nothing about patients in Pakistan (LI-2).
 
+## Module 5 run, 27 December 2026 (`dev`)
+
+| Suite | Result |
+|---|---|
+| Mobile unit and widget tests | 353 passed; `flutter analyze` clean |
+| Mobile end to end against the local API | 9 passed, with the new M5 path: alert, receipt, acknowledgement on the portal, SMS report, referral with outcome and closing all reach the server and a second phone |
+| API | 322 passed; lint clean |
+| Portal | 99 passed; lint and production build clean |
+| Database | 39 passed; the new migration up, down and up again |
+| Clinical Rules Table | 90 passed |
+
+Run locally on PostgreSQL 16; CI uses Node.js 24 and PostgreSQL 15. SMS, calls, the alarm and notifications are replaced by a stand-in in every test.
+
+**What the tests cover:** the alert saved with its visit or not at all; the alert sent before older records; each option alone, failing, repeated and unavailable; SMS sent, delivered and failed, also while the app is locked; the time limit, its notification and that nothing is sent without a tap; both ways of acknowledging; every closing reason and running the rules again; the referral to the nearest hospital and its outcome; the small-phone layout in Urdu and English; upgrading a phone from earlier database versions, 1 and 7 included.
+
+**Found and fixed on the way:**
+
+- A phone with the first database version could not be upgraded.
+- An emergency visit sent ahead of the same woman's older unsent visits got an earlier number than they did, which would have turned her risk trend around. They now go together.
+- The recent-visit card on Home overflowed on a small phone in Urdu.
+
+**Not done yet:**
+
+- On a real phone: SMS with one and two SIMs, a direct call, the alarm, the time-limit notification with the app closed, and the whole flow in airplane mode.
+- Web push on staging, which needs the Firebase settings.
+- The Clinical Advisor's review of the safety steps, and the supervisor's confirmation of A5.
+
 ## Open items
 
 - Real-phone checks in airplane mode for every Phase 1 FE, in both languages, before Phase 1 is signed off (Definition of done).

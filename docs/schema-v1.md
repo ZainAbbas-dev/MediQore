@@ -59,6 +59,7 @@ Each change is a new migration in `db/migrations/`; v1's files are not edited.
 | `refresh-token-replacement` | `refresh_tokens.replaced_by`: the token that replaced a used one, so a token whose answer was lost on a weak network can be used once more while its replacement is unused | M1 FE-2, M3 FE-2 |
 | `device-last-sync` | `devices.last_sync_at`: the server's time of the phone's latest push or pull, for each LHW's last sync on the dashboard, even when the phone had nothing new to send | M10 FE-1 |
 | `phase1-roadmap-oct22` | Roadmap of 22 Oct 2026: `version` on every synced table (raised by the `assign_server_seq` trigger); `devices.activation_number` for the Patient ID; pregnancy `lmp_date`, `reported_edd`, `estimated_delivery_date` (required) and `edd_basis`; visit `blood_sugar_value` with `blood_sugar_unit` (replacing `blood_sugar_mmol_l`); `sync_conflicts.base_version`, `existing_version` and the reasons `outdated_edit`, `possible_duplicate`, `same_parent_same_day`; `role_permissions` (the admin's changes to the role defaults) | M1 FE-2, M2 FE-1, M3 FE-1, FE-2, M10 FE-3 |
+| `emergency-referral-on-device` | `alert_attempts.confirmation` (`automatic`, `manual`, or NULL while nobody confirmed it), `emergency_alerts.closed_at` with `close_reason` (`referral_done`, `supervisor_reached`, `false_alarm`, `value_corrected`), `referrals.outcome_note` | M5 FE-3, FE-4 |
 
 ### What `final-scope-data-model` changes
 

@@ -15,6 +15,7 @@ These records settle the open items of the earlier roadmap's Phase 0 (its task P
 | [0005](0005-language-switch.md) | Urdu/English language switch | **Accepted**, now part of the scope (M3 FE-3); its voice rule is void | — |
 | [0006](0006-database-encryption-library.md) | Encrypted local database: SQLite3 Multiple Ciphers through Drift | **Accepted** for the library (scope Tools table); its password-derived key is superseded by the Keystore-wrapped random key (M3 FE-2, LI-8) | — |
 | [0007](0007-mendeley-dataset.md) | Training on the Mendeley dataset: what the SRS fixed (**Accepted**), and the made-up training rows for normal low blood pressure (A4) | **Accepted** by the team; the row ranges are pending clinical review | The supervisor confirms A4; the Clinical Advisor reviews the ranges |
+| [0008](0008-emergency-sms.md) | Sending the emergency SMS through the app's own Android channel, so a refused SMS never shows as sent (A5) | Built by the team | The supervisor confirms A5 |
 
 Evidence lives next to the records:
 

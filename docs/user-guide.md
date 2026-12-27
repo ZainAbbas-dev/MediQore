@@ -51,13 +51,27 @@ The app is in Urdu by default; the Urdu button labels are given with their Engli
 
 - After you save a visit, the phone shows the risk result at once, without the internet: **سبز** (Green), **پیلا** (Yellow) or **سرخ** (Red).
 - **وجہ** (reason) says why: the danger sign you recorded, or what the AI model saw in her readings.
-- **An Emergency** always comes from a danger sign. Call your supervisor with the button on the screen and arrange for her to reach a hospital.
+- **An Emergency** always comes from a danger sign. The emergency screen opens by itself: see Module 5.
 - **Red without an Emergency** comes from the AI model: a health facility should see her soon. Your supervisor sees the case after the next sync.
 - **حالیہ وزٹ میں خطرہ** shows her last three visits and whether the risk is going up, staying the same or going down. A warning appears when it has gone up slowly.
 - **الگ نشانیاں** (separate flags), such as a previous C-section or swelling, do not change the colour.
 - "AI جائزہ دستیاب نہیں" means that only the danger signs were checked, for example because her age was not recorded.
 - To see a result again, tap **خطرے کا نتیجہ دیکھیں** on the visit in her file.
 - The result only supports your decision. The final decision rests with a doctor or your supervisor.
+
+### Module 5: emergency and referral
+
+**Before your first emergency:** if Home asks for it, tap **اجازت دیں** (Allow) and allow SMS, calls and notifications.
+
+- **The emergency screen** opens with an alarm when a visit has a danger sign. It shows the sign and its value. If a value was typed wrong, tap **تبدیل کریں** (Edit); if it is right, tap **درست ہے** (Correct).
+- **Internet, SMS, Call:** use any of them, in any order, or **سب بھیجیں** (Send all). Without internet, use SMS or Call. SMS and calls use your own SIM and credit. The SMS has her patient ID, not her name.
+- **"الرٹ ابھی نہیں پہنچا"** (not yet delivered) stays until one option is confirmed. If one fails, use another or try again. If nothing works, take her to the nearest hospital.
+- When the supervisor answers your call, tap **سپروائزر سے بات ہو گئی** (Supervisor reached). If the supervisor uses the portal, the answer appears by itself when you have internet.
+- **No answer in time** (15 minutes, unless your area has another limit): the phone reminds you. Call or SMS the secondary contact yourself; the app never does it for you.
+- The back button only makes the screen small. The red bar stays on top until you close the emergency with a reason.
+- **Referral:** tap **ریفرل بھیجیں**. Her details and the nearest hospital are filled in; you can choose another hospital, call it and set a follow-up date.
+- **After the referral:** her file shows that it waits for a result. Ask whether she went and what happened, and record it.
+- The safety steps on the screen still wait for the Clinical Advisor's review. Follow your training.
 
 ## Supervisor and admin portal
 
