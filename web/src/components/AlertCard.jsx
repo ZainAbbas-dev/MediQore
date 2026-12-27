@@ -2,6 +2,12 @@ import './AlertCard.css';
 
 const CHANNELS = { internet: 'Internet', sms: 'SMS', call: 'Call' };
 const ATTEMPT_STATES = { sent: 'Sent', delivered: 'Delivered', failed: 'Failed', not_available: 'Unavailable' };
+const CLOSE_REASONS = {
+  referral_done: 'Referral done',
+  supervisor_reached: 'Supervisor reached',
+  false_alarm: 'False alarm, values checked again',
+  value_corrected: 'Value corrected',
+};
 const PUSH_STATES = {
   sent: 'sent', partial: 'sent to some browsers', failed: 'failed', no_subscribers: 'had no subscribed browsers',
 };
@@ -52,6 +58,12 @@ export default function AlertCard({ alert, canAcknowledge, busyId, acknowledge, 
             {alert.escalationSeconds != null && (
               <div><dt>Time to escalation</dt><dd>{formatDuration(alert.escalationSeconds)}</dd></div>
             )}
+            {alert.closeReason && (
+              <div>
+                <dt>Closed by LHW</dt>
+                <dd>{CLOSE_REASONS[alert.closeReason]}{' · '}{formatTime(alert.closedAt)}</dd>
+              </div>
+            )}
             {alert.acknowledgement && (
               <div>
                 <dt>{alert.acknowledgement.method === 'supervisor_reached' ? 'Supervisor reached' : 'Acknowledged at'}</dt>
@@ -67,7 +79,8 @@ export default function AlertCard({ alert, canAcknowledge, busyId, acknowledge, 
               {alert.attempts.map((attempt, index) => (
                 <li key={`${attempt.attemptedAt}-${index}`}>
                   {CHANNELS[attempt.channel]}{attempt.recipient === 'secondary' && ' · Secondary contact'}
-                  {' · '}{ATTEMPT_STATES[attempt.status]}{' · '}{formatTime(attempt.attemptedAt)}
+                  {' · '}{ATTEMPT_STATES[attempt.status]}
+                  {attempt.confirmation === 'manual' && ' (confirmed by LHW)'}{' · '}{formatTime(attempt.attemptedAt)}
                 </li>
               ))}
             </ul>

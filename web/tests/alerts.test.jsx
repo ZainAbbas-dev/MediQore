@@ -9,7 +9,9 @@ const emergency = {
   areaName: 'Area A',
   occurredAt: '2026-10-01T09:30:00.000Z',
   status: 'open',
-  attempts: [{ channel: 'sms', recipient: 'secondary', status: 'sent', attemptedAt: '2026-10-01T09:35:00.000Z' }],
+  attempts: [{ channel: 'sms', recipient: 'secondary', status: 'sent', confirmation: 'manual', attemptedAt: '2026-10-01T09:35:00.000Z' }],
+  closedAt: '2026-10-01T09:50:00.000Z',
+  closeReason: 'referral_done',
   overdue: true,
   escalationSeconds: 900,
   reminder: { status: 'sent', attemptedAt: '2026-10-01T09:45:00.000Z' },
@@ -39,6 +41,8 @@ test('shows the channel and resend for an emergency and acknowledges only that e
   expect(urgent).toHaveTextContent('Unacknowledged');
   expect(urgent).toHaveTextContent('SMS');
   expect(urgent).toHaveTextContent('15 min');
+  expect(urgent).toHaveTextContent('confirmed by LHW');
+  expect(urgent).toHaveTextContent('Closed by LHWReferral done');
   expect(urgent).toHaveTextContent('Push reminder sent');
   const high = screen.getByRole('article', { name: /SYN-002/ });
   expect(high).toHaveTextContent('High-risk case');

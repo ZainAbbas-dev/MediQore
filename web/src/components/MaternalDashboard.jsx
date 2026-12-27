@@ -6,9 +6,21 @@ const LEVELS = [
   ['red', 'Red'],
 ];
 
+const OUTCOMES = {
+  treated_sent_home: 'Treated and sent home',
+  admitted: 'Admitted',
+  referred_onward: 'Referred to another hospital',
+  other: 'Other',
+};
+
+function referralResult(row) {
+  if (row.attended == null) return 'Outcome not recorded yet';
+  return row.attended ? `Attended · ${OUTCOMES[row.outcome] ?? 'Outcome not given'}` : 'Did not attend';
+}
+
 export default function MaternalDashboard({ maternal, now, onPage }) {
   if (!maternal) return null;
-  const { riskDistribution: risks, referrals, highRisk, limit, offset } = maternal;
+  const { riskDistribution: risks, referrals, recentReferrals = [], highRisk, limit, offset } = maternal;
   const assessed = risks.green + risks.yellow + risks.red;
   return (
     <>
@@ -35,6 +47,28 @@ export default function MaternalDashboard({ maternal, now, onPage }) {
           </div>
         </section>
       </div>
+
+      <section className="panel" aria-labelledby="recent-referrals-title">
+        <h2 className="panel-title" id="recent-referrals-title">Recent referrals</h2>
+        {recentReferrals.length === 0 ? <p className="muted">No referrals match these filters.</p> : (
+          <div className="table-scroll">
+            <table>
+              <thead><tr><th>Patient</th><th>Area</th><th>Facility</th><th>Referred</th><th>Outcome</th></tr></thead>
+              <tbody>
+                {recentReferrals.map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.name ?? 'Patient unavailable'}<div className="muted">{row.patientCode}</div></td>
+                    <td>{row.area}</td>
+                    <td>{row.facility ?? '–'}</td>
+                    <td>{formatWhen(row.referredAt, now) ?? '–'}</td>
+                    <td>{referralResult(row)}{row.outcomeNote && <div className="muted">{row.outcomeNote}</div>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <section className="panel" aria-labelledby="high-risk-title">
         <h2 className="panel-title" id="high-risk-title">High-risk pregnancies</h2>

@@ -54,6 +54,10 @@ const maternal = {
   referrals: { total: 4, completed: 3, overdue: 1 },
   unacknowledgedAlerts: 1,
   highRisk: [{ id: 'risk-1', patientCode: 'TEST-1', name: 'Synthetic Case', area: 'Demo Area 1', emergency: true }],
+  recentReferrals: [
+    { id: 'f1', patientCode: 'TEST-3', name: 'Synthetic Referral', area: 'Demo Area 1', facility: 'Synthetic DHQ', attended: true, outcome: 'admitted' },
+    { id: 'f2', patientCode: 'TEST-2', name: 'Synthetic Other', area: 'Demo Area 1', facility: null, attended: null, outcome: null },
+  ],
   facilities: [],
   limit: 15,
   offset: 0,
@@ -132,6 +136,15 @@ describe('dashboard (M10 FE-1)', () => {
     expect(row).toHaveTextContent(/Today \d/);
     expect(row).not.toHaveClass('stale');
     expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer token-1');
+  });
+
+  it('shows each recent referral with what became of it (M5 FE-3)', async () => {
+    dashboardApi({ 'GET /dashboard/maternal': [200, maternal] });
+    renderApp('/', { session: supervisorSession });
+    const panel = (await screen.findByRole('heading', { name: 'Recent referrals' })).closest('section');
+    expect(panel).toHaveTextContent('Synthetic DHQ');
+    expect(panel).toHaveTextContent('Attended · Admitted');
+    expect(panel).toHaveTextContent('Outcome not recorded yet');
   });
 
   it('shows maternal totals and filters child map layers using the underlying records', async () => {
