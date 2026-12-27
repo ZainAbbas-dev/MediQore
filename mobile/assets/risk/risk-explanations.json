@@ -1,49 +1,42 @@
 {
-  "model_version": "1.0",
+  "model_version": "1.1",
   "input_sets": {
     "five_feature": {
       "low": [
         {
-          "key": "low.systolic_bp_between",
-          "feature": "SystolicBP",
-          "min": 119.5,
-          "max": 121.5,
-          "effect": 0.1751
-        },
-        {
-          "key": "low.systolic_bp_between",
-          "feature": "SystolicBP",
-          "min": 121.5,
-          "max": 140.5,
-          "effect": 0.1206
-        },
-        {
           "key": "low.diastolic_bp_between",
           "feature": "DiastolicBP",
-          "min": 77.0,
-          "max": 90.5,
-          "effect": 0.0852
+          "min": 59.0,
+          "max": 79.5,
+          "effect": 0.1957
         },
         {
-          "key": "low.pulse_between",
-          "feature": "HeartRate",
-          "min": 69.5,
-          "max": 90.0,
-          "effect": 0.0626
+          "key": "low.systolic_bp_between",
+          "feature": "SystolicBP",
+          "min": 118.5,
+          "max": 140.5,
+          "effect": 0.1252
         },
         {
           "key": "low.temperature_between",
           "feature": "BodyTemp",
-          "min": 98.55,
+          "min": 96.85,
           "max": 98.75,
-          "effect": 0.0551
+          "effect": 0.0835
         },
         {
-          "key": "low.age_below",
+          "key": "low.pulse_between",
+          "feature": "HeartRate",
+          "min": 60.5,
+          "max": 95.5,
+          "effect": 0.0604
+        },
+        {
+          "key": "low.age_between",
           "feature": "Age",
-          "min": null,
+          "min": 19.5,
           "max": 30.5,
-          "effect": 0.0269
+          "effect": 0.052
         }
       ],
       "mid": [
@@ -52,42 +45,42 @@
           "feature": "SystolicBP",
           "min": 140.5,
           "max": 159.5,
-          "effect": 0.2775
+          "effect": 0.3309
         },
         {
           "key": "mid.diastolic_bp_between",
           "feature": "DiastolicBP",
           "min": 90.5,
-          "max": 99.5,
-          "effect": 0.1743
-        },
-        {
-          "key": "mid.systolic_bp_below",
-          "feature": "SystolicBP",
-          "min": null,
-          "max": 119.5,
-          "effect": 0.1544
+          "max": 100.5,
+          "effect": 0.1585
         },
         {
           "key": "mid.age_between",
           "feature": "Age",
           "min": 30.5,
           "max": 35.5,
-          "effect": 0.1492
-        },
-        {
-          "key": "mid.temperature_between",
-          "feature": "BodyTemp",
-          "min": 98.65,
-          "max": 99.9,
-          "effect": 0.0904
+          "effect": 0.1187
         },
         {
           "key": "mid.pulse_between",
           "feature": "HeartRate",
-          "min": 60.0,
-          "max": 140.0,
-          "effect": 0.0504
+          "min": 95.5,
+          "max": 133.5,
+          "effect": 0.1157
+        },
+        {
+          "key": "mid.temperature_above",
+          "feature": "BodyTemp",
+          "min": 100.6,
+          "max": null,
+          "effect": 0.1014
+        },
+        {
+          "key": "mid.systolic_bp_below",
+          "feature": "SystolicBP",
+          "min": null,
+          "max": 118.5,
+          "effect": 0.0601
         }
       ],
       "high": [
@@ -96,116 +89,151 @@
           "feature": "SystolicBP",
           "min": 159.5,
           "max": null,
-          "effect": 0.5278
+          "effect": 0.5527
         },
         {
           "key": "high.pulse_below",
           "feature": "HeartRate",
           "min": null,
-          "max": 60.0,
-          "effect": 0.3631
+          "max": 59.5,
+          "effect": 0.5306
         },
         {
-          "key": "high.pulse_above",
-          "feature": "HeartRate",
-          "min": 140.0,
-          "max": null,
-          "effect": 0.3505
-        },
-        {
-          "key": "high.diastolic_bp_above",
-          "feature": "DiastolicBP",
-          "min": 99.5,
-          "max": null,
-          "effect": 0.2447
-        },
-        {
-          "key": "high.temperature_above",
-          "feature": "BodyTemp",
-          "min": 99.75,
-          "max": null,
-          "effect": 0.2224
-        },
-        {
-          "key": "high.diastolic_bp_below",
-          "feature": "DiastolicBP",
+          "key": "high.systolic_bp_below",
+          "feature": "SystolicBP",
           "min": null,
-          "max": 72.5,
-          "effect": 0.2161
+          "max": 90.5,
+          "effect": 0.4335
         },
         {
           "key": "high.age_above",
           "feature": "Age",
           "min": 35.5,
           "max": null,
-          "effect": 0.2139
+          "effect": 0.2686
+        },
+        {
+          "key": "high.diastolic_bp_below",
+          "feature": "DiastolicBP",
+          "min": null,
+          "max": 59.0,
+          "effect": 0.2666
+        },
+        {
+          "key": "high.diastolic_bp_above",
+          "feature": "DiastolicBP",
+          "min": 100.5,
+          "max": null,
+          "effect": 0.26
+        },
+        {
+          "key": "high.systolic_bp_between",
+          "feature": "SystolicBP",
+          "min": 90.5,
+          "max": 99.5,
+          "effect": 0.1867
+        },
+        {
+          "key": "high.pulse_above",
+          "feature": "HeartRate",
+          "min": 101.0,
+          "max": null,
+          "effect": 0.1821
         },
         {
           "key": "high.temperature_below",
           "feature": "BodyTemp",
           "min": null,
-          "max": 98.15,
-          "effect": 0.1056
+          "max": 97.0,
+          "effect": 0.1617
+        },
+        {
+          "key": "high.temperature_above",
+          "feature": "BodyTemp",
+          "min": 99.5,
+          "max": null,
+          "effect": 0.1459
+        },
+        {
+          "key": "high.age_below",
+          "feature": "Age",
+          "min": null,
+          "max": 19.5,
+          "effect": 0.0666
         },
         {
           "key": "high.pulse_between",
           "feature": "HeartRate",
-          "min": 90.0,
-          "max": 140.0,
-          "effect": 0.052
+          "min": 59.5,
+          "max": 69.5,
+          "effect": 0.0606
         },
         {
-          "key": "high.temperature_between",
-          "feature": "BodyTemp",
-          "min": 98.65,
-          "max": 99.75,
-          "effect": 0.037
+          "key": "high.diastolic_bp_between",
+          "feature": "DiastolicBP",
+          "min": 79.5,
+          "max": 100.5,
+          "effect": 0.0262
         }
       ]
     },
     "six_feature": {
       "low": [
         {
-          "key": "low.systolic_bp_between",
-          "feature": "SystolicBP",
-          "min": 119.5,
-          "max": 140.5,
-          "effect": 0.118
+          "key": "low.fasting_glucose_below",
+          "feature": "FastingGlucose",
+          "min": null,
+          "max": 4.95,
+          "effect": 0.1239
         },
         {
           "key": "low.diastolic_bp_between",
           "feature": "DiastolicBP",
-          "min": 79.5,
-          "max": 90.5,
-          "effect": 0.0788
+          "min": 59.0,
+          "max": 78.5,
+          "effect": 0.1018
+        },
+        {
+          "key": "low.systolic_bp_between",
+          "feature": "SystolicBP",
+          "min": 119.5,
+          "max": 140.5,
+          "effect": 0.097
         },
         {
           "key": "low.temperature_between",
           "feature": "BodyTemp",
-          "min": 98.55,
-          "max": 98.65,
-          "effect": 0.057
+          "min": 97.15,
+          "max": 98.75,
+          "effect": 0.072
         },
         {
           "key": "low.pulse_between",
           "feature": "HeartRate",
-          "min": 68.5,
-          "max": 90.0,
-          "effect": 0.0522
+          "min": 65.5,
+          "max": 90.5,
+          "effect": 0.0651
         },
         {
-          "key": "low.fasting_glucose_below",
+          "key": "low.fasting_glucose_between",
           "feature": "FastingGlucose",
-          "min": null,
-          "max": 6.05,
-          "effect": 0.0269
+          "min": 4.95,
+          "max": 5.45,
+          "effect": 0.0409
         },
         {
           "key": "low.age_below",
           "feature": "Age",
           "min": null,
           "max": 30.5,
-          "effect": 0.0231
+          "effect": 0.0245
+        },
+        {
+          "key": "low.diastolic_bp_between",
+          "feature": "DiastolicBP",
+          "min": 78.5,
+          "max": 90.5,
+          "effect": 0.023
         }
       ],
       "mid": [
@@ -214,142 +242,156 @@
           "feature": "SystolicBP",
           "min": 140.5,
           "max": 159.5,
-          "effect": 0.2714
+          "effect": 0.3392
+        },
+        {
+          "key": "mid.temperature_above",
+          "feature": "BodyTemp",
+          "min": 102.6,
+          "max": null,
+          "effect": 0.179
         },
         {
           "key": "mid.diastolic_bp_between",
           "feature": "DiastolicBP",
           "min": 90.5,
-          "max": 99.5,
-          "effect": 0.1467
+          "max": 100.5,
+          "effect": 0.1522
         },
         {
           "key": "mid.fasting_glucose_between",
           "feature": "FastingGlucose",
           "min": 6.05,
-          "max": 6.85,
+          "max": 6.95,
+          "effect": 0.141
+        },
+        {
+          "key": "mid.pulse_between",
+          "feature": "HeartRate",
+          "min": 93.5,
+          "max": 133.5,
           "effect": 0.1273
+        },
+        {
+          "key": "mid.temperature_between",
+          "feature": "BodyTemp",
+          "min": 98.75,
+          "max": 98.95,
+          "effect": 0.0788
         },
         {
           "key": "mid.age_between",
           "feature": "Age",
           "min": 30.5,
           "max": 35.5,
-          "effect": 0.1145
+          "effect": 0.0774
         },
         {
-          "key": "mid.temperature_between",
-          "feature": "BodyTemp",
-          "min": 98.65,
-          "max": 99.45,
-          "effect": 0.111
-        },
-        {
-          "key": "mid.systolic_bp_below",
-          "feature": "SystolicBP",
-          "min": null,
-          "max": 119.5,
-          "effect": 0.1091
-        },
-        {
-          "key": "mid.pulse_between",
-          "feature": "HeartRate",
-          "min": 94.5,
-          "max": 140.0,
-          "effect": 0.0983
-        },
-        {
-          "key": "mid.pulse_between",
-          "feature": "HeartRate",
-          "min": 60.0,
-          "max": 94.5,
-          "effect": 0.0414
+          "key": "mid.fasting_glucose_between",
+          "feature": "FastingGlucose",
+          "min": 5.95,
+          "max": 6.05,
+          "effect": 0.0496
         }
       ],
       "high": [
+        {
+          "key": "high.fasting_glucose_above",
+          "feature": "FastingGlucose",
+          "min": 6.95,
+          "max": null,
+          "effect": 0.5773
+        },
         {
           "key": "high.systolic_bp_above",
           "feature": "SystolicBP",
           "min": 159.5,
           "max": null,
-          "effect": 0.516
+          "effect": 0.5294
         },
         {
           "key": "high.pulse_below",
           "feature": "HeartRate",
           "min": null,
-          "max": 60.0,
-          "effect": 0.3494
+          "max": 60.5,
+          "effect": 0.4589
         },
         {
-          "key": "high.fasting_glucose_above",
-          "feature": "FastingGlucose",
-          "min": 6.85,
-          "max": null,
-          "effect": 0.3389
+          "key": "high.systolic_bp_below",
+          "feature": "SystolicBP",
+          "min": null,
+          "max": 87.5,
+          "effect": 0.4505
         },
         {
-          "key": "high.pulse_above",
-          "feature": "HeartRate",
-          "min": 138.5,
+          "key": "high.diastolic_bp_below",
+          "feature": "DiastolicBP",
+          "min": null,
+          "max": 59.0,
+          "effect": 0.2806
+        },
+        {
+          "key": "high.diastolic_bp_above",
+          "feature": "DiastolicBP",
+          "min": 100.5,
           "max": null,
-          "effect": 0.296
+          "effect": 0.2661
         },
         {
           "key": "high.age_above",
           "feature": "Age",
           "min": 35.5,
           "max": null,
-          "effect": 0.2554
+          "effect": 0.2565
         },
         {
-          "key": "high.diastolic_bp_above",
-          "feature": "DiastolicBP",
-          "min": 99.5,
+          "key": "high.pulse_above",
+          "feature": "HeartRate",
+          "min": 132.5,
           "max": null,
-          "effect": 0.2529
+          "effect": 0.2338
+        },
+        {
+          "key": "high.systolic_bp_between",
+          "feature": "SystolicBP",
+          "min": 87.5,
+          "max": 99.5,
+          "effect": 0.1876
         },
         {
           "key": "high.temperature_above",
           "feature": "BodyTemp",
-          "min": 99.65,
+          "min": 100.15,
           "max": null,
-          "effect": 0.2205
-        },
-        {
-          "key": "high.diastolic_bp_below",
-          "feature": "DiastolicBP",
-          "min": null,
-          "max": 72.5,
-          "effect": 0.1824
+          "effect": 0.1814
         },
         {
           "key": "high.temperature_below",
           "feature": "BodyTemp",
           "min": null,
-          "max": 97.35,
-          "effect": 0.0843
+          "max": 97.15,
+          "effect": 0.0919
+        },
+        {
+          "key": "high.age_below",
+          "feature": "Age",
+          "min": null,
+          "max": 19.5,
+          "effect": 0.0521
         },
         {
           "key": "high.pulse_between",
           "feature": "HeartRate",
-          "min": 60.0,
-          "max": 68.5,
-          "effect": 0.0774
-        },
-        {
-          "key": "high.systolic_bp_below",
-          "feature": "SystolicBP",
-          "min": null,
-          "max": 100.5,
-          "effect": 0.062
+          "min": 90.5,
+          "max": 132.5,
+          "effect": 0.0393
         },
         {
           "key": "high.temperature_between",
           "feature": "BodyTemp",
           "min": 98.65,
-          "max": 99.65,
-          "effect": 0.0329
+          "max": 100.15,
+          "effect": 0.0241
         }
       ]
     }
@@ -387,9 +429,17 @@
       "en": "Age {age}: the model links a younger age with low risk.",
       "ur": "عمر {age}: ماڈل کم عمر کو کم خطرے سے جوڑتا ہے۔"
     },
+    "low.age_between": {
+      "en": "Age {age}: the model links this age with low risk.",
+      "ur": "عمر {age}: ماڈل اس عمر کو کم خطرے سے جوڑتا ہے۔"
+    },
     "low.fasting_glucose_below": {
       "en": "Fasting blood sugar {glucose}: the model links a low value with low risk.",
       "ur": "خالی پیٹ شوگر {glucose}: ماڈل کم ریڈنگ کو کم خطرے سے جوڑتا ہے۔"
+    },
+    "low.fasting_glucose_between": {
+      "en": "Fasting blood sugar {glucose}: the model links this value with low risk.",
+      "ur": "خالی پیٹ شوگر {glucose}: ماڈل اس ریڈنگ کو کم خطرے سے جوڑتا ہے۔"
     },
     "mid.systolic_bp_below": {
       "en": "Blood pressure {bp}: the model links a low upper value with medium risk.",
@@ -402,6 +452,10 @@
     "mid.diastolic_bp_between": {
       "en": "Blood pressure {bp}: the model links this lower value with medium risk.",
       "ur": "بلڈ پریشر {bp}: ماڈل اس نیچے والی ریڈنگ کو درمیانے خطرے سے جوڑتا ہے۔"
+    },
+    "mid.temperature_above": {
+      "en": "Temperature {temperature}: the model links a high value with medium risk.",
+      "ur": "درجہ حرارت {temperature}: ماڈل زیادہ ریڈنگ کو درمیانے خطرے سے جوڑتا ہے۔"
     },
     "mid.temperature_between": {
       "en": "Temperature {temperature}: the model links this value with medium risk.",
@@ -427,6 +481,10 @@
       "en": "Blood pressure {bp}: the model links a low upper value with high risk.",
       "ur": "بلڈ پریشر {bp}: ماڈل کم اوپر والی ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
     },
+    "high.systolic_bp_between": {
+      "en": "Blood pressure {bp}: the model links this upper value with high risk.",
+      "ur": "بلڈ پریشر {bp}: ماڈل اس اوپر والی ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
     "high.diastolic_bp_above": {
       "en": "Blood pressure {bp}: the model links a high lower value with high risk.",
       "ur": "بلڈ پریشر {bp}: ماڈل زیادہ نیچے والی ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
@@ -434,6 +492,10 @@
     "high.diastolic_bp_below": {
       "en": "Blood pressure {bp}: the model links a low lower value with high risk.",
       "ur": "بلڈ پریشر {bp}: ماڈل کم نیچے والی ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
+    "high.diastolic_bp_between": {
+      "en": "Blood pressure {bp}: the model links this lower value with high risk.",
+      "ur": "بلڈ پریشر {bp}: ماڈل اس نیچے والی ریڈنگ کو زیادہ خطرے سے جوڑتا ہے۔"
     },
     "high.temperature_above": {
       "en": "Temperature {temperature}: the model links a high value with high risk.",
@@ -462,6 +524,10 @@
     "high.age_above": {
       "en": "Age {age}: the model links an older age with high risk.",
       "ur": "عمر {age}: ماڈل زیادہ عمر کو زیادہ خطرے سے جوڑتا ہے۔"
+    },
+    "high.age_below": {
+      "en": "Age {age}: the model links a younger age with high risk.",
+      "ur": "عمر {age}: ماڈل کم عمر کو زیادہ خطرے سے جوڑتا ہے۔"
     },
     "high.fasting_glucose_above": {
       "en": "Fasting blood sugar {glucose}: the model links a high value with high risk.",

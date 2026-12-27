@@ -3,8 +3,12 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mediqore/clinical/risk_level.dart';
+import 'package:mediqore/data/visit_repository.dart';
+import 'package:mediqore/risk/risk_assessor.dart';
 import 'package:mediqore/risk/risk_model.dart';
 
+import '../helpers.dart';
 import '../support/risk_models.dart';
 
 /// M4 FE-1: the bundled ONNX files, run by ONNX Runtime from Dart, give the
@@ -40,6 +44,46 @@ void main() {
     expect(watch.elapsedMilliseconds / vectors.length, lessThan(1000));
     expect({for (final v in vectors) v['input_set']}, {'five_feature', 'six_feature'});
     expect({for (final v in vectors) v['level']}, {'low', 'mid', 'high'});
+  }, skip: hasOnnxRuntime ? false : 'needs LD_LIBRARY_PATH (mobile/AGENTS.md)');
+
+  test('the real models and the rules give the right colour on everyday and danger readings (A4)', () async {
+    final assessor = RiskAssessor(loadModel: () => RiskModel.load(bundle: FileBundle()));
+    final day = DateTime(2026, 12, 20, 10);
+    Future<RiskLevel> level(int systolic, int diastolic, {int pulse = 80, double celsius = 37, double? sugar}) async {
+      final result = await assessor.assess(
+        VisitInput(
+          pregnancyId: 'p',
+          systolicBpMmhg: systolic,
+          diastolicBpMmhg: diastolic,
+          pulseBpm: pulse,
+          temperatureC: celsius,
+          bloodSugarValue: sugar,
+          bloodSugarUnit: 'mmol_l',
+          bloodSugarFasting: true,
+          bloodSugarMeasuredOn: '2026-12-20',
+          bloodSugarSource: 'glucometer',
+        ),
+        rules: clinicalRules,
+        visitedAt: day,
+        ageAtRegistration: 25,
+        registeredAt: DateTime(2026, 6),
+        history: null,
+      );
+      expect(result.model!.inputSet.id, sugar == null ? 'five_feature' : 'six_feature');
+      return result.finalLevel;
+    }
+
+    for (final sugar in [null, 4.6]) {
+      for (final (systolic, diastolic) in [(95, 62), (100, 65), (110, 70), (120, 80), (130, 84)]) {
+        expect(await level(systolic, diastolic, sugar: sugar), RiskLevel.green, reason: '$systolic/$diastolic $sugar');
+      }
+      expect(await level(140, 90, sugar: sugar), RiskLevel.yellow, reason: 'the raised BP rule');
+      expect(await level(165, 105, sugar: sugar), RiskLevel.red);
+      expect(await level(85, 55, sugar: sugar), RiskLevel.red, reason: 'low BP');
+      expect(await level(110, 70, celsius: 39, sugar: sugar), isNot(RiskLevel.green));
+      expect(await level(110, 70, pulse: 125, sugar: sugar), isNot(RiskLevel.green));
+    }
+    expect(await level(110, 70, sugar: 7.5), isNot(RiskLevel.green));
   }, skip: hasOnnxRuntime ? false : 'needs LD_LIBRARY_PATH (mobile/AGENTS.md)');
 
   test('a file with the right name but no model in it is refused by the runtime', () async {

@@ -14,7 +14,7 @@ These records settle the open items of the earlier roadmap's Phase 0 (its task P
 | [0004](0004-urdu-voice-source.md) | Urdu voice source | **Withdrawn**: voice guidance is out of scope (LI-6) | — |
 | [0005](0005-language-switch.md) | Urdu/English language switch | **Accepted**, now part of the scope (M3 FE-3); its voice rule is void | — |
 | [0006](0006-database-encryption-library.md) | Encrypted local database: SQLite3 Multiple Ciphers through Drift | **Accepted** for the library (scope Tools table); its password-derived key is superseded by the Keystore-wrapped random key (M3 FE-2, LI-8) | — |
-| [0007](0007-mendeley-dataset.md) | Training on the Mendeley dataset: what the SRS fixed (**Accepted**), and what to do about normal low blood pressure read as high risk | **Proposed** for its second part | The team, the supervisor and the Clinical Advisor choose an option |
+| [0007](0007-mendeley-dataset.md) | Training on the Mendeley dataset: what the SRS fixed (**Accepted**), and the made-up training rows for normal low blood pressure (A4) | **Accepted** by the team; the row ranges are pending clinical review | The supervisor confirms A4; the Clinical Advisor reviews the ranges |
 
 Evidence lives next to the records:
 

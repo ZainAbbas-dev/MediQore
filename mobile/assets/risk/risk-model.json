@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "dataset": {
     "doi": "10.17632/ckhgtgdg4f.1",
     "sha256": "2d5b35af3c401329ce3dfd8ef0fb48057f66570e7bae24f6f40c970cb012ae0b"
@@ -13,7 +13,7 @@
   "input_sets": {
     "five_feature": {
       "file": "five_feature.onnx",
-      "sha256": "82d36ed34287ea6b280b9062b83015cfaf1943c03f6c70336b768d98741e4914",
+      "sha256": "d355f18575d22acd3c29cb9a3c7aad0cb4d7a120b19920b4df147454732b1686",
       "algorithm": "random_forest leaf=2",
       "features": [
         "SystolicBP",
@@ -24,11 +24,11 @@
       ],
       "clip": {
         "SystolicBP": [
-          90.0,
+          70.0,
           169.0
         ],
         "DiastolicBP": [
-          57.0,
+          32.0,
           142.0
         ],
         "BodyTemp": [
@@ -44,11 +44,11 @@
           48.0
         ]
       },
-      "high_risk_threshold": 0.45
+      "high_risk_threshold": 0.42
     },
     "six_feature": {
       "file": "six_feature.onnx",
-      "sha256": "49a2579ee44d1f0416d87067ad57ac98a9aa62a12e4686d606e9495fba0ae3b8",
+      "sha256": "cbd8a2ab00b581597cc5303f9e45fcb854b9ca7a02b52bbb8f4912e14fd551cb",
       "algorithm": "random_forest leaf=2",
       "features": [
         "SystolicBP",
@@ -60,11 +60,11 @@
       ],
       "clip": {
         "SystolicBP": [
-          90.0,
+          70.0,
           169.0
         ],
         "DiastolicBP": [
-          57.0,
+          32.0,
           142.0
         ],
         "BodyTemp": [

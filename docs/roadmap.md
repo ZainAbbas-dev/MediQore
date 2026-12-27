@@ -8,6 +8,7 @@
 
 - **A2, M1 FE-2.** The first wrong offline PIN leaves two attempts and the second leaves one. The third and each later wrong PIN start a 30-second wait. A successful unlock resets the count.
 - **A3, BO-2, M4 FE-1, LI-2.** The risk model is trained on the Mendeley "Maternal health risk data" (M. M. Hossain, V1, 2025, doi 10.17632/ckhgtgdg4f.1) in place of the UCI dataset, as the finalized SRS and the roadmap revision of 27 November 2026 say. The six-feature model reads **fasting** blood sugar, so the visit form asks whether a reading was fasting. See [decision 0007](decisions/0007-mendeley-dataset.md).
+- **A4, BO-2, M4 FE-1, LI-2.** The Mendeley data has no low-risk woman with a systolic BP below 120 mmHg, so a model trained on it alone calls a healthy 110/70 high risk. Made-up rows for such readings, and for low BP, raised BP, fever and a fast pulse, are added to the training rows. Their ranges come from the Clinical Rules Table; the few it does not have wait for the Clinical Advisor. No made-up row is in a validation fold or the hold-out set, so every reported score is on real rows. See [decision 0007](decisions/0007-mendeley-dataset.md).
 
 Oct 20, 2026 · @Mehdi
 
@@ -201,7 +202,7 @@ By the end of Phase 2 every visit produces a risk result with an Urdu explanatio
 | Task | Layer | Scope link | Owner |
 |---|---|---|---|
 | Clean the Mendeley data *(A3)*: drop impossible and duplicate rows, keep identical readings and one person's rows on one side of every split, keep a stratified 20% hold-out test set untouched until the end | ML | FE-1, BO-2 | Zain Abbas |
-| imbalanced-learn Pipeline with SMOTE applied inside each training fold only, so synthetic rows never leak into validation | ML | FE-1, BO-2 | Zain Abbas |
+| imbalanced-learn Pipeline with SMOTE applied inside each training fold only, so synthetic rows never leak into validation; made-up rows for missing readings join the training rows only *(A4)* | ML | FE-1, BO-2 | Zain Abbas |
 | Train two input sets: a default five-feature model (no blood sugar) and a six-feature model; compare Logistic Regression, Random Forest and Gradient Boosting with 5-fold stratified CV; report macro-F1, per-class precision, recall and F1, and ROC-AUC for each set separately | ML | FE-1, BO-2 | Zain Abbas |
 | Select each model with a target of at least 90% high-risk recall, applied to each input set separately, then best macro-F1; if a tuned probability threshold is used for the high-risk class, the app applies the same threshold; if the selected model for an input set misses the target, report the shortfall (the danger-sign rules remain the main safeguard) | ML | BO-2 | Zain Abbas |
 | Write the dataset note: rural Bangladesh data, not equivalent to Pakistan, performance on Pakistani patients unknown until field validation | ML | LI-2 | Zain Abbas |

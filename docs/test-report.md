@@ -111,7 +111,7 @@ Data: Mendeley Maternal health risk data, 6,103 raw rows, 22 impossible and 1 re
 
 All scores, every candidate and the confusion matrices are in [`ml/reports/metrics.json`](../ml/reports/metrics.json). Python and ONNX differ by less than 0.000001 on every hold-out row, also after the app's unit conversion. The Dart app gives the same answers on fixed made-up inputs.
 
-**Known limitation.** The dataset has no low-risk woman with a systolic BP below 120 mmHg, so both models call a normal 110/70 high risk. The scores above do not show this. The danger-sign rules are not affected. See [decision 0007](decisions/0007-mendeley-dataset.md). The scores describe this dataset only and say nothing about patients in Pakistan (LI-2).
+These are the scores of model version 1.0, which called a normal 110/70 high risk. Version 1.1 below replaces it.
 
 ### What the tests cover
 
@@ -126,6 +126,24 @@ All scores, every candidate and the confusion matrices are in [`ml/reports/metri
 - Speed on the lowest-spec test phone (target under 1 second) and the whole flow in airplane mode on a real phone.
 - SRS FR4.8 and the emergency screen: the referral form (M5 FE-1) and the emergency screen (M5 FE-2) do not exist yet. Until then a Red result shows a notice, and an Emergency shows the emergency call button.
 - Review of the Urdu and English explanation phrases by the Clinical Advisor, and the signature on the Clinical Rules Table.
+
+## Module 4 models 1.1, 27 December 2026 (`dev`)
+
+Trained again with 1,600 made-up rows for readings the dataset lacks (amendment A4, [decision 0007](decisions/0007-mendeley-dataset.md)). Same split; Random Forest chosen for both sets, with thresholds 0.42 and 0.45. Scores on the 1,207 real hold-out rows, which hold no made-up row:
+
+| Input set | High-risk recall (target 0.90) | High-risk precision | Macro-F1 | ROC-AUC |
+|---|---|---|---|---|
+| Five features | 0.929 | 0.803 | 0.885 | 0.979 |
+| Six features | 0.929 | 0.874 | 0.920 | 0.988 |
+
+Scenario checks on fresh made-up rows, which test our ranges and not clinical truth: healthy visits are low in 98% (five) and 99.8% (six); low BP, raised BP, severe BP, fever, fast pulse and high fasting sugar reach at least their level in 99.8% to 100%. Of 24 fixed visits, only exactly 140/90 is missed by the model, and the raised BP rule makes it Yellow. CI repeats these checks on the shipped files, and the app's tests check the final colour with the real models and the rules together.
+
+| Suite | Result |
+|---|---|
+| Model training | 36 passed; ruff clean |
+| Mobile unit and widget tests | 326 passed, 8 skipped (the end-to-end tests need an API; not run again, no sync code changed); `flutter analyze` clean |
+
+The scores describe this dataset only and say nothing about patients in Pakistan (LI-2).
 
 ## Open items
 

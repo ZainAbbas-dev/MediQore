@@ -1,6 +1,6 @@
 # 0007. Training on the Mendeley dataset
 
-- **Status:** Part 1 **Accepted** (decided by the finalized SRS and the roadmap revision of 27 November 2026, amendment A3). Part 2 **Proposed**: people have to choose.
+- **Status:** Part 1 **Accepted** (decided by the finalized SRS and the roadmap revision of 27 November 2026, amendment A3). Part 2 **Accepted** by the team on 27 December 2026 (option 3, amendment A4); the supervisor's confirmation and the Clinical Advisor's review of the row ranges are open.
 - **Date:** 2026-12-26
 - **Scope:** BO-2, M4 FE-1, FE-2, LI-2, LI-5
 
@@ -16,7 +16,7 @@ Scores on the hold-out set are in `ml/reports/metrics.json`. Both input sets rea
 
 ## Part 2: normal low blood pressure is read as high risk
 
-**The finding.** No low-risk row in the dataset has a systolic BP below 120 mmHg; 666 medium-risk and 797 high-risk rows do. The models learnt that. For a made-up visit of a 25-year-old with a pulse of 80 and 98.6 °F:
+**The finding.** No low-risk row in the dataset has a systolic BP below 120 mmHg; 666 medium-risk and 797 high-risk rows do. The first models (version 1.0) learnt that. For a made-up visit of a 25-year-old with a pulse of 80 and 98.6 °F:
 
 | Blood pressure | Five features | Six features (4.8 mmol/L) |
 |---|---|---|
@@ -33,13 +33,56 @@ A blood pressure of 110/70 is common and healthy in pregnancy. In use, many heal
 
 The danger-sign rules are not affected: they never lower a result and they still catch every sign in the table.
 
-**Options**
+**Options considered**
 
-1. **Leave the models as they are** for the prototype on synthetic data, and report the limitation in the thesis and the demo. This is what is built now, because the SRS asks for exactly this.
-2. **Limit what the model may do on its own**, for example Yellow at most when no danger-sign rule fires and the readings are inside the normal ranges of the Clinical Rules Table. This changes M4 FE-4 (final level = the higher of the two), so it needs an amendment and the Clinical Advisor.
-3. **Add or change training data** that has low-risk women with normal low pressures (for example the earlier UCI set, after a check of its labels), and train again.
+1. Leave the models as they are and report the limitation.
+2. Limit what the model may do on its own when no rule fires and the readings are normal. This changes M4 FE-4.
+3. Add training data that has low-risk women with normal low pressures, and train again.
 
-**Recommendation:** option 1 until the supervisor and the Clinical Advisor have seen this table, then option 2 before any field use.
+**Decision: option 3**, in model version 1.1.
+
+### What was added
+
+`ml/mediqore_ml/synthetic.py` makes 1,600 rows, no real person among them:
+
+| Scenario | Rows | Label | Readings |
+|---|---|---|---|
+| Healthy | 800 | low | every reading inside the `normal` ranges of the Clinical Rules Table, age 18 to 34 |
+| Low BP | 200 | high | systolic BP 70 to 89 (WHO PCPNC: below 90 is a sign of shock) |
+| Raised BP | 200 | mid | from 140/90 to below 160/110 |
+| Fever | 200 | mid | from 38 °C |
+| Fast pulse | 200 | mid | 111 to 150 beats/min |
+
+The danger rows are needed: without the fever rows, trial models called 26% to 89% of the made-up fever visits low risk.
+
+**Pending clinical review**, because the table has no such value: the labels above, fasting sugar 3.6 to 5.0 mmol/L as normal and from 7.0 as at least medium risk, the fast-pulse range, and 70 mmHg as the lowest systolic BP.
+
+### How it is kept honest
+
+- The made-up rows are only fitted on. Validation folds and the hold-out set hold real rows alone.
+- Fresh made-up rows (other seeds) and 24 fixed visits check the scenarios. Those results are reported apart: they show that the model follows our ranges, not that the ranges are clinically right.
+- No real row was changed or dropped. In the training rows 293 real ones have normal readings with a systolic BP below 120 and are labelled medium (203) or high (90); the model now goes against some of them.
+- The hold-out set was also read for version 1.0 and in one early trial of this idea, which used other rows. Version 1.1 was chosen on the validation folds, but its hold-out scores are not a first look.
+
+### Result
+
+| | Version 1.0, five | Version 1.1, five | Version 1.0, six | Version 1.1, six |
+|---|---|---|---|---|
+| High-risk recall (hold-out) | 0.908 | **0.929** | 0.919 | **0.929** |
+| High-risk precision | 0.832 | 0.803 | 0.897 | 0.874 |
+| Macro-F1 | 0.897 | 0.885 | 0.927 | 0.920 |
+| ROC-AUC | 0.983 | 0.979 | 0.990 | 0.988 |
+| Fresh healthy rows called low | about 3%* | 98% | about 6%* | 99.8% |
+| 110/70 | high | low | high | low |
+
+*Measured with the same algorithm and threshold on the rows used for selection. Every danger scenario of version 1.1 reaches at least its level in 99.8% to 100% of the fresh rows. With 381 high-risk rows in the hold-out set, a recall of 0.929 is uncertain by about 0.026 either way.
+
+### What is still not right
+
+- Exactly 140/90 is low for the model, because many real rows say so. The `raised_bp` rule makes the visit Yellow.
+- A pulse of 55 at otherwise normal readings is high, and so is an age of 38 or more for the six-feature model: the dataset teaches that. Both need the Clinical Advisor's view.
+- For a fever just above 38 °C the reason shown can name the blood pressure or be the general phrase.
+- No list of scenarios is complete. The danger-sign rules stay the main safeguard, and performance on Pakistani women is unknown (LI-2).
 
 ## Sign-off
 

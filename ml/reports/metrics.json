@@ -1,5 +1,5 @@
 {
-  "model_version": "1.0",
+  "model_version": "1.1",
   "dataset": {
     "doi": "10.17632/ckhgtgdg4f.1",
     "sha256": "2d5b35af3c401329ce3dfd8ef0fb48057f66570e7bae24f6f40c970cb012ae0b",
@@ -23,79 +23,173 @@
     "holdout_rows": 1207,
     "folds": 5
   },
+  "made_up_training_rows": {
+    "note": "Added to training only; never part of a validation fold or the hold-out set (amendment A4).",
+    "per_scenario": {
+      "healthy": 800,
+      "low_bp": 200,
+      "raised_bp": 200,
+      "fever": 200,
+      "fast_pulse": 200
+    },
+    "values_pending_clinical_review": {
+      "fasting_glucose_normal_mmol_l": [
+        3.6,
+        5.0
+      ],
+      "fasting_glucose_diabetes_mmol_l": 7.0,
+      "low_systolic_bp_floor_mmhg": 70,
+      "fast_pulse_bpm": [
+        111,
+        150
+      ]
+    }
+  },
   "input_sets": {
     "five_feature": {
       "chosen": "random_forest leaf=2",
-      "high_risk_threshold": 0.45,
+      "high_risk_threshold": 0.42,
       "cross_validation": {
         "logistic_regression C=0.1": {
           "threshold": 0.05,
-          "high_recall": 0.9945717732207479,
-          "macro_f1": 0.16855770213635898
+          "high_recall": 0.9987937273823885,
+          "macro_f1": 0.16909174452442946,
+          "scenarios": {
+            "healthy": 0.0,
+            "low_bp": 1.0,
+            "raised_bp": 1.0,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0
+          }
         },
         "logistic_regression C=1": {
           "threshold": 0.05,
-          "high_recall": 0.9945717732207479,
-          "macro_f1": 0.16855770213635898
+          "high_recall": 0.9987937273823885,
+          "macro_f1": 0.16909174452442946,
+          "scenarios": {
+            "healthy": 0.0,
+            "low_bp": 1.0,
+            "raised_bp": 1.0,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0
+          }
         },
         "logistic_regression C=10": {
           "threshold": 0.05,
-          "high_recall": 0.9939686369119421,
-          "macro_f1": 0.1684813167714563
+          "high_recall": 0.9987937273823885,
+          "macro_f1": 0.16909174452442946,
+          "scenarios": {
+            "healthy": 0.0,
+            "low_bp": 1.0,
+            "raised_bp": 1.0,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0
+          }
         },
         "random_forest leaf=2": {
-          "threshold": 0.45,
-          "high_recall": 0.9071170084439083,
-          "macro_f1": 0.8863303659438514
+          "threshold": 0.42,
+          "high_recall": 0.9034981905910736,
+          "macro_f1": 0.8759976765019992,
+          "scenarios": {
+            "healthy": 0.975,
+            "low_bp": 1.0,
+            "raised_bp": 0.9975,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0
+          }
         },
         "random_forest leaf=5": {
-          "threshold": 0.44,
-          "high_recall": 0.9107358262967431,
-          "macro_f1": 0.8806852074238126
+          "threshold": 0.41,
+          "high_recall": 0.9028950542822678,
+          "macro_f1": 0.8666101864525507,
+          "scenarios": {
+            "healthy": 0.975,
+            "low_bp": 1.0,
+            "raised_bp": 0.9975,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0
+          }
         },
         "random_forest leaf=10": {
-          "threshold": 0.43,
-          "high_recall": 0.9077201447527141,
-          "macro_f1": 0.873821559257551
+          "threshold": 0.34,
+          "high_recall": 0.9155609167671894,
+          "macro_f1": 0.8604225387359544,
+          "scenarios": {
+            "healthy": 0.965,
+            "low_bp": 1.0,
+            "raised_bp": 0.9975,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0
+          }
         },
         "gradient_boosting depth=2": {
-          "threshold": 0.38,
-          "high_recall": 0.9065138721351025,
-          "macro_f1": 0.8788936549478966
+          "threshold": 0.31,
+          "high_recall": 0.902291917973462,
+          "macro_f1": 0.8532995869932837,
+          "scenarios": {
+            "healthy": 0.9775,
+            "low_bp": 1.0,
+            "raised_bp": 0.9975,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0
+          }
         },
         "gradient_boosting depth=3": {
-          "threshold": 0.41,
-          "high_recall": 0.9059107358262968,
-          "macro_f1": 0.88359104883892
+          "threshold": 0.36,
+          "high_recall": 0.9034981905910736,
+          "macro_f1": 0.8680445908460861,
+          "scenarios": {
+            "healthy": 0.975,
+            "low_bp": 1.0,
+            "raised_bp": 0.9975,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0
+          }
         },
         "gradient_boosting depth=4": {
-          "threshold": 0.41,
-          "high_recall": 0.9095295536791315,
-          "macro_f1": 0.8848332826872204
+          "threshold": 0.38,
+          "high_recall": 0.9028950542822678,
+          "macro_f1": 0.8728870320279686,
+          "scenarios": {
+            "healthy": 0.9725,
+            "low_bp": 1.0,
+            "raised_bp": 0.9975,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0
+          }
         }
       },
       "holdout": {
         "rows": 1207,
-        "roc_auc_ovr_macro": 0.9825,
-        "macro_f1": 0.897,
-        "accuracy": 0.8981,
+        "roc_auc_ovr_macro": 0.9788,
+        "macro_f1": 0.8846,
+        "accuracy": 0.8865,
         "per_class": {
           "low": {
-            "precision": 0.955,
-            "recall": 0.9926,
-            "f1": 0.9734,
+            "precision": 0.9371,
+            "recall": 0.9901,
+            "f1": 0.9629,
             "rows": 406
           },
           "mid": {
-            "precision": 0.9079,
-            "recall": 0.7976,
-            "f1": 0.8492,
+            "precision": 0.9318,
+            "recall": 0.7476,
+            "f1": 0.8296,
             "rows": 420
           },
           "high": {
-            "precision": 0.8317,
-            "recall": 0.9081,
-            "f1": 0.8683,
+            "precision": 0.8027,
+            "recall": 0.9291,
+            "f1": 0.8613,
             "rows": 381
           }
         },
@@ -107,19 +201,19 @@
           ],
           "counts": [
             [
-              403,
-              2,
+              402,
+              3,
               1
             ],
             [
-              16,
-              335,
-              69
+              20,
+              314,
+              86
             ],
             [
-              3,
-              32,
-              346
+              7,
+              20,
+              354
             ]
           ]
         }
@@ -127,47 +221,302 @@
       "recall_target": 0.9,
       "recall_target_reached_on_holdout": true,
       "recall_shortfall_on_holdout": 0.0,
-      "onnx_largest_difference": 4.84148661161754e-07,
-      "check_on_everyday_readings": [
+      "scenario_target": 0.95,
+      "scenarios_right_on_fresh_made_up_rows": {
+        "healthy": 0.98,
+        "low_bp": 0.9975,
+        "raised_bp": 0.9975,
+        "severe_bp": 1.0,
+        "fever": 1.0,
+        "fast_pulse": 1.0
+      },
+      "onnx_largest_difference": 4.768068826432881e-07,
+      "check_on_made_up_visits": [
         {
-          "blood_pressure": "100/65",
-          "class": "high",
-          "p_high": 0.508
+          "visit": {
+            "SystolicBP": 95,
+            "DiastolicBP": 62,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.154
         },
         {
-          "blood_pressure": "110/70",
-          "class": "high",
-          "p_high": 0.498
+          "visit": {
+            "SystolicBP": 100,
+            "DiastolicBP": 65,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.087
         },
         {
-          "blood_pressure": "115/75",
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.015
+        },
+        {
+          "visit": {
+            "SystolicBP": 115,
+            "DiastolicBP": 75,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.003
+        },
+        {
+          "visit": {
+            "SystolicBP": 120,
+            "DiastolicBP": 80,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.011
+        },
+        {
+          "visit": {
+            "SystolicBP": 130,
+            "DiastolicBP": 84,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.249
+        },
+        {
+          "visit": {
+            "SystolicBP": 140,
+            "DiastolicBP": 90,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "mid or high",
+          "class": "low",
+          "right": false,
+          "p_high": 0.005
+        },
+        {
+          "visit": {
+            "SystolicBP": 150,
+            "DiastolicBP": 96,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "mid or high",
           "class": "mid",
-          "p_high": 0.094
+          "right": true,
+          "p_high": 0.0
         },
         {
-          "blood_pressure": "120/80",
-          "class": "low",
-          "p_high": 0.029
-        },
-        {
-          "blood_pressure": "130/85",
-          "class": "low",
-          "p_high": 0.207
-        },
-        {
-          "blood_pressure": "140/90",
-          "class": "low",
-          "p_high": 0.013
-        },
-        {
-          "blood_pressure": "150/96",
+          "visit": {
+            "SystolicBP": 145,
+            "DiastolicBP": 80,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "mid or high",
           "class": "mid",
-          "p_high": 0.012
+          "right": true,
+          "p_high": 0.072
         },
         {
-          "blood_pressure": "165/105",
+          "visit": {
+            "SystolicBP": 125,
+            "DiastolicBP": 95,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "mid or high",
+          "class": "mid",
+          "right": true,
+          "p_high": 0.005
+        },
+        {
+          "visit": {
+            "SystolicBP": 165,
+            "DiastolicBP": 105,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "high",
           "class": "high",
-          "p_high": 0.978
+          "right": true,
+          "p_high": 0.973
+        },
+        {
+          "visit": {
+            "SystolicBP": 160,
+            "DiastolicBP": 110,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "high",
+          "class": "high",
+          "right": true,
+          "p_high": 0.804
+        },
+        {
+          "visit": {
+            "SystolicBP": 85,
+            "DiastolicBP": 55,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "high",
+          "class": "high",
+          "right": true,
+          "p_high": 1.0
+        },
+        {
+          "visit": {
+            "SystolicBP": 75,
+            "DiastolicBP": 45,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "high",
+          "class": "high",
+          "right": true,
+          "p_high": 1.0
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 97.7,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.0
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 65,
+            "Age": 25
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.091
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 95,
+            "Age": 25
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.148
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 19
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.003
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 33
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.009
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 100.6,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "mid or high",
+          "class": "mid",
+          "right": true,
+          "p_high": 0.005
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 103.1,
+            "HeartRate": 80,
+            "Age": 25
+          },
+          "expected": "mid or high",
+          "class": "mid",
+          "right": true,
+          "p_high": 0.0
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 125,
+            "Age": 25
+          },
+          "expected": "mid or high",
+          "class": "mid",
+          "right": true,
+          "p_high": 0.0
         }
       ]
     },
@@ -177,72 +526,153 @@
       "cross_validation": {
         "logistic_regression C=0.1": {
           "threshold": 0.14,
-          "high_recall": 0.9065138721351025,
-          "macro_f1": 0.22638038262842888
+          "high_recall": 0.9059107358262968,
+          "macro_f1": 0.23673439620925138,
+          "scenarios": {
+            "healthy": 0.185,
+            "low_bp": 0.83,
+            "raised_bp": 0.79,
+            "severe_bp": 0.6325,
+            "fever": 0.99,
+            "fast_pulse": 1.0,
+            "high_fasting_sugar": 1.0
+          }
         },
         "logistic_regression C=1": {
           "threshold": 0.14,
-          "high_recall": 0.9059107358262968,
-          "macro_f1": 0.22856586636303552
+          "high_recall": 0.9041013268998793,
+          "macro_f1": 0.23767560869290474,
+          "scenarios": {
+            "healthy": 0.195,
+            "low_bp": 0.825,
+            "raised_bp": 0.7875,
+            "severe_bp": 0.625,
+            "fever": 0.99,
+            "fast_pulse": 1.0,
+            "high_fasting_sugar": 1.0
+          }
         },
         "logistic_regression C=10": {
           "threshold": 0.14,
-          "high_recall": 0.9059107358262968,
-          "macro_f1": 0.22855988894169385
+          "high_recall": 0.9041013268998793,
+          "macro_f1": 0.23766756031453964,
+          "scenarios": {
+            "healthy": 0.195,
+            "low_bp": 0.825,
+            "raised_bp": 0.7825,
+            "severe_bp": 0.625,
+            "fever": 0.99,
+            "fast_pulse": 1.0,
+            "high_fasting_sugar": 1.0
+          }
         },
         "random_forest leaf=2": {
           "threshold": 0.45,
-          "high_recall": 0.9095295536791315,
-          "macro_f1": 0.9208924352988527
+          "high_recall": 0.9179734620024126,
+          "macro_f1": 0.9143592923211904,
+          "scenarios": {
+            "healthy": 0.9925,
+            "low_bp": 1.0,
+            "raised_bp": 0.9975,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0,
+            "high_fasting_sugar": 1.0
+          }
         },
         "random_forest leaf=5": {
-          "threshold": 0.44,
-          "high_recall": 0.9131483715319663,
-          "macro_f1": 0.9183530748808195
+          "threshold": 0.47,
+          "high_recall": 0.9016887816646562,
+          "macro_f1": 0.9104984416877461,
+          "scenarios": {
+            "healthy": 0.9925,
+            "low_bp": 0.9925,
+            "raised_bp": 0.9975,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0,
+            "high_fasting_sugar": 1.0
+          }
         },
         "random_forest leaf=10": {
-          "threshold": 0.45,
-          "high_recall": 0.902291917973462,
-          "macro_f1": 0.914660011364802
+          "threshold": 0.46,
+          "high_recall": 0.9059107358262968,
+          "macro_f1": 0.9038765759687877,
+          "scenarios": {
+            "healthy": 0.99,
+            "low_bp": 0.9975,
+            "raised_bp": 0.9975,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0,
+            "high_fasting_sugar": 1.0
+          }
         },
         "gradient_boosting depth=2": {
-          "threshold": 0.37,
-          "high_recall": 0.9016887816646562,
-          "macro_f1": 0.9119952173805771
+          "threshold": 0.35,
+          "high_recall": 0.9083232810615199,
+          "macro_f1": 0.8930280624496088,
+          "scenarios": {
+            "healthy": 0.99,
+            "low_bp": 1.0,
+            "raised_bp": 0.9975,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0,
+            "high_fasting_sugar": 1.0
+          }
         },
         "gradient_boosting depth=3": {
-          "threshold": 0.41,
-          "high_recall": 0.9016887816646562,
-          "macro_f1": 0.9181524102042871
+          "threshold": 0.4,
+          "high_recall": 0.9089264173703256,
+          "macro_f1": 0.906064912011613,
+          "scenarios": {
+            "healthy": 0.99,
+            "low_bp": 1.0,
+            "raised_bp": 0.9975,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0,
+            "high_fasting_sugar": 1.0
+          }
         },
         "gradient_boosting depth=4": {
-          "threshold": 0.43,
-          "high_recall": 0.9041013268998793,
-          "macro_f1": 0.9204824313262648
+          "threshold": 0.41,
+          "high_recall": 0.9004825090470446,
+          "macro_f1": 0.9132556638950394,
+          "scenarios": {
+            "healthy": 0.985,
+            "low_bp": 1.0,
+            "raised_bp": 0.9975,
+            "severe_bp": 1.0,
+            "fever": 1.0,
+            "fast_pulse": 1.0,
+            "high_fasting_sugar": 1.0
+          }
         }
       },
       "holdout": {
         "rows": 1207,
-        "roc_auc_ovr_macro": 0.9897,
-        "macro_f1": 0.9273,
-        "accuracy": 0.9279,
+        "roc_auc_ovr_macro": 0.9882,
+        "macro_f1": 0.9204,
+        "accuracy": 0.9213,
         "per_class": {
           "low": {
-            "precision": 0.9574,
+            "precision": 0.9441,
             "recall": 0.9975,
-            "f1": 0.9771,
+            "f1": 0.9701,
             "rows": 406
           },
           "mid": {
-            "precision": 0.9264,
-            "recall": 0.869,
-            "f1": 0.8968,
+            "precision": 0.9464,
+            "recall": 0.8405,
+            "f1": 0.8903,
             "rows": 420
           },
           "high": {
-            "precision": 0.8974,
-            "recall": 0.9186,
-            "f1": 0.9079,
+            "precision": 0.8741,
+            "recall": 0.9291,
+            "f1": 0.9008,
             "rows": 381
           }
         },
@@ -259,14 +689,14 @@
               0
             ],
             [
-              15,
-              365,
-              40
+              16,
+              353,
+              51
             ],
             [
-              3,
-              28,
-              350
+              8,
+              19,
+              354
             ]
           ]
         }
@@ -274,47 +704,353 @@
       "recall_target": 0.9,
       "recall_target_reached_on_holdout": true,
       "recall_shortfall_on_holdout": 0.0,
-      "onnx_largest_difference": 4.694802419047406e-07,
-      "check_on_everyday_readings": [
+      "scenario_target": 0.95,
+      "scenarios_right_on_fresh_made_up_rows": {
+        "healthy": 0.9975,
+        "low_bp": 0.9975,
+        "raised_bp": 0.9975,
+        "severe_bp": 1.0,
+        "fever": 1.0,
+        "fast_pulse": 1.0,
+        "high_fasting_sugar": 1.0
+      },
+      "onnx_largest_difference": 4.769431218853981e-07,
+      "check_on_made_up_visits": [
         {
-          "blood_pressure": "100/65",
-          "class": "high",
-          "p_high": 0.581
+          "visit": {
+            "SystolicBP": 95,
+            "DiastolicBP": 62,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.169
         },
         {
-          "blood_pressure": "110/70",
-          "class": "high",
-          "p_high": 0.588
+          "visit": {
+            "SystolicBP": 100,
+            "DiastolicBP": 65,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.058
         },
         {
-          "blood_pressure": "115/75",
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.002
+        },
+        {
+          "visit": {
+            "SystolicBP": 115,
+            "DiastolicBP": 75,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.002
+        },
+        {
+          "visit": {
+            "SystolicBP": 120,
+            "DiastolicBP": 80,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.013
+        },
+        {
+          "visit": {
+            "SystolicBP": 130,
+            "DiastolicBP": 84,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.015
+        },
+        {
+          "visit": {
+            "SystolicBP": 140,
+            "DiastolicBP": 90,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "mid or high",
+          "class": "low",
+          "right": false,
+          "p_high": 0.0
+        },
+        {
+          "visit": {
+            "SystolicBP": 150,
+            "DiastolicBP": 96,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "mid or high",
           "class": "mid",
-          "p_high": 0.257
+          "right": true,
+          "p_high": 0.0
         },
         {
-          "blood_pressure": "120/80",
-          "class": "low",
-          "p_high": 0.022
-        },
-        {
-          "blood_pressure": "130/85",
-          "class": "low",
-          "p_high": 0.016
-        },
-        {
-          "blood_pressure": "140/90",
-          "class": "low",
-          "p_high": 0.003
-        },
-        {
-          "blood_pressure": "150/96",
+          "visit": {
+            "SystolicBP": 145,
+            "DiastolicBP": 80,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "mid or high",
           "class": "mid",
-          "p_high": 0.001
+          "right": true,
+          "p_high": 0.013
         },
         {
-          "blood_pressure": "165/105",
+          "visit": {
+            "SystolicBP": 125,
+            "DiastolicBP": 95,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "mid or high",
+          "class": "mid",
+          "right": true,
+          "p_high": 0.0
+        },
+        {
+          "visit": {
+            "SystolicBP": 165,
+            "DiastolicBP": 105,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "high",
           "class": "high",
-          "p_high": 0.997
+          "right": true,
+          "p_high": 0.865
+        },
+        {
+          "visit": {
+            "SystolicBP": 160,
+            "DiastolicBP": 110,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "high",
+          "class": "high",
+          "right": true,
+          "p_high": 0.772
+        },
+        {
+          "visit": {
+            "SystolicBP": 85,
+            "DiastolicBP": 55,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "high",
+          "class": "high",
+          "right": true,
+          "p_high": 0.987
+        },
+        {
+          "visit": {
+            "SystolicBP": 75,
+            "DiastolicBP": 45,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "high",
+          "class": "high",
+          "right": true,
+          "p_high": 0.993
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 97.7,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.0
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 65,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.058
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 95,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.035
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 19,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.0
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 33,
+            "FastingGlucose": 4.6
+          },
+          "expected": "low",
+          "class": "low",
+          "right": true,
+          "p_high": 0.0
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 100.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "mid or high",
+          "class": "mid",
+          "right": true,
+          "p_high": 0.0
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 103.1,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "mid or high",
+          "class": "mid",
+          "right": true,
+          "p_high": 0.0
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 125,
+            "Age": 25,
+            "FastingGlucose": 4.6
+          },
+          "expected": "mid or high",
+          "class": "mid",
+          "right": true,
+          "p_high": 0.002
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 7.5
+          },
+          "expected": "mid or high",
+          "class": "high",
+          "right": true,
+          "p_high": 0.731
+        },
+        {
+          "visit": {
+            "SystolicBP": 110,
+            "DiastolicBP": 70,
+            "BodyTemp": 98.6,
+            "HeartRate": 80,
+            "Age": 25,
+            "FastingGlucose": 11.0
+          },
+          "expected": "mid or high",
+          "class": "high",
+          "right": true,
+          "p_high": 0.731
         }
       ]
     }

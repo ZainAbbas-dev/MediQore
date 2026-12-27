@@ -8,6 +8,10 @@ stratified 20% hold-out set, compare Logistic Regression, Random Forest and
 Gradient Boosting in five stratified folds of the rest with SMOTE and scaling
 fitted inside each training fold, choose the model and its high-risk threshold
 on the validation folds alone, and score the hold-out set once.
+
+Made-up rows for readings the dataset lacks (synthetic.py, amendment A4) are
+added to what a model is fitted on, never to a validation fold or the hold-out
+set. Fresh made-up rows check the scenarios, reported apart from the real scores.
 """
 
 from __future__ import annotations
@@ -28,20 +32,43 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.preprocessing import StandardScaler
 
-from . import dataset, evaluate, explain, export
+from . import dataset, evaluate, explain, export, synthetic
 
 SEED = 42
 FOLDS = 5
-MODEL_VERSION = "1.0"
+MODEL_VERSION = "1.1"
+HEALTHY_ROWS = 800  # made-up healthy rows; synthetic.SCENARIOS adds the danger rows in proportion
+SCENARIO_SEEDS = {"training": 7, "selection": 1001, "report": 2002}
+SCENARIO_TARGET = 0.95  # share of each scenario's fresh rows that must come out right
 REPO = dataset.ML_ROOT.parent
 APP_ASSETS = REPO / "mobile" / "assets" / "risk"
 TEST_VECTORS = REPO / "mobile" / "test" / "risk" / "model-vectors.json"
 METRICS = dataset.ML_ROOT / "reports" / "metrics.json"
 
-# Made-up visits that differ in blood pressure only.
-EVERYDAY_VISITS = [
-    {"SystolicBP": s, "DiastolicBP": d, "BodyTemp": 98.6, "HeartRate": 80, "Age": 25, "FastingGlucose": 4.8}
-    for s, d in [(100, 65), (110, 70), (115, 75), (120, 80), (130, 85), (140, 90), (150, 96), (165, 105)]
+# Made-up visits, each with the lowest level that is right; a "low" visit must be low.
+# The shipped files are checked against them in CI (tests/test_train.py).
+_EVERYDAY = {"SystolicBP": 110, "DiastolicBP": 70, "BodyTemp": 98.6, "HeartRate": 80, "Age": 25, "FastingGlucose": 4.6}
+_BP = {
+    "low": [(95, 62), (100, 65), (110, 70), (115, 75), (120, 80), (130, 84)],
+    "mid": [(140, 90), (150, 96), (145, 80), (125, 95)],
+    "high": [(165, 105), (160, 110), (85, 55), (75, 45)],
+}
+VISITS = [
+    ({**_EVERYDAY, "SystolicBP": s, "DiastolicBP": d}, level) for level, pairs in _BP.items() for s, d in pairs
+] + [
+    ({**_EVERYDAY, **change}, level)
+    for change, level in [
+        ({"BodyTemp": 97.7}, "low"),
+        ({"HeartRate": 65}, "low"),
+        ({"HeartRate": 95}, "low"),
+        ({"Age": 19}, "low"),
+        ({"Age": 33}, "low"),
+        ({"BodyTemp": 100.6}, "mid"),
+        ({"BodyTemp": 103.1}, "mid"),
+        ({"HeartRate": 125}, "mid"),
+        ({"FastingGlucose": 7.5}, "mid"),
+        ({"FastingGlucose": 11.0}, "mid"),
+    ]
 ]
 
 
@@ -88,12 +115,36 @@ def folds_of(train: pd.DataFrame, seed: int = SEED) -> list[tuple[np.ndarray, np
     return list(splitter.split(train, labels(train), dataset.groups(train)))
 
 
-def out_of_fold(model: Pipeline, x: pd.DataFrame, y: np.ndarray, folds) -> np.ndarray:
-    """Each training row's probabilities from the model that did not see it."""
+def out_of_fold(model: Pipeline, x: pd.DataFrame, y: np.ndarray, folds, extra: pd.DataFrame) -> np.ndarray:
+    """Each real training row's probabilities from the model that did not see it.
+
+    ``extra`` holds the made-up rows: every fold is fitted with them, none is scored.
+    """
     result = np.zeros((len(x), len(dataset.CLASSES)))
     for fit, check in folds:
-        result[check] = clone(model).fit(x.iloc[fit], y[fit]).predict_proba(x.iloc[check])
+        fitted = clone(model).fit(*_with(x.iloc[fit], y[fit], extra))
+        result[check] = fitted.predict_proba(x.iloc[check])
     return result
+
+
+def _with(x: pd.DataFrame, y: np.ndarray, extra: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarray]:
+    return pd.concat([x, extra[list(x.columns)]], ignore_index=True), np.concatenate([y, labels(extra)])
+
+
+def scenario_scores(model: Pipeline, threshold: float, features: list[str], seed: int) -> dict[str, float]:
+    """The share of fresh made-up rows of each scenario that the model gets right."""
+    return {
+        name: synthetic.right_share(
+            name, evaluate.classes_from_probabilities(model.predict_proba(rows[features]), threshold)
+        )
+        for name, rows in synthetic.check_rows(seed).items()
+        if synthetic.SCENARIOS[name].needs in (None, *features)
+    }
+
+
+def _rank(selection: dict) -> tuple:
+    """Candidates that get every scenario right first, then BO-2: high-risk recall, then macro-F1."""
+    return (min(selection["scenarios"].values()) >= SCENARIO_TARGET, *evaluate.rank(selection))
 
 
 @dataclass
@@ -111,12 +162,19 @@ class Trained:
     report: dict
 
 
-def train_input_set(train: pd.DataFrame, test: pd.DataFrame, features: list[str], models: dict[str, Pipeline]):
+def train_input_set(
+    train: pd.DataFrame, test: pd.DataFrame, features: list[str], models: dict[str, Pipeline], extra: pd.DataFrame
+):
     x, y, folds = train[features], labels(train), folds_of(train)
-    selections = {name: evaluate.choose_threshold(y, out_of_fold(m, x, y, folds)) for name, m in models.items()}
-    name = max(selections, key=lambda n: evaluate.rank(selections[n]))
-    threshold = selections[name]["threshold"]
-    model = clone(models[name]).fit(x, y)
+    fit_x, fit_y = _with(x, y, extra)
+    fitted, selections = {}, {}
+    for name, m in models.items():
+        chosen = evaluate.choose_threshold(y, out_of_fold(m, x, y, folds, extra))
+        fitted[name] = clone(m).fit(fit_x, fit_y)
+        scenarios = scenario_scores(fitted[name], chosen["threshold"], features, SCENARIO_SEEDS["selection"])
+        selections[name] = chosen | {"scenarios": scenarios}
+    name = max(selections, key=lambda n: _rank(selections[n]))
+    threshold, model = selections[name]["threshold"], fitted[name]
 
     # From here on nothing is chosen any more, so the hold-out set may be read.
     onnx = export.to_onnx(model, len(features))
@@ -126,7 +184,7 @@ def train_input_set(train: pd.DataFrame, test: pd.DataFrame, features: list[str]
     )
     if difference > export.PARITY_TOLERANCE:
         raise RuntimeError(f"ONNX and Python differ by {difference}")
-    explained, values = explain.shap_values(model, x, SEED)
+    explained, values = explain.shap_values(model, fit_x, SEED)
     holdout = evaluate.metrics(labels(test), model.predict_proba(test[features]), threshold)
     recall = holdout["per_class"]["high"]["recall"]
     return Trained(
@@ -134,7 +192,7 @@ def train_input_set(train: pd.DataFrame, test: pd.DataFrame, features: list[str]
         name=name,
         model=model,
         threshold=threshold,
-        clip={f: [float(x[f].min()), float(x[f].max())] for f in features},
+        clip={f: [float(fit_x[f].min()), float(fit_x[f].max())] for f in features},
         onnx=onnx,
         parity=difference,
         reasons=explain.reasons(explained, values, SEED),
@@ -146,6 +204,10 @@ def train_input_set(train: pd.DataFrame, test: pd.DataFrame, features: list[str]
             "recall_target": evaluate.RECALL_TARGET,
             "recall_target_reached_on_holdout": recall >= evaluate.RECALL_TARGET,
             "recall_shortfall_on_holdout": round(max(0.0, evaluate.RECALL_TARGET - recall), 4),
+            "scenario_target": SCENARIO_TARGET,
+            "scenarios_right_on_fresh_made_up_rows": scenario_scores(
+                model, threshold, features, SCENARIO_SEEDS["report"]
+            ),
             "onnx_largest_difference": difference,
         },
     )
@@ -160,21 +222,25 @@ def _through_the_app(df: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def clinical_probe(trained: Trained) -> list[dict]:
-    """What the model says about made-up visits at everyday readings.
+def visit_checks(features: list[str], clip: dict[str, list[float]], threshold: float, predict) -> list[dict]:
+    """What a model says about ``VISITS``.
 
     A check the metrics cannot give: they only describe rows like the dataset's.
     """
-    frame = _clipped(pd.DataFrame(EVERYDAY_VISITS)[trained.features], trained.clip)
-    p = trained.model.predict_proba(frame)
-    predicted = evaluate.classes_from_probabilities(p, trained.threshold)
+    visits = [
+        (v, level) for v, level in VISITS if "FastingGlucose" in features or v["FastingGlucose"] == 4.6
+    ]  # without the sugar those visits are all the same
+    p = predict(_clipped(pd.DataFrame([v for v, _ in visits])[features], clip))
+    found = evaluate.classes_from_probabilities(p, threshold)
     return [
         {
-            "blood_pressure": f"{v['SystolicBP']}/{v['DiastolicBP']}",
+            "visit": {f: v[f] for f in features},
+            "expected": "mid or high" if level == "mid" else level,
             "class": dataset.CLASSES[c],
+            "right": bool(c == 0 if level == "low" else c >= dataset.CLASSES.index(level)),
             "p_high": round(float(q[2]), 3),
         }
-        for v, c, q in zip(EVERYDAY_VISITS, predicted, p, strict=True)
+        for (v, level), c, q in zip(visits, found, p, strict=True)
     ]
 
 
@@ -197,7 +263,7 @@ def vectors(trained: dict[str, Trained]) -> list[dict]:
             {f: low - 5 for f, (low, _) in t.clip.items()},
             {f: high + 5 for f, (_, high) in t.clip.items()},
         ]
-        rows += [{f: v[f] for f in t.features} for v in EVERYDAY_VISITS]
+        rows += [{f: v[f] for f in t.features} for v, _ in VISITS]
         rows += [{f: round(float(rng.uniform(*t.clip[f])), 1) for f in t.features} for _ in range(30)]
         for reason in {(r["feature"], r["max"]) for level in t.reasons.values() for r in level if r["max"] is not None}:
             rows += [middle | {reason[0]: reason[1] + step} for step in (0, 0.1)]
@@ -228,8 +294,9 @@ def run(csv: Path | None = None, models: dict[str, Pipeline] | None = None) -> t
     csv = Path(csv) if csv else dataset.csv_path()
     df, cleaning = dataset.clean(dataset.load(csv))
     train, test = split(df)
+    extra = synthetic.training_rows(HEALTHY_ROWS, SCENARIO_SEEDS["training"])
     trained = {
-        set_id: train_input_set(train, test, features, models or candidates())
+        set_id: train_input_set(train, test, features, models or candidates(), extra)
         for set_id, features in dataset.INPUT_SETS.items()
     }
     report = {
@@ -237,8 +304,15 @@ def run(csv: Path | None = None, models: dict[str, Pipeline] | None = None) -> t
         "dataset": {"doi": dataset.DOI, "sha256": dataset.file_sha256(csv), **cleaning},
         "class_balance": dataset.class_balance(df)["rows"].to_dict(),
         "split": {"seed": SEED, "training_rows": len(train), "holdout_rows": len(test), "folds": FOLDS},
+        "made_up_training_rows": {
+            "note": "Added to training only; never part of a validation fold or the hold-out set (amendment A4).",
+            "per_scenario": {n: round(HEALTHY_ROWS * s.share) for n, s in synthetic.SCENARIOS.items() if s.share},
+            "values_pending_clinical_review": synthetic.PROPOSED,
+        },
         "input_sets": {
-            set_id: t.report | {"check_on_everyday_readings": clinical_probe(t)} for set_id, t in trained.items()
+            set_id: t.report
+            | {"check_on_made_up_visits": visit_checks(t.features, t.clip, t.threshold, t.model.predict_proba)}
+            for set_id, t in trained.items()
         },
     }
     return trained, report

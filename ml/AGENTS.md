@@ -42,12 +42,14 @@ Data sources:
 - The class rule (`classes_from_probabilities`) and the clip ranges are also in the app (`mobile/lib/risk/risk_model.dart`). Change both together.
 - Raise `MODEL_VERSION` in `train.py` with every retrained model that ships; the app stores it on each result. After training, run the mobile tests: they compare Dart with `mobile/test/risk/model-vectors.json`.
 - Tests use the made-up rows of `tests/conftest.py`, never the real file, so CI needs no download.
-- The models know no low-risk woman with a systolic BP below 120. Read decision 0007 before changing anything about that.
+- The dataset has no low-risk woman with a systolic BP below 120, so `synthetic.py` adds made-up rows (amendment A4, decision 0007). They are only fitted on: never put one in a validation fold or the hold-out set, and report the scenario checks apart from the scores on real rows.
+- Made-up ranges come from the Clinical Rules Table. A value it lacks goes into `synthetic.PROPOSED`, pending clinical review. Train again when the table changes.
 
 ## Layout
 
 - `mediqore_ml/`: the Python package.
   - `dataset.py`: loading, units, cleaning, groups, class balance.
+  - `synthetic.py`: the made-up training rows and the scenario checks (A4).
   - `evaluate.py`: class rule, metrics, threshold and candidate selection.
   - `explain.py`: SHAP ranges per class and their Urdu and English phrases (M4 FE-2).
   - `export.py`: ONNX with a plain `probabilities` output, and the parity check.
@@ -66,7 +68,7 @@ py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt    # runtime + dev tools + the mediqore_ml package
 python scripts/download_dataset.py     # or: python scripts/download_dataset.py --from-file <downloaded.csv>
-python -m mediqore_ml.train            # about 2 minutes; --check writes nothing
+python -m mediqore_ml.train            # about 3 minutes; --check writes nothing
 ruff check .                           # lint (CI)
 ruff format .                          # format
 pytest                                 # tests (CI); uses the fixture, no download needed

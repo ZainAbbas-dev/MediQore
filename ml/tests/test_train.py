@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 from imblearn.over_sampling import SMOTE
 
-from mediqore_ml import dataset, evaluate, explain, export, train
+from mediqore_ml import dataset, evaluate, explain, export, synthetic, train
 
 
 @pytest.fixture(scope="module")
@@ -52,8 +52,10 @@ def test_smote_sees_training_folds_only(rows, monkeypatch):
     features = dataset.INPUT_SETS["five_feature"]
     folds = train.folds_of(training)
     model = train.candidates()["logistic_regression C=1"]
-    train.out_of_fold(model, training[features], train.labels(training), folds)
-    assert seen == [len(fit) for fit, _ in folds]
+    extra = synthetic.training_rows(40, 1)
+    result = train.out_of_fold(model, training[features], train.labels(training), folds, extra)
+    assert seen == [len(fit) + len(extra) for fit, _ in folds]
+    assert len(result) == len(training), "made-up rows are never scored"
 
 
 def test_both_input_sets_are_reported_and_reach_the_target_on_easy_data(result):
@@ -62,6 +64,7 @@ def test_both_input_sets_are_reported_and_reach_the_target_on_easy_data(result):
     for part in report["input_sets"].values():
         assert part["holdout"]["per_class"]["high"]["recall"] >= evaluate.RECALL_TARGET
         assert set(part["holdout"]) >= {"roc_auc_ovr_macro", "macro_f1", "per_class", "confusion_matrix"}
+        assert part["holdout"]["rows"] == report["split"]["holdout_rows"], "real rows only"
         assert len(part["cross_validation"]) == 3
 
 
@@ -149,3 +152,25 @@ def test_the_shipped_files_are_the_ones_in_the_saved_metrics():
         frame = train._clipped(pd.DataFrame([v["features"] for v in own])[entry["features"]], entry["clip"])
         answered = export.onnx_probabilities(model, frame.to_numpy())
         assert np.abs(answered - np.array([v["probabilities"] for v in own])).max() < 1e-5
+
+
+def test_the_shipped_models_get_every_scenario_right():
+    """Amendment A4: a healthy 110/70 is low, and a danger reading is never called low."""
+    manifest = json.loads((train.APP_ASSETS / "risk-model.json").read_text("utf-8"))
+    for set_id, entry in manifest["input_sets"].items():
+        model = (train.APP_ASSETS / entry["file"]).read_bytes()
+
+        def predict(x, model=model):
+            return export.onnx_probabilities(model, x.to_numpy())
+
+        rest = entry["features"], entry["clip"], entry["high_risk_threshold"]
+        wrong = [v["visit"] for v in train.visit_checks(*rest, predict) if not v["right"]]
+        # The dataset itself labels 140/90 low in many rows; the raised_bp rule makes that visit Yellow
+        # in the app (mobile/test/risk/onnx_parity_test.dart). No other miss is allowed.
+        assert {(v["SystolicBP"], v["DiastolicBP"]) for v in wrong} <= {(140, 90)}, set_id
+        for name, rows in synthetic.check_rows(train.SCENARIO_SEEDS["report"]).items():
+            if synthetic.SCENARIOS[name].needs not in (None, *entry["features"]):
+                continue
+            p = predict(train._clipped(rows[entry["features"]], entry["clip"]))
+            found = evaluate.classes_from_probabilities(p, entry["high_risk_threshold"])
+            assert synthetic.right_share(name, found) >= train.SCENARIO_TARGET, (set_id, name)
