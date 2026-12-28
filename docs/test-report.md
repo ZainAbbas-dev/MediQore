@@ -196,6 +196,31 @@ Run locally on PostgreSQL 16; CI uses Node.js 24 and PostgreSQL 15. The camera, 
 - The Clinical Advisor's review of the numbers proposed in version 0.4.0 ([decision 0009](decisions/0009-pregnancy-journey.md)).
 - The immunisation schedule of a newborn child record is part of Module 8.
 
+## Module 10 completion run, 28 December 2026 (`dev`)
+
+| Suite | Result |
+|---|---|
+| Mobile unit and widget tests | 390 passed; `flutter analyze` clean |
+| Mobile end to end against the local API | 10 passed |
+| API | 346 passed; lint clean |
+| Portal | 105 passed; lint and production build clean |
+| Database | 40 passed; the new migration up, down and up again |
+| Clinical Rules Table | 113 passed |
+| Load check | 2,400 synthetic households, 995 women and 2,473 visits: every dashboard request answered in under 50 ms on the development machine |
+| Browser check | Dashboard, Registered women, LHW activity and LHW accounts at 1360 px and 390 px, without sideways scroll or script errors |
+
+Run locally on PostgreSQL 16; CI uses Node.js 24 and PostgreSQL 15. Synthetic data only.
+
+**Added:** referral completion and overdue follow-ups per LHW; polio and nutrition panels and maternal deaths to review on the dashboard; every emergency alert in the weekly and monthly reports; paging of long lists; indexes for the per-LHW counts; and the app's name written under the logo when the app opens.
+
+**Found and fixed on the way:** the map loaded only the latest 200 households, so an older household with a Red case could be missing from the high-risk layer. It now loads up to 2,000, Red cases first. Cluster circles could also cover each other.
+
+**Not done yet:**
+
+- Web push on staging, which needs the Firebase settings, and an installed portal on a real phone.
+- Field data for the immunisation and nutrition views, which comes with Modules 8 and 9 on the phone.
+- The opening animation on a real phone.
+
 ## Open items
 
 - Real-phone checks in airplane mode for every Phase 1 FE, in both languages, before Phase 1 is signed off (Definition of done).

@@ -37,6 +37,8 @@ The app syncs with a central server whenever a connection is available. Supervis
 >
 > **Module 6 (pregnancy journey)** is built on `dev`: the ANC plan with reminders and missed visits, TT doses, iron and folic acid, health reports read on the phone and checked by the LHW, the anaemia flag, trend graphs, the compliance score, the bilingual PDF progress report, and the pregnancy outcome with its child records. The camera, text recognition and reminders still need a real phone, and its new clinical numbers wait for the Clinical Advisor ([decision 0009](docs/decisions/0009-pregnancy-journey.md)).
 >
+> **Module 10 (dashboard and administration)** is built on `dev`: risk distribution, the map with its high-risk, coverage-gap and malnutrition layers, referral completion and overdue follow-ups per LHW, polio and nutrition panels, alerts with acknowledgement and web push, inactivity detection, weekly and monthly PDF and Excel reports, and the admin pages. The immunisation and nutrition views work on synthetic data and fill with field data once Modules 8 and 9 are on the phone. Web push still needs the Firebase settings on staging.
+>
 > **Data notice:** MediQore is developed and demonstrated on synthetic data only. No real patient data is used before IEC approval (LI-10). AI results are decision support, not a clinical diagnosis (LI-5).
 
 ## Components

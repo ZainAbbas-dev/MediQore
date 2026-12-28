@@ -93,14 +93,16 @@ Open the portal address in a browser (it can be installed as an app from the bro
 
 ### Supervisors
 
-- **Dashboard:** registered women, visits this week, LHWs synced today and sync conflicts to review; the households with GPS on the map; and each LHW's activity (last sync, women, visits, last visit, last sign-in). An LHW who has not synced for 2 days or more is highlighted. Filter by district, Union Council, LHW and period; the page refreshes when field data syncs, with a five-minute fallback and a **Reload** button.
-- **Registered women:** the women in your areas with their pregnancy file and history. Click the visit count to see her visits. The list also shows her ANC visits (done and missed), her latest haemoglobin and how the pregnancy ended. A maternal death is marked **Needs your review**.
+- **Dashboard:** registered women, visits this week, LHWs synced today and sync conflicts to review; the households with GPS on the map; and each LHW's activity (last sync, women, visits, referrals completed and overdue, missed ANC visits, last visit, last sign-in). An LHW who has not synced for 2 days or more is highlighted. Filter by district, Union Council, LHW and period; the page refreshes when field data syncs, with a five-minute fallback and a **Reload** button.
+- **Dashboard, child health:** the polio campaign panel shows households visited, children vaccinated, refusals, homes not available and children with no OPV dose recorded; the nutrition panel shows how many children were screened and found SAM, MAM, underweight or stunted.
+- **Map:** a numbered circle groups nearby households and takes the colour of the highest risk among them. Select it to zoom in. Very large areas show the high-risk households first.
+- **Registered women:** the women in your areas with their pregnancy file and history. Click the visit count to see her visits. The list also shows her ANC visits (done and missed), her latest haemoglobin and how the pregnancy ended. A maternal death is marked **Needs your review**; tick **Maternal deaths to review**, or open the card on the dashboard, to see only those. Long lists show one page at a time.
 - **Sync conflicts:** a visit held because the same woman already had a visit that day, next to the stored one with the differences highlighted. Keep both, keep the stored visit, or keep the new one.
 - **PIN reset codes (assigned supervisor):** confirm the LHW’s identity on the call and choose her account. Type the 6-digit reset code from her phone and read the 8-digit reply code back on the same call.
 - **Dashboard and Alerts.** Use the map layer selector to see household risk, high-risk clusters, immunisation coverage gaps or malnutrition hotspots. Recent emergencies show the LHW, recorded danger signs and contact attempts. Use **Acknowledge** from the dashboard or the Alerts page. Use **Turn on web notifications** when the portal offers it. On iPhone, add the portal to the home screen first.
 - **Children and Polio campaigns.** Review immunisation coverage, the Penta-1 zero-dose list, children with no recorded OPV dose, nutrition screenings and campaign follow-up by area and period.
 - **LHW activity.** The previous completed week is assessed after the phone completes another records sync. Use **Manage excluded weeks** to mark leave or campaign weeks.
-- **Reports.** Choose a weekly or monthly report and an area, then download the generated PDF or Excel file.
+- **Reports.** Choose a weekly or monthly report and an area, then download the generated PDF or Excel file. Each report has the maternal summary, high-risk cases, every emergency alert with its channels and acknowledgement, LHW activity, polio, immunisation and nutrition.
 
 ### Admins
 
