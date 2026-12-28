@@ -7,8 +7,10 @@ import { useLiveRecords } from '../hooks/live-records';
 // adds the ANC contacts, the latest verified haemoglobin and the outcome, with
 // a maternal death marked for review (M6 FE-1, FE-2, FE-4).
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/context';
 import Dialog from '../components/Dialog';
+import Pager from '../components/Pager';
 import { formatWhen } from '../format';
 
 // The six danger-sign questions of the visit (M3 FE-1), in the app's order.
@@ -164,15 +166,21 @@ export default function WomenPage() {
   const { request } = useAuth();
   const liveRevision = useLiveRecords();
   const [search, setSearch] = useState('');
+  const [offset, setOffset] = useState(0);
+  // The dashboard opens this page with only the maternal deaths to review (M6 FE-4).
+  const [params, setParams] = useSearchParams();
+  const needsReview = params.get('needsReview') === 'true';
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [open, setOpen] = useState(null); // the woman whose visits are shown
 
   useEffect(() => {
     let cancelled = false;
-    const params = new URLSearchParams();
-    if (search.trim()) params.set('search', search.trim());
-    const query = params.toString();
+    const queryParams = new URLSearchParams();
+    if (search.trim()) queryParams.set('search', search.trim());
+    if (needsReview) queryParams.set('needsReview', 'true');
+    if (offset) queryParams.set('offset', offset);
+    const query = queryParams.toString();
     request(`/women${query ? `?${query}` : ''}`)
       .then((result) => {
         if (cancelled) return;
@@ -185,7 +193,7 @@ export default function WomenPage() {
     return () => {
       cancelled = true;
     };
-  }, [request, search, liveRevision]);
+  }, [request, search, needsReview, offset, liveRevision]);
 
   const women = data?.women;
 
@@ -206,8 +214,18 @@ export default function WomenPage() {
             aria-label="Search"
             placeholder="Name, patient ID, husband or village"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setOffset(0);
+            }}
           />
+          <label className="checkbox-label">
+            <input type="checkbox" checked={needsReview} onChange={(e) => {
+              setParams(e.target.checked ? { needsReview: 'true' } : {}, { replace: true });
+              setOffset(0);
+            }} />
+            Maternal deaths to review
+          </label>
         </div>
       </div>
       {error && (
@@ -216,7 +234,7 @@ export default function WomenPage() {
         </p>
       )}
       {women && women.length === 0 && (
-        <p className="muted">{search.trim() ? 'No registered woman matches.' : 'No women have been registered yet.'}</p>
+        <p className="muted">{search.trim() || needsReview ? 'No registered woman matches.' : 'No women have been registered yet.'}</p>
       )}
       {women && women.length > 0 && (
         <>
@@ -327,6 +345,7 @@ export default function WomenPage() {
               </tbody>
             </table>
           </div>
+          <Pager total={data.total} limit={data.limit ?? 50} offset={offset} onPage={setOffset} label="Registered women pages" />
         </>
       )}
       {open && <VisitsDialog woman={open} onClose={() => setOpen(null)} />}

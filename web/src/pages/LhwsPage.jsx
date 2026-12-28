@@ -10,6 +10,8 @@ import { RequiredField, RequiredLegend } from '../components/RequiredField';
 import { useAuth } from '../auth/context';
 import { mobilePhoneError, normalizePhone } from '../phone-number';
 import Dialog from '../components/Dialog';
+import Pager from '../components/Pager';
+import { usePaged } from '../hooks/paged';
 import { formatWhen } from '../format';
 
 const areaLabel = (a) => `${a.district} › ${a.tehsil} › ${a.unionCouncil} › ${a.name}`;
@@ -121,6 +123,7 @@ function Credentials({ credentials, intro, onDone }) {
 export default function LhwsPage() {
   const { request } = useAuth();
   const [lhws, setLhws] = useState(null);
+  const { rows, pager } = usePaged(lhws, 25);
   const [areas, setAreas] = useState([]);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
@@ -276,7 +279,7 @@ export default function LhwsPage() {
               </tr>
             </thead>
             <tbody>
-              {lhws.map((lhw) => {
+              {rows.map((lhw) => {
                 const activated = lhw.devices.activated > 0;
                 return (
                   <tr key={lhw.id}>
@@ -320,6 +323,7 @@ export default function LhwsPage() {
           </table>
         </div>
       )}
+      <Pager {...pager} label="LHW account pages" />
       <p className="muted">
         Every change here is written to the audit log. A deactivation takes effect when the LHW&apos;s phone next connects.
       </p>

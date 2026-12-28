@@ -254,6 +254,8 @@ textarea {
 }
 
 /* Reserve the same value row even when a summary label wraps or contains a button. */
+.dashboard-summary:has(> :nth-child(7)) { grid-template-columns: repeat(auto-fit, minmax(min(210px, 45%), 1fr)); }
+
 .summary-cards .card {
   display: grid;
   grid-template-rows: minmax(2.6em, 1fr) auto;
@@ -1023,6 +1025,16 @@ td.row-actions button {
   border-bottom: 1px solid var(--border);
 }
 .map-controls, .pager { margin: 10px 0; }
+.panel-footer { margin-top: 14px; }
+.leaflet-tooltip.cluster-count {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font-weight: 700;
+}
+
 .checkbox-label {
   display: inline-flex;
   align-items: center;

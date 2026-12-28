@@ -135,6 +135,22 @@ describe('registered women (M2, M10 FE-1)', () => {
     expect(fetchMock.mock.calls.some(([url]) => url.endsWith('/women?search=dhok'))).toBe(true);
   });
 
+  it('shows 50 women at a time and starts again from the first page on a search', async () => {
+    const fetchMock = mockApi({
+      'GET /women': [200, { women: [woman], total: 120, limit: 50, offset: 0 }],
+      'GET /women?offset=50': [200, { women: [{ ...woman, id: 'w51', name: 'Fifty First' }], total: 120, limit: 50, offset: 50 }],
+      'GET /women?search=zz': [200, { women: [], total: 0, limit: 50, offset: 0 }],
+    });
+    renderApp('/women', { session: supervisorSession });
+    expect(await screen.findByText('1–50 of 120')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('Fifty First')).toBeInTheDocument();
+    expect(screen.getByText('51–100 of 120')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'zz' } });
+    expect(await screen.findByText('No registered woman matches.')).toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([url]) => url.includes('search=zz&offset'))).toBe(false);
+  });
+
   it('says when nobody is registered yet', async () => {
     mockApi({ 'GET /women': [200, { women: [], total: 0 }] });
     renderApp('/women', { session: supervisorSession });

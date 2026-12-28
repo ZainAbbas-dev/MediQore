@@ -44,8 +44,9 @@ const activity = {
   lhws: [{
     id: 'l1', lhwCode: 'LHW-00007', fullName: 'Sana Iqbal', isActive: true, area: 'Demo Area 1', unionCouncil: 'UC 1',
     district: 'Rawalpindi', visitsThisWeek: 3, visitsTotal: 41, womenRegistered: 12, lastVisitAt: '2026-10-04T05:00:00.000Z',
-    lastSyncAt: '2026-10-04T06:00:00.000Z', lastLoginAt: null,
+    lastSyncAt: '2026-10-04T06:00:00.000Z', lastLoginAt: null, referralsTotal: 4, referralsCompleted: 3, referralsOverdue: 1,
   }],
+  total: 1, limit: 25, offset: 0,
 };
 
 const summary = { registeredWomen: 37, visitsThisWeek: 12, pendingConflicts: 2, lhws: 16, lhwsSyncedToday: 13 };
@@ -63,6 +64,12 @@ const maternal = {
   offset: 0,
 };
 
+const polio = {
+  householdsVisited: 21, childrenEligible: 30, childrenVaccinated: 26, refusalHouseholds: 2,
+  notAvailableHouseholds: 3, partialHouseholds: 1, noOpv: 5,
+};
+const nutrition = { screenings: 19, childrenScreened: 18, sam: 1, mam: 4, normal: 13, underweight: 6, stunting: 7 };
+
 // The dashboard's answers; `overrides` replaces some of them.
 function dashboardApi(overrides = {}) {
   return mockApi({
@@ -74,7 +81,9 @@ function dashboardApi(overrides = {}) {
     'GET /inactivity': [200, { lhws: [] }],
     'GET /child-analytics/coverage': [200, { antigens: [], zeroDose: 0, coverageThreshold: 80 }],
     'GET /child-analytics/hotspots': [200, { households: [] }],
-    'GET /households': [200, { households: [household] }],
+    'GET /households': [200, { households: [household], total: 1, located: 1 }],
+    'GET /child-analytics/polio?limit=1': [200, { summary: polio }],
+    'GET /child-analytics/nutrition': [200, nutrition],
     ...overrides,
   });
 }
@@ -136,6 +145,57 @@ describe('dashboard (M10 FE-1)', () => {
     expect(row).toHaveTextContent(/Today \d/);
     expect(row).not.toHaveClass('stale');
     expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer token-1');
+  });
+
+  it('shows polio progress and nutrition results, and each LHW\'s referral completion', async () => {
+    dashboardApi();
+    renderApp('/', { session: supervisorSession });
+    const panel = async (name) => (await screen.findByRole('heading', { name })).closest('section');
+    expect(await panel('Polio campaign progress')).toHaveTextContent('Children vaccinated26 of 30');
+    expect(await panel('Polio campaign progress')).toHaveTextContent('No OPV dose recorded5');
+    expect(await panel('Nutrition screening')).toHaveTextContent('SAM1MAM4');
+    const row = screen.getByText('Sana Iqbal').closest('tr');
+    expect(row).toHaveTextContent('3 of 4 (75%)');
+    expect(row).toHaveTextContent('1 overdue');
+    expect(screen.queryByText('Maternal deaths to review')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('opens the maternal deaths to review from the dashboard (M6 FE-4)', async () => {
+    const fetchMock = dashboardApi({
+      'GET /dashboard/summary': [200, { ...summary, maternalDeathsToReview: 2 }],
+      'GET /women?needsReview=true': [200, { women: [], total: 0 }],
+      'GET /women': [200, { women: [], total: 0 }],
+    });
+    renderApp('/', { session: supervisorSession });
+    fireEvent.click(await screen.findByRole('link', { name: 'Maternal deaths to review' }));
+    const only = await screen.findByLabelText('Maternal deaths to review');
+    expect(only).toBeChecked();
+    expect(await screen.findByText('No registered woman matches.')).toBeInTheDocument();
+    fireEvent.click(only);
+    expect(await screen.findByText('No women have been registered yet.')).toBeInTheDocument();
+    expect(requested(fetchMock, '/women')).toBe(1);
+  });
+
+  it('says when the map cannot hold every household, and pages the LHW activity', async () => {
+    const second = { ...activity.lhws[0], id: 'l9', lhwCode: 'LHW-00026', fullName: 'Second Page' };
+    const fetchMock = dashboardApi({
+      'GET /households': [200, { households: [household], total: 3200, located: 3000 }],
+      'GET /dashboard/lhw-activity': [200, { ...activity, total: 26 }],
+      'GET /dashboard/lhw-activity?offset=25': [200, { lhws: [second], total: 26, limit: 25, offset: 25 }],
+    });
+    renderApp('/', { session: supervisorSession });
+    expect(await screen.findByRole('heading', { name: /1 of 3000, high-risk first/ })).toBeInTheDocument();
+    const pages = within(await screen.findByRole('navigation', { name: 'LHW activity pages' }));
+    expect(pages.getByText('1–25 of 26')).toBeInTheDocument();
+    fireEvent.click(pages.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('Second Page')).toBeInTheDocument();
+    expect(pages.getByRole('button', { name: 'Next' })).toBeDisabled();
+    // The five-minute refresh and Reload keep the page she is on.
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+    await act(async () => {});
+    expect(requested(fetchMock, '/dashboard/lhw-activity?offset=25')).toBe(2);
+    expect(requested(fetchMock, '/dashboard/lhw-activity')).toBe(1);
   });
 
   it('shows each recent referral with what became of it (M5 FE-3)', async () => {

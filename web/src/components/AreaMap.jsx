@@ -24,6 +24,9 @@ function FitToPoints({ points }) {
 }
 
 const COLORS = { red: '#b42318', yellow: '#926100', green: '#1e6b34', unknown: '#52736b' };
+// The width of a cluster's circle with a small gap.
+const CLUSTER_PIXELS = 38;
+const riskRank = ({ riskLevel }) => ['green', 'yellow', 'red'].indexOf(riskLevel);
 
 function HouseholdMarkers({ households }) {
   const map = useMap();
@@ -31,33 +34,37 @@ function HouseholdMarkers({ households }) {
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
   const groups = useMemo(() => {
     if (households.length < 25 || zoom >= 16) return households.map((h) => [h]);
-    const cells = new Map();
-    for (const home of households) {
-      const { x, y } = map.project([home.latitude, home.longitude], zoom);
-      const cell = `${Math.floor(x / 52)}:${Math.floor(y / 52)}`;
-      if (!cells.has(cell)) cells.set(cell, []);
-      cells.get(cell).push(home);
+    // Each household joins a cluster whose first household is close on the
+    // screen, or starts a new one, so two circles never cover each other.
+    const clusters = [];
+    for (const home of [...households].sort((a, b) => riskRank(b) - riskRank(a))) {
+      const point = map.project([home.latitude, home.longitude], zoom);
+      const near = clusters.find((cluster) => cluster.point.distanceTo(point) < CLUSTER_PIXELS);
+      if (near) near.homes.push(home);
+      else clusters.push({ point, homes: [home] });
     }
-    return [...cells.values()];
+    return clusters.map((cluster) => cluster.homes);
   }, [households, map, zoom]);
 
   return groups.map((group) => {
     const first = group[0];
-    const center = ['latitude', 'longitude'].map((field) => group.reduce((sum, home) => sum + home[field], 0) / group.length);
     const level = ['red', 'yellow', 'green'].find((risk) => group.some((h) => h.riskLevel === risk));
     const multiple = group.length > 1;
+    // A cluster shows only its number, inside the circle, so labels never cover each other.
     const label = multiple
-      ? `${group.length} households${level ? ` · highest risk ${level}` : ''}`
+      ? String(group.length)
       : [first.householdNumber, first.village, first.mapLabel || (level ? `Risk: ${level}` : 'Risk not assessed')].filter(Boolean).join(' · ');
     return (
       <CircleMarker
         key={first.id}
-        center={center}
-        radius={multiple ? 15 : 8}
-        pathOptions={{ color: COLORS[level] ?? COLORS.unknown, fillOpacity: 0.65 }}
+        center={[first.latitude, first.longitude]}
+        radius={multiple ? 17 : 8}
+        pathOptions={{ color: COLORS[level] ?? COLORS.unknown, fillOpacity: multiple ? 0.85 : 0.65 }}
         eventHandlers={multiple ? { click: () => map.fitBounds(group.map((h) => [h.latitude, h.longitude]), { padding: [32, 32], maxZoom: 16 }) } : undefined}
       >
-        <Tooltip permanent={multiple}>{label}</Tooltip>
+        {multiple
+          ? <Tooltip key="cluster" permanent direction="center" className="cluster-count">{label}</Tooltip>
+          : <Tooltip key="household">{label}</Tooltip>}
       </CircleMarker>
     );
   });

@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { RequiredMark } from '../components/RequiredField';
 import { can, useAuth } from '../auth/context';
 import Dialog from '../components/Dialog';
+import Pager from '../components/Pager';
+import { usePaged } from '../hooks/paged';
 import './ActivityPage.css';
 
 const PAKISTAN_DATE = new Intl.DateTimeFormat('en-GB', {
@@ -167,6 +169,7 @@ export default function ActivityPage() {
     return () => { ignore = true; };
   }, [request, refresh, liveRevision]);
 
+  const { rows: workers, pager } = usePaged(data?.lhws, 24);
   const reload = () => setRefresh((version) => version + 1);
   return (
     <>
@@ -182,7 +185,7 @@ export default function ActivityPage() {
       {data?.lhws.length === 0 && <p className="muted">No LHWs in your areas.</p>}
       {data?.lhws.length > 0 && (
         <div className="activity-workers">
-          {data.lhws.map((worker) => (
+          {workers.map((worker) => (
             <article className="card activity-worker" key={worker.id}>
               <div>
                 <h2>{worker.fullName}</h2>
@@ -205,6 +208,7 @@ export default function ActivityPage() {
           ))}
         </div>
       )}
+      <Pager {...pager} label="LHW pages" />
       {selected && (
         <ExclusionsDialog
           worker={selected}

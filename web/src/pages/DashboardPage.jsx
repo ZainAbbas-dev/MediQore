@@ -13,13 +13,13 @@ import { can, useAuth } from '../auth/context';
 import AreaMap from '../components/AreaMap';
 import ChildCoverageTable from '../components/ChildCoverageTable';
 import DashboardAlerts from '../components/DashboardAlerts';
+import ChildHealthPanels from '../components/ChildHealthPanels';
 import MaternalDashboard from '../components/MaternalDashboard';
+import Pager from '../components/Pager';
 import { InactivityStatus } from './ActivityPage';
 import { STALE_AFTER_DAYS, clock, formatWhen, isStale } from '../format';
 
 const NO_HOUSEHOLDS = [];
-// GET /households answers at most this many by default; the map title then says so.
-const HOUSEHOLD_LIMIT = 200;
 const REFRESH_EVERY_MS = 5 * 60 * 1000;
 const PERIODS = [
   ['', 'Any time'],
@@ -35,6 +35,12 @@ function queryString(values) {
   for (const [key, value] of Object.entries(values)) if (value) params.set(key, value);
   const text = params.toString();
   return text ? `?${text}` : '';
+}
+
+// Completed referrals of all she made, for example "3 of 4 (75%)".
+function referralRate({ referralsCompleted: completed, referralsTotal: total }) {
+  if (!total) return '–';
+  return `${completed} of ${total} (${Math.round(completed / total * 100)}%)`;
 }
 
 function SummaryCard({ label, value, total, to, attention }) {
@@ -60,13 +66,17 @@ export default function DashboardPage() {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [options, setOptions] = useState(NO_OPTIONS);
   const [summary, setSummary] = useState(null);
-  const [households, setHouseholds] = useState(null);
-  const [activity, setActivity] = useState(null);
+  const [mapData, setHouseholds] = useState(null);
+  const [activityPage, setActivity] = useState(null);
   const [maternal, setMaternal] = useState(null);
   const pageRequest = useRef(0);
   const maternalOffset = useRef(0);
+  const activityRequest = useRef(0);
+  const activityOffset = useRef(0);
   const [hotspots, setHotspots] = useState([]);
   const [coverage, setCoverage] = useState(null);
+  const [polio, setPolio] = useState(null);
+  const [nutrition, setNutrition] = useState(null);
   const [inactivity, setInactivity] = useState(null);
   const [mapLayer, setMapLayer] = useState('households');
   const [facilityMarkers, setFacilityMarkers] = useState(true);
@@ -84,26 +94,32 @@ export default function DashboardPage() {
   useEffect(() => {
     let cancelled = false;
     const generation = ++pageRequest.current;
+    const activityGeneration = ++activityRequest.current;
     const query = queryString(filters);
     Promise.allSettled([
       request(`/dashboard/summary${query}`),
       request(`/households${query}`),
-      request(`/dashboard/lhw-activity${query}`),
+      request(`/dashboard/lhw-activity${queryString({ ...filters, offset: activityOffset.current || '' })}`),
       request(`/dashboard/maternal${queryString({ ...filters, offset: maternalOffset.current || '' })}`),
       request(`/child-analytics/hotspots${query}`),
       request('/inactivity'),
       request(`/child-analytics/coverage${query}`),
-    ]).then(([summaryResult, householdsResult, activityResult, maternalResult, hotspotResult, inactivityResult, coverageResult]) => {
+      request(`/child-analytics/polio${queryString({ ...filters, limit: 1 })}`),
+      request(`/child-analytics/nutrition${query}`),
+    ]).then((results) => {
+      const [summaryResult, householdsResult, activityResult, maternalResult, hotspotResult, inactivityResult, coverageResult,
+        polioResult, nutritionResult] = results;
       if (cancelled) return;
       setSummary(summaryResult.status === 'fulfilled' ? summaryResult.value : null);
-      setHouseholds(householdsResult.status === 'fulfilled' ? householdsResult.value.households : null);
-      setActivity(activityResult.status === 'fulfilled' ? activityResult.value.lhws : null);
+      setHouseholds(householdsResult.status === 'fulfilled' ? householdsResult.value : null);
+      if (activityGeneration === activityRequest.current) setActivity(activityResult.status === 'fulfilled' ? activityResult.value : null);
       if (generation === pageRequest.current) setMaternal(maternalResult.status === 'fulfilled' ? maternalResult.value : null);
       setHotspots(hotspotResult.status === 'fulfilled' ? hotspotResult.value.households : []);
       setInactivity(inactivityResult.status === 'fulfilled' ? inactivityResult.value : null);
       setCoverage(coverageResult.status === 'fulfilled' ? coverageResult.value : null);
-      const failed = [summaryResult, householdsResult, activityResult, maternalResult, hotspotResult, inactivityResult, coverageResult]
-        .find((result) => result.status === 'rejected');
+      setPolio(polioResult.status === 'fulfilled' ? polioResult.value.summary : null);
+      setNutrition(nutritionResult.status === 'fulfilled' ? nutritionResult.value : null);
+      const failed = results.find((result) => result.status === 'rejected');
       setError(failed ? failed.reason.message : null);
       if (summaryResult.status === 'fulfilled' && householdsResult.status === 'fulfilled' && activityResult.status === 'fulfilled') {
         setUpdatedAt(new Date());
@@ -143,6 +159,7 @@ export default function DashboardPage() {
   const setFilter = (field) => (event) => {
     const value = event.target.value;
     maternalOffset.current = 0;
+    activityOffset.current = 0;
     setFilters((current) => {
       const next = { ...current, [field]: value };
       if (field === 'districtId') next.tehsilId = '';
@@ -167,6 +184,21 @@ export default function DashboardPage() {
     }
   }
 
+  async function changeActivityPage(offset) {
+    const generation = ++activityRequest.current;
+    try {
+      const data = await request(`/dashboard/lhw-activity${queryString({ ...filters, offset: offset || '' })}`);
+      if (generation !== activityRequest.current) return;
+      activityOffset.current = offset;
+      setActivity(data);
+      setError(null);
+    } catch (error) {
+      if (generation === activityRequest.current) setError(error.message);
+    }
+  }
+
+  const households = mapData?.households;
+  const activity = activityPage?.lhws;
   const filtered = Object.values(filters).some(Boolean);
   const mapped = households?.filter((h) => h.latitude !== null && h.longitude !== null).length;
   const now = updatedAt ?? new Date();
@@ -246,7 +278,11 @@ export default function DashboardPage() {
             </select>
           </label>
           {filtered && (
-            <button type="button" className="secondary" onClick={() => setFilters(EMPTY_FILTERS)}>
+            <button type="button" className="secondary" onClick={() => {
+              maternalOffset.current = 0;
+              activityOffset.current = 0;
+              setFilters(EMPTY_FILTERS);
+            }}>
               Clear filters
             </button>
           )}
@@ -270,6 +306,9 @@ export default function DashboardPage() {
           to={can(user, 'alerts.view') ? '/alerts' : undefined} attention={maternal?.unacknowledgedAlerts > 0} />
         <SummaryCard label="Sync conflicts to review" value={summary?.pendingConflicts}
           to={can(user, 'conflicts.resolve') ? '/conflicts' : undefined} attention={summary?.pendingConflicts > 0} />
+        {summary?.maternalDeathsToReview > 0 && (
+          <SummaryCard label="Maternal deaths to review" value={summary.maternalDeathsToReview} to="/women?needsReview=true" attention />
+        )}
       </section>
 
       {can(user, 'alerts.view') && (
@@ -287,7 +326,7 @@ export default function DashboardPage() {
             <span className="muted">
               {' '}
               · {mapped}
-              {households.length >= HOUSEHOLD_LIMIT ? ' of the latest 200' : ''}
+              {mapData.located > mapped ? ` of ${mapData.located}, high-risk first` : ''}
             </span>
           )}
         </h2>
@@ -313,7 +352,7 @@ export default function DashboardPage() {
             ? filtered
               ? 'No households match these filters.'
               : 'No households have been synced yet.'
-            : 'Risk markers use the latest assessment for each active pregnancy.'}
+            : 'A numbered circle groups nearby households and shows the highest risk among them; select it to zoom in. Risk uses the latest assessment for each active pregnancy.'}
         </p>
       </section>
 
@@ -325,6 +364,8 @@ export default function DashboardPage() {
           <ChildCoverageTable antigens={coverage.antigens} threshold={coverage.coverageThreshold} />
         </section>
       )}
+
+      <ChildHealthPanels polio={polio} nutrition={nutrition} />
 
       <section className="panel" aria-labelledby="activity-title">
         <h2 className="panel-title" id="activity-title">
@@ -369,7 +410,10 @@ export default function DashboardPage() {
                       <td>{lhw.womenRegistered}</td>
                       <td>{lhw.visitsThisWeek}</td>
                       <td>{lhw.visitsTotal}</td>
-                      <td>{lhw.referralsCompleted ?? '–'}</td>
+                      <td className="nowrap">
+                        {referralRate(lhw)}
+                        {lhw.referralsOverdue > 0 && <div className="danger-signs">{lhw.referralsOverdue} overdue</div>}
+                      </td>
                       <td>{lhw.missedAnc ?? '–'}</td>
                       <td><InactivityStatus inactivity={activityStatus.get(lhw.id)?.inactivity} lastSyncAt={activityStatus.get(lhw.id)?.lastSyncAt} /></td>
                       <td className="nowrap">{formatWhen(lhw.lastVisitAt, now, { withTime: false }) ?? '–'}</td>
@@ -381,6 +425,7 @@ export default function DashboardPage() {
             </table>
           </div>
         )}
+        {activityPage && <Pager total={activityPage.total ?? 0} limit={activityPage.limit ?? 25} offset={activityPage.offset ?? 0} onPage={changeActivityPage} label="LHW activity pages" />}
         {activity && activity.some((l) => l.isActive && isStale(l.lastSyncAt, now)) && (
           <p className="muted">Highlighted: no sync for {STALE_AFTER_DAYS} days or more.</p>
         )}

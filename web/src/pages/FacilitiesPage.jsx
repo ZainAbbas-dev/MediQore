@@ -6,6 +6,8 @@ import { RequiredField, RequiredLegend } from '../components/RequiredField';
 import { useAuth } from '../auth/context';
 import { contactPhoneError, normalizePhone } from '../phone-number';
 import Dialog from '../components/Dialog';
+import Pager from '../components/Pager';
+import { usePaged } from '../hooks/paged';
 
 const NUTRITION_REHABILITATION_CENTRE = 'Nutrition Rehabilitation Centre';
 
@@ -150,6 +152,7 @@ export default function FacilitiesPage() {
   const [kind, setKind] = useState('hospitals');
   const [districtId, setDistrictId] = useState('');
   const [facilities, setFacilities] = useState(null);
+  const { rows, pager } = usePaged(facilities, 25);
   const [districts, setDistricts] = useState([]);
   const [error, setError] = useState(null);
   const [dialog, setDialog] = useState(null); // { type, facility? }
@@ -257,7 +260,7 @@ export default function FacilitiesPage() {
               </tr>
             </thead>
             <tbody>
-              {facilities.map((f) => (
+              {rows.map((f) => (
                 <tr key={f.id}>
                   <td>
                     {f.name}
@@ -282,6 +285,7 @@ export default function FacilitiesPage() {
           </table>
         </div>
       )}
+      <Pager {...pager} label="Facility pages" />
 
       {dialog?.type === 'create' && (
         <Dialog title={`Add ${def.one}`}>
