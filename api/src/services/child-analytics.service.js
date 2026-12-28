@@ -216,7 +216,7 @@ async function polioFollowUp(viewer, selection = {}, client = db) {
 }
 
 async function hotspots(viewer, selection = {}, client = db) {
-  const { page, limit, offset } = pageOptions({ ...selection, limit: selection.limit ?? 500 });
+  const { page, limit, offset } = pageOptions({ ...selection, limit: selection.limit ?? 2000 });
   const { rows: [result] } = await client.query(
     `WITH ${FILTERS}, ${CHILDREN}, ${EPI}, ${NUTRITION},
      household_counts AS (

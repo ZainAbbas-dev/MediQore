@@ -12,8 +12,8 @@ const pakistanToday = () => new Date(Date.now() + 5 * 60 * 60 * 1000).toISOStrin
 // patients), with how many visits each has had (M3 FE-1). A supervisor sees only their assigned areas, an admin sees all.
 // Each row carries the woman's household, her latest pregnancy and her
 // obstetric history, so the list needs one request.
-async function listForPortal(user, { search, limit }) {
-  const params = [limit];
+async function listForPortal(user, { search, limit, offset = 0, needsReview }) {
+  const params = [];
   const filters = ['w.deleted_at IS NULL'];
   if (user.role === 'supervisor') {
     params.push(await supervisorAreaIds(db, user.id));
@@ -25,8 +25,20 @@ async function listForPortal(user, { search, limit }) {
     filters.push(`(w.name ILIKE ${p} OR w.patient_code ILIKE ${p} OR w.husband_name ILIKE ${p} OR h.village ILIKE ${p})`);
   }
 
+  if (needsReview) {
+    filters.push(`EXISTS (SELECT 1 FROM pregnancies g JOIN pregnancy_outcomes e ON e.pregnancy_id = g.id
+      WHERE g.woman_id = w.id AND g.deleted_at IS NULL AND e.deleted_at IS NULL AND e.needs_review)`);
+  }
+
+  const matching = `FROM women w JOIN households h ON h.id = w.household_id WHERE ${filters.join(' AND ')}`;
+  const { rows: [{ total }] } = await db.query(`SELECT count(*)::int AS total ${matching}`, params);
+  // The page is chosen first, so the visit, ANC and outcome lookups run only for its women.
   const { rows } = await db.query(
-    `SELECT w.id, w.patient_code, w.name, w.age, w.husband_name, w.contact_number, w.server_seq, w.synced_at,
+    `WITH page AS (
+       SELECT w.id ${matching}
+       ORDER BY w.server_seq DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}
+     )
+     SELECT w.id, w.patient_code, w.name, w.age, w.husband_name, w.contact_number, w.server_seq, w.synced_at,
             w.area_id, a.name AS area_name,
             h.id AS household_id, h.village, h.address, h.latitude, h.longitude,
             lp.lhw_code AS registered_by_code, u.full_name AS registered_by_name,
@@ -35,9 +47,8 @@ async function listForPortal(user, { search, limit }) {
             p.outcome_type, p.outcome_on, p.place, p.needs_review, p.anc_completed, p.anc_missed,
             hb.verified_hb_g_dl, hb.hb_measured_on,
             o.previous_pregnancies, o.previous_c_sections, o.stillbirths, o.known_conditions,
-            v.visit_count, v.last_visit_at,
-            count(*) OVER () AS total
-     FROM women w
+            v.visit_count, v.last_visit_at
+     FROM page JOIN women w ON w.id = page.id
      JOIN areas a ON a.id = w.area_id
      JOIN households h ON h.id = w.household_id
      JOIN users u ON u.id = w.created_by
@@ -66,14 +77,14 @@ async function listForPortal(user, { search, limit }) {
        FROM visits vi JOIN pregnancies pv ON pv.id = vi.pregnancy_id
        WHERE pv.woman_id = w.id AND vi.deleted_at IS NULL
      ) v ON true
-     WHERE ${filters.join(' AND ')}
-     ORDER BY w.server_seq DESC
-     LIMIT $1`,
-    params,
+     ORDER BY w.server_seq DESC`,
+    [...params, limit, offset],
   );
 
   return {
-    total: rows.length ? Number(rows[0].total) : 0,
+    total,
+    limit,
+    offset,
     women: rows.map((row) => ({
       id: row.id,
       patientCode: row.patient_code,

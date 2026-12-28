@@ -5,7 +5,8 @@ const { supervisorAreaIds } = require('./scope.service');
 // areas, an admin sees all. Used by the dashboard map and table (M10 FE-1),
 // which filter them by district, tehsil, Union Council, LHW and time period. The time
 // period counts days back from when the server received the household, never
-// from the phone's clock (LI-7).
+// from the phone's clock (LI-7). Households with a Red case come first, so the
+// high-risk layer never misses one when an area has more households than `limit`.
 async function listForPortal(user, { limit, districtId, tehsilId, unionCouncilId, lhwId, days }) {
   const params = [limit];
   const where = ['h.deleted_at IS NULL'];
@@ -28,7 +29,8 @@ async function listForPortal(user, { limit, districtId, tehsilId, unionCouncilId
   const { rows } = await db.query(
     `SELECT h.id, h.household_number, h.village, h.address, h.latitude, h.longitude,
             h.area_id, a.name AS area_name, uc.name AS union_council_name, lp.lhw_code,
-            h.server_seq, h.synced_at, h.created_on_device, risk.risk_level
+            h.server_seq, h.synced_at, h.created_on_device, risk.risk_level,
+            count(*) OVER ()::int AS total, count(h.latitude) OVER ()::int AS located
      FROM households h
      JOIN areas a ON a.id = h.area_id
      JOIN union_councils uc ON uc.id = a.union_council_id
@@ -49,12 +51,12 @@ async function listForPortal(user, { limit, districtId, tehsilId, unionCouncilId
          AND p.deleted_at IS NULL AND p.status = 'active'
      ) risk ON true
      WHERE ${where.join(' AND ')}
-     ORDER BY h.server_seq DESC
+     ORDER BY (risk.risk_level IS NOT DISTINCT FROM 'red') DESC, h.server_seq DESC
      LIMIT $1`,
     params,
   );
 
-  return rows.map((row) => ({
+  const households = rows.map((row) => ({
     id: row.id,
     householdNumber: row.household_number,
     village: row.village,
@@ -70,6 +72,7 @@ async function listForPortal(user, { limit, districtId, tehsilId, unionCouncilId
     syncedAt: row.synced_at,
     createdOnDevice: row.created_on_device,
   }));
+  return { households, total: rows[0]?.total ?? 0, located: rows[0]?.located ?? 0 };
 }
 
 module.exports = { listForPortal };

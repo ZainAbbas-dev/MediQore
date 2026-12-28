@@ -31,6 +31,26 @@ async function maternalData(client, areaId, start, end) {
        SELECT r.*, b.stops_at FROM referrals r
        JOIN pregnancy_scope p ON p.id = r.pregnancy_id AND p.area_id = r.area_id CROSS JOIN bounds b
        WHERE r.deleted_at IS NULL AND r.referred_at >= b.starts_at AND r.referred_at < b.stops_at
+     ), period_alerts AS (
+       -- M5 FE-5, M10 FE-2: every emergency raised in the period, as it stood when the period ended.
+       SELECT p.patient_code AS "patientCode",
+              to_char(a.raised_at AT TIME ZONE 'Asia/Karachi', 'YYYY-MM-DD HH24:MI') AS "raisedAt",
+              coalesce(l.lhw_code, u.username) AS "lhwCode",
+              (SELECT coalesce(jsonb_agg(DISTINCT t.channel), '[]') FROM alert_attempts t
+               WHERE t.alert_id = a.id AND t.area_id = a.area_id AND t.deleted_at IS NULL
+                 AND t.status IN ('sent','delivered') AND t.attempted_at < b.stops_at) AS channels,
+              a.escalation_seconds AS "escalationSeconds",
+              to_char(ack.at AT TIME ZONE 'Asia/Karachi', 'YYYY-MM-DD HH24:MI') AS "acknowledgedAt",
+              a.server_seq
+       FROM emergency_alerts a
+       JOIN pregnancy_scope p ON p.id = a.pregnancy_id AND p.area_id = a.area_id CROSS JOIN bounds b
+       JOIN users u ON u.id = a.created_by
+       LEFT JOIN lhw_profiles l ON l.user_id = a.created_by
+       LEFT JOIN LATERAL (
+         SELECT min(acknowledged_at) AS at FROM alert_acknowledgements ack
+         WHERE ack.alert_id = a.id AND ack.area_id = a.area_id AND ack.deleted_at IS NULL AND ack.acknowledged_at < b.stops_at
+       ) ack ON true
+       WHERE a.deleted_at IS NULL AND a.raised_at >= b.starts_at AND a.raised_at < b.stops_at
      ), open_alerts AS (
        SELECT a.id FROM emergency_alerts a
        JOIN pregnancy_scope p ON p.id = a.pregnancy_id AND p.area_id = a.area_id CROSS JOIN bounds b
@@ -76,11 +96,14 @@ async function maternalData(client, areaId, start, end) {
               'referrals', (SELECT count(*) FROM period_referrals),
               'referralsAttended', (SELECT count(*) FROM period_referrals
                 WHERE attended AND (outcome_recorded_at IS NULL OR outcome_recorded_at < stops_at)),
+              'emergencyAlerts', (SELECT count(*) FROM period_alerts),
               'unacknowledgedAlerts', (SELECT count(*) FROM open_alerts),
               'ancDue', (SELECT count(*) FROM anc),
               'ancMissed', (SELECT count(*) FROM anc WHERE completed_at IS NULL OR completed_at >= stops_at)
             ) AS maternal,
             coalesce((SELECT jsonb_agg(red_cases ORDER BY "visitedOn" DESC, "patientCode") FROM red_cases), '[]') AS risk,
+            coalesce((SELECT jsonb_agg(to_jsonb(x) - 'server_seq' ORDER BY x."raisedAt" DESC, x.server_seq DESC)
+                      FROM period_alerts x), '[]') AS alerts,
             coalesce((SELECT jsonb_agg(outcome_counts ORDER BY outcome) FROM outcome_counts), '[]') AS outcomes,
             coalesce((SELECT jsonb_agg(activity ORDER BY "lhwCode") FROM activity), '[]') AS activity`,
     [areaId, start, end],

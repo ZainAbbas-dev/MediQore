@@ -10,5 +10,6 @@ module.exports = {
   coverage: read(analytics.coverage),
   polio: read(analytics.polio),
   polioFollowUp: read(analytics.polioFollowUp),
+  nutrition: read(analytics.nutrition),
   hotspots: read(analytics.hotspots),
 };

@@ -159,8 +159,8 @@ describeDb('Module 3: visits through sync', () => {
       const mine = await get(supervisor, '/dashboard/summary');
       const all = await get(admin, '/dashboard/summary');
 
-      expect(mine.body).toEqual({ registeredWomen: 1, visitsThisWeek: 2, pendingConflicts: 0, lhws: 1, lhwsSyncedToday: 1 });
-      expect(all.body).toEqual({ registeredWomen: 2, visitsThisWeek: 3, pendingConflicts: 0, lhws: 2, lhwsSyncedToday: 2 });
+      expect(mine.body).toEqual({ registeredWomen: 1, visitsThisWeek: 2, pendingConflicts: 0, maternalDeathsToReview: 0, lhws: 1, lhwsSyncedToday: 1 });
+      expect(all.body).toEqual({ registeredWomen: 2, visitsThisWeek: 3, pendingConflicts: 0, maternalDeathsToReview: 0, lhws: 2, lhwsSyncedToday: 2 });
       const women = await get(supervisor, '/women');
       expect(women.body.women[0].visits).toEqual({ count: 2, lastVisitAt: now });
     });

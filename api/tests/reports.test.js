@@ -149,8 +149,11 @@ describeDb('scheduled M10 reports', () => {
       VALUES ($1,$2,$3,'2026-05-28T10:00:00Z',true,'2026-05-28T11:00:00Z'),
              ($1,$2,$3,'2026-05-29T08:00:00Z',true,'2026-05-31T19:00:00Z')`, source);
     const { rows: [alert] } = await query(`INSERT INTO emergency_alerts
-      (area_id, created_by, pregnancy_id, visit_recorded_at, raised_at, status)
-      VALUES ($1,$2,$3,'2026-05-29T08:00:00Z','2026-05-29T08:00:00Z','acknowledged') RETURNING id`, source);
+      (area_id, created_by, pregnancy_id, visit_recorded_at, raised_at, escalation_seconds, status)
+      VALUES ($1,$2,$3,'2026-05-29T08:00:00Z','2026-05-29T08:00:00Z',90,'acknowledged') RETURNING id`, source);
+    await query(`INSERT INTO alert_attempts (area_id, created_by, alert_id, channel, recipient, status, attempted_at)
+      VALUES ($1,$2,$3,'sms','supervisor','failed','2026-05-29T08:01:00Z'),
+             ($1,$2,$3,'internet','supervisor','sent','2026-05-29T08:01:30Z')`, [ids.areaA, ids.lhwA, alert.id]);
     await query(`INSERT INTO alert_acknowledgements (area_id, created_by, alert_id, method, acknowledged_at)
       VALUES ($1,$2,$3,'dashboard','2026-05-31T19:00:00Z')`, [ids.areaA, ids.supervisorA, alert.id]);
     const { rows: [child] } = await query(`INSERT INTO children (area_id, created_by, household_id, name, date_of_birth, sex)
@@ -175,9 +178,12 @@ describeDb('scheduled M10 reports', () => {
     expect(counts('Maternal health')).toMatchObject({
       'Pregnancies registered': 1, 'Home visits': 2, 'Women with a red result': 1,
       'Women with an emergency result': 1, 'Referrals made': 2, 'Referrals attended by period end': 1,
-      'Referral completion (%)': 50, 'Alerts unacknowledged at period end': 1,
+      'Referral completion (%)': 50, 'Emergency alerts raised': 1, 'Alerts unacknowledged at period end': 1,
     });
     expect(workbook.getWorksheet('High-risk cases').getRow(6).values.slice(1)).toEqual(['SYNTH-REPORT-A', '2026-05-29', 'Yes']);
+    // Acknowledged on Monday at 00:00 Pakistan time, after the week had ended.
+    expect(workbook.getWorksheet('Emergency alerts').getRow(6).values.slice(1)).toEqual(
+      ['SYNTH-REPORT-A', '2026-05-29 13:00', 'LHW-A', 'Internet', 1.5, 'Not acknowledged']);
     expect(counts('Polio progress')).toMatchObject({ 'Households visited': 1, 'Partially covered households': 1 });
     expect(counts('Immunisation')['WHO zero-dose children (no Penta-1 after due age)']).toBe(1);
     expect(counts('Nutrition')).toMatchObject({ 'Screenings': 2, 'Distinct children screened': 1, 'Children with SAM': 1 });
@@ -204,7 +210,7 @@ const sample = {
   area: { id: 'test', areaName: 'Synthetic Area', districtName: 'Synthetic District' },
   period: 'weekly', periodStart: '2026-05-25', periodEnd: '2026-05-31',
   maternal: { registrations: 2, visits: 4, highRisk: 1, referrals: 2, referralsAttended: 1, unacknowledgedAlerts: 1 },
-  outcomes: [], risk: [], activity: [],
+  outcomes: [], risk: [], alerts: [], activity: [],
   coverage: { scheduleVersion: 'test', zeroDose: 1, noOpv: 1, antigens: [] },
   polio: { summary: {}, rounds: [] }, nutrition: { screenings: 4, sam: 1 },
 };
@@ -213,7 +219,7 @@ it('writes numeric workbook cells and all health sections', async () => {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(await renderReport('xlsx', sample));
   expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual([
-    'Maternal health', 'High-risk cases', 'LHW activity', 'Polio progress', 'Immunisation', 'Nutrition',
+    'Maternal health', 'High-risk cases', 'Emergency alerts', 'LHW activity', 'Polio progress', 'Immunisation', 'Nutrition',
   ]);
   expect(workbook.getWorksheet('Maternal health').getColumn(2).values).toContain(4);
   expect(workbook.getWorksheet('Maternal health').getCell('A1').font.color.argb).toBe('FF723D67');

@@ -82,11 +82,11 @@ From the roadmap:
   - Each pushed record runs in a savepoint: a record that breaks a database rule is refused with a reason (`DUPLICATE_PATIENT_ID`, `ACTIVE_PREGNANCY_EXISTS`, `DUPLICATE_RECORD`) and the rest of the batch still applies.
   - `src/db/pool.js` reads DATE columns as `YYYY-MM-DD` text, never as a JavaScript Date.
 - Portal reads, all area-scoped for supervisors (M10 FE-1):
-  - `GET /households`: the map, filtered by `districtId`, `tehsilId`, `unionCouncilId`, `lhwId` and `days` (received by the server in the last so many days).
-  - `GET /women`: registered women with household, latest pregnancy, obstetric history and visit count, search.
+  - `GET /households`: the map, filtered by `districtId`, `tehsilId`, `unionCouncilId`, `lhwId` and `days` (received by the server in the last so many days). Households with a Red case come first, so `limit` (2,000) never hides one; `total` and `located` count all of them.
+  - `GET /women`: registered women with household, latest pregnancy, obstetric history and visit count, with search, paging (`limit`, `offset`, `total`) and `needsReview` for the maternal deaths to review (M6 FE-4).
   - `GET /women/:id/visits`: one woman's visits over all her pregnancies, with every visit field, latest first by `server_seq` (404 outside a supervisor's areas).
-  - `GET /dashboard/summary`: registered women, visits this week, pending conflicts, active LHWs and LHWs synced today, narrowed by `districtId`, `tehsilId`, `unionCouncilId` and `lhwId` (`placeConditions` in `dashboard.service.js`).
-  - `GET /dashboard/lhw-activity`: per LHW, visits this week and in total, women registered, last visit, last sync and last login, with the same filters.
+  - `GET /dashboard/summary`: registered women, visits this week, pending conflicts, maternal deaths to review, active LHWs and LHWs synced today, narrowed by `districtId`, `tehsilId`, `unionCouncilId` and `lhwId` (`placeConditions` in `dashboard.service.js`).
+  - `GET /dashboard/lhw-activity`: per LHW, visits this week and in total, women registered, referrals made, completed and overdue, missed ANC contacts, last visit, last sync and last login, with the same filters, 25 LHWs a page.
     - Last sync (`LAST_SYNC`): the latest push or pull from her phone (`devices.last_sync_at`, set by `requireActivatedDevice` in `sync.service.js`), or the latest record the server received from her. Pull checks the phone before its read-only snapshot, because the check writes the time.
   - `GET /dashboard/filters`: the districts, tehsils, Union Councils and LHWs the viewer may filter by.
 - Admin panel (M10 FE-3, admins only), every change with an audit row:

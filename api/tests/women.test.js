@@ -204,6 +204,16 @@ describeDb('Module 2: registration records through sync, and the portal list', (
       expect(byCode.body.women.map((w) => w.patientCode)).toEqual(['LHW-B-0001']);
     });
 
+    it('pages the list, newest first, and keeps the total on every page', async () => {
+      const page = async (path) => (await list(tokenFor(ids.admin, 'admin'), path)).body;
+      const all = await page('');
+      expect(all.total).toBeGreaterThan(1);
+      const second = await page('?limit=1&offset=1');
+      expect(second).toMatchObject({ total: all.total, limit: 1, offset: 1 });
+      expect(second.women.map((w) => w.id)).toEqual([all.women[1].id]);
+      expect(await page(`?offset=${all.total}`)).toMatchObject({ total: all.total, women: [] });
+    });
+
     it('shows an admin every area', async () => {
       const res = await list(tokenFor(ids.admin, 'admin'));
 

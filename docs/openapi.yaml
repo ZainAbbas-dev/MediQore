@@ -434,7 +434,7 @@ paths:
     get:
       tags: [Households]
       summary: Households visible to a supervisor or admin
-      description: A supervisor sees only their assigned areas; an admin sees all. Newest first; deleted households are left out. The dashboard map filters them (M10 FE-1).
+      description: A supervisor sees only their assigned areas; an admin sees all. Households with a Red case come first, then the newest; deleted households are left out. The dashboard map filters them (M10 FE-1).
       operationId: listHouseholds
       parameters:
         - name: limit
@@ -442,8 +442,8 @@ paths:
           schema:
             type: integer
             minimum: 1
-            maximum: 500
-            default: 200
+            maximum: 2000
+            default: 2000
         - name: districtId
           in: query
           schema:
@@ -479,12 +479,14 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [households]
+                required: [households, total, located]
                 properties:
                   households:
                     type: array
                     items:
                       $ref: '#/components/schemas/Household'
+                  total: { type: integer, description: Number of matching households. }
+                  located: { type: integer, description: How many of them have GPS. }
         '401':
           $ref: '#/components/responses/Error'
         '403':
@@ -512,7 +514,14 @@ paths:
             type: integer
             minimum: 1
             maximum: 500
-            default: 200
+            default: 50
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 1000000, default: 0 }
+        - name: needsReview
+          in: query
+          description: Only women whose maternal death is marked for review (M6 FE-4).
+          schema: { type: boolean, enum: [true] }
       responses:
         '200':
           description: Registered women.
@@ -529,6 +538,8 @@ paths:
                   total:
                     type: integer
                     description: Number of matching women, which can be more than the list holds.
+                  limit: { type: integer }
+                  offset: { type: integer }
         '400':
           $ref: '#/components/responses/Error'
         '401':
@@ -1367,6 +1378,43 @@ paths:
           $ref: '#/components/responses/Error'
         '403':
           $ref: '#/components/responses/Error'
+  /child-analytics/nutrition:
+    get:
+      tags: [Module 10]
+      operationId: getChildNutrition
+      summary: Nutrition screening totals from each child's latest screening
+      description: Requires records.view. Filters are intersected with the supervisor's assigned areas.
+      parameters:
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - *id009
+      - *id012
+      - *id013
+      - *id014
+      responses:
+        '200':
+          description: Screening totals.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [screenings, childrenScreened, sam, mam, normal, underweight, stunting]
+                properties:
+                  screenings: { type: integer }
+                  childrenScreened: { type: integer }
+                  sam: { type: integer }
+                  mam: { type: integer }
+                  normal: { type: integer }
+                  underweight: { type: integer }
+                  stunting: { type: integer }
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
   /child-analytics/hotspots:
     get:
       tags:
@@ -1683,7 +1731,7 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [registeredWomen, visitsThisWeek, pendingConflicts, lhws, lhwsSyncedToday]
+                required: [registeredWomen, visitsThisWeek, pendingConflicts, maternalDeathsToReview, lhws, lhwsSyncedToday]
                 properties:
                   registeredWomen:
                     type: integer
@@ -1691,6 +1739,9 @@ paths:
                     type: integer
                   pendingConflicts:
                     type: integer
+                  maternalDeathsToReview:
+                    type: integer
+                    description: Maternal deaths marked for the supervisor to review (M6 FE-4).
                   lhws:
                     type: integer
                     description: Active LHWs.
@@ -1784,6 +1835,12 @@ paths:
           in: query
           schema: { type: integer, minimum: 1, maximum: 366 }
           description: Activity and record lookback window in days.
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 25 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 100000, default: 0 }
       responses:
         '200':
           description: LHWs, ordered by district, Union Council and LHW ID.
@@ -1791,8 +1848,11 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [lhws]
+                required: [lhws, total, limit, offset]
                 properties:
+                  total: { type: integer, description: Number of matching LHWs. }
+                  limit: { type: integer }
+                  offset: { type: integer }
                   lhws:
                     type: array
                     items:
@@ -3344,6 +3404,16 @@ components:
         visitsTotal:
           type: integer
         womenRegistered:
+          type: integer
+        referralsTotal:
+          type: integer
+        referralsCompleted:
+          type: integer
+          description: Referrals the woman attended.
+        referralsOverdue:
+          type: integer
+          description: No outcome recorded and the follow-up date has passed.
+        missedAnc:
           type: integer
         lastVisitAt:
           type: [string, 'null']

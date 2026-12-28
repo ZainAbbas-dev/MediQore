@@ -33,6 +33,9 @@ router.get('/changes', validate({ query: Joi.object({ after: Joi.string().hex().
 });
 router.get('/summary', validate({ query: placeQuery }), dashboardController.summary);
 router.get('/filters', dashboardController.filters);
-router.get('/lhw-activity', validate({ query: placeQuery }), dashboardController.lhwActivity);
+router.get('/lhw-activity', validate({ query: placeQuery.keys({
+  limit: Joi.number().integer().min(1).max(200).default(25),
+  offset: Joi.number().integer().min(0).max(100000),
+}) }), dashboardController.lhwActivity);
 
 module.exports = router;

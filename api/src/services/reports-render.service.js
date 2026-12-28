@@ -6,6 +6,7 @@ const { pipeline } = require('node:stream/promises');
 const ExcelJS = require('exceljs');
 
 const FONT = path.resolve(__dirname, '../../../mobile/assets/fonts/JameelNooriNastaleeq.ttf');
+const CHANNELS = { internet: 'Internet', sms: 'SMS', call: 'Call' };
 const percent = (numerator, denominator) => denominator ? Math.round(numerator / denominator * 1000) / 10 : null;
 
 function reportTitle(report) {
@@ -30,6 +31,7 @@ function sections(report) {
           ['Home visits', m.visits], ['Women with a red result', m.highRisk], ['Women with an emergency result', m.emergencies],
           ['Referrals made', m.referrals], ['Referrals attended by period end', m.referralsAttended],
           ['Referral completion (%)', percent(m.referralsAttended, m.referrals)],
+          ['Emergency alerts raised', m.emergencyAlerts],
           ['Alerts unacknowledged at period end', m.unacknowledgedAlerts], ['ANC visits due', m.ancDue],
           ['ANC visits missed by period end', m.ancMissed],
         ] },
@@ -44,6 +46,15 @@ function sections(report) {
       tables: [{ headers: ['Patient ID', 'Visit date', 'Emergency during period'], rows: report.risk.map((row) => [
         row.patientCode, row.visitedOn, row.emergency ? 'Yes' : 'No',
       ]) }],
+    },
+    {
+      name: 'Emergency alerts', description: 'Every emergency raised during the period, with the channels that were sent, the time from raising the alert to the first attempt, and the acknowledgement by period end (Pakistan time).',
+      tables: [{ headers: ['Patient ID', 'Raised', 'LHW code', 'Channels sent', 'Time to escalation (min)', 'Acknowledged'],
+        rows: report.alerts.map((row) => [
+          row.patientCode, row.raisedAt, row.lhwCode, row.channels.map((channel) => CHANNELS[channel] ?? channel).join(', ') || 'None',
+          row.escalationSeconds === null ? null : Math.round(row.escalationSeconds / 6) / 10,
+          row.acknowledgedAt ?? 'Not acknowledged',
+        ]) }],
     },
     {
       name: 'LHW activity', description: 'Visits and pregnancy registrations attributed to the LHW who recorded them in this area.',
@@ -156,7 +167,7 @@ function reportHtml(report, fontUrl) {
     table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; }
     thead { display: table-header-group; }
     th, td { padding: 5px 7px; text-align: start; border-bottom: 1px solid #eae0e6; overflow-wrap: anywhere; }
-    th { color: #53294a; background: #f4e4ee; }
+    th { color: #53294a; background: #f4e4ee; overflow-wrap: break-word; }
     tr { break-inside: avoid; }
     .urdu table { font-size: 13pt; }
     .urdu th, .urdu td { padding-block: 0; }

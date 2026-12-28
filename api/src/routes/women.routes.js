@@ -10,7 +10,10 @@ const router = Router();
 
 const listSchema = Joi.object({
   search: Joi.string().trim().max(100).empty(''),
-  limit: Joi.number().integer().min(1).max(500).default(200),
+  limit: Joi.number().integer().min(1).max(500).default(50),
+  offset: Joi.number().integer().min(0).max(1000000).default(0),
+  // M6 FE-4: only maternal deaths marked for review.
+  needsReview: Joi.boolean().valid(true),
 });
 
 const idSchema = Joi.object({ id: Joi.string().guid().required() });

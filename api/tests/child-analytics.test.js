@@ -210,14 +210,20 @@ describeDb('Module 10 child analytics', () => {
     await expect(nutrition({ role: 'supervisor', id: f.supervisorA }, { startDate: START, endDate: END })).resolves.toEqual({
       screenings: 3, childrenScreened: 2, sam: 1, mam: 0, normal: 1, underweight: 0, stunting: 1,
     });
+    // The dashboard's nutrition panel reads the same figures, inside the viewer's areas.
+    const own = await get('/nutrition', { startDate: START, endDate: END }).expect(200);
+    expect(own.body).toMatchObject({ childrenScreened: 2, sam: 1 });
+    const other = await get('/nutrition', { areaId: f.areaB, startDate: START, endDate: END }).expect(200);
+    expect(other.body).toMatchObject({ screenings: 0, childrenScreened: 0, sam: 0 });
   });
 
   test('validates query parameters, handles empty scopes, and denies LHW portal requests', async () => {
     await get('/children', { endDate: '2026-02-30' }).expect(400);
     await get('/polio', { startDate: END, endDate: START }).expect(400);
     await get('/hotspots', { limit: 2001 }).expect(400);
+    await get('/nutrition', {}, tokenFor(f.lhwA, 'lhw', f.deviceA)).expect(403);
     await get('/coverage', {}, tokenFor(f.lhwA, 'lhw', f.deviceA)).expect(403);
     const { body } = await get('/hotspots', { areaId: f.areaB }).expect(200);
-    expect(body).toEqual({ households: [], total: 0, page: 1, limit: 500 });
+    expect(body).toEqual({ households: [], total: 0, page: 1, limit: 2000 });
   });
 });

@@ -234,6 +234,33 @@ describeDb('dashboard: LHW activity and map filters (M10 FE-1)', () => {
     expect((await get(supervisor, '/dashboard/maternal')).body.riskDistribution.red).toBe(1);
   });
 
+  it('gives each LHW her referral completion and overdue follow-ups', async () => {
+    await query(
+      `INSERT INTO referrals (area_id, created_by, pregnancy_id, referred_at, follow_up_due_on)
+       VALUES ($1,$2,$3,now() - interval '9 days',current_date - 5), ($1,$2,$3,now(),current_date + 5)`,
+      [ids.areaA, ids.lhwA, a.pregnancy.id],
+    );
+    const { lhws } = (await get(supervisor, '/dashboard/lhw-activity')).body;
+    expect(lhws).toEqual([expect.objectContaining({ lhwCode: 'LHW-A', referralsTotal: 4, referralsCompleted: 1, referralsOverdue: 1 })]);
+    const week = (await get(supervisor, '/dashboard/lhw-activity?days=7')).body.lhws[0];
+    expect(week).toMatchObject({ referralsTotal: 3, referralsCompleted: 1, referralsOverdue: 0 });
+  });
+
+  it('pages the LHW activity and says how many LHWs match', async () => {
+    const page = async (path) => (await get(admin, `/dashboard/lhw-activity${path}`)).body;
+    expect(await page('?limit=1')).toMatchObject({ total: 2, limit: 1, offset: 0, lhws: [{ lhwCode: 'LHW-A' }] });
+    expect(await page('?limit=1&offset=1')).toMatchObject({ total: 2, offset: 1, lhws: [{ lhwCode: 'LHW-B' }] });
+    expect((await get(supervisor, '/dashboard/lhw-activity?limit=1')).body.total).toBe(1);
+    expect((await get(admin, '/dashboard/lhw-activity?limit=0')).status).toBe(400);
+  });
+
+  it('puts households with a Red case first on the map, so a limit never hides them', async () => {
+    const newer = registration('LHW-A-0002', 'Newest village');
+    await push(ids.lhwA, ids.deviceA, newer.all);
+    const { body } = await get(supervisor, '/households?limit=1');
+    expect(body).toMatchObject({ total: 2, located: 2, households: [{ id: a.household.id, riskLevel: 'red' }] });
+  });
+
 
 
   it('signals completed sync and new visits in scope, without exposing other areas', async () => {

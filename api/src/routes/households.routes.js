@@ -9,7 +9,7 @@ const router = Router();
 // M10 FE-1: the dashboard map's filters. `days` is the time period: households
 // the server received in the last so many days.
 const listSchema = Joi.object({
-  limit: Joi.number().integer().min(1).max(500).default(200),
+  limit: Joi.number().integer().min(1).max(2000).default(2000),
   districtId: Joi.string().guid(),
   tehsilId: Joi.string().guid(),
   unionCouncilId: Joi.string().guid(),

@@ -201,6 +201,13 @@ describeDb('Module 6: pregnancy journey through sync', () => {
       haemoglobin: { valueGDl: 9.2, measuredOn: '2026-12-18', anaemia: 'moderate' },
       outcome: { type: 'maternal_death', on: '2026-12-19', place: 'health_facility', needsReview: true },
     });
+    // The dashboard counts her, and the list can show only the deaths to review.
+    const read = async (path) => (await request(app).get(`/api/v1${path}`)
+      .set('Authorization', `Bearer ${tokenFor(ids.supervisorA, 'supervisor')}`).expect(200)).body;
+    expect((await read('/dashboard/summary')).maternalDeathsToReview).toBe(1);
+    const review = await read('/women?needsReview=true');
+    expect(review.total).toBe(1);
+    expect(review.women[0].pregnancy.outcome.type).toBe('maternal_death');
   });
 
   it('gives the progress report only to the LHW of the area (FE-3)', async () => {

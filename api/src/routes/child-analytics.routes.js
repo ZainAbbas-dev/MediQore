@@ -31,6 +31,7 @@ router.get('/children', validate({ query: activityQuery({ ...pagination(100), fo
 router.get('/coverage', validate({ query: activityQuery() }), controller.coverage);
 router.get('/polio', validate({ query: activityQuery(campaign) }), controller.polio);
 router.get('/polio/follow-up', validate({ query: activityQuery(campaign) }), controller.polioFollowUp);
+router.get('/nutrition', validate({ query: activityQuery() }), controller.nutrition);
 router.get('/hotspots', validate({ query: activityQuery(pagination(2000)) }), controller.hotspots);
 
 module.exports = router;
