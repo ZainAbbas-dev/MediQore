@@ -4,6 +4,6 @@
     <item
         android:drawable="@drawable/launch_splash_mark"
         android:gravity="center"
-        android:width="192dp"
-        android:height="192dp" />
+        android:width="288dp"
+        android:height="288dp" />
 </layer-list>

@@ -4,6 +4,7 @@ import 'app_services.dart';
 import 'auth/session.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/activation_screen.dart';
+import 'screens/brand_splash.dart';
 import 'screens/emergency_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/lock_screen.dart';
@@ -23,9 +24,12 @@ import 'widgets/sync_feedback.dart';
 /// open. Every change of stage (unlock, lock by inactivity or the Lock button,
 /// sign-out, a deactivated account) closes the screens opened on top.
 class MediQoreApp extends StatefulWidget {
-  const MediQoreApp({super.key, required this.services});
+  const MediQoreApp({super.key, required this.services, this.splash = false});
 
   final AppServices services;
+
+  /// Writes the app's name under the logo once, when the app opens (`main.dart`).
+  final bool splash;
 
   @override
   State<MediQoreApp> createState() => _MediQoreAppState();
@@ -69,17 +73,20 @@ class _MediQoreAppState extends State<MediQoreApp> {
         locale: settings.locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        builder: (context, child) => InactivityLock(
-          session: session,
-          child: SyncFeedback(
-            services: services,
-            // M5 FE-4: an open emergency stays on top of every screen.
-            child: EmergencyBanner(
+        builder: (context, child) => BrandSplash(
+          show: widget.splash,
+          child: InactivityLock(
+            session: session,
+            child: SyncFeedback(
               services: services,
-              onOpen: (alertId) => _navigator.currentState?.push(
-                AppRoutes.form<void>(EmergencyScreen(services: services, alertId: alertId)),
+              // M5 FE-4: an open emergency stays on top of every screen.
+              child: EmergencyBanner(
+                services: services,
+                onOpen: (alertId) => _navigator.currentState?.push(
+                  AppRoutes.form<void>(EmergencyScreen(services: services, alertId: alertId)),
+                ),
+                child: child!,
               ),
-              child: child!,
             ),
           ),
         ),

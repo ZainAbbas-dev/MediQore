@@ -16,7 +16,7 @@ Future<void> main() async {
   // P0-11: the Clinical Rules Table (visit ranges, obstetric flags), from the versioned config file.
   final clinicalRules = await ClinicalRules.load();
   final services = AppServices.onDevice(settings: settings, clinicalRules: clinicalRules);
-  runApp(MediQoreApp(services: services));
+  runApp(MediQoreApp(services: services, splash: true));
   unawaited(
     services.backgroundScheduler.start().catchError((Object error) {
       debugPrint('Background sync not set up: $error');

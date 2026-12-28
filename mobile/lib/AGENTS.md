@@ -16,6 +16,7 @@ Follow the [Android app guidance](../AGENTS.md). Paths beginning with `lib/` or 
 - `lib/main.dart` → `lib/app.dart`:
   - `main()` reads the saved settings (`AppSettings.load()`) and the Clinical Rules Table (`ClinicalRules.load()`) before the first frame.
   - `MediQoreApp` rebuilds `MaterialApp` whenever the language changes. Its locale and theme follow `AppSettings`: Urdu right to left, English left to right.
+  - `BrandSplash` (`lib/screens/brand_splash.dart`), on only from `main.dart`, continues Android's splash when the app opens: the same logo at the same place and size, with the name written under it (2.2 s; a tap skips it; with animations removed the finished name shows for 0.9 s). The app builds underneath.
   - It shows the screen for `Session.stage`: `ActivationScreen`, then `PinCreateScreen` (after activation), `LockScreen` while locked and `HomeScreen` while open. Every change of stage closes the screens opened on top.
   - `InactivityLock` (`lib/widgets/inactivity_lock.dart`) wraps every screen and locks the session after `autoLockAfter` (5 minutes) without a touch (M1 FE-2).
 - `lib/settings/app_settings.dart`: `AppSettings` (M3 FE-3, M1 FE-2), with the language, the saved choice and the installation ID (`deviceId`, a UUID v4; sign-out makes a new one with `newDeviceId()`, because the server ties each ID to one account).
